@@ -11,7 +11,7 @@ const ANNOUNCE_TIME_LEFT_AT_SECONDS = [60, 30];
 const { state, secondsLeft, extending, errorData, extend, end } =
   useSessionTimeout();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const route = useRoute();
 const sanctumConfig = useSanctumConfig();
 const { createToast } = useToast();
@@ -97,9 +97,11 @@ function signInAgain() {
   const path = onAuthOnly || '/login';
 
   return navigateTo(
-    keepRequestedRoute
-      ? { path, query: { redirect: route.fullPath } }
-      : { path },
+    signInAgainLocation(path, {
+      from: route.fullPath,
+      keepRoute: keepRequestedRoute,
+      locale: locale.value,
+    }),
     { external: true },
   );
 }

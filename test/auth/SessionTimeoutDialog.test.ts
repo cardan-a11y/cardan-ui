@@ -190,7 +190,7 @@ describe('SessionTimeoutDialog', () => {
     await buttonNamed(wrapper, 'Sign in again').trigger('click');
 
     expect(navigate).toHaveBeenCalledExactlyOnceWith(
-      { path: '/login', query: { redirect: '/buttons?tab=2' } },
+      { path: '/login', query: { redirect: '/buttons?tab=2', locale: 'en' } },
       { external: true },
     );
   });
@@ -213,7 +213,7 @@ describe('SessionTimeoutDialog', () => {
     await buttonNamed(wrapper, 'Sign in again').trigger('click');
 
     expect(navigate).toHaveBeenCalledExactlyOnceWith(
-      { path: '/sign-in' },
+      { path: '/sign-in', query: { locale: 'en' } },
       { external: true },
     );
   });

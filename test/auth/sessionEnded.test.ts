@@ -16,6 +16,7 @@ import {
   useToast,
 } from '#imports';
 import { announceEndedSession } from '../../auth/app/plugins/session-ended.client';
+import { resolveLocale } from '../../auth/app/utils/locale';
 import { accessibleName } from '../a11y';
 import { expectConsole } from '../console';
 import { navigate, signIn, useScenario } from './fortify';
@@ -88,11 +89,54 @@ describe('A session that ends during use', () => {
 
     expect(useSanctumAuth().user.value).toBeNull();
     expect(navigate).toHaveBeenCalledExactlyOnceWith(
-      { path: '/login', query: { redirect: '/buttons?tab=2' } },
+      { path: '/login', query: { redirect: '/buttons?tab=2', locale: 'en' } },
       { external: true },
     );
     expect(sessionStorage.getItem(STORAGE)).toBe('1');
     expect(useMfaSetupReminder().isReminderPending.value).toBe(false);
+  });
+
+  it('keeps the language for the login page, apart from the way back', async () => {
+    const { $i18n } = useNuxtApp();
+    await $i18n.setLocale('nl');
+
+    await requestAfterTheEnd();
+    await nextTask();
+
+    const [[target]] = fullLoads() as [
+      [{ path: string; query: { redirect: string; locale: string } }],
+    ];
+    expect(target.query).toEqual({ redirect: '/buttons?tab=2', locale: 'nl' });
+    const login = useRouter().resolve(target);
+    expect(useAuth().loginRedirectTarget(login)).toBe('/buttons?tab=2');
+    expect(
+      resolveLocale({
+        route: login,
+        user: null,
+        localeFields: [],
+        locales: $i18n.localeCodes.value,
+      }),
+    ).toEqual({ locale: 'nl', source: 'address' });
+  });
+
+  it('lets a crafted language on the login page change nothing, the way back included', () => {
+    const login = useRouter().resolve({
+      path: '/login',
+      query: {
+        redirect: '/buttons?tab=2',
+        locale: '"><script>alert(1)</script>',
+      },
+    });
+
+    expect(
+      resolveLocale({
+        route: login,
+        user: null,
+        localeFields: [],
+        locales: useNuxtApp().$i18n.localeCodes.value,
+      }),
+    ).toBeNull();
+    expect(useAuth().loginRedirectTarget(login)).toBe('/buttons?tab=2');
   });
 
   it('ends it once for two requests that fail together', async () => {

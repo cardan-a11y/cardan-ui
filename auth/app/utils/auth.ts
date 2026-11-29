@@ -13,3 +13,21 @@ export function isUnauthenticated(error: unknown): boolean {
 
 /** The sessionStorage key that carries "your session ended" over the full page load */
 export const SESSION_ENDED_STORAGE = 'cardan-auth:session-ended';
+
+/**
+ * The login page after an ended session, in the interface's language
+ * (`?locale=`), and back to `from` (`?redirect=`) when the app keeps the route.
+ */
+export function signInAgainLocation(
+  path: string,
+  {
+    from,
+    keepRoute,
+    locale,
+  }: { from: string; keepRoute?: boolean; locale: string },
+) {
+  return {
+    path,
+    query: keepRoute ? { redirect: from, locale } : { locale },
+  };
+}

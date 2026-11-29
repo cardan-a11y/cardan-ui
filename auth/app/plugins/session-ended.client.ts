@@ -28,9 +28,11 @@ async function endSession(nuxtApp: NuxtApp) {
 
     storage((store) => store.setItem(SESSION_ENDED_STORAGE, '1'));
     await navigateTo(
-      keepRequestedRoute
-        ? { path: onAuthOnly, query: { redirect: fullPath } }
-        : { path: onAuthOnly },
+      signInAgainLocation(onAuthOnly, {
+        from: fullPath,
+        keepRoute: keepRequestedRoute,
+        locale: nuxtApp.$i18n.locale.value,
+      }),
       { external: true },
     );
   });

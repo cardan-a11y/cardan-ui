@@ -141,7 +141,28 @@ test('a session that ends says so, and "Sign in again" leads back to this page',
   api.answer({ 'GET /api/user': () => UNAUTHENTICATED });
   await signInAgain.click();
 
-  await expect(page).toHaveURL(/\/login\?redirect=%2Fauth$/);
+  await expect(page).toHaveURL(/\/login\?redirect=%2Fauth&locale=en$/);
+});
+
+test('"Sign in again" keeps the language: Dutch before the end, Dutch on the login page', async ({
+  page,
+  api,
+}) => {
+  await signIn(page, api, inTurn(status(200), status(3), SIGNED_OUT));
+  await switchToDutch(page);
+  await expect.poll(() => api.requestsTo('/api/v1/session').length).toBe(1);
+  await page.clock.fastForward(75_000);
+  await forwardUntilVisible(page, warning(page, 'Je sessie verloopt bijna'));
+  await forwardUntilVisible(page, ended(page, 'Je bent uitgelogd'));
+
+  api.answer({ 'GET /api/user': () => UNAUTHENTICATED });
+  await ended(page, 'Je bent uitgelogd')
+    .getByRole('button', { name: 'Opnieuw inloggen' })
+    .click();
+
+  await expect(page).toHaveURL(/\/login\?redirect=%2Fauth&locale=nl$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
+  await expect(page.getByRole('button', { name: 'Inloggen' })).toBeVisible();
 });
 
 test('an extend refused as signed out shows that the session ended, not an error', async ({
@@ -248,7 +269,11 @@ const locales = [
     warning: 'Your session is about to end',
     ended: 'You have been signed out',
   },
-  { code: 'nl', warning: 'Je sessie verloopt bijna', ended: 'Je bent uitgelogd' },
+  {
+    code: 'nl',
+    warning: 'Je sessie verloopt bijna',
+    ended: 'Je bent uitgelogd',
+  },
 ];
 
 for (const colorScheme of ['light', 'dark'] as const) {
