@@ -532,6 +532,26 @@ async function handleSubmit(formData: FormData) {
       </Card>
     </div>
 
+    <section class="demo-section" aria-labelledby="form-save-heading">
+      <h2 id="form-save-heading">Saving with useApiAction()</h2>
+      <p class="demo-hint">
+        <code>useApiAction()</code> takes the steps around a save:
+        <code>loading</code> while it runs, <code>errorData</code> for the
+        form's ErrorMessage, cleared when the next run starts, and a toast
+        after a success. <code>run()</code> answers <code>{ ok, data }</code>,
+        so a page that navigates after a save checks <code>ok</code>. A second
+        run of the same action while the first runs is refused, so a double
+        submit sends one request; each action has its own
+        <code>useApiAction()</code>. With <code>errorToast</code> a failure
+        shows in a red toast too, never from an open modal dialog, and
+        <code>onError</code> rolls back a change shown before the answer.
+      </p>
+
+      <Card>
+        <DemoApiActionForm />
+      </Card>
+    </section>
+
     <section class="demo-section" aria-labelledby="form-error-heading">
       <h2 id="form-error-heading">ErrorMessage</h2>
       <p class="demo-hint">

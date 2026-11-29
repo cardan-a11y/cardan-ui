@@ -58,6 +58,16 @@ useHead({ title: 'Changelog' });
           <code>useDate()</code> map the locale as numbers do and take the zone
           Europe/Amsterdam, whatever runs the code.
         </li>
+        <li>
+          <code>useApiAction()</code> takes the steps around a save: loading,
+          the error for ErrorMessage, a toast after a success (and, with
+          <code>errorToast</code>, after a failure) and a rollback with
+          <code>onError</code>. <code>run()</code> answers
+          <code>{ ok, data }</code>, and a second run of the same action while
+          one runs sends nothing. The form page shows it. Toast takes
+          <code>lang</code> for a label in another language than the page,
+          which the error toast sets from the API's answer.
+        </li>
       </ul>
     </ChangelogEntry>
 

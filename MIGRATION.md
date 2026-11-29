@@ -36,6 +36,10 @@ Removed: **MultiSelect and YouTube**, deprecated since 2.6 for ComboBox (with `m
 
 - **Nothing to do** for the four projects: none uses either component or key. A project that still has `@vueform/multiselect` installed for the layer can remove it. `@nuxt/scripts` stays, for CookiesDialog.
 
+New: **`useApiAction()`**, the steps around a save: `const { run, loading, errorData } = useApiAction()`, then `await run(() => client(url, { method: 'PATCH', body }), { success, errorToast, onError })`, which answers `{ ok: true, data }` or `{ ok: false, error }`. It clears `errorData` and its own last toast when a run starts, and refuses a run of the same action while one runs (`{ ok: false }`, no request): one `useApiAction()` per action, such as one per table row. No project has a composable of that name.
+
+- **Nothing to do**: a project converts its own `try`/`catch`/`finally` around a save when it wants to. A failure shows a toast only with `errorToast`, never from an open modal Dialog or MobileMenu. Toast, and the `Toast` of `createToast()`, take a new `lang` for a label in another language than the page; the error toast sets it from the API's `Content-Language`.
+
 New: **shared utilities** that projects kept their own copies of: the global type `PaginationMeta` (the `meta` of a Laravel API's paged list, with `from` and `to` `null` on an empty page), `responseStatus()`, `isNetworkError()` and `isRetryableError()` next to `extractApiError()` (`responseStatus()` moved there from the auth layer, which still uses it), and `saveBlob(blob, fileName)`.
 
 - **A project that declares `PaginationMeta` globally removes its own in the commit that upgrades**: two global declarations of one name fail the typecheck. cardan-academy-nuxt and cardan-auditor-nuxt (`app/types/api.ts`) and cardan-cms-nuxt (`app/types/statamic.ts`) have one; cardan-support-nuxt has none.
