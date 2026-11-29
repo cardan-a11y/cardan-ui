@@ -245,7 +245,7 @@ const modes = ['light', 'dark'] as const;
         carries the text, purple the action, green confirms.
       </p>
 
-      <ul role="list" class="demo-grid">
+      <ul role="list" class="demo-grid demo-tips">
         <li v-for="rule in rules" :key="rule.title" class="demo-tile">
           <strong>{{ rule.title }}</strong>
           <span>{{ rule.text }}</span>
