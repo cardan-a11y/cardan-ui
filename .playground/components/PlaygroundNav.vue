@@ -21,10 +21,7 @@ function current(to: string) {
 
       <ul role="list" :aria-labelledby="`${id}-${group.id}`">
         <li v-for="item in group.items" :key="item.id">
-          <NuxtLink
-            :to="item.to"
-            :aria-current="current(item.to)"
-          >
+          <NuxtLink :to="item.to" :aria-current="current(item.to)">
             {{ item.label }}
           </NuxtLink>
         </li>
@@ -36,7 +33,7 @@ function current(to: string) {
 <style>
 .playground-nav {
   display: grid;
-  gap: 1.5rem;
+  gap: 2rem;
   min-inline-size: 12.5rem;
   padding-inline-end: 0.75rem;
 
