@@ -29,6 +29,13 @@ useHead({ title: 'Changelog' });
           <code>saveBlob()</code>. A project that declares its own
           <code>PaginationMeta</code> removes it when it upgrades.
         </li>
+        <li>
+          MobileMenu closes when the route's path changes
+          (<code>close-on-navigate</code>, on by default), and its
+          <code>closeDialog()</code> resolves once it has closed, as Dialog's
+          does. An <code>openDialog()</code> during the exit animation of either
+          opens once that has played.
+        </li>
       </ul>
     </ChangelogEntry>
 

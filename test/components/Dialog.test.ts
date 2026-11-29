@@ -132,6 +132,32 @@ describe('Dialog', () => {
     expect(exposed.isVisible).toBe(true);
   });
 
+  it('opens again after the exit animation when opened during it, and a close after that wins', async () => {
+    const { exposed, dialog } = await mountDialog();
+    let end!: () => void;
+    const finished = new Promise<void>((resolve) => (end = resolve));
+    vi.spyOn(dialog, 'getAnimations').mockReturnValue([
+      { finished } as unknown as Animation,
+    ]);
+
+    const closed = exposed.closeDialog();
+    exposed.openDialog();
+    expect(dialog.open).toBe(true);
+    end();
+    await closed;
+
+    expect(dialog.open).toBe(true);
+    expect(exposed.isVisible).toBe(true);
+
+    const closedAgain = exposed.closeDialog();
+    exposed.openDialog();
+    exposed.closeDialog();
+    await closedAgain;
+
+    expect(dialog.open).toBe(false);
+    expect(exposed.isVisible).toBe(false);
+  });
+
   it('closes with Cancel next to the buttons of the buttons slot', async () => {
     const { dialog, button } = await mountDialog(
       {},

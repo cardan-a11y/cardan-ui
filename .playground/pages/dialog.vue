@@ -3,6 +3,8 @@ useHead({ title: 'Modal dialog pattern' });
 
 const dialogRef = useTemplateRef<DialogComponent>('dialog');
 const searchDialogRef = useTemplateRef<DialogComponent>('searchDialog');
+const { dialogRef: menuRef } = useDialog<MobileMenuComponent>('demo-menu');
+const closeStatus = useState('demo:close-sequence', () => '');
 const position = ref<DialogPosition>('center');
 const date = ref();
 
@@ -85,6 +87,10 @@ function makeToast() {
             Wait for it before you change what the dialog shows, or before you
             leave the page, so the change does not show while the dialog fades
             out.
+          </li>
+          <li>
+            <code>openDialog()</code> during the exit animation opens the dialog
+            again once that has played: a close followed by an open ends open.
           </li>
         </ul>
 
@@ -187,6 +193,13 @@ function makeToast() {
         </p>
 
         <DemoShortcutsButton />
+
+        <p>
+          The buttons at the end of that dialog and of the left menu below call
+          <code>close()</code> and <code>open()</code> in a row; the line below
+          tells how it ended.
+        </p>
+        <p role="status" class="demo-close-status">{{ closeStatus }}</p>
       </Card>
     </section>
 
@@ -195,18 +208,26 @@ function makeToast() {
       <p class="demo-hint">
         MobileMenu is a button with the dialog it opens: a panel with the items
         of its <code>list</code>, at the side that <code>position</code> names.
+        It closes when the route's path changes, after a link in it or the
+        browser's Back button (<code>close-on-navigate</code>, on by default),
+        and its <code>closeDialog()</code> resolves once it has closed, as
+        Dialog's does. The left menu is bound to the key
+        <code>demo-menu</code> with <code>useDialog()</code>.
       </p>
 
       <Card>
         <div class="flex-wrapper">
           <MobileMenu
+            ref="menuRef"
             :list="navList"
             :hide-button-label="false"
             button-label="Open left menu"
             menu-button-size="lg"
             position="inline-start"
             class="demo-mobile-menu"
-          />
+          >
+            <DemoCloseSequence dialog-key="demo-menu" />
+          </MobileMenu>
 
           <MobileMenu
             :list="navList"

@@ -39,7 +39,17 @@ const backdrop = useBackdropClick(() => {
   if (clickOutside) closeDialog();
 });
 
+let closing: Promise<void> | undefined;
+let openAfterClose = false;
+
+/** Opens the dialog; during its exit animation, once that has played */
 function openDialog() {
+  if (closing) {
+    openAfterClose = true;
+    return;
+  }
+  openAfterClose = false;
+
   const dialog = dialogTemplateRef.value;
   if (!dialog || dialog.open) return;
 
@@ -47,14 +57,12 @@ function openDialog() {
   isVisible.value = true;
 }
 
-let closing: Promise<void> | undefined;
-
 /** Closes after the exit animation; resolves once the dialog has closed */
 function closeDialog(): Promise<void> {
+  openAfterClose = false;
+  if (closing) return closing;
+
   const dialog = dialogTemplateRef.value;
-
-  if (closing && dialog?.hasAttribute('closing')) return closing;
-
   if (!dialog?.open) return Promise.resolve();
 
   dialog.setAttribute('closing', '');
@@ -67,6 +75,8 @@ function closeDialog(): Promise<void> {
     dialog.removeAttribute('closing');
     isVisible.value = false;
     dialog.close();
+    closing = undefined;
+    if (openAfterClose) openDialog();
   });
 
   return closing;
@@ -86,6 +96,7 @@ function preventEscape(event: Event) {
     return;
   }
 
+  openAfterClose = false;
   isVisible.value = false;
 }
 

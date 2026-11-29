@@ -1,6 +1,12 @@
 import type { BrowserContext, Locator, Page } from '@playwright/test';
 import { expect, test } from './test';
-import { focusStop, focusWalk, gotoHydrated, inertElements } from './helpers';
+import {
+  focusStop,
+  focusWalk,
+  gotoHydrated,
+  inertElements,
+  settled,
+} from './helpers';
 
 async function expectModalPattern(
   page: Page,
@@ -94,6 +100,76 @@ test('MobileMenu: a click on the backdrop closes and returns focus', async ({
   await expect(trigger).toBeFocused();
   expect(await inertElements(page)).toEqual([]);
 });
+
+for (const { name, trigger, dialog } of [
+  {
+    name: 'Dialog',
+    trigger: (page: Page) =>
+      page.getByRole('button', { name: 'Show keyboard shortcuts' }),
+    dialog: (page: Page) =>
+      page.getByRole('dialog', { name: 'Keyboard shortcuts' }),
+  },
+  {
+    name: 'MobileMenu',
+    trigger: (page: Page) =>
+      page.getByRole('button', { name: 'Open left menu' }),
+    dialog: (page: Page) =>
+      page
+        .getByRole('dialog', { name: 'Mobile menu' })
+        .and(page.locator(':visible')),
+  },
+]) {
+  /** Opens it and runs one of the playground's close() and open() sequences */
+  async function runSequence(page: Page, button: string) {
+    await trigger(page).click();
+    await expect(dialog(page)).toBeVisible();
+    await settled(page);
+    await dialog(page).getByRole('button', { name: button }).click();
+    return page.getByRole('status').filter({ hasText: 'close()' });
+  }
+
+  test(`${name}: await closeDialog() resolves once it has closed`, async ({
+    page,
+  }) => {
+    await gotoHydrated(page, '/dialog');
+    const status = await runSequence(page, 'Close and tell');
+
+    await expect(status).toHaveText('close() resolved: it has closed.');
+    await expect(dialog(page)).toBeHidden();
+    await expect(trigger(page)).toBeFocused();
+    expect(await inertElements(page)).toEqual([]);
+  });
+
+  test(`${name}: an open during the exit animation ends open, with focus inside`, async ({
+    page,
+  }) => {
+    await gotoHydrated(page, '/dialog');
+    const status = await runSequence(page, 'Close, then open');
+
+    await expect(status).toHaveText('close() then open(): it is open.');
+    await expect(dialog(page)).toBeVisible();
+    expect(
+      await dialog(page).evaluate((element) => element.matches(':modal')),
+    ).toBe(true);
+    await expect
+      .poll(async () => (await focusStop(page, dialog(page))).inside)
+      .toBe(true);
+
+    await page.keyboard.press('Escape');
+    await expect(dialog(page)).toBeHidden();
+    expect(await inertElements(page)).toEqual([]);
+  });
+
+  test(`${name}: a close after that open ends closed`, async ({ page }) => {
+    await gotoHydrated(page, '/dialog');
+    const status = await runSequence(page, 'Close, open, close');
+
+    await expect(status).toHaveText('close(), open(), close(): it has closed.');
+    await expect(dialog(page)).toBeHidden();
+    await expect(trigger(page)).toBeFocused();
+    expect(await inertElements(page)).toEqual([]);
+  });
+}
 
 /** The dialog's box once its entry animation has played */
 async function settledBox(dialog: Locator) {

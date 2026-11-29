@@ -19,5 +19,7 @@ const { dialogRef, close } = useDialog('demo-shortcuts');
     </dl>
 
     <Button label="Got it" @click="close()" />
+
+    <DemoCloseSequence dialog-key="demo-shortcuts" />
   </Dialog>
 </template>

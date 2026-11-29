@@ -135,7 +135,7 @@ declare global {
   /** What `useDialog()` needs of a dialog: Dialog and MobileMenu expose it. */
   type OpenableDialog = {
     openDialog: () => void;
-    closeDialog: () => Promise<void> | void;
+    closeDialog: () => Promise<void>;
     isVisible: boolean;
   };
 
