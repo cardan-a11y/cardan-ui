@@ -203,10 +203,6 @@ defineExpose({ submitting, error });
     class="login-form"
     @submit="submitEmailStep"
   >
-    <p class="login-form-instructions">
-      {{ $t('sign-in.email-instructions') }}
-    </p>
-
     <Input
       ref="email-input"
       v-model="email"
@@ -216,6 +212,7 @@ defineExpose({ submitting, error });
       autocomplete="username"
       :size="size"
       :label="$t('general.email')"
+      :instruction="$t('sign-in.email-instructions')"
       :style="shakeStyle"
     />
 
@@ -422,7 +419,6 @@ defineExpose({ submitting, error });
     color: var(--color-grey-text);
   }
 
-  .login-form-instructions,
   .login-form-status:empty {
     margin-block: 0;
   }

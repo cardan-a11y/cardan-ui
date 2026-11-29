@@ -4,7 +4,12 @@ import { flushPromises } from '@vue/test-utils';
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime';
 import { LoginForm } from '#components';
 import { useLoginEmail } from '#imports';
-import { accessibleName, expectFocused, expectNoViolations } from '../a11y';
+import {
+  accessibleName,
+  description,
+  expectFocused,
+  expectNoViolations,
+} from '../a11y';
 import emailInvalid from '../fixtures/api-errors/all-access-sign-in-email-invalid.json';
 import throttled from '../fixtures/api-errors/all-access-sign-in-throttled.json';
 import {
@@ -78,6 +83,9 @@ describe('LoginForm in steps (All-Access)', () => {
 
     const email = field('email');
     expect(accessibleName(email)).toMatch(/^Email/);
+    expect(description(email)).toBe(
+      'Signing in for the first time? Enter your email address here too: in the next step you can set a password.',
+    );
     expect(email.attributes('autocomplete')).toBe('username');
     expect(email.attributes('readonly')).toBeUndefined();
     expectFocused(email);
