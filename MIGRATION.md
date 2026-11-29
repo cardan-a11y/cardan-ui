@@ -55,6 +55,10 @@ New: **AppMain, AuthHosts and AccountMenu**, additive. AppMain is the layout's `
 
 - **cardan-auditor-nuxt** removes its `app/composables/useSkipTarget.ts` (`provideSkipTarget()` and `useSkipTarget()`) in the commit that adopts AppMain: its own `useSkipTarget()` shadows the layer's, and a claim through it does not reach AppMain.
 
+Changed: **dates are day first in English and in Amsterdam time**. `formatDateTime()`, and `useDate()` past a day, map the locale as numbers do (`en` is `en-GB`: `10/11/2026` and "10 November 2026" where they were `11/10/2026` and "November 10, 2026") and format every date in Europe/Amsterdam, wherever the browser or server runs; a `timeZone` option is ignored. A full code such as `en-US` still passes as it is.
+
+- **Check the project's pages and tests for a date text**: an English one moves to day first, and a time shown from a browser or server outside Amsterdam changes hour. cardan-academy-nuxt's `test/course/access.test.ts` builds its expected text with `toLocaleDateString(locale)` in the machine's zone, and its `'en'` case now differs. A date-time string without an offset is still read in the machine's zone: send it with one.
+
 ## Upgrading to 2.6
 
 Everything in 2.6 is additive, except the identity load of the auth layer (Cardan Auth UI 2.0.0): an app that extends the auth layer adopts it in the same release, in the order below. cardan-support-nuxt and cardan-cms-nuxt extend only the base layer, so neither has to change its app for 2.6, but both notice the config the layer now sets itself: cms no longer lets the browser fetch an icon from Iconify's API and loads its video thumbnails through `/_ipx` in development too, and support, which already carries the layer's Dutch, gets its locales in the order `nl`, `en` (nothing shows it there) and can leave the Dutch out with `i18n.bundle.onlyLocales: 'en'`.

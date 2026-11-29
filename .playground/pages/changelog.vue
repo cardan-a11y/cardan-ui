@@ -52,6 +52,12 @@ useHead({ title: 'Changelog' });
           own content. The auth layer adds AuthHosts, the dialogs and toasts a
           layout mounts once, and AccountMenu, the signed-in user's menu.
         </li>
+        <li>
+          Dates are day first in English (<code>10/11/2026</code>, "10 November
+          2026") and always in Amsterdam time: <code>formatDateTime()</code> and
+          <code>useDate()</code> map the locale as numbers do and take the zone
+          Europe/Amsterdam, whatever runs the code.
+        </li>
       </ul>
     </ChangelogEntry>
 
