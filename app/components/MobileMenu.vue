@@ -117,15 +117,6 @@ async function focusDialogTrigger() {
 function handleCancel(event: Event) {
   if (event.target !== event.currentTarget) return;
 
-  // The exit animation plays as for the close button
-  if (event.cancelable) {
-    event.preventDefault();
-    closeDialog();
-    return;
-  }
-
-  // Chrome's close watcher without a user activation since the open: the
-  // browser closes it now, so the page is released before it does
   openAfterClose = false;
   isVisible.value = false;
 }
