@@ -74,6 +74,13 @@ useHead({ title: 'Changelog' });
           link <code>/reset-password/{token}</code> next to the one with a
           query, with <code>?first_password=1</code> for a first password.
         </li>
+        <li>
+          A static SPA sets the icon provider <code>'none'</code>: the browser
+          asks no one for an icon, and one outside the client bundle stays
+          empty with a console warning. The browser suite pins this on a
+          static build, which <code>serve()</code> now makes with
+          <code>static: true</code>.
+        </li>
       </ul>
     </ChangelogEntry>
 

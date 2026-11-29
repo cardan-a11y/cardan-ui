@@ -67,6 +67,10 @@ New in the auth layer: **the sign-in in steps** and **the password link with its
 
 - **Nothing to do**: no project overrides the password page or sets the new endpoints. An app that replaces the password page later does so at `pages/reset-password/[[token]].vue`. The page's route name is `reset-password-token` now (was `reset-password`); no project navigates by it.
 
+New: **icons on a static host**: a static SPA (`ssr: false`, built with `nuxt generate` and served without a Nitro server) sets `icon: { provider: 'none' }`, so the browser asks no one for an icon, and keeps every icon it shows in the client bundle (README, "Icons in an SPA"). Under `'none'` an icon outside the bundle stays empty and logs the console warning `` [Icon] failed to load icon `<name>` ``, which the browser suite's console guard does not count. The harness's `serve()` takes `static: true` to build a static app and serve it as a static host does, for such an SPA's browser suite.
+
+- **Nothing to do** for the four projects: each runs a Nitro server, and the layer's config does not change. A new static SPA sets `'none'`, copies `test/icons.test.ts` for its own `app/` folder and lists every icon whose name is built from a value in its `icon.clientBundle.icons`.
+
 ## Upgrading to 2.6
 
 Everything in 2.6 is additive, except the identity load of the auth layer (Cardan Auth UI 2.0.0): an app that extends the auth layer adopts it in the same release, in the order below. cardan-support-nuxt and cardan-cms-nuxt extend only the base layer, so neither has to change its app for 2.6, but both notice the config the layer now sets itself: cms no longer lets the browser fetch an icon from Iconify's API and loads its video thumbnails through `/_ipx` in development too, and support, which already carries the layer's Dutch, gets its locales in the order `nl`, `en` (nothing shows it there) and can leave the Dutch out with `i18n.bundle.onlyLocales: 'en'`.

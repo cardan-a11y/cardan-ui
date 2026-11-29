@@ -59,6 +59,11 @@
  *   folders; an object or `({ cache }) =>` object.
  * - `output`: the name of a variable that, when set, names an existing Nitro
  *   output to serve instead of building (`PLAYGROUND_OUTPUT`).
+ * - `static`: builds as `nuxt generate` does (Nitro's `static`) and serves
+ *   `.output/public` as a static host does, without a Nitro server: a path
+ *   gets its file, else its `index.html`, else `200.html` (an SPA's shell),
+ *   as nginx's `try_files $uri $uri/index.html /200.html`. `serverEnv` has
+ *   nothing to apply to.
  * - `onExit`: called once when the script ends, however it ends, to stop a
  *   process the project started first (the cms's Statamic stand-in).
  */
@@ -70,10 +75,12 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
+import { createServer } from 'node:http';
 import { constants, tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const isObject = (value) =>
@@ -122,6 +129,7 @@ export function nuxtOptions(options, cache) {
     buildDir: join(cache, '.nuxt'),
     nitro: {
       ...(options.preset ? { preset: options.preset } : {}),
+      ...(options.static ? { static: true } : {}),
       output: { dir: join(cache, '.output') },
     },
     vite: {
@@ -230,6 +238,51 @@ export async function buildFingerprint(options, kit, port) {
   return hash.digest('hex');
 }
 
+const contentTypes = {
+  '.css': 'text/css; charset=utf-8',
+  '.html': 'text/html; charset=utf-8',
+  '.ico': 'image/x-icon',
+  '.jpg': 'image/jpeg',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.txt': 'text/plain; charset=utf-8',
+  '.webmanifest': 'application/manifest+json',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
+  '.xml': 'application/xml',
+};
+
+/**
+ * The file a static host answers a path with: its own, its `index.html`, else
+ * `200.html`; undefined outside `dir`. Exported for its test
+ */
+export function staticFile(dir, pathname) {
+  let path;
+  try {
+    path = resolve(dir, `.${decodeURIComponent(pathname)}`);
+  } catch {
+    return undefined;
+  }
+  if (path !== dir && !path.startsWith(dir + sep)) return undefined;
+  return [path, join(path, 'index.html'), join(dir, '200.html')].find(
+    (file) => existsSync(file) && statSync(file).isFile(),
+  );
+}
+
+function serveStatic(dir, port) {
+  return createServer((request, response) => {
+    const file = staticFile(dir, new URL(request.url, 'http://x').pathname);
+    if (!file) return response.writeHead(404).end();
+    response.writeHead(200, {
+      'content-type': contentTypes[extname(file)] ?? 'application/octet-stream',
+    });
+    response.end(request.method === 'HEAD' ? undefined : readFileSync(file));
+  }).listen(Number(port));
+}
+
 export async function serve(options) {
   const root = pathOf(options.root);
   const port = String(process.env.PORT ?? options.port);
@@ -246,12 +299,13 @@ export async function serve(options) {
     process.exit(code);
   };
 
-  let server;
+  /** Stops the server on a signal */
+  let stop;
   for (const signal of ['SIGINT', 'SIGTERM']) {
     process.on(signal, () => {
-      if (!server) return exit(signalCode(signal));
+      if (!stop) return exit(signalCode(signal));
       onExit();
-      server.kill(signal);
+      stop(signal);
     });
   }
 
@@ -261,7 +315,9 @@ export async function serve(options) {
   );
 
   const stamp = join(cache, 'build-fingerprint');
-  const builtEntry = join(cache, '.output/server/index.mjs');
+  const entryOf = (output) =>
+    join(output, options.static ? 'public/index.html' : 'server/index.mjs');
+  const builtEntry = entryOf(join(cache, '.output'));
 
   async function build() {
     const kit = await options.kit();
@@ -300,13 +356,26 @@ export async function serve(options) {
 
   if (process.argv.includes('--build-only')) exit(0);
 
-  const entry = join(output, 'server/index.mjs');
+  const entry = entryOf(output);
   if (!existsSync(entry)) {
     console.error(`No build at ${output}`);
     exit(1);
   }
 
-  server = spawn(process.execPath, [entry], {
+  if (options.static) {
+    const server = serveStatic(join(output, 'public'), port);
+    server.on('error', (error) => {
+      console.error(error);
+      exit(1);
+    });
+    stop = (signal) => {
+      server.close(() => exit(signalCode(signal)));
+      server.closeAllConnections();
+    };
+    return;
+  }
+
+  const server = spawn(process.execPath, [entry], {
     stdio: 'inherit',
     env: {
       ...process.env,
@@ -314,5 +383,6 @@ export async function serve(options) {
       PORT: port,
     },
   });
+  stop = (signal) => server.kill(signal);
   server.on('exit', (code, signal) => exit(code ?? signalCode(signal)));
 }
