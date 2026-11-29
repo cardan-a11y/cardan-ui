@@ -120,21 +120,21 @@ const valueText = computed(() =>
 
 .progress-meter-color--accent {
   --progress-stroke-color: var(--color-accent-graphic);
-  --progress-stroke-bg: var(--color-track);
+  --progress-stroke-bg: var(--color-grey-light);
 }
 
 .progress-meter-color--green {
   --progress-stroke-color: var(--color-green-graphic);
-  --progress-stroke-bg: var(--color-track);
+  --progress-stroke-bg: var(--color-grey-light);
 }
 
 .progress-meter-color--orange {
   --progress-stroke-color: var(--color-orange-graphic);
-  --progress-stroke-bg: var(--color-track);
+  --progress-stroke-bg: var(--color-grey-light);
 }
 
 .progress-meter-color--red {
   --progress-stroke-color: var(--color-red-graphic);
-  --progress-stroke-bg: var(--color-track);
+  --progress-stroke-bg: var(--color-grey-light);
 }
 </style>

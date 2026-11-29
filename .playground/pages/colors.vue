@@ -105,7 +105,7 @@ const groups: {
     swatches: [
       {
         token: '--color-grey-light',
-        use: 'Dividers and decorative borders. Below 3:1.',
+        use: 'Dividers, decorative borders and the empty track of a meter or range. Below 3:1.',
         kind: 'graphic',
       },
       {
@@ -113,11 +113,6 @@ const groups: {
         use: 'The edge of a card.',
         kind: 'graphic',
         on: '--color-card-bg',
-      },
-      {
-        token: '--color-track',
-        use: 'Empty track of a meter or range.',
-        kind: 'graphic',
       },
       {
         token: '--color-grey-graphic',

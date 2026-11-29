@@ -153,6 +153,10 @@ Changed: **the layers' internal names carry a prefix**, so a project's own name 
 
 - **Nothing to do.** No project uses one of the old names, checked on their `origin/main` on 27 November 2026. A project that read the layer's state by key, such as `useState('loginEmail')`, uses the composable instead (`useLoginEmail()`).
 
+Changed: **the empty track of RangeInput, ProgressMeter and ProgressCircle is `--color-grey-light`**, and `--color-track` leaves the template. Light mode looks the same, since both were beige-sand. In dark mode the track is `--cardan-dark-border` where it was `--cardan-body-grey`: darker, so the fills stand out more against it (accent 4.2:1, green 4.5:1, orange 5.9:1), and the track itself is fainter against the page. The contrast helper checks the fills on `--color-grey-light`.
+
+- **Remove `--color-track` from the project's `main.css`** once nothing of the project's own reads it. cardan-auditor-nuxt and cardan-support-nuxt only declare it. cardan-cms-nuxt renames its known contrast failure in `test/browser/contrast.spec.ts` from `… on --color-track` to `light-mode --color-orange-graphic on --color-grey-light`, or its contrast spec fails, and removes its two `--color-track` lines, on `chore/cardan-ui-2.6.3`, which merges only after this release is on `main`. cardan-academy-nuxt reads it in `AcademyProgressCircle.vue`, `CourseGroupCard.vue`, `UserCourseProgressCard.vue` and `pages/my-progress.vue`; it keeps the token, or switches those to `--color-grey-light` for the same dark-mode track.
+
 ### 2.6.2
 
 New: **ComboBox `multiple`**, which selects several options, and ComboBox's **`create-option`** and **`disabled-key`** (`/combobox` in the playground). With them every MultiSelect field has its ComboBox; MultiSelect is removed in the next minor, so move each field over and then remove `@vueform/multiselect` from the project's `package.json`. cardan-auditor-nuxt, the only project that still uses MultiSelect, does this on `chore/cardan-ui-2.6.2`, which merges only after this release is on `main`.

@@ -292,7 +292,7 @@ export function contrastPairs(mainCss: string): ContrastPair[] {
     const graphic = `--color-${x}-graphic`;
     for (const bg of surfaces) pairs.push({ fg: graphic, bg, min: 3 });
     if (['accent', 'green', 'orange', 'red'].includes(x)) {
-      pairs.push({ fg: graphic, bg: '--color-track', min: 3 });
+      pairs.push({ fg: graphic, bg: '--color-grey-light', min: 3 });
     }
   }
 

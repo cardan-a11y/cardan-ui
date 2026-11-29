@@ -115,7 +115,7 @@ const computedAriaValuetext = computed(() => {
   --range-input-thumb-border-color: var(--color-card-bg);
   --range-input-thumb-radius: var(--radius-full);
 
-  --range-input-track-bg-color: var(--color-track);
+  --range-input-track-bg-color: var(--color-grey-light);
   --range-input-track-progress-color: var(--color-accent-graphic);
   --range-input-output-bg-color: var(--color-accent-bg);
   --range-input-track-radius: var(--radius-full);
