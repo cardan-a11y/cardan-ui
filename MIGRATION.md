@@ -77,6 +77,10 @@ New in the auth layer: **SessionTimeoutDialog and `useSessionTimeout()`**, the A
 - **cardan-auditor-nuxt** sets `session: false` and `sessionExtend: false` under `cardanAuth.endpoints` in `app/app.config.ts` in the commit that mounts AuthHosts: its API has no session routes. Without them the dialog sends one request per sign-in, which a 404 stops, and the browser suite's API fake fails on it.
 - **cardan-cms-nuxt and cardan-support-nuxt**: nothing to do; they do not use the auth layer.
 
+New: **the README says what a static SPA's build inlines** under a strict Content Security Policy (README, "A static SPA under a strict CSP"): with `experimental: { entryImportMap: false }`, two inline scripts run, the layer's color-mode script and Nuxt's runtime config, and `script-src` takes `'self'` plus their sha256 hashes, computed by the app's build after every `nuxt generate`. The config script's hash changes with every build.
+
+- **Nothing to do** for the four projects: each is served by its Nitro server, and the layer's config does not change. A static SPA turns the import map off, writes the hashes in its build and tests its build under that policy, as `test/browser/static/csp.spec.ts` does.
+
 ## Upgrading to 2.6
 
 Everything in 2.6 is additive, except the identity load of the auth layer (Cardan Auth UI 2.0.0): an app that extends the auth layer adopts it in the same release, in the order below. cardan-support-nuxt and cardan-cms-nuxt extend only the base layer, so neither has to change its app for 2.6, but both notice the config the layer now sets itself: cms no longer lets the browser fetch an icon from Iconify's API and loads its video thumbnails through `/_ipx` in development too, and support, which already carries the layer's Dutch, gets its locales in the order `nl`, `en` (nothing shows it there) and can leave the Dutch out with `i18n.bundle.onlyLocales: 'en'`.

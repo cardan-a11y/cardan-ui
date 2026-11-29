@@ -65,6 +65,50 @@ The bundle may be 256 kB (the layer's `sizeLimitKb`); the build warns above thre
 
 The same applies to a project's vitest suite: an icon outside the bundle is fetched from Iconify's API over the network during the test, which fails offline and, with the console guard, fails the test as soon as the request does.
 
+## A static SPA under a strict CSP
+
+A static SPA is an app with `ssr: false`, built with `nuxt generate` and served as files, without a Nitro server, such as a frontend on the same host as its API. Its Content Security Policy comes from that server, not from Nuxt. When the policy has `script-src 'self'` and no `'unsafe-inline'`, every inline script in the built HTML needs its own hash in `script-src`, or the browser refuses it and the app does not start at all.
+
+Every HTML file such a build writes (`index.html`, `200.html`, `404.html` and the folder of each route) is the same empty shell, with these inline scripts:
+
+| Script                                                                                         | From                                                                                                           | What to do                                                                                                                                                                                                                                                                                                                                                   |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `<script type="importmap">` with `#entry`                                                      | Nuxt's `experimental.entryImportMap`, on by default. It names the entry chunk, so it changes with every build. | Turn it off: `experimental: { entryImportMap: false }`. It is an inline script under `script-src` like any other.                                                                                                                                                                                                                                            |
+| The color-mode script, which sets the `light-mode` or `dark-mode` class before the first paint | The layer's `@nuxtjs/color-mode`, which has no option to leave it out                                          | A hash. It is the same in every build and changes only with color-mode's version or its options, which the layer sets.                                                                                                                                                                                                                                       |
+| `window.__NUXT__={};window.__NUXT__.config=…`                                                  | Nuxt, always                                                                                                   | A hash, per build. It holds `runtimeConfig.public` and `app.buildId`, a new id for every build, so its hash changes with every build, and with any public setting. On a static host the runtime config is fixed when the app is built: a `NUXT_PUBLIC_*` variable counts at build time only, so staging and production differ when their public settings do. |
+| `<script type="application/json" id="__NUXT_DATA__">`                                          | Nuxt                                                                                                           | Nothing: data, never run, so outside the policy.                                                                                                                                                                                                                                                                                                             |
+
+Nothing else in the shell needs a source: it has no `<style>` element, no `style` attribute and no event handler attribute, so `script-src-attr 'none'` holds. The layer's only other inline script, AppSidebar's hint with `collapsible`, is written only into server-rendered HTML. While it runs, the app adds styles of its own, such as the icons' CSS, so `style-src` needs `'unsafe-inline'`; with `style-src 'self'` alone every page of the playground reports violations. `connect-src 'self'` is enough with the icon provider `'none'` (see "Icons in an SPA") and without a `gtmId` for CookiesDialog.
+
+The hashes are computed by the app's own build, after `nuxt generate`, every time, and handed to the server with the files; they are never committed. A step that writes them:
+
+```js
+// scripts/csp-hashes.mjs, run after `nuxt generate`
+import { createHash } from 'node:crypto';
+import { globSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const dir = '.output/public';
+const hashes = new Set();
+for (const file of globSync('**/*.html', { cwd: dir })) {
+  const html = readFileSync(join(dir, file), 'utf8');
+  for (const [, attrs, body] of html.matchAll(
+    /<script\b([^>]*)>([\s\S]*?)<\/script>/g,
+  )) {
+    if (/\bsrc=|type="application\/json"/.test(attrs)) continue;
+    hashes.add(
+      `'sha256-${createHash('sha256').update(body).digest('base64')}'`,
+    );
+  }
+}
+// Outside the public folder, for the server's configuration
+writeFileSync('.output/csp-script-hashes.txt', [...hashes].join(' '));
+```
+
+With the import map off, a build has two hashes. `script-src` is then `'self'` followed by them. The layer's browser suite pins all of this on a static build of `test/fixtures/static-app` (`test/browser/static/csp.spec.ts`): the build inlines just the two scripts that run, the page starts under the policy with their hashes in light and dark mode without a violation, and it does not start without them. A static SPA's own suite can test its build the same way.
+
+On a static host, VideoPlayer gets no title and no size: its route `/_cardan/video/…` does not exist there, and the host answers it with the app's `200.html`. A thumbnail through `@nuxt/image`'s default provider fails the same way, since `/_ipx/…` is a server route too.
+
 ## What a project installs
 
 The layer does not install the packages below. A missing one only shows in a production build: there the layer is a copy without `node_modules`, while in development and CI the checkout next to the project resolves every import. Keep each within the version range of the layer's `package.json`.

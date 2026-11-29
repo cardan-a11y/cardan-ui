@@ -89,6 +89,11 @@ useHead({ title: 'Changelog' });
           <code>sessionExtend</code>, <code>false</code> for an API without
           them. The Auth UI page shows it.
         </li>
+        <li>
+          The README says what a static SPA's build inlines under a strict
+          Content Security Policy, and how its build hashes the two scripts
+          that run; the browser suite starts a static build under that policy.
+        </li>
       </ul>
     </ChangelogEntry>
 
