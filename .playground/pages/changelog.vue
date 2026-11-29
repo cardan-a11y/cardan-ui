@@ -68,6 +68,12 @@ useHead({ title: 'Changelog' });
           <code>lang</code> for a label in another language than the page,
           which the error toast sets from the API's answer.
         </li>
+        <li>
+          Auth layer: the sign-in in steps, the address first, behind five
+          <code>cardanAuth</code> endpoints (off by default), and the password
+          link <code>/reset-password/{token}</code> next to the one with a
+          query, with <code>?first_password=1</code> for a first password.
+        </li>
       </ul>
     </ChangelogEntry>
 

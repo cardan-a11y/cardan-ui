@@ -17,8 +17,8 @@ const { open: openLogoutDialog } = useLogoutDialog();
     <section class="demo-section" aria-labelledby="auth-mfa">
       <h2 id="auth-mfa">MFA dialogs</h2>
       <p class="demo-hint">
-        Enabling and disabling MFA and new recovery codes, each in a dialog
-        that <code>useMfaDialog()</code> opens.
+        Enabling and disabling MFA and new recovery codes, each in a dialog that
+        <code>useMfaDialog()</code> opens.
       </p>
 
       <Card>
@@ -29,15 +29,28 @@ const { open: openLogoutDialog } = useLogoutDialog();
     <section class="demo-section" aria-labelledby="auth-pages">
       <h2 id="auth-pages">Pages</h2>
       <p class="demo-hint">
-        The layer’s own pages, as an app gets them, on mock Fortify endpoints
-        of this playground. Any password signs in and continues to the sign-in
+        The layer’s own pages, as an app gets them, on mock Fortify endpoints of
+        this playground. Any password signs in and continues to the sign-in
         challenge, except <code>wrong</code>, which shows the error; the reset
-        token <code>wrong</code> does the same.
+        token <code>wrong</code> does the same. In steps, an address that starts
+        with <code>first</code> gets the first-time step and one with
+        <code>busy</code> the limit on attempts; the choice stays until the
+        other link.
       </p>
 
       <Card>
         <ul class="a11y-list">
           <li><NuxtLink to="/login">Login</NuxtLink></li>
+          <li>
+            <NuxtLink :to="{ path: '/login', query: { steps: 'on' } }">
+              Login in steps
+            </NuxtLink>
+          </li>
+          <li>
+            <NuxtLink :to="{ path: '/login', query: { steps: 'off' } }">
+              Login in one step
+            </NuxtLink>
+          </li>
           <li><NuxtLink to="/forgot-password">Forgot password</NuxtLink></li>
           <li>
             <NuxtLink
@@ -47,6 +60,16 @@ const { open: openLogoutDialog } = useLogoutDialog();
               }"
             >
               Reset password
+            </NuxtLink>
+          </li>
+          <li>
+            <NuxtLink
+              :to="{
+                path: '/reset-password/demo',
+                query: { first_password: '1' },
+              }"
+            >
+              Set a first password
             </NuxtLink>
           </li>
           <li>
@@ -62,9 +85,9 @@ const { open: openLogoutDialog } = useLogoutDialog();
     <section class="demo-section" aria-labelledby="auth-password">
       <h2 id="auth-password">Password update form</h2>
       <p class="demo-hint">
-        Changes the password while signed in, for an account settings page.
-        Its requirements box stands out on a card or in a dialog as well as on
-        the page.
+        Changes the password while signed in, for an account settings page. Its
+        requirements box stands out on a card or in a dialog as well as on the
+        page.
       </p>
 
       <Card class="auth-demo-form">
@@ -83,8 +106,8 @@ const { open: openLogoutDialog } = useLogoutDialog();
       <Card>
         <ul class="a11y-list">
           <li>
-            Open it from a button like this one or from a menu item, as the
-            user menu in the header does.
+            Open it from a button like this one or from a menu item, as the user
+            menu in the header does.
           </li>
           <li>
             From a menu, <code>open()</code> waits until the closing menu has

@@ -1,0 +1,12 @@
+{
+  "from": "cardan-academy-api: POST /api/two-factor-challenge without a passed password step (ExpiredTwoFactorChallengeResponse), byte for byte as its TwoFactorChallengeExpiredTest asserts with Accept-Language nl",
+  "status": 401,
+  "headers": {
+    "Content-Type": "application/json",
+    "Content-Language": "nl"
+  },
+  "body": {
+    "message": "Je inlogpoging is verlopen. Log opnieuw in.",
+    "code": "mfa_challenge_expired"
+  }
+}

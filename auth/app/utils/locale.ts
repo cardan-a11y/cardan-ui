@@ -78,7 +78,10 @@ export function resolveLocale(input: {
         : route.path;
     const query = route.query.locale;
 
-    return SIGNED_OUT_PAGES.includes(path) && offered(query)
+    const signedOut =
+      SIGNED_OUT_PAGES.includes(path) || path.startsWith('/reset-password/');
+
+    return signedOut && offered(query)
       ? { locale: query, source: 'address' }
       : null;
   }

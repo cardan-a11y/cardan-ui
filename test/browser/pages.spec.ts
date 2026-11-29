@@ -62,21 +62,24 @@ const KNOWN_THIRD_PARTIES: { route: string; url: string; cause: string }[] = [];
 const AUTH_PAGES: Record<
   string,
   {
-    /** The address, with the query a real visit carries */
-    path: string;
+    /** The addresses, with the query a real visit carries */
+    paths: string[];
     state: 'visitor' | 'signed-in';
   }
 > = {
-  '/forgot-password': { path: '/forgot-password', state: 'visitor' },
-  '/login': { path: '/login', state: 'visitor' },
-  '/mfa-setup': { path: '/mfa-setup', state: 'signed-in' },
-  // The reset email's link
-  '/reset-password': {
-    path: '/reset-password?token=demo&email=demo%40example.com',
+  '/forgot-password': { paths: ['/forgot-password'], state: 'visitor' },
+  '/login': { paths: ['/login'], state: 'visitor' },
+  '/mfa-setup': { paths: ['/mfa-setup'], state: 'signed-in' },
+  // The password email's link, in both shapes
+  '/reset-password/[[token]]': {
+    paths: [
+      '/reset-password?token=demo&email=demo%40example.com',
+      '/reset-password/demo?first_password=1',
+    ],
     state: 'visitor',
   },
   '/two-factor-authentication': {
-    path: '/two-factor-authentication',
+    paths: ['/two-factor-authentication'],
     state: 'visitor',
   },
 };
@@ -274,46 +277,49 @@ for (const mode of modes) {
     }
 
     for (const route of authRoutes) {
-      test(`auth ${route}`, async ({ page, context }) => {
-        const { path, state } = AUTH_PAGES[route] ?? {};
-        test.skip(!path, 'not in AUTH_PAGES: the test above fails');
+      for (const path of AUTH_PAGES[route]?.paths ?? [undefined]) {
+        test(`auth ${path ?? route}`, async ({ page, context }) => {
+          const { state } = AUTH_PAGES[route] ?? {};
+          test.skip(!path, 'not in AUTH_PAGES: the test above fails');
+          const pathname = new URL(path!, 'http://localhost').pathname;
 
-        if (state === 'signed-in') {
-          await context.addCookies([
-            {
-              name: DEMO_SESSION_COOKIE,
-              value: '1',
-              url: test.info().project.use.baseURL!,
-            },
-          ]);
-        }
-        await gotoHydrated(page, path!);
-        await expect(page).toHaveURL((url) => url.pathname === route);
-        await expect(page.locator('html')).toHaveClass(
-          new RegExp(mode.className),
-        );
+          if (state === 'signed-in') {
+            await context.addCookies([
+              {
+                name: DEMO_SESSION_COOKIE,
+                value: '1',
+                url: test.info().project.use.baseURL!,
+              },
+            ]);
+          }
+          await gotoHydrated(page, path!);
+          await expect(page).toHaveURL((url) => url.pathname === pathname);
+          await expect(page.locator('html')).toHaveClass(
+            new RegExp(mode.className),
+          );
 
-        await expectAxe(page, route, mode.name, 'desktop');
-        await expectNoSideScroll(page);
-        if (mode.name === 'dark') return;
+          await expectAxe(page, route, mode.name, 'desktop');
+          await expectNoSideScroll(page);
+          if (mode.name === 'dark') return;
 
-        await expectAxe(page, route, mode.name, '320px');
+          await expectAxe(page, route, mode.name, '320px');
 
-        if (state === 'signed-in') {
-          // `?locale=` is for a visitor: a user switches on the way here
-          await gotoHydrated(page, '/auth');
-          await switchToDutch(page);
-          await page.getByRole('link', { name: 'MFA setup' }).click();
-          await expect(page).toHaveURL((url) => url.pathname === route);
-        } else {
-          const dutch = new URL(path!, 'http://localhost');
-          dutch.searchParams.set('locale', 'nl');
-          await gotoHydrated(page, dutch.pathname + dutch.search);
-        }
-        await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
-        await expectNoSideScroll(page);
-        await expectAxe(page, route, mode.name, '320px, Dutch');
-      });
+          if (state === 'signed-in') {
+            // `?locale=` is for a visitor: a user switches on the way here
+            await gotoHydrated(page, '/auth');
+            await switchToDutch(page);
+            await page.getByRole('link', { name: 'MFA setup' }).click();
+            await expect(page).toHaveURL((url) => url.pathname === pathname);
+          } else {
+            const dutch = new URL(path!, 'http://localhost');
+            dutch.searchParams.set('locale', 'nl');
+            await gotoHydrated(page, dutch.pathname + dutch.search);
+          }
+          await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
+          await expectNoSideScroll(page);
+          await expectAxe(page, route, mode.name, '320px, Dutch');
+        });
+      }
     }
   });
 }

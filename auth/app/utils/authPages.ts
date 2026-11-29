@@ -6,6 +6,7 @@ export const AUTH_PAGES: readonly string[] = [
   '/login',
   '/forgot-password',
   '/reset-password',
+  '/reset-password/',
   '/two-factor-authentication',
   '/mfa-setup',
 ];

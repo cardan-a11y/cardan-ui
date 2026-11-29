@@ -94,5 +94,21 @@
       "context": "Mag niet je naam, e-mailadres of de platformnaam bevatten",
       "checked-on-save": "wordt gecontroleerd bij opslaan"
     }
+  },
+  "sign-in": {
+    "email-instructions": "Log je voor het eerst in? Ook dan vul je hier je e-mailadres in: in de volgende stap kun je een wachtwoord instellen.",
+    "password-heading": "Wachtwoord invullen",
+    "other-address": "Ander e-mailadres gebruiken",
+    "first-time-heading": "Voor de eerste keer inloggen",
+    "first-time-body": "Er is al een account voor {email} aangemaakt. Je hoeft alleen nog een wachtwoord te kiezen: we sturen je een link om dat in te stellen.",
+    "send-link": "Stuur mij de link",
+    "send-link-again": "Stuur de link opnieuw",
+    "link-sent": "We hebben een e-mail gestuurd naar {email}. Klik op de link in die e-mail om je wachtwoord in te stellen. Zie je hem niet? Kijk dan ook in je map met spam.",
+    "have-password": "Ik heb al een wachtwoord"
+  },
+  "first-password": {
+    "title": "Wachtwoord instellen",
+    "description": "Kies een wachtwoord. Daarmee log je voortaan in.",
+    "saved": "Je wachtwoord is ingesteld."
   }
 }

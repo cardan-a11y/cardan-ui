@@ -31,6 +31,11 @@ const cardanAuth: CardanAuthConfig = {
     twoFactorRecoveryCodes: '/api/user/two-factor-recovery-codes',
     confirmPassword: '/api/user/confirm-password',
     confirmedPasswordStatus: '/api/user/confirmed-password-status',
+    signInState: false,
+    signInEmail: false,
+    signInFirstTime: false,
+    signInPasswordStep: false,
+    signInRestart: false,
   },
   updatePasswordMethod: 'PATCH',
   passwordPolicy: {

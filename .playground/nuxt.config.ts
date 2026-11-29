@@ -2,7 +2,10 @@ import { AUTH_PAGES } from '../auth/app/utils/authPages.ts';
 
 function isAuthDemoPath(path: string) {
   return (
-    AUTH_PAGES.includes(path) || path === '/auth' || path.startsWith('/auth/')
+    AUTH_PAGES.includes(path) ||
+    path.startsWith('/reset-password/') ||
+    path === '/auth' ||
+    path.startsWith('/auth/')
   );
 }
 
@@ -65,6 +68,7 @@ export default defineNuxtConfig({
     '/login': { ssr: false },
     '/forgot-password': { ssr: false },
     '/reset-password': { ssr: false },
+    '/reset-password/**': { ssr: false },
     '/two-factor-authentication': { ssr: false },
     '/mfa-setup': { ssr: false },
   },

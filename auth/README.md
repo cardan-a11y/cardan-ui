@@ -110,8 +110,13 @@ The layer calls these endpoints, relative to your configured `sanctum.baseUrl`: 
 | `/api/v1/auth/reset-password`                   | `POST`                           | `resetPassword`           | Set a new password from the reset link                                                                     |
 | `/api/v1/profile/password`                      | `PATCH` (`updatePasswordMethod`) | `updatePassword`          | Change the password while signed in                                                                        |
 | `/api/v1/password-policy`                       | `GET`                            | `passwordPolicy`          | `{ data: { min_length, max_length } }`, or `false` without one. Public: the reset form reads it as a guest |
+| `/api/v1/auth/login/state`                      | `GET`                            | `signInState`             | Where a sign-in in steps stands, `{ data: { step, email, sent_to } }`                                      |
+| `/api/v1/auth/login/email`                      | `POST`                           | `signInEmail`             | Step 1, the address (`email`): on to `password` or `first_time`                                            |
+| `/api/v1/auth/login/first-time`                 | `POST`                           | `signInFirstTime`         | Send the link to set a first password; 409 with the state on another step                                  |
+| `/api/v1/auth/login/password-step`              | `POST`                           | `signInPasswordStep`      | From the first-time step to the password                                                                   |
+| `/api/v1/auth/login/restart`                    | `POST`                           | `signInRestart`           | Back to the address                                                                                        |
 
-Enable Fortify's `two-factor-authentication` feature with `confirm: true`. Leave Fortify's `resetPasswords` feature off: its routes tell a known address from an unknown one. The password endpoints take Fortify's fields (`token`, `email`, `password`, `password_confirmation`, `current_password`) and answer a known and an unknown address identically. Errors may come in Laravel's shape (`{ message, errors: { field: [...] } }`) or as a JSON:API envelope (`{ errors: [{ detail, source: { parameter } }] }`); Cardan UI's `extractApiError()` reads both. Point the reset email at your app's `/reset-password` page with `?token=…&email=…`; a mail without the `email`, such as Fortify's own, gets a visible email field on that page. Add `&locale=` with the account's language: a signed-out visitor sees `/login`, `/forgot-password`, `/reset-password` and `/two-factor-authentication` in the language a `?locale=` asks for, when the app offers it (a signed-in user keeps their own, see [Language](#language)).
+Enable Fortify's `two-factor-authentication` feature with `confirm: true`. Leave Fortify's `resetPasswords` feature off: its routes tell a known address from an unknown one. The password endpoints take Fortify's fields (`token`, `email`, `password`, `password_confirmation`, `current_password`) and answer a known and an unknown address identically. Errors may come in Laravel's shape (`{ message, errors: { field: [...] } }`) or as a JSON:API envelope (`{ errors: [{ detail, source: { parameter } }] }`); Cardan UI's `extractApiError()` reads both. Point the reset email at your app's `/reset-password` page with `?token=…&email=…`, or at `/reset-password/{token}` with the token in the path; a link without the `email`, such as Fortify's own or All-Access's, gets a visible email field on that page. `?first_password=1` makes it the page that sets a first password: its title, heading and the toast after it speak of setting one, not resetting it. Add `&locale=` with the account's language: a signed-out visitor sees `/login`, `/forgot-password`, `/reset-password` (both shapes) and `/two-factor-authentication` in the language a `?locale=` asks for, when the app offers it (a signed-in user keeps their own, see [Language](#language)).
 
 The user payload tells the layer whether MFA is on: `mfa_enabled`, plus `mfa_required` (a role or organization requires it) and `mfa_exempt` (never remind this account, nor require it, whatever the role says). Without `mfa_enabled` the setup reminder stays off.
 
@@ -142,7 +147,7 @@ export default defineAppConfig({
 
 | Key                                     | Default         |                                                                                                                                                                                                                                         |
 | --------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `endpoints.*`                           | the paths above | Relative to `sanctum.baseUrl`. Sign-in, sign-out, the identity and the CSRF cookie stay in the `sanctum` config                                                                                                                         |
+| `endpoints.*`                           | the paths above | Relative to `sanctum.baseUrl`. Sign-in, sign-out, the identity and the CSRF cookie stay in the `sanctum` config. The five `signIn*` are `false`: the sign-in in one step                                                                |
 | `updatePasswordMethod`                  | `'PATCH'`       | `'PUT'` for Fortify's own `/user/password` route                                                                                                                                                                                        |
 | `passwordPolicy.minLength`, `maxLength` | `14`, `128`     | Shown until the policy endpoint answers, or as the policy when `endpoints.passwordPolicy` is `false` or the endpoint answers with anything but a policy (a 401 from a route that is not public, say). `maxLength: null` sets no maximum |
 | `passwordPolicy.serverChecks`           | `true`          | Whether the API also refuses breached and common passwords and ones with personal information on save; the forms list those checks when it does                                                                                         |
@@ -206,7 +211,7 @@ A file in your app with the name of one of the layer's replaces the layer's, but
 The layer sets the interface language from two sources, the address and the profile, so the first page and your app's own middleware already render in the right language. The address comes first, on every navigation, in this order:
 
 1. **The route's own language**, `locale` in its meta, for a visitor and a signed-in user alike, on the server too. Set it on every route with a language in its address, the default language's included: with `en` on `/en/catalog` but nothing on `/catalog`, a visitor going from one to the other keeps English.
-2. **`?locale=`** on `/login`, `/forgot-password`, `/reset-password` and `/two-factor-authentication`, for a visitor only: the link in the reset email. It does not count on `/mfa-setup`, nor on a page your app adds to `authPages`.
+2. **`?locale=`** on `/login`, `/forgot-password`, `/reset-password` (also `/reset-password/{token}`) and `/two-factor-authentication`, for a visitor only: the link in the reset email. It does not count on `/mfa-setup`, nor on a page your app adds to `authPages`.
 
 For a signed-in user, when the address says nothing, **the profile** decides: the first field in `cardanAuth.localeFields` that holds a language your app offers. The profile's language applies on the first navigation, when the user object changes and its language differs from the one the layer last applied (a sign-in, a saved profile), and when the user leaves a route with its own language. It does not apply on every navigation, nor after `refreshIdentity()` brings the same language, so a language the user switched by hand with `setLocale()` stays for the session. A sign-out forgets the last applied language, so the next sign-in applies the profile again. The layer watches the user object, not the field: a profile form that edits the field in place does not switch the language before it is saved.
 
@@ -247,10 +252,11 @@ The layer registers these pages. They render in your app's default layout, in th
 | `/login`                     | `LoginForm`, then on to the `?redirect=`, past `/mfa-setup` for a reminder |
 | `/forgot-password`           | Requests a reset link                                                      |
 | `/reset-password`            | The page the reset email links to; signs the user in afterwards            |
+| `/reset-password/{token}`    | The same, for a link with the token in its path                            |
 | `/two-factor-authentication` | The second factor at sign-in                                               |
 | `/mfa-setup`                 | Sets up MFA after sign-in, skippable unless the account requires MFA       |
 
-Give the frame a height from your layout so the form sits in the middle of the viewport, e.g. `.auth-page-content { min-height: calc(100svh - 72px - 80px); }`. To replace a page, create one at the same path in your app; render `<AuthPage>` in it to keep the frame.
+Give the frame a height from your layout so the form sits in the middle of the viewport, e.g. `.auth-page-content { min-height: calc(100svh - 72px - 80px); }`. To replace a page, create one at the same path in your app; render `<AuthPage>` in it to keep the frame. The password page is `pages/reset-password/[[token]].vue`, one page for both link shapes: replace it at that path, as a `pages/reset-password.vue` of your app would become its parent route.
 
 Change the copy by overriding message keys in your app's locale files, e.g. `auth.login-description` or `auth.confirm-logout`.
 
@@ -277,6 +283,16 @@ const { userEmail } = useUserProfileDetails();
 </template>
 ```
 
+#### In steps
+
+With the five `signIn*` endpoints set in `cardanAuth` (all `false` by default), `LoginForm` signs in in steps, the address first, as the All-Access API asks: one step at a time, opened on the step the API's `state` names, so a reload halfway comes back where it was. It fetches the CSRF cookie first, as the steps live in the API's session.
+
+- **The address** (`email` step): the email field (`autocomplete="username"`) and Next. A hidden password field (`current-password`, out of the tab order and hidden from screen readers) is there for a password manager: when it fills both, the form signs in at once; when the API refuses that password, the field is emptied and the next Next takes the steps.
+- **The password** (`password` step): the address again in a read-only `username` field with "Use a different email address" (`restart`), the password, "Remember me" with the `remember` prop, and Sign in, in one form that posts to your Sanctum login endpoint, on to the challenge as in one step.
+- **The first time** (`first_time` step): the address the account was created for, "Send me the link" (the link to set a first password; the masked address it went to is announced, and the button becomes "Send the link again"), "I already have a password" (`password-step`) and the way back.
+
+A refusal (a 422, the 429 of too many attempts, the reason an account may not sign in) shows in the error region as the API words it; nothing on the screens tells whether an address has an account but the first-time step, which the API decides. A 409 from the first-time link carries the state the session is in, and the form goes there. Each new step moves focus: to the password field, to the first-time step's heading or back to the email field.
+
 #### Making it look like your app
 
 Everything variable is a small prop. The Cardan Academy form offers "Remember me", shows the error below the button, and holds the spinner through the page transition:
@@ -300,7 +316,7 @@ The buttons of every form and dialog in this layer have the Cardan look: `black`
 | `remember`           | `false`                        | Show a "Remember me" checkbox, unticked; sends `remember: true` only when ticked                               |
 | `errorPosition`      | `'above-submit'`               | Or `'below-submit'`                                                                                            |
 | `size`               | `'lg'`                         | Input size                                                                                                     |
-| `autofocus`          | `true`                         | Focus the email field on mount                                                                                 |
+| `autofocus`          | `true`                         | Focus the first field on a fresh load (a new step in steps takes focus regardless)                             |
 | `shake`              | `true`                         | Shake the fields when credentials are rejected                                                                 |
 | `twoFactorPath`      | `'/two-factor-authentication'` | Where to go when a second factor is needed                                                                     |
 | `loadingDelay`       | `0`                            | Hold the submit button loading this many ms after a sign-in that navigates on, while the page transition plays |
@@ -430,7 +446,7 @@ The buttons follow the [button variants](#button-variants) of your app config.
 
 ### Passwords
 
-`/forgot-password` and `/reset-password` use `PasswordForgotForm` and `PasswordResetForm`. The forgot form starts from the address typed on the login page (`useLoginEmail()`), which a sign-out empties, together with the MFA setup reminder, so the next person on a shared machine does not see it. After a reset the user is signed in: straight on, or through the sign-in challenge when the account has MFA; when that sign-in fails, the password is set all the same, so the login page takes over with the address filled in and a toast that says the new password was saved. The sign-in completes as on the login page, so without MFA it detours past `/mfa-setup`. A reset link that was sent once can be asked for again for another address.
+`/forgot-password` and `/reset-password` use `PasswordForgotForm` and `PasswordResetForm`. The forgot form starts from the address typed on the login page (`useLoginEmail()`), which a sign-out empties, together with the MFA setup reminder, so the next person on a shared machine does not see it. After a reset the user is signed in: straight on, or through the sign-in challenge when the account has MFA; when that sign-in fails, the password is set all the same, so the login page takes over with the address filled in and a toast that says the new password was saved (with `?first_password=1`, that the password was set). The sign-in completes as on the login page, so without MFA it detours past `/mfa-setup`. A reset link that was sent once can be asked for again for another address.
 
 `PasswordUpdateForm` changes the password while signed in, for an account settings page, and shows a toast when it is saved. Both password forms list the requirements with `PasswordRequirements` and check the length while the user types, read from the policy endpoint, or from the `passwordPolicy` settings for an API without one (see [Configuration](#configuration)). Every password field has a reveal button (`PasswordReveal`); in the reset and update forms the one beside the last field reveals them all. When the reset link carries no `?email=`, the reset form asks for the address.
 
@@ -537,10 +553,11 @@ Every `useAuth().user` in your app is then typed against your own payload, with 
 | `useCardanAuthConfig()` | The `cardanAuth` settings of the app config, see [Configuration](#configuration)                                           |
 | `useLogoutDialog()`     | `open()` to open `LogoutDialog`, also from a closing menu; `logoutDialogRef`; and `handleLogout()`, which throws a refusal |
 | `useMfaSetupReminder()` | `mfaEnabled`, `mfaRequired`, `mfaExempt`, `needsMfaSetup` and the reminder used by `/mfa-setup`                            |
+| `useSignInSteps()`      | The sign-in in steps behind LoginForm: `enabled`, the API's `state`, and the calls that move it                            |
 
 ### `isAuthPage()`
 
-`isAuthPage(path)` says whether a path is a sign-in page, for what your app shows around those pages, such as a header without navigation. It knows the layer's pages, exported as `AUTH_PAGES` (`/login`, `/forgot-password`, `/reset-password`, `/two-factor-authentication` and `/mfa-setup`), and the paths in your app's `cardanAuth.authPages`. It takes a path with or without its query and hash, and ignores a trailing slash, as nuxt-auth-sanctum does; an `authPages` entry that ends in `/` is a prefix, so `/invitations/` matches `/invitations/abc` but not `/invitations`.
+`isAuthPage(path)` says whether a path is a sign-in page, for what your app shows around those pages, such as a header without navigation. It knows the layer's pages, exported as `AUTH_PAGES` (`/login`, `/forgot-password`, `/reset-password` and the prefix `/reset-password/`, `/two-factor-authentication` and `/mfa-setup`), and the paths in your app's `cardanAuth.authPages`. It takes a path with or without its query and hash, and ignores a trailing slash, as nuxt-auth-sanctum does; an `authPages` entry that ends in `/` is a prefix, so `/invitations/` matches `/invitations/abc` but not `/invitations`.
 
 ```ts
 const route = useRoute();
@@ -610,6 +627,7 @@ The forms show the API's errors in Cardan UI's ErrorMessage, as the backend send
 Built to WCAG 2.2 AA, like everything at Cardan:
 
 - Following a link between the sign-in pages (back to login, forgot password) puts focus at the top of the new page, in the `AuthPage` frame, so keyboard and screen reader users start reading from the top. On a fresh load, `LoginForm` focuses the email field instead. A page whose form has already put focus inside the frame keeps it: after signing in, `/two-factor-authentication` starts in its code field. An app that moves focus on every route change should leave focus alone that the new page has moved itself, as Cardan UI's `AppShell` does.
+- In the sign-in in steps, each new step moves focus: to the password field, to the first-time step's heading, back to the email field. On a fresh load the step the API names takes focus; after a link, focus stays at the top of the page, as above.
 - Each step moves focus deliberately — into the code input when the confirm step opens, onto the step's heading (`MfaSetup`) or content (`MfaDialog`) otherwise, once the password dialog has closed, and onto the other input when the user switches between an app code and a recovery code.
 - The confirm button stays disabled until six digits are entered, so Enter in the field submits nothing before that; the input declares `inputmode="numeric"`, `pattern`, `autocomplete="one-time-code"` (the phone fills a code from SMS or mail, a password manager that holds the secret fills the app's) and its own error message. The recovery code field is `autocomplete="off"`: nothing fills that.
 - An error the browser finds (a required field left empty, an email address that is not one) shows on its field, which is `aria-invalid` and described by it, and focus moves to the first such field after a failed submit. An error from the server renders in the base layer's ErrorMessage, a `role="alert"` region that a screen reader announces as it appears; focus stays where it was.

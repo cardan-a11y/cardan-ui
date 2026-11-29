@@ -94,5 +94,21 @@
       "context": "Must not contain your name, email or the platform name",
       "checked-on-save": "checked when you save"
     }
+  },
+  "sign-in": {
+    "email-instructions": "Signing in for the first time? Enter your email address here too: in the next step you can set a password.",
+    "password-heading": "Enter your password",
+    "other-address": "Use a different email address",
+    "first-time-heading": "Signing in for the first time",
+    "first-time-body": "An account has already been created for {email}. You only need to choose a password: we will send you a link to set it.",
+    "send-link": "Send me the link",
+    "send-link-again": "Send the link again",
+    "link-sent": "We have sent an email to {email}. Click the link in it to set your password. Not there yet? Check your spam folder too.",
+    "have-password": "I already have a password"
+  },
+  "first-password": {
+    "title": "Set your password",
+    "description": "Choose a password. You will use it to sign in from now on.",
+    "saved": "Your password has been set."
   }
 }

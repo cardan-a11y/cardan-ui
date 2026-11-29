@@ -1,0 +1,18 @@
+{
+  "from": "cardan-all-access: POST /api/v1/auth/login/email with no address (SignInEmailRequest), as JsonApiDocument::error renders a ValidationException; the API has no Dutch validation lines, so the framework's English one",
+  "status": 422,
+  "headers": {
+    "Content-Type": "application/vnd.api+json",
+    "Content-Language": "en"
+  },
+  "body": {
+    "errors": [
+      {
+        "status": "422",
+        "title": "Unprocessable Content",
+        "detail": "The email field must be a valid email address.",
+        "source": { "parameter": "email" }
+      }
+    ]
+  }
+}

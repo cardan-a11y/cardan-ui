@@ -56,6 +56,7 @@ describe('resolveLocale()', () => {
       '/login',
       '/forgot-password',
       '/reset-password',
+      '/reset-password/abc123',
       '/two-factor-authentication',
     ].map((path): [string, Case, ReturnType<typeof resolveLocale>] => [
       `?locale= on ${path} for a visitor`,

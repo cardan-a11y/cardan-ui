@@ -63,6 +63,10 @@ Changed: **dates are day first in English and in Amsterdam time**. `formatDateTi
 
 - **Check the project's pages and tests for a date text**: an English one moves to day first, and a time shown from a browser or server outside Amsterdam changes hour. cardan-academy-nuxt's `test/course/access.test.ts` builds its expected text with `toLocaleDateString(locale)` in the machine's zone, and its `'en'` case now differs. A date-time string without an offset is still read in the machine's zone: send it with one.
 
+New in the auth layer: **the sign-in in steps** and **the password link with its token in the path**, for All-Access. With the five `cardanAuth.endpoints.signIn*` set, LoginForm asks for the address first, then the password or the first-time link (auth/README.md, "In steps"); they are `false` by default, so the sign-in stays in one step. The password page moved to `pages/reset-password/[[token]].vue`: it serves `/reset-password?token=…&email=…` as before and `/reset-password/{token}`, and `?first_password=1` sets a first password. `isAuthPage()` knows `/reset-password/` as a prefix.
+
+- **Nothing to do**: no project overrides the password page or sets the new endpoints. An app that replaces the password page later does so at `pages/reset-password/[[token]].vue`. The page's route name is `reset-password-token` now (was `reset-password`); no project navigates by it.
+
 ## Upgrading to 2.6
 
 Everything in 2.6 is additive, except the identity load of the auth layer (Cardan Auth UI 2.0.0): an app that extends the auth layer adopts it in the same release, in the order below. cardan-support-nuxt and cardan-cms-nuxt extend only the base layer, so neither has to change its app for 2.6, but both notice the config the layer now sets itself: cms no longer lets the browser fetch an icon from Iconify's API and loads its video thumbnails through `/_ipx` in development too, and support, which already carries the layer's Dutch, gets its locales in the order `nl`, `en` (nothing shows it there) and can leave the Dutch out with `i18n.bundle.onlyLocales: 'en'`.

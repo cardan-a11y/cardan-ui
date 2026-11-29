@@ -283,6 +283,31 @@ describe.each(scenarios)('LoginForm ($name)', (scenario) => {
     expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false);
   });
 
+  it('asks the API nothing before a submit: one step, as without the steps endpoints', async () => {
+    const { wrapper } = await mountForm();
+
+    expect(client).not.toHaveBeenCalled();
+    expect(wrapper.findAll('input[name="password"]')).toHaveLength(1);
+    expect(wrapper.find('h2').exists()).toBe(false);
+  });
+
+  it.each([
+    ['another site', 'https%3A%2F%2Fevil.com'],
+    ['a protocol-relative address', '%2F%2Fevil.com'],
+  ])('falls back to onLogin for a redirect to %s', async (_, redirect) => {
+    fortify({
+      [login]: () => ({}),
+      [identity]: () => ({ data: scenario.user() }),
+    });
+    const { signIn } = await mountForm({}, `/login?redirect=${redirect}`);
+
+    await signIn();
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      scenario.sanctum.redirect.onLogin,
+    );
+  });
+
   it('goes to the app’s onLogin without a requested route', async () => {
     fortify({
       [login]: () => ({}),

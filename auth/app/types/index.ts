@@ -54,6 +54,15 @@ declare global {
       twoFactorRecoveryCodes: string;
       confirmPassword: string;
       confirmedPasswordStatus: string;
+      /**
+       * The sign-in in steps, the address first: all five set, or `false`
+       * for the one-step sign-in. See `SignInState`.
+       */
+      signInState: string | false;
+      signInEmail: string | false;
+      signInFirstTime: string | false;
+      signInPasswordStep: string | false;
+      signInRestart: string | false;
     };
     /** `PATCH` on the Cardan APIs, `PUT` on Fortify's own route. */
     updatePasswordMethod: UpdatePasswordMethod;
@@ -82,6 +91,17 @@ declare global {
      * exact path, or a prefix that ends in `/` (`/invitations/`).
      */
     authPages: string[];
+  };
+
+  /**
+   * Where a sign-in in steps stands, as each of its endpoints answers it under
+   * `data`: `email` the typed address (not on the `email` step), `sent_to` the
+   * masked address a first-time link went to.
+   */
+  type SignInState = {
+    step: 'email' | 'password' | 'first_time';
+    email: string | null;
+    sent_to: string | null;
   };
 
   /** Where `LoginForm` renders its error relative to the submit button. */

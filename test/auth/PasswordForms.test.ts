@@ -266,6 +266,62 @@ describe.each(scenarios)('PasswordResetForm ($name)', (scenario) => {
     expect(wrapper.get('[role="alert"]').text()).toBe('');
   });
 
+  it('takes the token from the link’s path, as All-Access sends it, and asks for the address', async () => {
+    const { wrapper, save } = await mountReset('/abc123?first_password=1', {
+      [reset]: () => ({}),
+      [login]: () => ({}),
+      [identity]: () => ({ data: scenario.user() }),
+    });
+
+    const email = wrapper.get('input[name="email"]');
+    expect(email.attributes('hidden')).toBeUndefined();
+    await email.setValue('ada@example.com');
+    await save();
+
+    expect(requests(reset)).toEqual([
+      {
+        token: 'abc123',
+        email: 'ada@example.com',
+        password: strong,
+        password_confirmation: strong,
+      },
+    ]);
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      scenario.sanctum.redirect.onLogin,
+    );
+  });
+
+  it('says a first password was set when the sign-in after it fails', async () => {
+    const { save } = await mountReset(
+      '/abc123?first_password=1&email=ada%40example.com',
+      {
+        [reset]: () => ({}),
+        [login]: refuse(429, { message: 'Too Many Attempts.' }),
+      },
+    );
+
+    await save();
+
+    expect(toasts()).toEqual(['Your password has been set.']);
+  });
+
+  it('falls back to onLogin for a redirect to another site', async () => {
+    const { save } = await mountReset(
+      '?token=abc123&email=ada%40example.com&redirect=https%3A%2F%2Fevil.com',
+      {
+        [reset]: () => ({}),
+        [login]: () => ({}),
+        [identity]: () => ({ data: scenario.user() }),
+      },
+    );
+
+    await save();
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      scenario.sanctum.redirect.onLogin,
+    );
+  });
+
   it('shows an expired link in the alert and stays', async () => {
     const message = 'This password reset token is invalid.';
     const { wrapper, save } = await mountReset(undefined, {
