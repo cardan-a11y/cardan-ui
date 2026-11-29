@@ -172,6 +172,11 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
             <code>&lt;main&gt;</code>, or, where breadcrumbs or tabs repeat at
             the top of the pages, the page's own content after them.
           </li>
+          <li>
+            The shell and the skip link's target take focus without a ring:
+            they are no controls, and a ring around the whole page says
+            nothing. In forced colors they show an outline.
+          </li>
         </ul>
 
         <MarkdownPreview :content="shellExample" class="layout-demo-code" />

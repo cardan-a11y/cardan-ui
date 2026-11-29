@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from './test';
 import { focusStop, gotoHydrated, inertElements } from './helpers';
 
@@ -14,6 +15,57 @@ test('SkipLink: the first Tab stop, in view when focused, moves focus to main', 
 
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
+});
+
+const focusOutline = (page: Page) =>
+  page.evaluate(() => {
+    const style = getComputedStyle(document.activeElement!);
+    return {
+      id: document.activeElement!.id,
+      style: style.outlineStyle,
+      width: style.outlineWidth,
+      color: style.outlineColor,
+      bodyBackground: getComputedStyle(document.body).backgroundColor,
+    };
+  });
+
+async function skipToMain(page: Page) {
+  await gotoHydrated(page, '/buttons');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+}
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test.describe(`${colorScheme} mode`, () => {
+    test.use({ colorScheme });
+
+    test('SkipLink: its target shows no focus ring, as the shell after a navigation', async ({
+      page,
+    }) => {
+      await skipToMain(page);
+
+      expect(await focusOutline(page)).toMatchObject({
+        id: 'main',
+        style: 'solid',
+        width: '1px',
+        color: 'rgba(0, 0, 0, 0)',
+      });
+    });
+  });
+}
+
+test.describe('forced colors', () => {
+  test.use({ forcedColors: 'active' });
+
+  test('SkipLink: its target shows an outline', async ({ page }) => {
+    await skipToMain(page);
+
+    const outline = await focusOutline(page);
+    expect(outline).toMatchObject({ id: 'main', style: 'solid' });
+    expect(outline.color).not.toBe('rgba(0, 0, 0, 0)');
+    expect(outline.color).not.toBe(outline.bodyBackground);
+  });
 });
 
 test('MobileMenu: after a link in it, focus is at the top of the new page, not on the Menu button', async ({

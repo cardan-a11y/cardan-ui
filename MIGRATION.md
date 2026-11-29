@@ -49,6 +49,8 @@ Removed: **LoginForm's `fields` slot**, whose fields were shown and never sent. 
 
 - **Nothing to do**: no project fills the slot or renders `<LoginForm>` outside a test, and none hooks `sanctum:login`. An app's own login page no longer needs `@success="remindMfaSetup"`; it does no harm.
 
+Changed: **the skip link's target shows no focus ring**, like the shell after a navigation: AppShell gives the element with `id="main"` in it a transparent outline on focus, which forced colors make visible. cardan-cms-nuxt drops its stopgap rule `[id='main']:focus` in `app/layouts/default.vue`; the other projects have nothing to do.
+
 ## Upgrading to 2.6
 
 Everything in 2.6 is additive, except the identity load of the auth layer (Cardan Auth UI 2.0.0): an app that extends the auth layer adopts it in the same release, in the order below. cardan-support-nuxt and cardan-cms-nuxt extend only the base layer, so neither has to change its app for 2.6, but both notice the config the layer now sets itself: cms no longer lets the browser fetch an icon from Iconify's API and loads its video thumbnails through `/_ipx` in development too, and support, which already carries the layer's Dutch, gets its locales in the order `nl`, `en` (nothing shows it there) and can leave the Dutch out with `i18n.bundle.onlyLocales: 'en'`.

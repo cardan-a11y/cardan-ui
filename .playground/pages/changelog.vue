@@ -41,6 +41,11 @@ useHead({ title: 'Changelog' });
           fires the <code>sanctum:login</code> hook for an app's own step.
           LoginForm's unused <code>fields</code> slot is gone.
         </li>
+        <li>
+          The skip link's target, the page's <code>id="main"</code>, takes
+          focus without a ring, as AppShell does after a navigation; forced
+          colors show an outline.
+        </li>
       </ul>
     </ChangelogEntry>
 
