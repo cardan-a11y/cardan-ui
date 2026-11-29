@@ -11,6 +11,107 @@ useHead({ title: 'Changelog' });
       a release is in <code>MIGRATION.md</code>.
     </p>
 
+    <ChangelogEntry v="2.6.3" date="2026-11-29">
+      <ul>
+        <li>
+          MarkdownPreview's safe mode shows an image only from the page's own
+          origin or a first-party host in the app config's
+          <code>cardan.markdownImageHosts</code>; any other image is a link to
+          it, so its host no longer learns who read the text. A link to another
+          origin gets <code>rel="noopener"</code>, a protocol-relative one too.
+        </li>
+        <li>
+          VideoPlayer asks the project's own server for a video's title, at the
+          layer's route <code>/_cardan/video/…</code> (3 seconds to answer,
+          cached a day), where the browser asked YouTube or Vimeo on every page
+          with a video. A URL that is no video is a plain link, and a
+          <code>title</code> prop skips the request. YouTube is deprecated for
+          VideoPlayer, and its thumbnail now comes through
+          <code>/_ipx</code>.
+        </li>
+        <li>
+          <code>useCookiesDialog().pushDataLayer()</code> sends a project's own
+          event to Google Tag Manager once the visitor has accepted cookies,
+          and drops it before. An Accept after a Deny in the same visit now
+          loads Tag Manager.
+        </li>
+        <li>
+          FileInput's form post carries the compressed image, and FileInput
+          emits <code>ready</code> with the final file. In image mode
+          <code>accept</code> turns down a file of another type, also one
+          dropped or pasted; a paste puts only the first file in the input;
+          <code>reset()</code> empties the value, the input and the preview.
+          compressorjs loads on the first image. Its file-type icons are in the
+          client bundle, where the browser fetched them at run time, and so is
+          AvatarButton's person icon; the README has a new section, "Icons in
+          an SPA".
+        </li>
+        <li>
+          The auth layer refreshes the identity after the MFA code is
+          confirmed, so an account that must set up MFA is no longer sent back
+          to <code>/mfa-setup</code> after its recovery codes. MfaSetup has a
+          <code>finishing</code> prop, and the page's error box is
+          <code>.mfa-setup-page-error</code>, for a failed finish too. A sign-out
+          forgets the address typed on the login page and the MFA setup
+          reminder.
+        </li>
+        <li>
+          ComboBox emits <code>error</code> with the cause of a failed load,
+          Form has <code>resetValidity()</code>, honours a native reset and
+          leaves a submit or reset of a form nested in it to that form, and
+          SpinButton has a <code>readonly</code> prop and shows
+          <code>null</code> as an empty field.
+        </li>
+        <li>
+          The fields share one contract: a disabled or read-only field is never
+          <code>aria-invalid</code>, also once it becomes so; Input's and
+          Textarea's error names the check that failed ("Enter at least 3
+          characters"); Select shows its placeholder for
+          <code>undefined</code> and <code>null</code> and drops its error when
+          its parent sets a valid value; RadioGroup counts only an option's
+          value as a choice and is named by its label, not its tooltip;
+          CheckboxGroup's model is always an array.
+        </li>
+        <li>
+          Tabs' <code>aria-controls</code> and <code>aria-labelledby</code>
+          hold for any value, and the <code>tabpanel</code> slot is one real
+          tab panel that every tab controls.
+        </li>
+        <li>
+          Dialog's and MobileMenu's styles stop at their own parts: a Dialog in
+          a MobileMenu, or a heading or close button in a Dialog's slots, keeps
+          its own style. A disabled link Button is not prefetched. UserMenu has
+          room between the name and the e-mail address.
+        </li>
+        <li>
+          The empty track of RangeInput, ProgressMeter and ProgressCircle is
+          <code>--color-grey-light</code>, and <code>--color-track</code>
+          leaves the template; in dark mode the fills stand out more.
+        </li>
+        <li>
+          The auth layer's <code>useState</code> keys start with
+          <code>cardan-auth:</code>, and every <code>@keyframes</code> with
+          <code>cardan-</code>, so a project's own names no longer collide.
+        </li>
+        <li>
+          The test harness: a console error or Vue warning fails a test unless
+          the test names it (<code>expectConsole()</code>,
+          <code>pageErrors.expect()</code>), and so does a browser request to
+          another origin (<code>withOtherOrigins()</code>);
+          <code>cardanVitestProjects()</code> shares one Nuxt app per worker;
+          <code>serve()</code> reuses a build while nothing it is built from
+          changed; <code>test/setup.ts</code> puts back the app's default
+          language and the real clock after every test; the projects' CI job
+          caches pnpm's store. The page sweep
+          covers the auth pages, Dutch, 320px and open states.
+        </li>
+        <li>
+          The cardan Claude Code plugin: a Notion issue is written to last,
+          without line numbers, hashes or history.
+        </li>
+      </ul>
+    </ChangelogEntry>
+
     <ChangelogEntry v="2.6.2" date="2026-11-26">
       <ul>
         <li>
