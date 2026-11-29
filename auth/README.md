@@ -512,7 +512,7 @@ export default defineAppConfig({
 });
 ```
 
-Change its texts through the `session.*` keys. A component or composable of your app with the name `SessionTimeoutDialog` or `useSessionTimeout` replaces the layer's, also inside `AuthHosts`; a `useSessionTimeout` of your own that the layer's dialog then calls returns all of the layer's, `end()` included.
+Change its texts through the `session.*` keys. A component of your app named `SessionTimeoutDialog` replaces the layer's, also inside `AuthHosts`. A `useSessionTimeout` of your own replaces the auto-import in your app's code only: the layer's dialog imports its own.
 
 ### When the session ends during use
 

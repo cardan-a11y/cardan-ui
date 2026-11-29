@@ -1,4 +1,7 @@
 <script setup lang="ts">
+// Imported: a project's own `useSessionTimeout` (the Academy's) would shadow the auto-import
+import { useSessionTimeout } from '../composables/useSessionTimeout';
+
 /**
  * The session's warning and its end (WCAG 2.2.1), from `useSessionTimeout()`:
  * an alertdialog with the time left and one button to stay signed in, then,
