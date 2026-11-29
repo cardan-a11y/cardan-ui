@@ -180,7 +180,7 @@ describe('the config functions', () => {
     expect(config.test).not.toHaveProperty('restoreMocks');
   });
 
-  it('cardanVitestConfig lists the console guard first and restores spies, when the project asks for them', () => {
+  it("cardanVitestConfig lists the console guard first, the layer setup before the project's and restores spies, when the project asks for them", () => {
     writeJson(join(dir, 'package.json'), {});
 
     const config = cardanVitestConfig({
@@ -189,11 +189,13 @@ describe('the config functions', () => {
       sanctumClient: true,
       failOnConsole: true,
       restoreMocks: true,
+      layerSetup: true,
     });
 
     expect(config.test.setupFiles).toEqual([
       join(root, 'test/console-setup.ts'),
       join(root, 'test/api-setup.ts'),
+      join(root, 'test/setup.ts'),
       './test/setup.ts',
     ]);
     expect(config.test.restoreMocks).toBe(true);

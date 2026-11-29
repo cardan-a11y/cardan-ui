@@ -101,7 +101,10 @@ useHead({ title: 'Changelog' });
           <code>cardanVitestProjects()</code> shares one Nuxt app per worker;
           <code>serve()</code> reuses a build while nothing it is built from
           changed; <code>test/setup.ts</code> puts back the app's default
-          language and the real clock after every test; the projects' CI job
+          language and the real clock after every test, and
+          <code>layerSetup: true</code> lists it for every file of a shared
+          app, where an import from a project's setup reached only the first
+          files; the projects' CI job
           caches pnpm's store. The page sweep
           covers the auth pages, Dutch, 320px and open states.
         </li>
