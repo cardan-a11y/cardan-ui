@@ -101,6 +101,38 @@ test('MobileMenu: a click on the backdrop closes and returns focus', async ({
   expect(await inertElements(page)).toEqual([]);
 });
 
+test('MobileMenu: Escape plays the exit animation with its items and focus in it', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/dialog');
+  const trigger = page.getByRole('button', { name: 'Open left menu' });
+  const menu = page.locator(`#${await trigger.getAttribute('aria-controls')}`);
+
+  await trigger.click();
+  await settledBox(menu);
+  await page.keyboard.press('Escape');
+
+  expect(
+    await menu.evaluate((element: HTMLDialogElement) => ({
+      open: element.open,
+      closing: element.hasAttribute('closing'),
+      animating: element.getAnimations().length > 0,
+      items: element.querySelectorAll('a').length > 0,
+      focusInside: element.contains(document.activeElement),
+    })),
+  ).toEqual({
+    open: true,
+    closing: true,
+    animating: true,
+    items: true,
+    focusInside: true,
+  });
+
+  await expect(menu).toBeHidden();
+  await expect(trigger).toBeFocused();
+  expect(await inertElements(page)).toEqual([]);
+});
+
 for (const { name, trigger, dialog } of [
   {
     name: 'Dialog',

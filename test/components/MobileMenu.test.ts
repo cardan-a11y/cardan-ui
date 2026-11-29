@@ -190,12 +190,25 @@ describe('MobileMenu', () => {
     expectFocused(main);
   });
 
-  it('releases the page on Escape, before the browser closes the dialog', async () => {
+  it('closes itself on Escape, through its exit, and releases the page', async () => {
     const { dialog, open } = await mountMenu();
     await open();
     expect(document.querySelectorAll('[inert]').length).toBeGreaterThan(0);
 
-    dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    const cancel = new Event('cancel', { cancelable: true });
+    dialog.dispatchEvent(cancel);
+    expect(cancel.defaultPrevented).toBe(true);
+
+    await vi.waitFor(() => expect(dialog.open).toBe(false));
+    await nextTick();
+    expect(document.querySelectorAll('[inert]')).toHaveLength(0);
+  });
+
+  it('releases the page on an Escape it cannot stop, before the browser closes the dialog', async () => {
+    const { dialog, open } = await mountMenu();
+    await open();
+
+    dialog.dispatchEvent(new Event('cancel', { cancelable: false }));
     await nextTick();
 
     expect(document.querySelectorAll('[inert]')).toHaveLength(0);
