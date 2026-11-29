@@ -181,6 +181,19 @@ s {
   gap: 1rem;
 }
 
+/* The four tips under a page's lead: one column, two by two, then one row */
+:where(.demo-grid.demo-tips) {
+  grid-template-columns: 1fr;
+
+  @container (min-width: 30rem) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @container (min-width: 52rem) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
 :where(.demo-tile) {
   display: grid;
   align-content: start;

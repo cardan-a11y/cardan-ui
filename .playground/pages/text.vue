@@ -98,7 +98,7 @@ function makeToast(timeout?: number) {
       <Button to="/colors" label="Colors" variant="link" />.
     </p>
 
-    <ul role="list" class="demo-grid">
+    <ul role="list" class="demo-grid demo-tips">
       <li v-for="meaning in meanings" :key="meaning.title" class="demo-tile">
         <strong>{{ meaning.title }}</strong>
         <span>{{ meaning.text }}</span>
