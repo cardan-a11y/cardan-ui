@@ -243,13 +243,29 @@ describe('extractApiError on what the backends send', () => {
   });
 });
 
+/**
+ * ofetch's `create(defaults, { fetch })`, which Nuxt's type of `$fetch` leaves
+ * out: a `$fetch` on a `fetch` of the test's own
+ */
+const createFetch = $fetch.create as unknown as (
+  defaults: Parameters<typeof $fetch.create>[0],
+  globalOptions: { fetch: typeof fetch },
+) => typeof $fetch;
+
 /** What the real `$fetch` throws when `fetch` itself fails, without a server */
-function failedFetch(reject: (signal?: AbortSignal | null) => unknown) {
-  const $failing = $fetch.create(
+function failedFetch(
+  reject: (signal?: AbortSignal | null) => unknown,
+): Promise<Error> {
+  const $failing = createFetch(
     { retry: false },
     { fetch: (_input, init) => Promise.reject(reject(init?.signal)) },
   );
-  return $failing('/api/save', { method: 'POST' }).catch((error) => error);
+  return $failing('/api/save', { method: 'POST' }).then(
+    () => {
+      throw new Error('The request was expected to fail');
+    },
+    (error: Error) => error,
+  );
 }
 
 describe('responseStatus, isNetworkError and isRetryableError', () => {
@@ -262,7 +278,7 @@ describe('responseStatus, isNetworkError and isRetryableError', () => {
   });
 
   it("a timeout of `$fetch`'s own is a network error", async () => {
-    const $slow = $fetch.create(
+    const $slow = createFetch(
       { retry: false, timeout: 1 },
       {
         fetch: (_input, init) =>

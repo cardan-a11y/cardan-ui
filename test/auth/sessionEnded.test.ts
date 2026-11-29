@@ -1,5 +1,6 @@
 import { describe, it, expect, onTestFinished, vi, beforeEach } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
+import type { RouteLocationNormalized } from 'vue-router';
 import {
   mockNuxtImport,
   mountSuspended,
@@ -107,7 +108,8 @@ describe('A session that ends during use', () => {
       [{ path: string; query: { redirect: string; locale: string } }],
     ];
     expect(target.query).toEqual({ redirect: '/buttons?tab=2', locale: 'nl' });
-    const login = useRouter().resolve(target);
+    // A resolved route is what the login page gets: only its query is read
+    const login = useRouter().resolve(target) as RouteLocationNormalized;
     expect(useAuth().loginRedirectTarget(login)).toBe('/buttons?tab=2');
     expect(
       resolveLocale({
@@ -126,7 +128,7 @@ describe('A session that ends during use', () => {
         redirect: '/buttons?tab=2',
         locale: '"><script>alert(1)</script>',
       },
-    });
+    }) as RouteLocationNormalized;
 
     expect(
       resolveLocale({
@@ -159,7 +161,10 @@ describe('A session that ends during use', () => {
     const [[target]] = fullLoads() as [[{ query: { redirect: string } }]];
     expect(target.query.redirect).toMatch(/evil\.example/);
     const back = useAuth().loginRedirectTarget(
-      useRouter().resolve({ path: '/login', query: target.query }),
+      useRouter().resolve({
+        path: '/login',
+        query: target.query,
+      }) as RouteLocationNormalized,
     );
     expect(back).toBe(academy.sanctum.redirect.onLogin);
   });

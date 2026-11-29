@@ -60,6 +60,15 @@ export default defineNuxtConfig({
         }
       }
     },
+
+    // The static build of test/browser/static/ links its output here; typechecked,
+    // its bundled JavaScript replaces the type of `$fetch`
+    'prepare:types'({ tsConfig }) {
+      tsConfig.exclude = [
+        ...(tsConfig.exclude ?? []),
+        '../../test/fixtures/*/dist',
+      ];
+    },
   },
 
   routeRules: {
