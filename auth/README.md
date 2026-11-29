@@ -488,11 +488,7 @@ When the user payload has `mfa_enabled: false`, a sign-in (the login form, or th
 
 `<AccountMenu />` is the signed-in user's menu in the header, on Cardan UI's UserMenu: the trigger with the initials (or `avatar`), the user's name and e-mail address, ThemeSelect, LanguageSelect with `language`, and signing out through `LogoutDialog`. The name, the address and the initials come from `useAuth()` (the payload's `name` and `email`), unless you pass `name`, `email` and `initials`. Your app's own links, such as the account page and the back office, go in the `items` slot as a `MenuList`: it shares the menu's one navigation landmark with the sign-out button, which comes last. The slot's `hideMenu` closes the menu with focus back on the trigger, for an item that stays on the page or opens a new window. The `name` slot replaces the name line, with the name as `userName`, to add something to it, such as the user's roles. `icon` shows an icon on the trigger in place of the initials, such as a sign that the app is offline; the trigger keeps its name. The menu exposes `hideMenu()` and `focusMenu()`, as UserMenu does, so a dialog opened from it can give focus back to the trigger.
 
-For a visitor who has not signed in, pass `guest`: the menu then has no name or address and no Sign out, but keeps ThemeSelect, LanguageSelect and the `items` slot (your app decides what a guest gets there), and ends with a Sign in link to your `sanctum.redirect.onAuthOnly` page, with `?redirect=` back to the current page when `redirect.keepRequestedRoute` is on. The trigger shows an account icon unless you pass `icon`. Without `guest`, the menu always offers Sign out, so render it without `guest` only for a signed-in user:
-
-```vue
-<AccountMenu :guest="!isAuthenticated" language />
-```
+The menu always offers Sign out, so render it only for a signed-in user; a visitor gets your app's own controls, such as Cardan UI's ThemeSwitch and a Sign in link.
 
 ### Signing out
 

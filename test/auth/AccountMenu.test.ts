@@ -28,10 +28,9 @@ describe('AccountMenu', () => {
   async function mountMenu(
     props: Record<string, unknown> = {},
     slots: Record<string, (props: never) => unknown> = {},
-    route?: string,
   ) {
     useCardanAuthConfig().endpoints.session = false;
-    if (!props.guest) signIn(academy.user());
+    signIn(academy.user());
 
     const wrapper = await mountSuspended(
       defineComponent({
@@ -53,7 +52,7 @@ describe('AccountMenu', () => {
           h(AuthHosts),
         ],
       }),
-      { attachTo: document.body, route },
+      { attachTo: document.body },
     );
 
     const trigger = wrapper.get('button[popovertarget]').element as HTMLElement;
@@ -168,34 +167,6 @@ describe('AccountMenu', () => {
 
     expect(accessibleName(trigger)).toBe('User menu');
     expect(trigger.textContent).not.toContain('AL');
-  });
-
-  describe('with `guest`', () => {
-    it('has the settings and the app’s links, no name or address, and Sign in back to this page in place of Sign out', async () => {
-      const { trigger, panel, named } = await mountMenu(
-        { guest: true, language: true },
-        {},
-        '/account?tab=profile',
-      );
-
-      expect(accessibleName(trigger)).toBe('User menu');
-      expect(panel.textContent).not.toContain('Ada Lovelace');
-      expect(hasGroup(panel, 'Theme')).toBe(true);
-      expect(hasGroup(panel, 'Language')).toBe(true);
-
-      const items = Array.from(panel.querySelectorAll('nav a, nav button')).map(
-        (item) => accessibleName(item),
-      );
-      expect(items).toEqual(['My account', 'Close me', 'Sign in']);
-
-      const signInLink = named('Sign in')!;
-      expect(roleOf(signInLink)).toBe('link');
-      const href = new URL(signInLink.getAttribute('href')!, location.href);
-      expect(href.pathname).toBe('/login');
-      expect(href.searchParams.get('redirect')).toBe('/account?tab=profile');
-
-      await expectNoViolations();
-    });
   });
 
   it('closes, and focuses its trigger, through the methods it exposes', async () => {
