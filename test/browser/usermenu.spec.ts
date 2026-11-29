@@ -204,7 +204,7 @@ test('focus that moved into the panel before its open event arrives stays there'
   await expect(signOut).toBeFocused();
 });
 
-test('Sign out closes the menu, opens the LogoutDialog, and closing that gives focus back to the trigger', async ({
+test('Sign out closes the menu, opens the LogoutDialog, and closing that gives focus back to the trigger; signing out goes to the sign-out page', async ({
   page,
 }) => {
   const { trigger, panel, theme, signOut } = parts(page);
@@ -231,11 +231,22 @@ test('Sign out closes the menu, opens the LogoutDialog, and closing that gives f
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
 
-  // A visitor has no session to end: Sign out only closes the dialog
   await trigger.click();
   await signOut.click();
   await dialog.getByRole('button', { name: 'Sign out' }).click();
   await expect(dialog).toBeHidden();
-  await expect(trigger).toBeFocused();
+  await page.waitForURL((url) => url.pathname === '/');
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const active = document.activeElement;
+        return (
+          !!active &&
+          active !== document.body &&
+          active.contains(document.getElementById('main'))
+        );
+      }),
+    )
+    .toBe(true);
   expect(await inertElements(page)).toEqual([]);
 });

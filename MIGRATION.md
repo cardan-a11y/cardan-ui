@@ -81,6 +81,10 @@ New: **the README says what a static SPA's build inlines** under a strict Conten
 
 - **Nothing to do** for the four projects: each is served by its Nitro server, and the layer's config does not change. A static SPA turns the import map off, writes the hashes in its build and tests its build under that policy, as `test/browser/static/csp.spec.ts` does.
 
+Fixed in the auth layer: **signing out of a session the API has already ended**. LogoutDialog and the sign-out link of `/mfa-setup` sign out through the new `useAuth().signOut()`: a 401 from the API, or a click while the user is already a guest, now counts as signed out, so `sanctum:logout` fires (the typed address and the MFA setup reminder are forgotten) and the app goes to `redirect.onLogout`, where the dialog showed "Unauthenticated." and stayed.
+
+- **Nothing to do.** A project's own `sanctum:logout` listener now also runs after such a sign-out (cardan-academy-nuxt's `app/plugins/cart-privacy.client.ts` and `app/composables/useSessionTimeout.ts`, which is what they are for). A sign-out button of a project's own calls `signOut()` instead of `logout()` to get the same; none of the four has one.
+
 ## Upgrading to 2.6
 
 Everything in 2.6 is additive, except the identity load of the auth layer (Cardan Auth UI 2.0.0): an app that extends the auth layer adopts it in the same release, in the order below. cardan-support-nuxt and cardan-cms-nuxt extend only the base layer, so neither has to change its app for 2.6, but both notice the config the layer now sets itself: cms no longer lets the browser fetch an icon from Iconify's API and loads its video thumbnails through `/_ipx` in development too, and support, which already carries the layer's Dutch, gets its locales in the order `nl`, `en` (nothing shows it there) and can leave the Dutch out with `i18n.bundle.onlyLocales: 'en'`.

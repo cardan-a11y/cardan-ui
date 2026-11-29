@@ -5,7 +5,7 @@
  */
 export function useLogoutDialog() {
   const nuxtApp = useNuxtApp();
-  const { logout, isAuthenticated } = useAuth();
+  const { signOut } = useAuth();
 
   const {
     dialogRef: logoutDialogRef,
@@ -28,17 +28,17 @@ export function useLogoutDialog() {
     });
   }
 
-  /** Signs out, then closes the dialog; throws when the API refuses. */
+  /**
+   * Signs out with `useAuth().signOut()`, also of an ended session, and closes
+   * the dialog on `sanctum:logout`, before the app leaves the page; throws when
+   * the API refuses.
+   */
   async function handleLogout() {
-    // `logout()` throws without a session. Its `sanctum:logout` hook closes the
-    // dialog before the redirect; the close below covers any other order.
-    if (isAuthenticated.value) {
-      const unhook = nuxtApp.hook('sanctum:logout', closeDialog);
-      try {
-        await logout();
-      } finally {
-        unhook();
-      }
+    const unhook = nuxtApp.hook('sanctum:logout', closeDialog);
+    try {
+      await signOut();
+    } finally {
+      unhook();
     }
 
     await closeDialog();

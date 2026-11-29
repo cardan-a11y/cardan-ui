@@ -84,3 +84,38 @@ test('Sign-out: the next person finds the login form empty', async ({
     await page.evaluate(() => sessionStorage.getItem('mfa-setup-reminder')),
   ).toBeNull();
 });
+
+test('Sign-out of a session the API has already ended: out all the same, and the login form is empty', async ({
+  page,
+  pageErrors,
+}) => {
+  pageErrors.expect(/status of 401 .*\/api\/logout/);
+  await gotoHydrated(page, '/login');
+  await page.getByRole('textbox', { name: 'Email' }).fill('demo@example.com');
+  await page.locator('input[name="password"]').fill('secret');
+  await page.locator('input[name="password"]').press('Enter');
+  await page.waitForURL('**/two-factor-authentication');
+  await page.locator('input[autocomplete="one-time-code"]').fill('123456');
+  await page.locator('input[autocomplete="one-time-code"]').press('Enter');
+  await page.waitForURL('**/auth');
+  await page.evaluate(() =>
+    sessionStorage.setItem('mfa-setup-reminder', 'demo@example.com'),
+  );
+  await page.context().clearCookies({ name: 'demo-session' });
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  const dialog = page.getByRole('alertdialog', { name: 'Sign out' });
+  await dialog.getByRole('button', { name: 'Sign out' }).click();
+  await page.waitForURL((url) => url.pathname === '/');
+
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('Unauthenticated.')).toHaveCount(0);
+  expect(
+    await page.evaluate(() => sessionStorage.getItem('mfa-setup-reminder')),
+  ).toBeNull();
+  await page.getByRole('link', { name: 'Auth UI' }).click();
+  await page.waitForURL('**/auth');
+  await page.getByRole('link', { name: 'Login', exact: true }).click();
+  await page.waitForURL('**/login');
+  await expect(page.getByRole('textbox', { name: 'Email' })).toHaveValue('');
+});

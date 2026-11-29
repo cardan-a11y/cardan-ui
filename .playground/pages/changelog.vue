@@ -94,6 +94,12 @@ useHead({ title: 'Changelog' });
           Content Security Policy, and how its build hashes the two scripts
           that run; the browser suite starts a static build under that policy.
         </li>
+        <li>
+          Auth layer: signing out of a session the API has already ended signs
+          out all the same, with <code>sanctum:logout</code> and the redirect,
+          where LogoutDialog showed "Unauthenticated."; through the new
+          <code>useAuth().signOut()</code>.
+        </li>
       </ul>
     </ChangelogEntry>
 

@@ -127,7 +127,8 @@ async function endSessionIn(seconds: number) {
             dialog closes.
           </li>
           <li>
-            Sign out ends the session, or only closes the dialog without one.
+            Sign out ends the session, also one the API has already ended, and
+            goes to the sign-out page.
           </li>
         </ul>
 

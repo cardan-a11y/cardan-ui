@@ -100,6 +100,38 @@ export function useAuth() {
     return target;
   }
 
+  // nuxt-auth-sanctum 3.1.5's `logout()` throws on a 401 before its hook and redirect:
+  // this is its cookie-mode remainder, until a release that signs out on a 401
+  async function leaveAfterSignOut() {
+    const target = config.redirect.onLogout;
+    const { path } = nuxtApp.$router.currentRoute.value;
+    const here = path.length > 1 ? path.replace(/\/$/, '') : path;
+    if (!target || here === target) return;
+
+    await nuxtApp.callHook('sanctum:redirect', target);
+    await nuxtApp.runWithContext(() => navigateTo(target));
+  }
+
+  /**
+   * Signs out, also of a session the API has already ended (a 401) and for a
+   * guest: `sanctum:logout` fires and the app goes to `redirect.onLogout`, as
+   * after nuxt-auth-sanctum's `logout()`. Throws any other refusal, signed in.
+   */
+  async function signOut() {
+    if (isAuthenticated.value) {
+      try {
+        await logout();
+        return;
+      } catch (error) {
+        if (!isUnauthenticated(error)) throw error;
+        user.value = null;
+      }
+    }
+
+    await nuxtApp.callHook('sanctum:logout');
+    await leaveAfterSignOut();
+  }
+
   return {
     client,
     user,
@@ -110,6 +142,7 @@ export function useAuth() {
     login,
     loginWithoutRedirect,
     logout,
+    signOut,
     refreshIdentity,
     loginRedirectTarget,
     completeSignIn,
