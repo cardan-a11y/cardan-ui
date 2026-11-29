@@ -1,5 +1,5 @@
-// Forgets the previous user's address on a sign-out, for the next person on a
-// shared machine: the login form's and the MFA setup reminder's
+// Forgets the previous user's traces for the next person on a shared machine: the
+// typed address, the MFA setup reminder and a "session ended" message not shown yet
 export default defineNuxtPlugin({
   name: 'cardan-auth:sign-out',
 
@@ -9,6 +9,12 @@ export default defineNuxtPlugin({
         useLoginEmail().value = '';
         useMfaSetupReminder().dismissMfaSetup();
       });
+
+      try {
+        sessionStorage.removeItem(SESSION_ENDED_STORAGE);
+      } catch {
+        // No storage (the server, blocked site data): nothing to forget
+      }
     });
   },
 });

@@ -99,7 +99,7 @@ async function endSessionIn(seconds: number) {
       <p class="demo-hint">
         Changes the password while signed in, for an account settings page. Its
         requirements box stands out on a card or in a dialog as well as on the
-        page.
+        page. Sign in first: for a visitor the mock API answers 401.
       </p>
 
       <Card class="auth-demo-form">
@@ -171,6 +171,12 @@ async function endSessionIn(seconds: number) {
             again, in English: the warning opens 30 seconds later, time to
             switch the language or the color mode, or at once, with the end
             10 seconds later. Sign in first, through the Login page above.
+          </li>
+          <li>
+            A session that ends without the warning, such as one another device
+            ended: remove the <code>demo-session</code> cookie in the browser's
+            storage tools and save the password form above. Its 401 loads the
+            login page, which says the session has ended and leads back here.
           </li>
         </ul>
 

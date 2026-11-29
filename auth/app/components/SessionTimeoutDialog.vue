@@ -8,7 +8,7 @@
 
 const ANNOUNCE_TIME_LEFT_AT_SECONDS = [60, 30];
 
-const { state, secondsLeft, extending, errorData, extend } =
+const { state, secondsLeft, extending, errorData, extend, end } =
   useSessionTimeout();
 
 const { t } = useI18n();
@@ -76,6 +76,14 @@ watch(secondsLeft, (left, before) => {
     });
   }
 });
+
+const unhookEnded = useNuxtApp().hook('cardan-auth:session-ended', (ended) => {
+  if (!dialogRef.value?.isVisible) return;
+
+  end();
+  ended.announced = true;
+});
+onBeforeUnmount(unhookEnded);
 
 async function staySignedIn() {
   if (!(await extend())) return;

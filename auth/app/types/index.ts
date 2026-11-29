@@ -178,6 +178,17 @@ declare module 'nuxt/schema' {
 }
 
 declare module '#app' {
+  interface RuntimeNuxtHooks {
+    /**
+     * The session ended without a sign-out (a 401). A handler that tells the
+     * user so itself sets `announced`: the layer then shows no message and
+     * stays on the page.
+     */
+    'cardan-auth:session-ended': (ended: {
+      announced: boolean;
+    }) => void | Promise<void>;
+  }
+
   interface NuxtApp {
     /**
      * Resolves once the identity request has answered, failed or timed out;

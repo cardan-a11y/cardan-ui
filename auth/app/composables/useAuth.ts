@@ -12,6 +12,8 @@ export function useAuth() {
   const { user, isAuthenticated, init, login, logout, refreshIdentity } =
     useSanctumAuth<{ data: AuthUser }>();
 
+  const signOuts = useState('cardan-auth:sign-outs', () => 0);
+
   // Not declared on `AuthUser`: it would clash with an app's own required `name`
   const userName = computed(
     () => (user.value?.data as { name?: string } | undefined)?.name,
@@ -118,18 +120,24 @@ export function useAuth() {
    * after nuxt-auth-sanctum's `logout()`. Throws any other refusal, signed in.
    */
   async function signOut() {
-    if (isAuthenticated.value) {
-      try {
-        await logout();
-        return;
-      } catch (error) {
-        if (!isUnauthenticated(error)) throw error;
-        user.value = null;
-      }
-    }
+    signOuts.value++;
 
-    await nuxtApp.callHook('sanctum:logout');
-    await leaveAfterSignOut();
+    try {
+      if (isAuthenticated.value) {
+        try {
+          await logout();
+          return;
+        } catch (error) {
+          if (!isUnauthenticated(error)) throw error;
+          user.value = null;
+        }
+      }
+
+      await nuxtApp.callHook('sanctum:logout');
+      await leaveAfterSignOut();
+    } finally {
+      signOuts.value--;
+    }
   }
 
   return {

@@ -162,6 +162,9 @@ test('an extend refused as signed out shows that the session ended, not an error
   ).toBeFocused();
   await expect(ended(page).getByRole('alert')).toBeEmpty();
   expect(api.bodies(EXTEND)).toHaveLength(1);
+  await page.clock.fastForward(1000);
+  await expect(page.getByText(/your session has ended/)).toHaveCount(0);
+  expect(new URL(page.url()).pathname).toBe('/auth');
 });
 
 test('another refusal of the extend shows the error, and the warning stays', async ({

@@ -500,7 +500,7 @@ Both sign out through `useAuth().signOut()`, which also ends a session the API h
 
 - Once `remaining_seconds` reaches `warning_seconds`, the dialog opens: an alertdialog with the time left and focus on "Extend session". A screen reader hears the time left at one minute and at 30 seconds, not every second. The button sends `POST /api/v1/session/extend` (`sessionExtend`), through Cardan UI's `useApiAction()`; once the dialog has closed, a toast confirms it. A refusal shows in the dialog, which stays open.
 - Asking for the status is no activity, so the API must not renew the session on that route: only the button extends it. Nothing extends by itself.
-- When a session the layer saw alive answers `signed_in: false`, also after the user pressed the button or after another request's 401 emptied the user while the warning was due, the dialog says the session has ended, with focus on "Sign in again". That loads your `sanctum.redirect.onAuthOnly` page (`/login`) afresh, with `?redirect=` back to this page when `redirect.keepRequestedRoute` is on.
+- When a session the layer saw alive answers `signed_in: false`, also after the user pressed the button, or when any request gets a 401 while the dialog is open, the dialog says the session has ended, with focus on "Sign in again". That loads your `sanctum.redirect.onAuthOnly` page (`/login`) afresh, with `?redirect=` back to this page when `redirect.keepRequestedRoute` is on.
 - No warning while `ends_at_limit` is false: a remember-me cookie would sign the user straight back in. None after a sign-out, which stops the questions until the next sign-in, and none at all for an API without the endpoints: set both to `false` (the warning is off unless both are set); a `404` from the status route stops it too.
 
 ```ts
@@ -512,7 +512,26 @@ export default defineAppConfig({
 });
 ```
 
-Change its texts through the `session.*` keys. A component or composable of your app with the name `SessionTimeoutDialog` or `useSessionTimeout` replaces the layer's, also inside `AuthHosts`.
+Change its texts through the `session.*` keys. A component or composable of your app with the name `SessionTimeoutDialog` or `useSessionTimeout` replaces the layer's, also inside `AuthHosts`; a `useSessionTimeout` of your own that the layer's dialog then calls returns all of the layer's, `end()` included.
+
+### When the session ends during use
+
+The API can end a session while the app is open: its time limit passed without the warning (an app without the session endpoints, a computer that slept), or a new password or second factor ended the user's other sessions. The next request then gets a 401, and nuxt-auth-sanctum empties the user in place; the layer leaves the module's own `redirectIfUnauthenticated` off, since it gives no reason and loses the page the user was on. Instead the layer's `cardan-auth:session-ended` plugin sees the user go without a sign-out, and:
+
+- loads your `sanctum.redirect.onAuthOnly` page (`/login`) afresh, with `?redirect=` back to this page when `redirect.keepRequestedRoute` is on, so nothing of the ended session stays in memory and no open dialog covers the next page; `loginRedirectTarget()` keeps a hostile return address out after the sign-in;
+- shows a toast on that page once it has rendered, "You have been signed out: your session has ended" (`session.ended`). The message crosses the page load in `sessionStorage`, read once and removed; a sign-out removes it too, and the MFA setup reminder is forgotten, as after a sign-out;
+- says nothing when `SessionTimeoutDialog` is open: the dialog says the session has ended, with its "Sign in again", so the user hears it once.
+
+A sign-out is no ended session, also one that met a 401 (see [Signing out](#signing-out)): the plugin stays out of it. Several requests that fail together end the session once. A dialog of your own that tells the user itself hooks `cardan-auth:session-ended` and sets `announced`, as SessionTimeoutDialog does while it is open:
+
+```ts
+const unhook = useNuxtApp().hook('cardan-auth:session-ended', (ended) => {
+  if (!myDialogIsOpen.value) return;
+  showEnded();
+  ended.announced = true;
+});
+onBeforeUnmount(unhook);
+```
 
 ### Password confirmation
 
@@ -579,7 +598,7 @@ Every `useAuth().user` in your app is then typed against your own payload, with 
 | `useLogoutDialog()`     | `open()` to open `LogoutDialog`, also from a closing menu; `logoutDialogRef`; and `handleLogout()`, which throws a refusal |
 | `useMfaSetupReminder()` | `mfaEnabled`, `mfaRequired`, `mfaExempt`, `needsMfaSetup` and the reminder used by `/mfa-setup`                            |
 | `useSignInSteps()`      | The sign-in in steps behind LoginForm: `enabled`, the API's `state`, and the calls that move it                            |
-| `useSessionTimeout()`   | `state` (`active`, `warning`, `expired`), `secondsLeft`, `extending`, `errorData` and `extend()`, for `SessionTimeoutDialog` |
+| `useSessionTimeout()`   | `state` (`active`, `warning`, `expired`), `secondsLeft`, `extending`, `errorData`, `extend()` and `end()` (shows the end, as after a 401), for `SessionTimeoutDialog` |
 
 ### `isAuthPage()`
 

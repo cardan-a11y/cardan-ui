@@ -126,6 +126,7 @@
       "title": "Je bent uitgelogd",
       "text": "Je sessie is afgelopen. Log opnieuw in om verder te gaan waar je was.",
       "sign-in": "Opnieuw inloggen"
-    }
+    },
+    "ended": "Je bent uitgelogd: je sessie is afgelopen. Log opnieuw in om verder te gaan waar je was."
   }
 }

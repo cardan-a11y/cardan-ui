@@ -10,3 +10,6 @@ export function isPasswordConfirmationRequired(error: unknown): boolean {
 export function isUnauthenticated(error: unknown): boolean {
   return responseStatus(error) === 401;
 }
+
+/** The sessionStorage key that carries "your session ended" over the full page load */
+export const SESSION_ENDED_STORAGE = 'cardan-auth:session-ended';

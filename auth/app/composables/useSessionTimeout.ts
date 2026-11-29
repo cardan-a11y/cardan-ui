@@ -124,7 +124,6 @@ export function useSessionTimeout() {
     }
 
     if ('error' in result) {
-      clearTimeout(confirmEndTimer);
       if (isAuthenticated.value) resume();
       await check();
       if (state.value === 'expired') errorData.value = undefined;
@@ -148,32 +147,15 @@ export function useSessionTimeout() {
     pause();
   }
 
-  /** The user is gone during the warning without a sign-out, such as after a 401 */
-  async function confirmEnd() {
-    if (!seenSignedIn || extending.value) return;
-
-    await check();
-    if (state.value !== 'expired') {
-      stop();
-      state.value = 'active';
-    }
+  /** Shows the session as ended, as after a 401 elsewhere, and stops asking */
+  function end() {
+    stop();
+    state.value = 'expired';
   }
 
-  let confirmEndTimer: ReturnType<typeof setTimeout> | undefined;
-
-  watch(isAuthenticated, (signedIn) => {
-    clearTimeout(confirmEndTimer);
-    if (signedIn) return start();
-
-    const warned = state.value === 'warning';
-    stop();
-    // nuxt-auth-sanctum's logout() fires `sanctum:logout` in the task that empties the
-    // user; test/browser/session.spec.ts fails once it does not
-    if (warned) confirmEndTimer = setTimeout(confirmEnd);
-  });
+  watch(isAuthenticated, (signedIn) => (signedIn ? start() : stop()));
 
   const unhookLogout = useNuxtApp().hook('sanctum:logout', () => {
-    seenSignedIn = false;
     stop();
     state.value = 'active';
   });
@@ -183,7 +165,6 @@ export function useSessionTimeout() {
   });
 
   onBeforeUnmount(() => {
-    clearTimeout(confirmEndTimer);
     unhookLogout();
     stop();
   });
@@ -194,5 +175,6 @@ export function useSessionTimeout() {
     extending,
     errorData,
     extend,
+    end,
   };
 }

@@ -1,0 +1,52 @@
+import type { Page } from '@playwright/test';
+import { expect, test } from './test';
+import { gotoHydrated } from './helpers';
+
+const ENDED =
+  'You have been signed out: your session has ended. Sign in again to continue where you were.';
+
+async function signIn(page: Page) {
+  await gotoHydrated(page, '/login');
+  await page.getByRole('textbox', { name: 'Email' }).fill('demo@example.com');
+  await page.locator('input[name="password"]').fill('secret');
+  await page.locator('input[name="password"]').press('Enter');
+  await page.waitForURL('**/two-factor-authentication');
+  await page.locator('input[autocomplete="one-time-code"]').fill('123456');
+  await page.locator('input[autocomplete="one-time-code"]').press('Enter');
+  await page.waitForURL('**/auth');
+}
+
+test('a 401 during use: the login page says the session ended, and leads back after signing in', async ({
+  page,
+  pageErrors,
+}) => {
+  pageErrors.expect(/status of 401 .*\/api\/v1\/profile\/password/);
+  await signIn(page);
+  await page.context().clearCookies({ name: 'demo-session' });
+
+  const form = page.locator('.auth-demo-form');
+  await form
+    .locator('input[name="current_password"]')
+    .fill('old password 1234');
+  await form.locator('input[name="password"]').fill('a new password 5678');
+  await form
+    .locator('input[name="password_confirmation"]')
+    .fill('a new password 5678');
+  await form.getByRole('button', { name: 'Save password' }).click();
+
+  await page.waitForURL(/\/login\?redirect=%2Fauth$/);
+  await expect(page.getByText(ENDED)).toBeVisible();
+  expect(
+    await page.evaluate(() =>
+      sessionStorage.getItem('cardan-auth:session-ended'),
+    ),
+  ).toBeNull();
+
+  await page.getByRole('textbox', { name: 'Email' }).fill('demo@example.com');
+  await page.locator('input[name="password"]').fill('secret');
+  await page.locator('input[name="password"]').press('Enter');
+  await page.waitForURL('**/two-factor-authentication**');
+  await page.locator('input[autocomplete="one-time-code"]').fill('123456');
+  await page.locator('input[autocomplete="one-time-code"]').press('Enter');
+  await page.waitForURL((url) => url.pathname === '/auth');
+});

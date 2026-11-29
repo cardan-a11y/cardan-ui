@@ -100,6 +100,12 @@ useHead({ title: 'Changelog' });
           where LogoutDialog showed "Unauthenticated."; through the new
           <code>useAuth().signOut()</code>.
         </li>
+        <li>
+          Auth layer: a 401 during use ends the session with a message: the
+          login page loads afresh with the way back and says the session has
+          ended, unless SessionTimeoutDialog is open and says it. A dialog of an
+          app's own hooks <code>cardan-auth:session-ended</code>.
+        </li>
       </ul>
     </ChangelogEntry>
 

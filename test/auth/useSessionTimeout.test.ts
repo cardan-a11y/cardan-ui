@@ -1,15 +1,29 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
 import { defineComponent, h } from 'vue';
-import { mountSuspended } from '@nuxt/test-utils/runtime';
+import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime';
 import {
   useCardanAuthConfig,
   useNuxtApp,
   useSanctumAuth,
   useSessionTimeout,
 } from '#imports';
-import { fortify, refuse, requests, signIn, useScenario } from './fortify';
+import {
+  fortify,
+  navigate,
+  refuse,
+  requests,
+  signIn,
+  useScenario,
+} from './fortify';
 import { academy } from './scenarios';
+
+mockNuxtImport(
+  'navigateTo',
+  () =>
+    (...args: unknown[]) =>
+      navigate(...args),
+);
 
 const SESSION = 'GET /api/v1/session';
 const EXTEND = 'POST /api/v1/session/extend';
@@ -196,31 +210,18 @@ describe('useSessionTimeout', () => {
     expect(requests(SESSION)).toHaveLength(1);
   });
 
-  it('says the session ended when the user is gone during the warning without a sign-out', async () => {
-    let signedIn = true;
-    fortify({ [SESSION]: () => (signedIn ? status(60) : SIGNED_OUT) });
-    await mountProbe();
-    expect(session.state.value).toBe('warning');
-
-    signedIn = false;
-    loseUser();
-    await flushPromises();
-    await vi.advanceTimersByTimeAsync(0);
-
-    expect(session.state.value).toBe('expired');
-    expect(requests(SESSION)).toHaveLength(2);
-  });
-
-  it('closes the warning when the user is gone but the API still has the session', async () => {
+  it('stops asking when the user is gone without a sign-out, and shows the end on end()', async () => {
     fortify({ [SESSION]: () => status(60) });
     await mountProbe();
+    expect(session.state.value).toBe('warning');
 
     loseUser();
     await flushPromises();
     await vi.advanceTimersByTimeAsync(60_000);
+    expect(requests(SESSION)).toHaveLength(1);
 
-    expect(session.state.value).toBe('active');
-    expect(requests(SESSION)).toHaveLength(2);
+    session.end();
+    expect(session.state.value).toBe('expired');
   });
 
   it('starts again after the next sign-in', async () => {
