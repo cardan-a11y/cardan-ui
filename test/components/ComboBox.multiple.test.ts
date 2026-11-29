@@ -1,8 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { h, nextTick } from 'vue';
+import { nextTick } from 'vue';
 import { flushPromises } from '@vue/test-utils';
-import { mountSuspended } from '@nuxt/test-utils/runtime';
-import { ComboBox } from '#components';
 import {
   accessibleName,
   description,
@@ -10,8 +8,16 @@ import {
   expectNoViolations,
   roleOf,
 } from '../a11y';
-import { addToPage, leave, press } from '../dom';
-import { mountInForm } from '../form';
+import { expectConsole } from '../console';
+import { leave, press } from '../dom';
+import {
+  leaveField,
+  mountComboBoxInForm,
+  mountComboBoxWith,
+  options,
+  pause,
+  type,
+} from './combobox';
 
 /**
  * ComboBox with `multiple` as its docblock describes it: a combobox with a dialog popup
@@ -19,45 +25,15 @@ import { mountInForm } from '../form';
  * with focus moving into the dialog. Focus order and Tab, the top layer and
  * a Dialog around it are in test/browser/combobox-multiple.spec.ts.
  */
-const options = [
-  { value: 'cheese', label: 'Cheese' },
-  { value: 'ham', label: 'Ham' },
-  { value: 'jalapenos', label: 'Jalapeños' },
-];
-
 async function mountMulti(props: Record<string, unknown> = {}) {
-  const emitted: string[] = [];
-  const mounted: { setProps?: (props: Record<string, unknown>) => unknown } =
-    {};
-  const wrapper = await mountSuspended(ComboBox, {
-    props: {
-      label: 'Toppings',
-      multiple: true,
-      options,
-      modelValue: [],
-      'onUpdate:modelValue': (value: unknown) => {
-        emitted.push(`value ${JSON.stringify(value)}`);
-        mounted.setProps?.({ modelValue: value });
-      },
-      'onUpdate:selected': (selected: unknown) => {
-        emitted.push(`selected ${JSON.stringify(selected)}`);
-        mounted.setProps?.({ selected });
-      },
-      ...props,
-    } as never,
-    attachTo: document.body,
-  });
-  mounted.setProps = (props) => wrapper.setProps(props as never);
-  await nextTick();
-
-  const input = wrapper.get<HTMLInputElement>('input[role="combobox"]');
-  const emittedOnMount = emitted.splice(0);
+  const mounted = await mountComboBoxWith(
+    { label: 'Toppings', multiple: true, modelValue: [] },
+    props,
+  );
+  const { wrapper } = mounted;
 
   return {
-    wrapper,
-    input,
-    emitted,
-    emittedOnMount,
+    ...mounted,
     dialog: () => wrapper.find('[role="dialog"]'),
     checkboxes: () => wrapper.findAll<HTMLInputElement>('[type="checkbox"]'),
     checkbox: (name: string) => {
@@ -71,29 +47,8 @@ async function mountMulti(props: Record<string, unknown> = {}) {
       wrapper
         .findAll('[type="checkbox"]')
         .map((checkbox) => accessibleName(checkbox)),
-    button: (name: string) =>
-      wrapper
-        .findAll('button')
-        .find((button) => accessibleName(button) === name),
-    status: () => wrapper.get('[role="status"]').text(),
   };
 }
-
-type Mounted = Awaited<ReturnType<typeof mountMulti>>;
-
-async function type(input: Mounted['input'], text: string) {
-  input.element.focus();
-  input.element.value = text;
-  await input.trigger('input');
-}
-
-async function leaveField(input: Mounted['input']) {
-  const next = addToPage('<button type="button">Next</button>');
-  leave(input.element, next);
-  await nextTick();
-}
-
-const pause = (ms = 10) => new Promise((resolve) => setTimeout(resolve, ms));
 
 describe('ComboBox multiple: roles, states and properties', () => {
   it('is a text field with the combobox role and a dialog popup, named by its label, with no accessibility violations', async () => {
@@ -288,17 +243,20 @@ describe('ComboBox multiple: keyboard support', () => {
     expectFocused(input);
   });
 
-  it('typing opens the dialog with the options that match, ignoring case and diacritics', async () => {
+  // How a label matches is the shared options' (ComboBox.test.ts, "matches a
+  // label that contains the text")
+  it('typing opens the dialog with the options that match', async () => {
     const { input, labels } = await mountMulti();
 
-    await type(input, 'JALAPENO');
+    await type(input, 'ha');
 
     expect(input.attributes('aria-expanded')).toBe('true');
-    expect(labels()).toEqual(['Jalapeños']);
+    expect(labels()).toEqual(['Ham']);
   });
 
   it('says the number of results after a pause in typing', async () => {
     const { input, status } = await mountMulti();
+    vi.useFakeTimers();
 
     await type(input, 'a');
     await pause(650);
@@ -318,6 +276,8 @@ describe('ComboBox multiple: the pointer', () => {
     expect(input.attributes('aria-expanded')).toBe('false');
   });
 
+  // Only the prevented mousedown: test/browser/combobox-multiple.spec.ts ("a
+  // click on an option ticks it") proves that focus stays in the field
   it('keeps focus where it was on a press in the dialog', async () => {
     const { input, dialog } = await mountMulti();
     await input.trigger('click');
@@ -462,40 +422,11 @@ describe('ComboBox multiple: the field', () => {
 });
 
 describe('ComboBox multiple: in a form', () => {
-  async function mountForm(props: Record<string, unknown> = {}) {
-    const submitted: [string, FormDataEntryValue][][] = [];
-    const model = { value: (props.modelValue ?? []) as unknown };
-    const wrapper = await mountInForm(
-      () => [
-        h(ComboBox, {
-          label: 'Toppings',
-          multiple: true,
-          name: 'toppings',
-          options,
-          ...props,
-          modelValue: model.value,
-          'onUpdate:modelValue': (value: unknown) => {
-            model.value = value;
-            wrapper.vm.$forceUpdate();
-          },
-        } as never),
-      ],
-      {
-        onSubmit: (data: FormData) => submitted.push([...data.entries()]),
-      },
+  const mountForm = (props: Record<string, unknown> = {}) =>
+    mountComboBoxInForm(
+      { label: 'Toppings', multiple: true, name: 'toppings', modelValue: [] },
+      props,
     );
-    await nextTick();
-
-    return {
-      wrapper,
-      submitted,
-      input: wrapper.get<HTMLInputElement>('input[role="combobox"]'),
-      submit: async () => {
-        await wrapper.get('form').trigger('submit');
-        await flushPromises();
-      },
-    };
-  }
 
   it('puts every value in the FormData under its name', async () => {
     const { submitted, submit } = await mountForm({
@@ -546,18 +477,14 @@ describe('ComboBox multiple: options from a function', () => {
     return { load, calls };
   }
 
-  it('asks once when the field is first touched', async () => {
+  // When a list is asked for is the shared options' (ComboBox.test.ts, "asks
+  // once when the field is first touched"); an empty value needs none on mount
+  it('asks nothing on mount for an empty value', async () => {
     const { load, calls } = loader();
-    const { input, labels } = await mountMulti({ options: load });
-    expect(calls).toEqual([]);
-
-    input.element.focus();
-    await input.trigger('focus');
+    await mountMulti({ options: load });
     await flushPromises();
-    await input.trigger('click');
 
-    expect(calls).toEqual(['']);
-    expect(labels()).toEqual(['Cheese', 'Ham', 'Jalapeños']);
+    expect(calls).toEqual([]);
   });
 
   it('asks at once for a value without its option, and gives the options found', async () => {
@@ -654,6 +581,7 @@ describe('ComboBox multiple: create option', () => {
 
   it('says both that nothing matches and that the create option is there', async () => {
     const { input, status } = await mountMulti({ createOption: true });
+    vi.useFakeTimers();
 
     await type(input, 'Bacon');
     await pause(650);
@@ -710,53 +638,27 @@ describe('ComboBox multiple: disabled options', () => {
 });
 
 describe('ComboBox multiple: warnings in development', () => {
-  function warnings() {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-    return {
-      said: () =>
-        warn.mock.calls
-          .map(([text]) => String(text))
-          .filter((text) => text.startsWith('[ComboBox]')),
-      restore: () => warn.mockRestore(),
-    };
-  }
-
   it('warns when multiple changes after the field was created, and keeps the mode', async () => {
-    const warn = warnings();
+    expectConsole('warn', /multiple changed after the field was created/, 1);
     const { wrapper, dialog } = await mountMulti();
 
     await wrapper.setProps({ multiple: false } as never);
 
-    expect(warn.said()).toEqual([
-      expect.stringContaining('multiple changed after the field was created'),
-    ]);
     expect(wrapper.find('input').attributes('aria-haspopup')).toBe('dialog');
     expect(dialog().exists()).toBe(true);
-    warn.restore();
   });
 
   it('warns for a value that is not an array with multiple, and for an array without it', async () => {
-    const warn = warnings();
+    expectConsole('warn', /its value is not an array/, 1);
+    expectConsole('warn', /has an array as its value: add multiple/, 1);
     await mountMulti({ modelValue: 'ham' });
     await mountMulti({ multiple: false, modelValue: ['ham'] });
-
-    expect(warn.said()).toEqual([
-      expect.stringContaining('its value is not an array'),
-      expect.stringContaining('has an array as its value: add multiple'),
-    ]);
-    warn.restore();
   });
 
   it('warns for server-search, which multiple ignores, and not for null or [] while loading', async () => {
-    const warn = warnings();
+    expectConsole('warn', /multiple and server-search/, 1);
     await mountMulti({ modelValue: null });
     await mountMulti({ modelValue: undefined });
     await mountMulti({ options: () => options, serverSearch: true });
-
-    expect(warn.said()).toEqual([
-      expect.stringContaining('multiple and server-search'),
-    ]);
-    warn.restore();
   });
 });

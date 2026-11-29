@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import {
   existsSync,
   mkdirSync,
@@ -13,10 +13,13 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useSanctumClient, useSanctumUser } from '#imports';
+import { defineComponent } from 'vue';
+import { mountSuspended } from '@nuxt/test-utils/runtime';
 import { api, client, requests, resetApi } from './api';
 import { cardanPlaywrightConfig } from './config/playwright';
 import { nuxtOptions } from './config/serve.mjs';
-import { cardanVitestConfig } from './config/vitest';
+import { cardanVitestConfig, cardanVitestProjects } from './config/vitest';
+import { expectConsole, installConsoleGuard, resetConsole } from './console';
 import { fetchError } from './fetch';
 import { loadIdentity } from './identity';
 import { readTripwire } from './tripwires';
@@ -73,7 +76,9 @@ describe('the config functions', () => {
       (file) => `test/config/${file}`,
     ),
     'test/browser/api.ts',
+    'test/browser/console.ts',
     'test/browser/helpers.ts',
+    'test/browser/network.ts',
   ])('%s loads only node: modules and relative files', (file) => {
     const { all, loaded } = importsOf(readFileSync(join(root, file), 'utf8'));
 
@@ -172,6 +177,59 @@ describe('the config functions', () => {
       globals: true,
       include: ['test/**/*.test.ts'],
     });
+    expect(config.test).not.toHaveProperty('restoreMocks');
+  });
+
+  it('cardanVitestConfig lists the console guard first and restores spies, when the project asks for them', () => {
+    writeJson(join(dir, 'package.json'), {});
+
+    const config = cardanVitestConfig({
+      root: dir,
+      setupFiles: ['./test/setup.ts'],
+      sanctumClient: true,
+      failOnConsole: true,
+      restoreMocks: true,
+    });
+
+    expect(config.test.setupFiles).toEqual([
+      join(root, 'test/console-setup.ts'),
+      join(root, 'test/api-setup.ts'),
+      './test/setup.ts',
+    ]);
+    expect(config.test.restoreMocks).toBe(true);
+  });
+
+  it('cardanVitestProjects shares the named files in one app, never one that mocks a module, and isolates the rest', async () => {
+    writeJson(join(dir, 'package.json'), {});
+    const file = (name: string, source = '') => {
+      mkdirSync(join(dir, 'test', name, '..'), { recursive: true });
+      writeFileSync(join(dir, 'test', name), source);
+    };
+    file('unit/plain.test.ts');
+    file('unit/mocks.test.ts', "vi.mock('../../app/x');");
+    file('unit/imports.test.ts', "mockNuxtImport('useX', () => () => 1);");
+    file('unit/own-app.test.ts');
+    file('pages/page.test.ts');
+
+    const config = await cardanVitestProjects({
+      root: dir,
+      shared: ['test/unit/*.test.ts'],
+      isolated: ['test/unit/own-app.test.ts'],
+      defineVitestProject: (project) => project,
+    });
+    const [shared, isolated] = config.test.projects as {
+      test: { include?: string[]; exclude?: string[]; isolate?: boolean };
+    }[];
+
+    expect(shared!.test.include).toEqual(['test/unit/plain.test.ts']);
+    expect(shared!.test.isolate).toBe(false);
+    expect(isolated!.test.include).toEqual(['test/**/*.test.ts']);
+    expect(isolated!.test.exclude).toEqual([
+      '**/node_modules/**',
+      '**/.git/**',
+      'test/unit/plain.test.ts',
+    ]);
+    expect(isolated!.test.isolate).toBeUndefined();
   });
 
   it("serve's build goes to the project's cache, with its own overrides merged in", () => {
@@ -288,12 +346,14 @@ describe('serve', { timeout: 30_000 }, () => {
     server?: number | 'stay';
     /** Sends the signal once the log's last line starts with `after` */
     stop?: { after: string; signal: NodeJS.Signals };
+    env?: Record<string, string>;
   };
 
   /** Runs serve() in a process of its own, with stand-ins for nuxt/kit and
    * the built server; each step writes what it sees to a log */
   async function runServe(options: Run = {}) {
     const log = join(dir, 'log');
+    rmSync(log, { force: true });
     const entry = join(
       dir,
       'node_modules/.cache/site-browser/.output/server/index.mjs',
@@ -324,6 +384,7 @@ describe('serve', { timeout: 30_000 }, () => {
         kit: async () => {
           log('kit', process.env.SITE_URL, 'SITE_NOTHING' in process.env);
           return {
+            loadNuxtConfig: async () => ({ _layers: [{ cwd: ${JSON.stringify(dir)} }] }),
             loadNuxt: async () => {
               log('build', process.env.SITE_URL, process.env.SERVER_ONLY ?? '-');
               if (process.env.BUILD === 'fail') throw new Error('Broken config');
@@ -353,6 +414,8 @@ describe('serve', { timeout: 30_000 }, () => {
         LOG: log,
         BUILD: options.build ?? 'ok',
         SERVER: String(options.server ?? 0),
+        REBUILD: undefined,
+        ...options.env,
       },
       stdio: 'ignore',
     });
@@ -417,6 +480,55 @@ describe('serve', { timeout: 30_000 }, () => {
 
     expect(log).toEqual([...start, 'onExit']);
     expect(status).toBe(130);
+  });
+
+  describe('in a git checkout', () => {
+    const reused = ['kit http://localhost:4999 false', 'onExit'];
+    const buildOnly = { args: ['--build-only'] };
+
+    beforeEach(() => {
+      execFileSync('git', ['init', '-q'], { cwd: dir });
+      writeFileSync(join(dir, '.gitignore'), 'log\nnode_modules\n');
+      writeFileSync(join(dir, 'app.vue'), '<template>One</template>');
+    });
+
+    it('builds once, then serves that build while nothing it is built from changed, a test file included', async () => {
+      expect((await runServe(buildOnly)).log).toEqual([...start, 'onExit']);
+
+      writeFileSync(join(dir, 'page.spec.ts'), '');
+      writeFileSync(join(dir, 'page.test.ts'), '');
+      const { log, status } = await runServe(buildOnly);
+
+      expect(log).toEqual(reused);
+      expect(status).toBe(0);
+    });
+
+    it('builds again after a change to a source or a NUXT_ variable, and with REBUILD', async () => {
+      await runServe(buildOnly);
+
+      writeFileSync(join(dir, 'app.vue'), '<template>Two</template>');
+      expect((await runServe(buildOnly)).log).toEqual([...start, 'onExit']);
+
+      const env = { NUXT_PUBLIC_X: 'y' };
+      expect((await runServe({ ...buildOnly, env })).log).toEqual([
+        ...start,
+        'onExit',
+      ]);
+      expect((await runServe({ ...buildOnly, env })).log).toEqual(reused);
+
+      expect(
+        (await runServe({ ...buildOnly, env: { ...env, REBUILD: '1' } })).log,
+      ).toEqual([...start, 'onExit']);
+    });
+
+    it('builds again after a failed build, which may have left half an output, also once the change is undone', async () => {
+      await runServe(buildOnly);
+      writeFileSync(join(dir, 'app.vue'), '<template>Broken</template>');
+      await runServe({ ...buildOnly, build: 'fail' });
+      writeFileSync(join(dir, 'app.vue'), '<template>One</template>');
+
+      expect((await runServe(buildOnly)).log).toEqual([...start, 'onExit']);
+    });
   });
 
   it('stops the server on a signal, calls onExit once, and exits 128 + the signal', async () => {
@@ -615,5 +727,58 @@ describe('the vitest API fake', () => {
     } finally {
       user.value = null;
     }
+  });
+});
+
+// test/console-setup.ts guards every test of the layer
+describe('the vitest console guard', () => {
+  // Fails in test/console-setup.ts's afterEach, before `fails` applies
+  it.fails('fails a test that writes to console.error', () => {
+    console.error('Something broke');
+  });
+
+  it.fails('fails a test that warns', () => {
+    console.warn('Something is off');
+  });
+
+  it.fails('fails a test in which Vue warns', async () => {
+    const NeedsLabel = defineComponent({
+      props: { label: { type: String, required: true } },
+      render: () => null,
+    });
+    await mountSuspended(NeedsLabel);
+  });
+
+  it('lets a test name the message it expects, and keeps it off the output', () => {
+    expectConsole('warn', /has create-option and server-search/);
+    console.warn('[ComboBox] "Topping" has create-option and server-search');
+  });
+
+  it.fails('fails a test whose expected message never came', () => {
+    expectConsole('error', /Something broke/);
+  });
+
+  it.fails('fails on a named message that came more often than said', () => {
+    expectConsole('warn', /Something is off/, 1);
+    console.warn('Something is off');
+    console.warn('Something is off');
+  });
+
+  it.fails('fails on a message other than the one named', () => {
+    expectConsole('warn', /Something is off/);
+    console.warn('Something else');
+  });
+
+  it("leaves a method the test spied on itself to the test's own assertions", () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    console.warn('Something is off');
+    expect(warn).toHaveBeenCalledOnce();
+  });
+
+  it('refuses expectConsole() where no guard is installed', () => {
+    expect(resetConsole()).toEqual([]);
+    expect(() => expectConsole('warn', /x/)).toThrow('needs the console guard');
+    // For test/console-setup.ts's afterEach
+    installConsoleGuard();
   });
 });

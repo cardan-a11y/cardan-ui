@@ -1,6 +1,78 @@
-<script setup lang="ts">
-import compressor from 'compressorjs';
+<script lang="ts">
+/**
+ * The icon per file type, by extension or MIME type; the first match wins.
+ * Here, not in a util: @nuxt/icon's scan reads `.vue` files, not `.ts`, and an
+ * icon it misses is fetched at run time (README, "Icons in an SPA").
+ */
+export const fileTypeIcons: [
+  matches: (extension: string, type: string) => boolean,
+  icon: string,
+][] = [
+  [
+    (ext) => ext === 'vue' || ext === 'ts',
+    'material-symbols:code-blocks-outline-rounded',
+  ],
+  [(ext) => ext === 'md', 'material-symbols:markdown-outline-rounded'],
+  [
+    (_, type) => type.includes('javascript'),
+    'material-symbols:javascript-outline-rounded',
+  ],
+  [(_, type) => type.includes('css'), 'material-symbols:css-outline-rounded'],
+  [(_, type) => type.includes('html'), 'material-symbols:html-outline-rounded'],
+  [(_, type) => type.includes('php'), 'material-symbols:php-outline-rounded'],
+  [
+    (_, type) => type.includes('json'),
+    'material-symbols:file-json-outline-rounded',
+  ],
+  [
+    (_, type) => type.includes('pdf'),
+    'material-symbols:picture-as-pdf-outline-rounded',
+  ],
+  [
+    (_, type) => type.includes('text/plain'),
+    'material-symbols:text-snippet-outline-rounded',
+  ],
+  [
+    (_, type) => type.includes('word') || type.includes('opendocument.text'),
+    'material-symbols:description-outline-rounded',
+  ],
+  [
+    (_, type) => type.includes('excel') || type.includes('spreadsheet'),
+    'material-symbols:table-outline-rounded',
+  ],
+  [
+    (_, type) => type.includes('powerpoint') || type.includes('presentation'),
+    'material-symbols:slideshow-outline-rounded',
+  ],
+  [
+    (_, type) => type.includes('illustrator'),
+    'material-symbols:draw-outline-rounded',
+  ],
+  [
+    (_, type) => type.includes('photoshop'),
+    'material-symbols:palette-outline-rounded',
+  ],
+  [
+    (_, type) => type.includes('video'),
+    'material-symbols:video-file-outline-rounded',
+  ],
+  [
+    (_, type) => type.includes('image'),
+    'material-symbols:image-outline-rounded',
+  ],
+];
 
+export function fileTypeIcon(file?: File) {
+  if (!file) return 'material-symbols:upload-file-outline';
+  const extension = getFileExtension(file.name)?.toLowerCase() ?? '';
+  return (
+    fileTypeIcons.find(([matches]) => matches(extension, file.type))?.[1] ??
+    'material-symbols:unknown-document-outline-rounded'
+  );
+}
+</script>
+
+<script setup lang="ts">
 const { t, locale } = useI18n();
 
 const model = defineModel<File>();
@@ -24,8 +96,9 @@ const {
 } = defineProps<{
   label: string;
   /**
-   * `image` keeps the file as the value, previews and compresses it and takes
-   * a paste. `document` checks a file against `accept` and hands it to
+   * `image` keeps the file as the value, previews and compresses an image and
+   * takes a paste; with `accept` it turns down a file of another type, also
+   * one dropped or pasted. `document` checks a file against `accept` and hands it to
    * `select`, without preview, compression or paste. Without `name` it is
    * empty again, for a parent that uploads the file (the same file can be
    * chosen again) and `required` only shows the chip; with `name` the file
@@ -34,10 +107,17 @@ const {
   mode?: 'image' | 'document';
   /** `circle`: a pill led by a round preview, for an avatar */
   shape?: 'default' | 'circle';
+  /**
+   * The input a form post reads. It holds the final image from `ready` on; a
+   * submit before that posts the original, which passed `maxFileSize`.
+   */
   name?: string;
   placeholderUrl?: string;
   id?: string;
-  /** In document mode, the extensions: `.pdf,.docx` or `pdf,docx` */
+  /**
+   * In document mode, the extensions: `.pdf,.docx` or `pdf,docx`. In image
+   * mode, as the input's own `accept`: `image/*`, `image/png,.webp`
+   */
   accept?: string;
   hideLabel?: boolean;
   /** Shows only the error; `open()` opens the picker, e.g. for "Replace" */
@@ -73,10 +153,46 @@ const acceptedExtensions = computed(() =>
     : [],
 );
 
+const acceptedImageTypes = computed(() =>
+  mode === 'image' && accept
+    ? accept
+        .split(',')
+        .map((type) => type.trim().toLowerCase())
+        .filter(Boolean)
+    : [],
+);
+
+function acceptsImageType(file: File) {
+  const type = file.type.toLowerCase();
+  const extension = getFileExtension(file.name)?.toLowerCase();
+  return acceptedImageTypes.value.some((token) => {
+    if (token.endsWith('/*')) return type.startsWith(token.slice(0, -1));
+    if (token.includes('/')) return type === token;
+    return extension === token.replace(/^\./, '');
+  });
+}
+
+function typeLabel(token: string) {
+  if (token === 'image/*') return t('files.type-image');
+  const subtype = token.split('/').at(-1)!.split('+')[0]!;
+  return subtype.replace(/^\./, '').toUpperCase();
+}
+
+// `image/*` alone: the field's label already says it takes a picture
+const namesTypes = computed(
+  () =>
+    acceptedExtensions.value.length > 0 ||
+    acceptedImageTypes.value.some((token) => token !== 'image/*'),
+);
+
 const typesLabel = computed(() =>
-  new Intl.ListFormat(locale.value, { type: 'disjunction' }).format(
-    acceptedExtensions.value.map((extension) => extension.toUpperCase()),
-  ),
+  new Intl.ListFormat(locale.value, { type: 'disjunction' }).format([
+    ...new Set(
+      acceptedExtensions.value.length
+        ? acceptedExtensions.value.map((extension) => extension.toUpperCase())
+        : acceptedImageTypes.value.map(typeLabel),
+    ),
+  ]),
 );
 
 const maxSizeLabel = computed(() => formatFileSize(maxFileSize * 1000));
@@ -88,6 +204,7 @@ const keepsFile = computed(() => mode !== 'document' || !!name);
 const missingFile = computed(
   () =>
     required &&
+    !disabled &&
     keepsFile.value &&
     !model.value &&
     (showInvalid || formShowInvalid.value),
@@ -133,9 +250,7 @@ async function handlePaste(event: ClipboardEvent) {
   const file = event.clipboardData?.files?.[0];
   if (!file) return;
 
-  if (fileInputRef.value && event.clipboardData) {
-    fileInputRef.value.files = event.clipboardData.files;
-  }
+  setInputFile(file);
 
   await handleFile(file);
   emit('paste', file);
@@ -147,6 +262,8 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('paste', handlePaste);
+  fileBeingCompressed = undefined;
+  revokePreview();
 });
 
 /** Opens the file picker, e.g. from a "Replace" button */
@@ -159,12 +276,18 @@ defineExpose({
   imagePreview,
   handleFile,
   open,
+  reset,
 });
 
 const emit = defineEmits<{
   paste: [file: File];
   /** In document mode, a file that passed the checks */
   select: [file: File];
+  /**
+   * In image mode, the file is final: the compressed image, or the original
+   * when it is not compressed (a GIF, not an image) or compression failed
+   */
+  ready: [file: File];
 }>();
 
 const errorMessage = ref('');
@@ -179,47 +302,71 @@ function handleDragLeave() {
   dragover.value = false;
 }
 
-function compressFile(file: File) {
+async function compressFile(file: File) {
   model.value = file;
   fileBeingCompressed = file;
 
-  if (!file.type.includes('image') || file.type.includes('gif')) return;
+  // Once per file, unless a newer file or reset() took its place
+  function finish(result: File) {
+    if (fileBeingCompressed !== file) return;
+    fileBeingCompressed = undefined;
+    if (result !== file) {
+      model.value = result;
+      setInputFile(result);
+    }
+    emit('ready', result);
+  }
 
-  new compressor(file, {
-    quality: quality,
-    maxWidth: maxWidth,
-    maxHeight: maxHeight,
-    convertSize: convertSize,
+  if (!file.type.includes('image') || file.type.includes('gif')) {
+    finish(file);
+    return;
+  }
 
-    success(result: File) {
-      if (fileBeingCompressed !== file) return;
-      model.value = new File([result], result.name, { type: result.type });
-    },
-  });
+  try {
+    // Loaded on the first image, out of the main chunk
+    const { default: Compressor } = await import('compressorjs');
+    if (fileBeingCompressed !== file) return;
+
+    new Compressor(file, {
+      quality: quality,
+      maxWidth: maxWidth,
+      maxHeight: maxHeight,
+      convertSize: convertSize,
+      success: (result: File) =>
+        finish(new File([result], result.name, { type: result.type })),
+      // The original passed the checks: it stays
+      error: () => finish(file),
+    });
+  } catch {
+    // A chunk that failed to load keeps the original too
+    finish(file);
+  }
+}
+
+/** The preview's blob URL FileInput made, never a parent's `placeholderUrl` */
+let ownPreviewUrl: string | undefined;
+
+function revokePreview() {
+  if (ownPreviewUrl) URL.revokeObjectURL(ownPreviewUrl);
+  ownPreviewUrl = undefined;
 }
 
 function handleImagePreview(file: File) {
-  if (imagePreview.value) {
-    URL.revokeObjectURL(imagePreview.value);
-    imagePreview.value = undefined;
-  }
+  revokePreview();
+  imagePreview.value = undefined;
 
   if (file?.type?.includes('image')) {
-    imagePreview.value = URL.createObjectURL(file);
+    ownPreviewUrl = URL.createObjectURL(file);
+    imagePreview.value = ownPreviewUrl;
   }
 }
 
 function validateFile(file: File) {
-  if (!file && required) {
-    validity.value = false;
-    errorMessage.value = t('form.missing-value', { item: label });
-    return;
-  }
-
   const extension = getFileExtension(file.name)?.toLowerCase() ?? '';
   if (
-    acceptedExtensions.value.length &&
-    !acceptedExtensions.value.includes(extension)
+    (acceptedExtensions.value.length &&
+      !acceptedExtensions.value.includes(extension)) ||
+    (acceptedImageTypes.value.length && !acceptsImageType(file))
   ) {
     validity.value = false;
     errorMessage.value = t('files.wrong-type', { types: typesLabel.value });
@@ -242,13 +389,13 @@ function clearInput() {
   if (fileInputRef.value) fileInputRef.value.value = '';
 }
 
-function restoreInput() {
+function setInputFile(file?: File) {
   const input = fileInputRef.value;
   if (!input) return;
 
-  if (model.value && typeof DataTransfer !== 'undefined') {
+  if (file && typeof DataTransfer !== 'undefined') {
     const transfer = new DataTransfer();
-    transfer.items.add(model.value);
+    transfer.items.add(file);
     input.files = transfer.files;
   } else {
     clearInput();
@@ -270,7 +417,7 @@ async function handleFile(file?: File) {
   }
 
   if (!validity.value) {
-    restoreInput();
+    setInputFile(model.value);
     return;
   }
 
@@ -281,7 +428,7 @@ async function handleFile(file?: File) {
   }
 
   handleImagePreview(file);
-  compressFile(file);
+  void compressFile(file);
 }
 
 function handleFileInput(event: Event) {
@@ -291,24 +438,26 @@ function handleFileInput(event: Event) {
   handleFile(file);
 }
 
-function reset() {
+function clearState() {
   validity.value = true;
   errorMessage.value = '';
   fileBeingCompressed = undefined;
   clearInput();
-
-  if (imagePreview.value?.startsWith('blob:')) {
-    URL.revokeObjectURL(imagePreview.value);
-  }
+  revokePreview();
   imagePreview.value = placeholderUrl;
 }
 
+/** Empties the value, the input and the preview (back to `placeholderUrl`) */
+function reset() {
+  model.value = undefined;
+  clearState();
+}
+
 watch([() => placeholderUrl, model], ([, file]) => {
-  if (!file) reset();
+  if (!file) clearState();
 });
 
 function removeFile() {
-  model.value = undefined;
   reset();
   fileInputRef.value?.focus();
 }
@@ -377,10 +526,8 @@ function removeFile() {
             {{ $t('files.button-text') }}
           </span>
           <span :id="`instruction-${id}`">
-            <template v-if="acceptedExtensions.length"
-              >{{ typesLabel }}
-            </template>
-            (max. {{ maxSizeLabel }})
+            <template v-if="namesTypes">{{ typesLabel }} </template>
+            {{ $t('files.max-size', { size: maxSizeLabel }) }}
           </span>
         </span>
 

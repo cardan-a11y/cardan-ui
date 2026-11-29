@@ -151,6 +151,8 @@ defineExpose({
 </template>
 
 <style>
+@import '../assets/css/keyframes/fade.css';
+
 html:has(.dialog[open]) {
   overflow: hidden;
 }
@@ -180,46 +182,52 @@ html:has(.dialog[open]) {
     background-color: var(--color-backdrop);
   }
 
-  h1 {
-    margin-block: 0;
-    font-size: var(--font-size-lg);
-  }
-
-  .dialog-header-wrapper {
+  /* Child combinators through FocusLoop, so nothing here reaches the slots' content beyond the buttons slot's own Buttons, such as a nested Dialog or a heading; `:where()` keeps the specificity the projects override */
+  > :where(.vue-focus-loop) > :where(div) > .dialog-header-wrapper {
     padding-block-start: var(--dialog-padding-block);
     padding-block-end: 1.5rem;
     padding-inline: var(--dialog-padding-inline);
     padding-inline-end: calc(2.75rem + var(--dialog-padding-inline));
 
-    .dialog-header {
+    > .dialog-header {
       display: flex;
       align-items: center;
     }
   }
 
-  .dialog-title-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+  > :where(.vue-focus-loop)
+    > :where(div)
+    > :where(.dialog-header-wrapper)
+    > :where(.dialog-header) {
+    > h1 {
+      margin-block: 0;
+      font-size: var(--font-size-lg);
+    }
 
-    > .iconify {
-      font-size: larger;
-      flex-shrink: 0;
+    > .dialog-title-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+
+      > .iconify {
+        font-size: larger;
+        flex-shrink: 0;
+      }
+    }
+
+    > .close-button {
+      z-index: 9;
+      position: absolute;
+      right: 1rem;
+      top: 1rem;
     }
   }
 
-  .close-button {
-    z-index: 9;
-    position: absolute;
-    right: 1rem;
-    top: 1rem;
-  }
-
-  .dialog-content {
+  > :where(.vue-focus-loop) > :where(div) > .dialog-content {
     padding-inline: var(--dialog-padding-inline);
   }
 
-  .dialog-buttons {
+  > :where(.vue-focus-loop) > :where(div) > .dialog-buttons {
     padding-inline: var(--dialog-padding-inline);
     display: flex;
     flex-wrap: wrap;
@@ -250,19 +258,19 @@ html:has(.dialog[open]) {
   padding-block: var(--dialog-padding-block);
 
   &[open] {
-    animation: fadeIn var(--duration-md) forwards;
+    animation: cardan-fade-in var(--duration-md) forwards;
 
     &::backdrop {
-      animation: fadeIn var(--duration-md) forwards;
+      animation: cardan-fade-in var(--duration-md) forwards;
     }
   }
 
   &[closing] {
     display: block;
-    animation: fadeOut var(--duration-md) forwards;
+    animation: cardan-fade-out var(--duration-md) forwards;
 
     &::backdrop {
-      animation: fadeOut var(--duration-md) forwards;
+      animation: cardan-fade-out var(--duration-md) forwards;
     }
   }
 }
@@ -277,7 +285,7 @@ html:has(.dialog[open]) {
 
   &[open] {
     &::backdrop {
-      animation: fadeIn var(--duration-md) forwards;
+      animation: cardan-fade-in var(--duration-md) forwards;
     }
   }
 
@@ -285,7 +293,7 @@ html:has(.dialog[open]) {
     display: block;
 
     &::backdrop {
-      animation: fadeOut var(--duration-md) forwards;
+      animation: cardan-fade-out var(--duration-md) forwards;
     }
   }
 }
@@ -295,11 +303,11 @@ html:has(.dialog[open]) {
   border-inline-end: 1px solid var(--color-dialog-border);
 
   &[open] {
-    animation: slideFadeInLeft var(--duration-md);
+    animation: cardan-slide-fade-in-left var(--duration-md);
   }
 
   &[closing] {
-    animation: slideFadeOutLeft var(--duration-md) forwards;
+    animation: cardan-slide-fade-out-left var(--duration-md) forwards;
   }
 }
 
@@ -308,11 +316,11 @@ html:has(.dialog[open]) {
   border-inline-start: 1px solid var(--color-dialog-border);
 
   &[open] {
-    animation: slideFadeInRight var(--duration-md);
+    animation: cardan-slide-fade-in-right var(--duration-md);
   }
 
   &[closing] {
-    animation: slideFadeOutRight var(--duration-md) forwards;
+    animation: cardan-slide-fade-out-right var(--duration-md) forwards;
   }
 }
 
@@ -326,19 +334,19 @@ html:has(.dialog[open]) {
   width: 100%;
 
   &[open] {
-    animation: slideInTop var(--duration-md);
+    animation: cardan-slide-in-top var(--duration-md);
 
     &::backdrop {
-      animation: fadeIn var(--duration-md) forwards;
+      animation: cardan-fade-in var(--duration-md) forwards;
     }
   }
 
   &[closing] {
     display: block;
-    animation: slideOutTop var(--duration-md) forwards;
+    animation: cardan-slide-out-top var(--duration-md) forwards;
 
     &::backdrop {
-      animation: fadeOut var(--duration-md) forwards;
+      animation: cardan-fade-out var(--duration-md) forwards;
     }
   }
 }
@@ -355,42 +363,24 @@ html:has(.dialog[open]) {
   );
 
   &[open] {
-    animation: slideInBottom var(--duration-sm);
+    animation: cardan-slide-in-bottom var(--duration-sm);
 
     &::backdrop {
-      animation: fadeIn var(--duration-sm) forwards;
+      animation: cardan-fade-in var(--duration-sm) forwards;
     }
   }
 
   &[closing] {
     display: block;
-    animation: slideOutBottom var(--duration-md) forwards;
+    animation: cardan-slide-out-bottom var(--duration-md) forwards;
 
     &::backdrop {
-      animation: fadeOut var(--duration-md) forwards;
+      animation: cardan-fade-out var(--duration-md) forwards;
     }
   }
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes fadeOut {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes slideFadeInLeft {
+@keyframes cardan-slide-fade-in-left {
   from {
     transform: translateX(-4rem);
     opacity: 0;
@@ -401,7 +391,7 @@ html:has(.dialog[open]) {
   }
 }
 
-@keyframes slideFadeOutLeft {
+@keyframes cardan-slide-fade-out-left {
   from {
     transform: translateX(0rem);
     opacity: 1;
@@ -412,7 +402,7 @@ html:has(.dialog[open]) {
   }
 }
 
-@keyframes slideFadeInRight {
+@keyframes cardan-slide-fade-in-right {
   from {
     transform: translateX(4rem);
     opacity: 0;
@@ -423,7 +413,7 @@ html:has(.dialog[open]) {
   }
 }
 
-@keyframes slideFadeOutRight {
+@keyframes cardan-slide-fade-out-right {
   from {
     transform: translateX(0rem);
     opacity: 1;
@@ -434,43 +424,7 @@ html:has(.dialog[open]) {
   }
 }
 
-@keyframes slideInLeft {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-@keyframes slideOutLeft {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-100%);
-  }
-}
-
-@keyframes slideInRight {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(0%);
-  }
-}
-
-@keyframes slideOutRight {
-  from {
-    transform: translateX(0%);
-  }
-  to {
-    transform: translateX(100%);
-  }
-}
-
-@keyframes slideInBottom {
+@keyframes cardan-slide-in-bottom {
   from {
     transform: translateY(100%);
   }
@@ -479,7 +433,7 @@ html:has(.dialog[open]) {
   }
 }
 
-@keyframes slideOutTop {
+@keyframes cardan-slide-out-top {
   from {
     transform: translateY(0);
   }
@@ -488,7 +442,7 @@ html:has(.dialog[open]) {
   }
 }
 
-@keyframes slideInTop {
+@keyframes cardan-slide-in-top {
   from {
     transform: translateY(-100%);
   }
@@ -497,7 +451,7 @@ html:has(.dialog[open]) {
   }
 }
 
-@keyframes slideOutBottom {
+@keyframes cardan-slide-out-bottom {
   from {
     transform: translateY(0);
   }

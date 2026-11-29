@@ -110,14 +110,18 @@
     "checkbox-required": "Vink dit vakje aan om verder te gaan",
     "checkbox-group-required": "Vink minstens één optie aan",
     "below-min": "Vul {min} of meer in",
-    "above-max": "Vul {max} of minder in"
+    "above-max": "Vul {max} of minder in",
+    "too-short": "Vul minstens {length} tekens in",
+    "too-long": "Vul hoogstens {length} tekens in"
   },
   "files": {
     "browse": "Selecteer bestand",
     "example": "Voorbeeld van {file}",
+    "max-size": "(max. {size})",
     "open": "Bestand openen",
     "too-big": "Dit bestand is groter dan {size}. Kies een kleiner bestand.",
     "button-text": "Klik om te uploaden of sleep een bestand",
+    "type-image": "afbeelding",
     "wrong-type": "Dit bestandstype wordt niet ondersteund. Kies een bestand van het type {types}."
   },
   "filters": {
@@ -274,6 +278,7 @@
   },
   "video": {
     "heading": "Video",
-    "play": "Video afspelen"
+    "play": "Video afspelen",
+    "title": "Video: {title}"
   }
 }

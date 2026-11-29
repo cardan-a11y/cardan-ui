@@ -1,4 +1,4 @@
-import { afterEach, describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { defineComponent, h, nextTick } from 'vue';
 import type { VueWrapper } from '@vue/test-utils';
 import { mountSuspended } from '@nuxt/test-utils/runtime';
@@ -9,6 +9,7 @@ import {
   expectNoViolations,
   roleOf,
 } from '../a11y';
+import { expectConsole } from '../console';
 import { afterRouteFocus } from '../dom';
 
 /**
@@ -34,7 +35,13 @@ const tabbable =
   'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 describe('AppShell', () => {
+  let historyState: unknown;
+  beforeEach(() => {
+    historyState = window.history.state;
+  });
+
   afterEach(async () => {
+    window.history.replaceState(historyState, '');
     await useRouter().push('/');
   });
 
@@ -166,6 +173,8 @@ describe('AppShell', () => {
     const pageLink = link(wrapper, 'A link of the page');
     pageLink.focus();
 
+    // No element is #top: the router's scroll says so
+    expectConsole('warn', /Couldn't find element using selector "#top"/);
     await useRouter().push({ path: '/', query: { page: '2' }, hash: '#top' });
     await afterRouteFocus();
 
@@ -234,6 +243,8 @@ describe('AppShell', () => {
     expectFocused(shellOf(wrapper));
   });
 
+  // The exit animation is stubbed; test/browser/shell.spec.ts ("MobileMenu:
+  // after a link in it") proves the real one
   it('takes focus after a link in the mobile menu, once the menu has closed', async () => {
     const wrapper = await mountSuspended(AppShell, {
       slots: {
@@ -291,6 +302,8 @@ describe('AppShell', () => {
     expectFocused(shell);
   });
 
+  // `:modal`, `close()` and the exit animation are stubbed;
+  // test/browser/shell.spec.ts ("Dialog: after a link in it") proves the real ones
   it('takes focus after a link in a modal Dialog, once the dialog has closed and given focus back to its opener', async () => {
     const wrapper = await mountSuspended(AppShell, {
       slots: {

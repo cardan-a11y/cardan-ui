@@ -198,4 +198,72 @@ describe('MarkdownEditor', () => {
       'Markdown works',
     ]);
   });
+
+  it('shows raw HTML as text in its preview, and an image from another host as a link', async () => {
+    await mountSuspended(MarkdownEditor, {
+      props: {
+        label: 'Answer',
+        preview: true,
+        modelValue: [
+          'A <b onclick="alert(1)">bold</b> word <img src="x" onerror="alert(1)">',
+          '',
+          '![Pixel](https://evil.example/track.png)',
+          '',
+          `![Own](${window.location.origin}/media/own.png)`,
+        ].join('\n'),
+      },
+      attachTo: document.body,
+    });
+
+    const preview = await vi.waitFor(() => {
+      const found = document.querySelector('.md-editor-preview');
+      expect(found?.textContent).toContain('bold');
+      return found!;
+    });
+
+    expect(preview.querySelector('b, [onclick], [onerror]')).toBeNull();
+    expect(preview.textContent).toContain('<b onclick="alert(1)">bold</b>');
+    expect(
+      [...preview.querySelectorAll('img')].map((img) =>
+        img.getAttribute('alt'),
+      ),
+    ).toEqual(['Own']);
+    expect(
+      preview.querySelector('a[href="https://evil.example/track.png"]')
+        ?.textContent,
+    ).toContain('Pixel');
+  });
+});
+
+describe('MarkdownEditor: disabled', () => {
+  it('and required, holds no submit back and is not invalid after a failed one', async () => {
+    const submitted = vi.fn();
+    const wrapper = await mountInForm(
+      () => [
+        h(MarkdownEditor, {
+          label: 'Answer',
+          required: true,
+          disabled: true,
+          modelValue: '',
+        }),
+      ],
+      { onSubmit: submitted },
+    );
+    await rendered();
+
+    await wrapper.get('form').trigger('submit');
+    await rendered();
+    expect(submitted).toHaveBeenCalledTimes(1);
+
+    // Another field fails, so the Form shows errors
+    const other = document.createElement('input');
+    other.required = true;
+    other.setAttribute('aria-label', 'Other');
+    wrapper.get('form').element.append(other);
+    await wrapper.get('form').trigger('submit');
+    await rendered();
+
+    expect(textbox().getAttribute('aria-invalid')).toBeNull();
+    expect(description(textbox())).toBe('');
+  });
 });

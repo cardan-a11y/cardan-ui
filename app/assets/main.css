@@ -72,7 +72,6 @@
   --color-grey-graphic: var(--cardan-body-60);
   --color-grey-light: var(--cardan-dark-border);
   --color-grey-bg: var(--cardan-dark-block);
-  --color-track: var(--cardan-body-grey);
   --color-bg: var(--cardan-dark-bg);
   --color-card-bg: var(--cardan-dark-card);
   --color-white: var(--cardan-black);
@@ -194,7 +193,6 @@
   --color-bg: var(--cardan-beige);
   --color-card-bg: var(--cardan-card);
   --color-white: var(--cardan-white);
-  --color-track: var(--cardan-beige-sand);
 
   /* Error: forms and system messages only */
   --color-red: var(--cardan-error);

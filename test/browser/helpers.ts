@@ -17,6 +17,18 @@ export async function gotoHydrated(page: Page, url: string) {
   );
 }
 
+/** Waits for the page's finite animations, such as a popup's fade, so axe does not measure colours mid-fade. */
+export async function settled(page: Page) {
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+        .map((a) => a.finished),
+    ),
+  );
+}
+
 /** Where focus is after one key press of a walk */
 export interface FocusStop {
   /** `tag[role] "name"`, for messages */
@@ -85,17 +97,26 @@ export function tabKey(page: Page, { reverse = false } = {}): string {
   return `${reverse ? 'Shift+' : ''}${webkit ? 'Alt+' : ''}Tab`;
 }
 
-/** Presses `tabKey` `steps` times and returns where focus went after each press. */
+/**
+ * Presses `tabKey` `steps` times and returns where focus went after each
+ * press; with `until`, a stop's key, it ends at that stop.
+ */
 export async function focusWalk(
   page: Page,
   steps: number,
-  { reverse = false, within }: { reverse?: boolean; within?: Locator } = {},
+  {
+    reverse = false,
+    within,
+    until,
+  }: { reverse?: boolean; within?: Locator; until?: string } = {},
 ): Promise<FocusStop[]> {
   const stops: FocusStop[] = [];
 
   for (let i = 0; i < steps; i++) {
     await page.keyboard.press(tabKey(page, { reverse }));
-    stops.push(await focusStop(page, within));
+    const stop = await focusStop(page, within);
+    stops.push(stop);
+    if (until && stop.key === until) break;
   }
 
   return stops;
@@ -271,7 +292,7 @@ export function contrastPairs(mainCss: string): ContrastPair[] {
     const graphic = `--color-${x}-graphic`;
     for (const bg of surfaces) pairs.push({ fg: graphic, bg, min: 3 });
     if (['accent', 'green', 'orange', 'red'].includes(x)) {
-      pairs.push({ fg: graphic, bg: '--color-track', min: 3 });
+      pairs.push({ fg: graphic, bg: '--color-grey-light', min: 3 });
     }
   }
 

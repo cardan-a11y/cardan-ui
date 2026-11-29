@@ -45,53 +45,6 @@ describe('RadioGroup', () => {
     await expectNoViolations();
   });
 
-  it('keeps its error for the form to reveal when required', async () => {
-    const wrapper = await mountSuspended(RadioGroup, {
-      props: {
-        label: 'Answer',
-        required: true,
-        options: answers,
-        // As a v-model passes it before a choice
-        modelValue: undefined,
-      },
-      attachTo: document.body,
-    });
-
-    // In the document, for the form to reveal; not describing the group yet
-    const group = wrapper.get('fieldset');
-    expect(wrapper.text()).toContain('Answer is missing');
-    expect(description(group)).toBe('');
-
-    await wrapper.setProps({ showInvalid: true });
-
-    expect(description(group)).toBe('Answer is missing');
-    // Not aria-invalid: ARIA 1.2 deprecates it on a group (the fieldset), and
-    // a radio does not take it
-    expect(group.attributes('aria-invalid')).toBeUndefined();
-    expect(group.findAll('[aria-invalid]')).toHaveLength(0);
-    await expectNoViolations();
-
-    await wrapper.setProps({ modelValue: 'no' });
-    expect(description(group)).toBe('');
-  });
-
-  it('shows its error after a failed submit of its form', async () => {
-    const wrapper = await mountInForm(() => [
-      h(RadioGroup, {
-        label: 'Answer',
-        required: true,
-        options: answers,
-        modelValue: undefined,
-      }),
-    ]);
-    const group = wrapper.get('fieldset');
-
-    await wrapper.get('form').trigger('submit');
-    await nextTick();
-
-    expect(description(group)).toBe('Answer is missing');
-  });
-
   it('without a v-model, checks nothing and is missing a choice until one is made', async () => {
     const wrapper = await mountInForm(() => [
       h(RadioGroup, {
@@ -116,26 +69,6 @@ describe('RadioGroup', () => {
     expect(description(group)).toBe('Coffee is missing');
 
     await radios[1]!.setValue(true);
-    expect(description(group)).toBe('');
-  });
-
-  it('shows a custom error, and is described by it, until another option is chosen', async () => {
-    const wrapper = await mountSuspended(RadioGroup, {
-      props: {
-        label: 'Answer',
-        options: answers,
-        modelValue: 'yes',
-        customError: 'Yes is no longer possible',
-      },
-      attachTo: document.body,
-    });
-    const group = wrapper.get('fieldset');
-
-    expect(description(group)).toBe('Yes is no longer possible');
-    await expectNoViolations();
-
-    await wrapper.findAll('input')[1]!.setValue(true);
-
     expect(description(group)).toBe('');
   });
 
@@ -167,5 +100,83 @@ describe('RadioGroup', () => {
     );
     expect(new Set(ids).size).toBe(4);
     await expectNoViolations();
+  });
+});
+
+describe('RadioGroup: a choice is an option', () => {
+  it.each([
+    { name: 'null', modelValue: null },
+    { name: 'a value no option has', modelValue: 'maybe' },
+  ])(
+    'with $name and required, is described by its error after a failed submit',
+    async ({ modelValue }) => {
+      const wrapper = await mountInForm(() => [
+        h(RadioGroup, {
+          label: 'Answer',
+          required: true,
+          options: answers,
+          modelValue: modelValue as never,
+        }),
+      ]);
+
+      await wrapper.get('form').trigger('submit');
+      await nextTick();
+
+      expect(description(wrapper.get('fieldset'))).toBe('Answer is missing');
+    },
+  );
+
+  it('counts a model that Vue checks a radio for as a choice: the text 1 for the option 1', async () => {
+    const wrapper = await mountInForm(() => [
+      h(RadioGroup, {
+        label: 'Rating',
+        required: true,
+        options: [
+          { value: 1, label: 'One' },
+          { value: 2, label: 'Two' },
+        ],
+        modelValue: '1',
+      }),
+      // Another field fails, so the Form shows errors
+      h('input', { required: true, 'aria-label': 'Other' }),
+    ]);
+    const radios = wrapper.findAll<HTMLInputElement>('input[type="radio"]');
+    expect(radios[0]!.element.checked).toBe(true);
+
+    await wrapper.get('form').trigger('submit');
+    await nextTick();
+
+    expect(description(wrapper.get('fieldset'))).toBe('');
+  });
+
+  it('with a tooltip on its legend, is still named by its label', async () => {
+    const wrapper = await mountSuspended(RadioGroup, {
+      props: {
+        label: 'Answer',
+        tooltip: 'Only one answer counts',
+        options: answers,
+        modelValue: 'yes',
+      },
+      attachTo: document.body,
+    });
+
+    expect(accessibleName(wrapper.get('fieldset'))).toBe('Answer');
+    await expectNoViolations();
+
+    await wrapper.setProps({ required: true });
+    expect(accessibleName(wrapper.get('fieldset'))).toBe('Answer required');
+  });
+
+  it('disabled, disables every radio', async () => {
+    const wrapper = await mountSuspended(RadioGroup, {
+      props: { label: 'Answer', options: answers, disabled: true },
+      attachTo: document.body,
+    });
+
+    expect(
+      wrapper
+        .findAll<HTMLInputElement>('input')
+        .map((radio) => radio.element.disabled),
+    ).toEqual([true, true]);
   });
 });

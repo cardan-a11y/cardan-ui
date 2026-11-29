@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { defineComponent, h, nextTick } from 'vue';
 import { flushPromises } from '@vue/test-utils';
 import { mountSuspended } from '@nuxt/test-utils/runtime';
@@ -10,8 +10,16 @@ import {
   expectNoViolations,
   roleOf,
 } from '../a11y';
-import { addToPage, leave, press } from '../dom';
-import { mountInForm } from '../form';
+import { expectConsole } from '../console';
+import { leave, press } from '../dom';
+import {
+  leaveField,
+  mountComboBoxInForm,
+  mountComboBoxWith,
+  options,
+  pause,
+  type,
+} from './combobox';
 
 /**
  * The rows of the two tables of the APG example "Editable Combobox With List
@@ -20,46 +28,15 @@ import { mountInForm } from '../form';
  * where ComboBox leaves the pattern, as its docblock lists them, the field it
  * shares with the other fields, its form and its loading.
  */
-const options = [
-  { value: 'cheese', label: 'Cheese' },
-  { value: 'ham', label: 'Ham' },
-  { value: 'jalapenos', label: 'Jalapeños' },
-];
-
 async function mountComboBox(props: Record<string, unknown> = {}) {
-  const emitted: string[] = [];
-  // An option found on mount is given before `wrapper` is there
-  const mounted: { setProps?: (props: Record<string, unknown>) => unknown } =
-    {};
-  const wrapper = await mountSuspended(ComboBox, {
-    props: {
-      label: 'Topping',
-      options,
-      modelValue: null,
-      'onUpdate:modelValue': (value: unknown) => {
-        emitted.push(`value ${JSON.stringify(value)}`);
-        mounted.setProps?.({ modelValue: value });
-      },
-      'onUpdate:selected': (option: unknown) => {
-        emitted.push(`selected ${JSON.stringify(option)}`);
-        mounted.setProps?.({ selected: option });
-      },
-      ...props,
-    } as never,
-    attachTo: document.body,
-  });
-  mounted.setProps = (props) => wrapper.setProps(props as never);
-  await nextTick();
-
-  const input = wrapper.get<HTMLInputElement>('input[role="combobox"]');
-  /** What mounting emitted: the option of a value, found in the list */
-  const emittedOnMount = emitted.splice(0);
+  const mounted = await mountComboBoxWith(
+    { label: 'Topping', modelValue: null },
+    props,
+  );
+  const { wrapper, input } = mounted;
 
   return {
-    wrapper,
-    input,
-    emitted,
-    emittedOnMount,
+    ...mounted,
     /** The labels of the options in the list */
     labels: () =>
       wrapper.findAll('[role="option"]').map((option) => option.text()),
@@ -77,29 +54,8 @@ async function mountComboBox(props: Record<string, unknown> = {}) {
         ? (document.getElementById(id)?.textContent?.trim() ?? null)
         : null;
     },
-    button: (name: string) =>
-      wrapper
-        .findAll('button')
-        .find((button) => accessibleName(button) === name),
-    status: () => wrapper.get('[role="status"]').text(),
     popupText: () => wrapper.get('.combobox-popup').text(),
   };
-}
-
-type Mounted = Awaited<ReturnType<typeof mountComboBox>>;
-
-/** Types into the field, as the user's own edit */
-async function type(input: Mounted['input'], text: string) {
-  input.element.focus();
-  input.element.value = text;
-  await input.trigger('input');
-}
-
-/** Focus leaves the component for another element of the page */
-async function leaveField(input: Mounted['input']) {
-  const next = addToPage('<button type="button">Next</button>');
-  leave(input.element, next);
-  await nextTick();
 }
 
 /** A press on the page, outside the component */
@@ -107,12 +63,6 @@ async function pressOutside() {
   document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
   await nextTick();
 }
-
-const pause = (ms = 10) => new Promise((resolve) => setTimeout(resolve, ms));
-
-afterEach(() => {
-  vi.useRealTimers();
-});
 
 describe('ComboBox: roles, states and properties', () => {
   it('is a text field with the combobox role, named by its label, with no accessibility violations', async () => {
@@ -214,6 +164,18 @@ describe('ComboBox: keyboard support', () => {
 
     expect(input.attributes('aria-expanded')).toBe('true');
     expect(input.attributes('aria-activedescendant')).toBeUndefined();
+  });
+
+  it('Alt + Up Arrow closes the list and picks nothing', async () => {
+    const { wrapper, input } = await mountComboBox();
+    input.element.focus();
+    await press('ArrowDown');
+
+    const event = await press('ArrowUp', { altKey: true });
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(input.attributes('aria-expanded')).toBe('false');
+    expect(wrapper.props('modelValue')).toBeNull();
   });
 
   it('Down Arrow on the last option goes to the first, Up Arrow on the first to the last', async () => {
@@ -407,6 +369,8 @@ describe('ComboBox: the pointer', () => {
     expect(input.attributes('aria-expanded')).toBe('false');
   });
 
+  // Fails once a hover handler moves the highlight; test/browser/combobox.spec.ts
+  // ("hover leaves the highlight") proves it with a real pointer
   it('hover leaves the highlight where the arrow keys put it', async () => {
     const { input, option, highlighted } = await mountComboBox();
     input.element.focus();
@@ -692,38 +656,6 @@ describe('ComboBox: the field', () => {
     expect(input.attributes('aria-invalid')).toBeUndefined();
   });
 
-  it('shows a custom error, and is described by it, until its value changes', async () => {
-    const { input, option } = await mountComboBox({
-      modelValue: 'ham',
-      customError: 'Ham is sold out',
-    });
-
-    expect(description(input)).toBe('Ham is sold out');
-    expect(input.attributes('aria-invalid')).toBe('true');
-    await expectNoViolations();
-
-    await input.trigger('click');
-    await option('Cheese').trigger('click');
-
-    expect(description(input)).toBe('');
-    expect(input.attributes('aria-invalid')).toBeUndefined();
-  });
-
-  it('puts an attribute on the text field and a class and style on the wrapper', async () => {
-    const wrapper = await mountSuspended(ComboBox, {
-      props: { label: 'Topping', options, modelValue: 'ham' } as never,
-      attrs: { 'data-test': 'topping', class: 'wide', style: 'color: red' },
-      attachTo: document.body,
-    });
-
-    const input = wrapper.get('[data-test="topping"]');
-    expect(roleOf(input)).toBe('combobox');
-    expect(input.classes()).not.toContain('wide');
-    expect(wrapper.classes()).toContain('wide');
-    expect(wrapper.classes()).toContain('has-value');
-    expect(wrapper.attributes('style')).toContain('color: red');
-  });
-
   it('keeps its label, texts and list to itself next to another ComboBox', async () => {
     await mountSuspended(
       defineComponent({
@@ -777,48 +709,18 @@ describe('ComboBox: the field', () => {
 });
 
 describe('ComboBox: in a form', () => {
-  async function mountForm(props: Record<string, unknown> = {}) {
-    const submitted: Record<string, unknown>[] = [];
-    const model = { value: (props.modelValue ?? null) as unknown };
-    const wrapper = await mountInForm(
-      () => [
-        h(ComboBox, {
-          label: 'Topping',
-          name: 'topping',
-          options,
-          ...props,
-          modelValue: model.value,
-          'onUpdate:modelValue': (value: unknown) => {
-            model.value = value;
-            wrapper.vm.$forceUpdate();
-          },
-        } as never),
-      ],
-      {
-        onSubmit: (data: FormData) =>
-          submitted.push(Object.fromEntries(data.entries())),
-      },
+  const mountForm = (props: Record<string, unknown> = {}) =>
+    mountComboBoxInForm(
+      { label: 'Topping', name: 'topping', modelValue: null },
+      props,
     );
-    await nextTick();
-
-    return {
-      wrapper,
-      submitted,
-      model,
-      input: wrapper.get<HTMLInputElement>('input[role="combobox"]'),
-      submit: async () => {
-        await wrapper.get('form').trigger('submit');
-        await flushPromises();
-      },
-    };
-  }
 
   it('puts the value of the option in the FormData under its name, not the label', async () => {
     const { submitted, submit } = await mountForm({ modelValue: 'ham' });
 
     await submit();
 
-    expect(submitted).toEqual([{ topping: 'ham' }]);
+    expect(submitted).toEqual([[['topping', 'ham']]]);
   });
 
   it('has no key in the FormData without a value', async () => {
@@ -826,7 +728,7 @@ describe('ComboBox: in a form', () => {
 
     await submit();
 
-    expect(submitted).toEqual([{}]);
+    expect(submitted).toEqual([[]]);
   });
 
   it('fails the submit of a required field without a value, with its error and focus on the text field', async () => {
@@ -860,7 +762,7 @@ describe('ComboBox: in a form', () => {
     await submit();
 
     expect(model.value).toBeNull();
-    expect(submitted).toEqual([{}]);
+    expect(submitted).toEqual([[]]);
   });
 
   it('settles before the submit: text that was not picked submits the value the field shows again', async () => {
@@ -870,7 +772,7 @@ describe('ComboBox: in a form', () => {
     await submit();
 
     expect(input.element.value).toBe('Ham');
-    expect(submitted).toEqual([{ topping: 'ham' }]);
+    expect(submitted).toEqual([[['topping', 'ham']]]);
   });
 });
 
@@ -962,6 +864,7 @@ describe('ComboBox: options from a function', () => {
   });
 
   it('asks again on the next open after a failure, and after an empty answer', async () => {
+    expectConsole('error', /The options function failed/);
     const { options, calls } = loader([fail, () => []]);
     const { input, labels, popupText } = await mountComboBox({ options });
 
@@ -1045,6 +948,7 @@ describe('ComboBox: the states of the list', () => {
       state: 'failed',
       props: { options: () => Promise.reject(new Error('failed')) },
       text: 'The options could not be loaded. Open the list again to retry.',
+      logs: /The options function failed/,
     },
     { state: 'empty', props: { options: [] }, text: 'There are no options' },
     {
@@ -1054,7 +958,8 @@ describe('ComboBox: the states of the list', () => {
     },
   ])(
     '$state: a text in the popup and in the status, no listbox and aria-expanded false',
-    async ({ props, text }) => {
+    async ({ props, text, logs }) => {
+      if (logs) expectConsole('error', logs);
       const { wrapper, input, popupText, status } = await mountComboBox(props);
 
       await input.trigger('click');
@@ -1125,6 +1030,7 @@ describe('ComboBox: what the review found', () => {
     const { input, status } = await mountComboBox({
       options: () => new Promise<unknown[]>((resolve) => (answer = resolve)),
     });
+    vi.useFakeTimers();
 
     await type(input, 'h');
     await pause(650);
@@ -1138,10 +1044,12 @@ describe('ComboBox: what the review found', () => {
   });
 
   it('says the failure of a load that arrives after the pause in typing', async () => {
+    expectConsole('error', /The options function failed/);
     let fail: (error: Error) => void = () => {};
     const { input, status } = await mountComboBox({
       options: () => new Promise<unknown[]>((_, reject) => (fail = reject)),
     });
+    vi.useFakeTimers();
 
     await type(input, 'h');
     await pause(650);
@@ -1230,6 +1138,7 @@ describe('ComboBox: what the review found', () => {
       options: [],
       loading: true,
     });
+    vi.useFakeTimers();
 
     await type(input, 'h');
     await pause(650);
@@ -1243,18 +1152,8 @@ describe('ComboBox: what the review found', () => {
     expect(status()).toBe('2 options');
   });
 
-  it('Alt + Up Arrow closes the list and picks nothing', async () => {
-    const { wrapper, input } = await mountComboBox();
-    input.element.focus();
-    await press('ArrowDown');
-
-    const event = await press('ArrowUp', { altKey: true });
-
-    expect(event.defaultPrevented).toBe(true);
-    expect(input.attributes('aria-expanded')).toBe('false');
-    expect(wrapper.props('modelValue')).toBeNull();
-  });
-
+  // A spy on focus(): test/browser/combobox.spec.ts ("dragging the scrollbar",
+  // "after a pan in the list") proves where focus really goes
   it('gives focus back to the field once per press in the list', async () => {
     const { wrapper, input } = await mountComboBox();
     await input.trigger('click');
@@ -1443,6 +1342,7 @@ describe('ComboBox: search on the server', () => {
   });
 
   it('says that nothing matches, and that a search failed, which the next keystroke asks again', async () => {
+    expectConsole('error', /The options function failed/);
     const { options, calls } = server({ fail: ['ac'] });
     const { input, popupText, labels } = await mountComboBox({
       options,
@@ -1521,6 +1421,11 @@ describe('ComboBox: search on the server', () => {
     first.wrapper.unmount();
 
     const without = server();
+    expectConsole(
+      'warn',
+      /has a value and server-search, but no v-model:selected with its option: it cannot show the label/,
+      1,
+    );
     const second = await mountComboBox({
       options: without.options,
       serverSearch: true,
@@ -1639,6 +1544,31 @@ describe('ComboBox: pages', () => {
 
     await press('ArrowDown');
     expect(highlighted()).toBe('Option 1');
+  });
+
+  it('says when the next page could not be loaded, and emits error with its cause', async () => {
+    expectConsole('error', /The options function failed/, 1);
+    const cause = new Error('Page 2 failed');
+    const options = vi.fn(async (_query: string, context: { page: number }) => {
+      if (context.page === 2) throw cause;
+      return { options: page(context.page), more: true };
+    });
+    const { wrapper, input, highlighted, status } = await mountComboBox({
+      options,
+      serverSearch: true,
+    });
+    input.element.focus();
+    await flushPromises();
+
+    await press('ArrowDown');
+    await press('ArrowDown');
+    await press('ArrowDown');
+    await flushPromises();
+    await pause();
+
+    expect(highlighted()).toBe('Option 2');
+    expect(status()).toBe('More options could not be loaded');
+    expect(wrapper.emitted('error')).toEqual([[cause]]);
   });
 
   it('takes a list that is filtered in the browser as whole: "more" is ignored without server-search', async () => {
@@ -1800,6 +1730,7 @@ describe('ComboBox: create option', () => {
     const { input, labels, popupText, status } = await mountComboBox({
       createOption: true,
     });
+    vi.useFakeTimers();
 
     await type(input, 'Bacon');
     await pause(650);
@@ -1902,11 +1833,17 @@ describe('ComboBox: create option', () => {
     await type(loading.input, 'Bacon');
     expect(loading.labels()).toEqual([]);
 
+    expectConsole(
+      'warn',
+      /has create-option and server-search: the create option needs the whole list, so it never shows/,
+      1,
+    );
     const server = await mountComboBox({
       createOption: true,
       serverSearch: true,
       options: async () => [],
     });
+    vi.useFakeTimers();
     await type(server.input, 'Bacon');
     await pause(400);
     await flushPromises();
@@ -1994,5 +1931,84 @@ describe('ComboBox: disabled options', () => {
     await input.trigger('click');
 
     expect(option('Ham').attributes('aria-disabled')).toBe('true');
+  });
+});
+
+describe('ComboBox: the cause of a failed load', () => {
+  it('emits error with what the options function threw, and logs it in development', async () => {
+    expectConsole(
+      'error',
+      /The options function failed: Error: No connection/,
+      1,
+    );
+    const cause = new Error('No connection');
+    const { wrapper, input } = await mountComboBox({
+      options: () => Promise.reject(cause),
+    });
+
+    await input.trigger('click');
+    await flushPromises();
+
+    expect(wrapper.emitted('error')).toEqual([[cause]]);
+  });
+
+  it('emits error for a failed search', async () => {
+    expectConsole('error', /The options function failed/, 1);
+    const cause = new Error('Search failed');
+    const options = vi.fn(async (query: string) => {
+      if (query) throw cause;
+      return [{ value: 1, label: 'Acme' }];
+    });
+    const { wrapper, input } = await mountComboBox({
+      options,
+      serverSearch: true,
+    });
+    input.element.focus();
+    await flushPromises();
+    vi.useFakeTimers();
+
+    await type(input, 'ac');
+    await pause(650);
+    await flushPromises();
+
+    expect(wrapper.emitted('error')).toEqual([[cause]]);
+  });
+
+  it('leaves out an abort, also one wrapped as the cause of a fetch error', async () => {
+    const abort = new DOMException('The operation was aborted.', 'AbortError');
+    const wrapped = Object.assign(new Error('[GET] /api: <no response>'), {
+      cause: abort,
+    });
+
+    for (const thrown of [abort, wrapped]) {
+      const { wrapper, input } = await mountComboBox({
+        options: () => Promise.reject(thrown),
+      });
+      await input.trigger('click');
+      await flushPromises();
+
+      expect(wrapper.emitted('error')).toBeUndefined();
+      wrapper.unmount();
+    }
+  });
+});
+
+describe('ComboBox: value-key and label-key', () => {
+  it('reads the value and label from the named fields', async () => {
+    const { wrapper, input, labels, option } = await mountComboBox({
+      options: [
+        { id: 7, name: 'Ham' },
+        { id: 8, name: 'Cheese' },
+      ],
+      valueKey: 'id',
+      labelKey: 'name',
+    });
+
+    await input.trigger('click');
+    expect(labels()).toEqual(['Ham', 'Cheese']);
+
+    await option('Cheese').trigger('click');
+    expect(wrapper.props('modelValue')).toBe(8);
+    expect(input.element.value).toBe('Cheese');
   });
 });

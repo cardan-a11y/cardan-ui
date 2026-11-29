@@ -5,10 +5,10 @@ import { Checkbox, CheckboxGroup } from '#components';
 import {
   accessibleName,
   description,
+  expectFocused,
   expectNoViolations,
   roleOf,
 } from '../a11y';
-import { mountInForm } from '../form';
 
 const toppings = [
   { value: 'cheese', label: 'Cheese' },
@@ -53,42 +53,6 @@ describe('Checkbox', () => {
     expect(checkbox.attributes('aria-invalid')).toBeUndefined();
   });
 
-  it('shows its error after a failed submit of its form', async () => {
-    const wrapper = await mountInForm(() => [
-      h(Checkbox, { label: 'I agree', modelValue: false, required: true }),
-    ]);
-    const checkbox = wrapper.get('input');
-
-    await wrapper.get('form').trigger('submit');
-    await nextTick();
-
-    expect(checkbox.attributes('aria-invalid')).toBe('true');
-    expect(description(checkbox)).toBe('Tick this box to continue');
-  });
-
-  it('shows a custom error, and is described by it, until it is ticked or unticked', async () => {
-    const wrapper = await mountSuspended(Checkbox, {
-      props: {
-        label: 'Newsletter',
-        modelValue: true,
-        customError: 'The newsletter is paused',
-      },
-      attachTo: document.body,
-    });
-    const checkbox = wrapper.get('input');
-
-    expect(description(checkbox)).toBe('The newsletter is paused');
-    expect(checkbox.attributes('aria-invalid')).toBe('true');
-    // The server judges the next submit: the browser does not hold it back
-    expect((checkbox.element as HTMLInputElement).checkValidity()).toBe(true);
-    await expectNoViolations();
-
-    await checkbox.setValue(false);
-
-    expect(description(checkbox)).toBe('');
-    expect(checkbox.attributes('aria-invalid')).toBeUndefined();
-  });
-
   it('with aria-disabled is read as unavailable and stays focusable, and a click does not tick it', async () => {
     const wrapper = await mountSuspended(Checkbox, {
       props: { label: 'Archived', modelValue: false, ariaDisabled: true },
@@ -97,7 +61,8 @@ describe('Checkbox', () => {
     const checkbox = wrapper.get<HTMLInputElement>('input');
 
     expect(checkbox.attributes('aria-disabled')).toBe('true');
-    expect(checkbox.element.disabled).toBe(false);
+    checkbox.element.focus();
+    expectFocused(checkbox);
 
     checkbox.element.click();
     await nextTick();
@@ -155,24 +120,6 @@ describe('CheckboxGroup', () => {
     await expectNoViolations();
   });
 
-  it('shows its error after a failed submit of its form', async () => {
-    const wrapper = await mountInForm(() => [
-      h(CheckboxGroup, {
-        label: 'Toppings',
-        required: true,
-        options: toppings,
-        modelValue: [],
-      }),
-    ]);
-    const group = wrapper.get('fieldset');
-    expect(description(group)).toBe('');
-
-    await wrapper.get('form').trigger('submit');
-    await nextTick();
-
-    expect(description(group)).toBe('Tick at least one option');
-  });
-
   it('asks for one box also of a box added to the options in place', async () => {
     const options = reactive([{ value: 'cheese', label: 'Cheese' }]);
     const wrapper = await mountSuspended(CheckboxGroup, {
@@ -188,26 +135,6 @@ describe('CheckboxGroup', () => {
       .map((box) => box.element as HTMLInputElement);
     expect(boxes).toHaveLength(2);
     expect(boxes[1]?.validationMessage).toBe('Tick at least one option');
-  });
-
-  it('shows a custom error, and is described by it, until a box is ticked or unticked', async () => {
-    const wrapper = await mountSuspended(CheckboxGroup, {
-      props: {
-        label: 'Toppings',
-        options: toppings,
-        modelValue: ['ham'],
-        customError: 'Ham is sold out',
-      },
-      attachTo: document.body,
-    });
-    const group = wrapper.get('fieldset');
-
-    expect(description(group)).toBe('Ham is sold out');
-    await expectNoViolations();
-
-    await wrapper.get('input').setValue(true);
-
-    expect(description(group)).toBe('');
   });
 
   it('keeps its boxes and its error to itself next to another group with the same options', async () => {
@@ -246,4 +173,48 @@ describe('CheckboxGroup', () => {
     ).toEqual(['Choose a pizza topping', 'Choose a sandwich topping']);
     await expectNoViolations();
   });
+});
+
+describe('CheckboxGroup: disabled', () => {
+  it('disables every box', async () => {
+    const wrapper = await mountSuspended(CheckboxGroup, {
+      props: {
+        label: 'Toppings',
+        options: toppings,
+        modelValue: [],
+        disabled: true,
+      },
+      attachTo: document.body,
+    });
+
+    expect(
+      wrapper
+        .findAll<HTMLInputElement>('input')
+        .map((box) => box.element.disabled),
+    ).toEqual([true, true]);
+  });
+});
+
+describe('CheckboxGroup: a model that is no array', () => {
+  it.each([undefined, null])(
+    'with %s ticks only the box that is ticked, and the model becomes an array',
+    async (modelValue) => {
+      const wrapper = await mountSuspended(CheckboxGroup, {
+        props: {
+          label: 'Toppings',
+          options: toppings,
+          modelValue: modelValue as never,
+          'onUpdate:modelValue': (value: unknown) =>
+            wrapper.setProps({ modelValue: value as never }),
+        },
+        attachTo: document.body,
+      });
+      const boxes = wrapper.findAll<HTMLInputElement>('input');
+
+      await boxes[0]!.setValue(true);
+
+      expect(wrapper.emitted('update:modelValue')).toEqual([[['cheese']]]);
+      expect(boxes.map((box) => box.element.checked)).toEqual([true, false]);
+    },
+  );
 });

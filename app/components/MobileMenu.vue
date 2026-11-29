@@ -200,6 +200,8 @@ const emit = defineEmits<{
 </template>
 
 <style>
+@import '../assets/css/keyframes/fade.css';
+
 body:has(.mobile-dialog[open]) {
   overflow: hidden;
 }
@@ -219,31 +221,31 @@ body:has(.mobile-dialog[open]) {
     background-color: var(--color-backdrop);
   }
 
-  .close-button {
-    background-color: transparent;
-    z-index: 1;
-    position: absolute;
-    right: 1.25rem;
-    top: 1.25rem;
-  }
-
-  .dialog-content {
+  /* Child combinators through FocusLoop, so nothing here reaches a Dialog in the slot; `:where()` keeps the specificity the projects override */
+  > :where(.vue-focus-loop) > :where(div) > .dialog-content {
     display: grid;
     min-height: 100svh;
     align-content: start;
+    padding-block: 4rem;
   }
 
-  .dialog-content {
-    padding-block: 4rem;
+  > :where(.vue-focus-loop) > :where(div) > :where(.dialog-content) {
+    > .close-button {
+      background-color: transparent;
+      z-index: 1;
+      position: absolute;
+      right: 1.25rem;
+      top: 1.25rem;
+    }
+
+    > .nav-label {
+      margin-inline-start: 2rem;
+      margin-block-end: 1rem;
+    }
   }
 
   .mobile-nav {
     padding-inline: var(--mobile-menu-padding-inline);
-  }
-
-  .nav-label {
-    margin-inline-start: 2rem;
-    margin-block-end: 1rem;
   }
 }
 
@@ -252,24 +254,23 @@ body:has(.mobile-dialog[open]) {
   border-inline-end: 1px solid var(--card-border-color);
 
   &[open] {
-    animation: slideInLeft var(--duration-md) forwards;
+    animation: cardan-slide-in-left var(--duration-md) forwards;
 
     &::backdrop {
-      animation: fadeIn var(--duration-sm) forwards;
+      animation: cardan-fade-in var(--duration-sm) forwards;
     }
   }
 
   &[closing] {
     display: block;
-    animation: slideOutLeft var(--duration-md) forwards;
+    animation: cardan-slide-out-left var(--duration-md) forwards;
 
     &::backdrop {
-      animation: fadeOut var(--duration-sm) forwards;
+      animation: cardan-fade-out var(--duration-sm) forwards;
     }
   }
 
-  .dialog-content {
-    display: grid;
+  > :where(.vue-focus-loop) > :where(div) > .dialog-content {
     padding-inline-start: calc(
       var(--mobile-menu-padding-inline) + env(safe-area-inset-left)
     );
@@ -282,49 +283,30 @@ body:has(.mobile-dialog[open]) {
   border-inline-start: 1px solid var(--card-border-color);
 
   &[open] {
-    animation: slideInRight var(--duration-md) forwards;
+    animation: cardan-slide-in-right var(--duration-md) forwards;
 
     &::backdrop {
-      animation: fadeIn var(--duration-sm) forwards;
+      animation: cardan-fade-in var(--duration-sm) forwards;
     }
   }
 
   &[closing] {
     display: block;
-    animation: slideOutRight var(--duration-md) forwards;
+    animation: cardan-slide-out-right var(--duration-md) forwards;
 
     &::backdrop {
-      animation: fadeOut var(--duration-sm) forwards;
+      animation: cardan-fade-out var(--duration-sm) forwards;
     }
   }
 
-  .dialog-content {
-    display: grid;
+  > :where(.vue-focus-loop) > :where(div) > .dialog-content {
     padding-inline-end: calc(
       var(--mobile-menu-padding-inline) + env(safe-area-inset-right)
     );
   }
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes fadeOut {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes slideInLeft {
+@keyframes cardan-slide-in-left {
   from {
     transform: translateX(-100%);
   }
@@ -333,7 +315,7 @@ body:has(.mobile-dialog[open]) {
   }
 }
 
-@keyframes slideOutLeft {
+@keyframes cardan-slide-out-left {
   from {
     transform: translateX(0);
   }
@@ -342,7 +324,7 @@ body:has(.mobile-dialog[open]) {
   }
 }
 
-@keyframes slideInRight {
+@keyframes cardan-slide-in-right {
   from {
     transform: translateX(100%);
   }
@@ -351,7 +333,7 @@ body:has(.mobile-dialog[open]) {
   }
 }
 
-@keyframes slideOutRight {
+@keyframes cardan-slide-out-right {
   from {
     transform: translateX(0%);
   }

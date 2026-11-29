@@ -4,6 +4,7 @@ const model = defineModel<string | number | boolean | undefined>({
 });
 
 const {
+  options,
   valueKey = 'value' as keyof T & string,
   labelKey = 'label' as keyof T & string,
   variant = 'default',
@@ -58,8 +59,13 @@ const message = computed(
   () => errorMessage ?? t('form.missing-value', { item: label }),
 );
 
+// As Vue's radio v-model compares (looseEqual): '1' chooses the option 1
 const hasChoice = computed(
-  () => model.value !== undefined && model.value !== '',
+  () =>
+    model.value != null &&
+    options.some(
+      (option) => String(optionValue(option)) === String(model.value),
+    ),
 );
 
 const { customErrorActive, clearCustomError, errorShown } = useCustomError(
@@ -67,6 +73,7 @@ const { customErrorActive, clearCustomError, errorShown } = useCustomError(
   {
     invalid: () => required && !hasChoice.value,
     showInvalid: () => showInvalid,
+    exempt: () => disabled,
   },
 );
 </script>
@@ -81,6 +88,7 @@ const { customErrorActive, clearCustomError, errorShown } = useCustomError(
   >
     <fieldset
       v-if="options?.length"
+      :aria-labelledby="tooltip ? `legend-${id}` : undefined"
       :aria-describedby="errorShown ? `error-${id}` : undefined"
       @change="clearCustomError"
     >
@@ -99,6 +107,11 @@ const { customErrorActive, clearCustomError, errorShown } = useCustomError(
         <span v-else>{{ label }}</span>
 
         <RequiredChip v-if="required" />
+
+        <!-- The group's name without the tooltip button's "(More info)" -->
+        <span v-if="tooltip" :id="`legend-${id}`" hidden>
+          {{ label }}{{ required ? ` ${$t('form.required')}` : '' }}
+        </span>
       </legend>
 
       <ul role="list" :class="['radio-list', inline && 'inline']">

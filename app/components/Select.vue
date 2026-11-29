@@ -19,6 +19,7 @@ const {
   tabindex = undefined,
   color = undefined,
   required,
+  disabled,
   variant = 'default',
   placeholderValue = '',
   size = 'md',
@@ -59,6 +60,11 @@ const {
 
 const { controlAttrs } = useControlAttrs();
 
+const modelOrPlaceholder = computed({
+  get: () => model.value ?? placeholderValue,
+  set: (value) => (model.value = value),
+});
+
 const computedErrorMessage = computed(() => {
   if (errorMessage) return errorMessage;
   if (required && !model.value) {
@@ -76,11 +82,17 @@ function updateValidity() {
 
 const { customErrorActive, clearCustomError, errorShown } = useCustomError(
   () => customError,
-  { invalid: () => !isValid.value, showInvalid: () => showInvalid },
+  {
+    invalid: () => !isValid.value,
+    showInvalid: () => showInvalid,
+    exempt: () => disabled,
+  },
 );
 
 onMounted(updateValidity);
-watch([model, () => required, () => options], updateValidity, {
+// nextTick: v-model sets the select's value in its updated hook, after this
+// watcher, and the DOM flush is done by then
+watch([model, () => required, () => options], () => nextTick(updateValidity), {
   flush: 'post',
 });
 
@@ -138,7 +150,7 @@ defineExpose({
       <select
         :id="id"
         ref="select"
-        v-model="model"
+        v-model="modelOrPlaceholder"
         class="select"
         v-bind="controlAttrs()"
         :name="name"
@@ -152,11 +164,14 @@ defineExpose({
         @change="handleChange"
         @invalid="updateValidity"
       >
-        <template v-if="!options?.length">
-          <option selected disabled :value="placeholderValue">
-            {{ noOptionsLabel || $t('select.no-options') }}
-          </option>
-        </template>
+        <option
+          v-if="!options?.length && !$slots.default"
+          selected
+          disabled
+          :value="placeholderValue"
+        >
+          {{ noOptionsLabel || $t('select.no-options') }}
+        </option>
         <option v-else-if="placeholder" hidden :value="placeholderValue">
           {{ placeholder }}
         </option>

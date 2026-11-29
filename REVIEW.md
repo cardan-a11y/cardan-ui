@@ -122,6 +122,11 @@ happens.
   `--color-*-text` token.
 - Custom CSS: nested classes, logical properties
   (`margin-inline`, `padding-block`, …), mobile-first.
+- A new `useState` key starts with `cardan-ui:` (`cardan-auth:` in the auth
+  layer), and a new `@keyframes` name with `cardan-` (`cardan-auth-`): both
+  are global, so a plain name collides with a project's. A keyframe two
+  components use lives once in `app/assets/css/keyframes/`, imported by a
+  path relative to the component. `test/namespaces.test.ts` pins both.
 - The `cardan` plugin under `plugins/cardan` is what every Cardan project
   loads: a change to its guidelines, reviewer, hook or skills reaches them
   at their next plugin update. A change to it alone goes to the
@@ -132,9 +137,10 @@ happens.
   (buttons like Close, Save or Cancel, generic labels and errors) goes into
   the layer's locale files, as the auth strings did, so projects don't each
   keep a copy.
-- MarkdownPreview stays safe by default: raw HTML is shown as text and
-  `{…}` sets only `lang`, `dir` and `class`. `trusted` is for text the team
-  wrote.
+- MarkdownPreview stays safe by default: raw HTML is shown as text,
+  `{…}` sets only `lang`, `dir` and `class`, and an image loads only from
+  the page's origin or a first-party host in `cardan.markdownImageHosts`,
+  else it is a link. `trusted` is for text the team wrote.
 - Props are typed; shared types live in `app/types/index.ts` as
   `declare global`.
 - No new external dependencies unless clearly necessary, and nothing loaded

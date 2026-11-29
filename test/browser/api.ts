@@ -85,9 +85,10 @@ export interface ApiOptions {
   /** The status of an unanswered request, 599 by default */
   unansweredStatus?: number;
   /**
-   * A request to another origin: `continue` (the default) lets it go to the
-   * network, `abort` aborts it and fails the test, unless `api.external()`
-   * answers it
+   * A request to another origin: `continue` (the default) leaves it to the
+   * next route, `abort` aborts it and fails the test, unless `api.external()`
+   * answers it. Under `withOtherOrigins()` (./network.ts), as in the layer's
+   * specs, the next route is that guard, which aborts it too
    */
   otherOrigins?: 'continue' | 'abort';
   /** Guards every test, also one that never asks for `api`; true by default */
@@ -306,15 +307,17 @@ export class Api {
  * The project's `test` with an `api` fixture: installed before the page
  * loads, and after the test it fails on every request no route answered.
  */
-export function withApi(
-  base: TestType<
+export function withApi<
+  T extends PlaywrightTestArgs & PlaywrightTestOptions,
+  W extends PlaywrightWorkerArgs & PlaywrightWorkerOptions,
+>(base: TestType<T, W>, expect: Expect, options: ApiOptions = {}) {
+  // Playwright's fixture types do not resolve over a generic base: extend the
+  // base as Playwright's own, and give back the caller's with `api` added
+  const plain = base as unknown as TestType<
     PlaywrightTestArgs & PlaywrightTestOptions,
     PlaywrightWorkerArgs & PlaywrightWorkerOptions
-  >,
-  expect: Expect,
-  options: ApiOptions = {},
-) {
-  return base.extend<{ api: Api }>({
+  >;
+  return plain.extend<{ api: Api }>({
     api: [
       async ({ page, baseURL }, use) => {
         const api = new Api(page, options);
@@ -324,5 +327,5 @@ export function withApi(
       },
       { auto: options.auto ?? true },
     ],
-  });
+  }) as unknown as TestType<T & { api: Api }, W>;
 }

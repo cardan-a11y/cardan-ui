@@ -20,6 +20,7 @@ import {
   useSanctumAuth,
 } from '#imports';
 import localeMiddleware from '../../auth/app/middleware/01.locale.global';
+import { expectConsole } from '../console';
 import { navigate, signIn, useScenario } from './fortify';
 import { academy, auditor } from './scenarios';
 
@@ -38,6 +39,8 @@ const ROUTES = [
   { name: 'test-catalog', path: '/catalog', meta: { locale: 'nl' } },
   { name: 'test-dashboard', path: '/dashboard', meta: {} },
   { name: 'test-profile', path: '/profile', meta: {} },
+  // An app's own sign-in page; the middleware knows it by its path
+  { name: 'test-invitation', path: '/invitations/:token', meta: {} },
 ];
 
 const locale = () => useNuxtApp().$i18n.locale.value;
@@ -98,7 +101,7 @@ describe('the profile language (Academy)', () => {
 
   describe("with a project's i18n hook that throws", () => {
     beforeEach(() => {
-      vi.spyOn(console, 'error').mockImplementation(() => {});
+      expectConsole('error', /The switch to the language "nl" failed/, 1);
       const unhook = useNuxtApp().hook('i18n:beforeLocaleSwitch', () => {
         throw new Error('A hook of the project');
       });
@@ -112,7 +115,6 @@ describe('the profile language (Academy)', () => {
 
       expect(useRouter().currentRoute.value.path).toBe('/dashboard');
       expect(locale()).toBe('en');
-      expect(console.error).toHaveBeenCalledOnce();
     });
 
     it('resolves apply() after a save, in the language it had', async () => {
