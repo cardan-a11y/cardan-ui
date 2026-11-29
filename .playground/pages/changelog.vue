@@ -50,7 +50,9 @@ useHead({ title: 'Changelog' });
           AppMain is the layout's named <code>&lt;main&gt;</code> and the skip
           link's target, which <code>useSkipTarget()</code> hands to a page's
           own content. The auth layer adds AuthHosts, the dialogs and toasts a
-          layout mounts once, and AccountMenu, the signed-in user's menu.
+          layout mounts once, and AccountMenu, the account menu in the
+          header: for a signed-in user, or with <code>guest</code> for a
+          visitor, with a link to sign in.
         </li>
         <li>
           Dates are day first in English (<code>10/11/2026</code>, "10 November

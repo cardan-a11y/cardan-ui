@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { defineComponent, h } from 'vue';
+import { defineComponent, h, ref } from 'vue';
 import { flushPromises } from '@vue/test-utils';
 import { mountSuspended } from '@nuxt/test-utils/runtime';
 import { useCardanAuthConfig } from '#imports';
@@ -23,30 +23,40 @@ describe('AccountMenu', () => {
   useScenario(academy);
   addRoutes('/account');
 
-  async function mountMenu(props: Record<string, unknown> = {}) {
+  const menu = ref<{ hideMenu: () => void; focusMenu: () => void }>();
+
+  async function mountMenu(
+    props: Record<string, unknown> = {},
+    slots: Record<string, (props: never) => unknown> = {},
+    route?: string,
+  ) {
     useCardanAuthConfig().endpoints.session = false;
-    signIn(academy.user());
+    if (!props.guest) signIn(academy.user());
 
     const wrapper = await mountSuspended(
       defineComponent({
         render: () => [
-          h(AccountMenu, props, {
-            items: ({ hideMenu }: { hideMenu: () => void }) =>
-              h(MenuList, {
-                list: [
-                  { id: 'account', label: 'My account', to: '/account' },
-                  { id: 'close', label: 'Close me', onClick: hideMenu },
-                ],
-              }),
-          }),
+          h(
+            AccountMenu,
+            { ...props, ref: menu },
+            {
+              items: ({ hideMenu }: { hideMenu: () => void }) =>
+                h(MenuList, {
+                  list: [
+                    { id: 'account', label: 'My account', to: '/account' },
+                    { id: 'close', label: 'Close me', onClick: hideMenu },
+                  ],
+                }),
+              ...slots,
+            },
+          ),
           h(AuthHosts),
         ],
       }),
-      { attachTo: document.body },
+      { attachTo: document.body, route },
     );
 
-    const trigger = wrapper.get('button[popovertarget]')
-      .element as HTMLElement;
+    const trigger = wrapper.get('button[popovertarget]').element as HTMLElement;
     const panel = document.getElementById(
       trigger.getAttribute('popovertarget')!,
     )!;
@@ -133,5 +143,74 @@ describe('AccountMenu', () => {
     expect(popover.isOpen()).toBe(false);
     const dialog = document.querySelector('dialog[open]');
     expect(dialog && accessibleName(dialog)).toBe('Sign out');
+  });
+
+  it('adds to the name through the `name` slot', async () => {
+    const { panel } = await mountMenu(
+      {},
+      {
+        name: ({ userName }: { userName?: string }) => [
+          h('span', userName),
+          h('span', 'backoffice'),
+        ],
+      },
+    );
+
+    expect(panel.textContent).toContain('Ada Lovelace');
+    expect(panel.textContent).toContain('backoffice');
+    expect(panel.textContent).toContain('ada@example.com');
+  });
+
+  it('shows `icon` on the trigger in place of the initials, keeping its name', async () => {
+    const { trigger } = await mountMenu({
+      icon: 'material-symbols:signal-disconnected',
+    });
+
+    expect(accessibleName(trigger)).toBe('User menu');
+    expect(trigger.textContent).not.toContain('AL');
+  });
+
+  describe('with `guest`', () => {
+    it('has the settings and the app’s links, no name or address, and Sign in back to this page in place of Sign out', async () => {
+      const { trigger, panel, named } = await mountMenu(
+        { guest: true, language: true },
+        {},
+        '/account?tab=profile',
+      );
+
+      expect(accessibleName(trigger)).toBe('User menu');
+      expect(panel.textContent).not.toContain('Ada Lovelace');
+      expect(hasGroup(panel, 'Theme')).toBe(true);
+      expect(hasGroup(panel, 'Language')).toBe(true);
+
+      const items = Array.from(panel.querySelectorAll('nav a, nav button')).map(
+        (item) => accessibleName(item),
+      );
+      expect(items).toEqual(['My account', 'Close me', 'Sign in']);
+
+      const signInLink = named('Sign in')!;
+      expect(roleOf(signInLink)).toBe('link');
+      const href = new URL(signInLink.getAttribute('href')!, location.href);
+      expect(href.pathname).toBe('/login');
+      expect(href.searchParams.get('redirect')).toBe('/account?tab=profile');
+
+      await expectNoViolations();
+    });
+  });
+
+  it('closes, and focuses its trigger, through the methods it exposes', async () => {
+    const { trigger, popover } = await mountMenu();
+    await popover.show();
+
+    menu.value!.hideMenu();
+    await flushPromises();
+
+    expect(popover.isOpen()).toBe(false);
+    expectFocused(trigger);
+
+    trigger.blur();
+    menu.value!.focusMenu();
+    await flushPromises();
+    expectFocused(trigger);
   });
 });

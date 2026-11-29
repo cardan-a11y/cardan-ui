@@ -1,29 +1,40 @@
 <script setup lang="ts">
+import type { RouteLocationRaw } from 'vue-router';
+
 /**
- * The signed-in user's menu in the header, on UserMenu: the name and e-mail
- * address, ThemeSelect, LanguageSelect with `language`, the app's own links
- * in `items` (a MenuList; `hideMenu` closes the menu) and signing out through
- * LogoutDialog, which the layout mounts (AuthHosts). The name, the address
- * and the initials come from `useAuth()` unless given.
+ * The account menu in the header, on UserMenu. For a signed-in user: the name
+ * (the `name` slot replaces its line, to add roles) and e-mail address,
+ * ThemeSelect, LanguageSelect with `language`, the app's own links in `items`
+ * (a MenuList; `hideMenu` closes the menu) and signing out through
+ * LogoutDialog, which the layout mounts (AuthHosts). With `guest`: the
+ * settings, `items` and a link to sign in that returns to this page. The
+ * name, the address and the initials come from `useAuth()` unless given;
+ * `icon` replaces the initials on the trigger (a guest gets an account icon).
  */
 const {
   name = undefined,
   email = undefined,
   initials = undefined,
   avatar = undefined,
+  icon = undefined,
+  guest = false,
 } = defineProps<{
   name?: string;
   email?: string;
   initials?: string;
   avatar?: string;
+  icon?: string;
   language?: boolean;
+  guest?: boolean;
 }>();
 
 defineSlots<{
+  name?: (props: { userName?: string }) => unknown;
   items?: (props: { hideMenu: () => void }) => unknown;
 }>();
 
 const { t } = useI18n();
+const route = useRoute();
 const { user, userName, userInitials } = useAuth();
 const { open: openLogoutDialog } = useLogoutDialog();
 const menuRef = useTemplateRef<UserMenuComponent>('menu');
@@ -35,23 +46,52 @@ const shownName = computed(() => name ?? userName.value);
 const shownEmail = computed(
   () => email ?? (user.value?.data as { email?: string } | undefined)?.email,
 );
+const shownIcon = computed(
+  () => icon ?? (guest ? 'material-symbols:person-outline-rounded' : undefined),
+);
+
+function hideMenu() {
+  menuRef.value?.hideMenu();
+}
+
+function focusMenu() {
+  menuRef.value?.focusMenu();
+}
 
 function signOut() {
-  menuRef.value?.hideMenu();
+  hideMenu();
   void openLogoutDialog();
 }
 
-const signOutItems = computed<MenuItem[]>(() => [
-  {
-    id: 'sign-out',
-    label: t('general.sign-out'),
-    icon: 'material-symbols:logout-rounded',
-    onClick: signOut,
-  },
+function signInLocation(): RouteLocationRaw {
+  const { onAuthOnly, keepRequestedRoute } = useSanctumConfig().redirect;
+  const path = onAuthOnly || '/login';
+  return keepRequestedRoute && route.path !== path
+    ? { path, query: { redirect: route.fullPath } }
+    : { path };
+}
+
+const accountItems = computed<MenuItem[]>(() => [
+  guest
+    ? {
+        id: 'sign-in',
+        label: t('general.sign-in'),
+        icon: 'material-symbols:login-rounded',
+        to: signInLocation(),
+        onClick: () => (showMenu.value = false),
+      }
+    : {
+        id: 'sign-out',
+        label: t('general.sign-out'),
+        icon: 'material-symbols:logout-rounded',
+        onClick: signOut,
+      },
 ]);
 
-// The app's MenuList and the sign-out share one landmark
+// The app's MenuList and the account item share one landmark
 provide(menuListNestedKey, true);
+
+defineExpose({ hideMenu, focusMenu });
 </script>
 
 <template>
@@ -59,12 +99,15 @@ provide(menuListNestedKey, true);
     ref="menu"
     v-model="showMenu"
     :avatar="avatar"
+    :icon="shownIcon"
     :initials="initials ?? userInitials"
   >
-    <template #default="{ hideMenu }">
-      <template v-if="shownName || shownEmail">
+    <template #default>
+      <template v-if="!guest && (shownName || shownEmail)">
         <div class="user-info-wrapper account-menu-user">
-          <span v-if="shownName" class="user-name">{{ shownName }}</span>
+          <slot name="name" :user-name="shownName">
+            <span v-if="shownName" class="user-name">{{ shownName }}</span>
+          </slot>
           <span v-if="shownEmail" class="user-email">{{ shownEmail }}</span>
         </div>
         <hr />
@@ -85,7 +128,7 @@ provide(menuListNestedKey, true);
         </template>
 
         <MenuList
-          :list="signOutItems"
+          :list="accountItems"
           button-size="lg"
           font-size="sm"
           icon-size="md"
