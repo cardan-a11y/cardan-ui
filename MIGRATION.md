@@ -45,6 +45,10 @@ Changed: **MobileMenu closes when the route's path changes** (`close-on-navigate
 
 - **Remove the project's own watcher** that closes a MobileMenu on `route.path` (cardan-support-nuxt's `TheHeader.vue`). A menu that must stay open across a navigation, such as filters that change the path, takes `:close-on-navigate="false"`. A `@click` that closes the menu from a link can stay: a link to the page already shown changes no path.
 
+Removed: **LoginForm's `fields` slot**, whose fields were shown and never sent. New in the auth layer: **every sign-in ends in `useAuth().completeSignIn()`**, after a password, the challenge or a reset: it fires nuxt-auth-sanctum's `sanctum:login` hook, which the layer never fired before, sets the MFA setup reminder (as before, not after the challenge) and empties `useLoginEmail()` (auth/README.md, "After a sign-in").
+
+- **Nothing to do**: no project fills the slot or renders `<LoginForm>` outside a test, and none hooks `sanctum:login`. An app's own login page no longer needs `@success="remindMfaSetup"`; it does no harm.
+
 ## Upgrading to 2.6
 
 Everything in 2.6 is additive, except the identity load of the auth layer (Cardan Auth UI 2.0.0): an app that extends the auth layer adopts it in the same release, in the order below. cardan-support-nuxt and cardan-cms-nuxt extend only the base layer, so neither has to change its app for 2.6, but both notice the config the layer now sets itself: cms no longer lets the browser fetch an icon from Iconify's API and loads its video thumbnails through `/_ipx` in development too, and support, which already carries the layer's Dutch, gets its locales in the order `nl`, `en` (nothing shows it there) and can leave the Dutch out with `i18n.bundle.onlyLocales: 'en'`.

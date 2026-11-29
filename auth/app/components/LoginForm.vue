@@ -37,8 +37,7 @@ const {
 /** The address, bindable to share it with another form (`useLoginEmail()`). */
 const email = defineModel<string>('email', { default: '' });
 
-const { loginWithoutRedirect, refreshIdentity, loginRedirectTarget } =
-  useAuth();
+const { loginWithoutRedirect, completeSignIn } = useAuth();
 
 const password = ref('');
 const showPassword = ref(false);
@@ -76,10 +75,8 @@ async function handleLogin() {
       });
     }
 
-    await refreshIdentity();
+    const target = await completeSignIn(route);
     emit('success');
-
-    const target = loginRedirectTarget();
 
     if (target !== false) {
       navigating = true;
@@ -101,7 +98,7 @@ async function handleLogin() {
 }
 
 const emit = defineEmits<{
-  /** Credentials accepted and the identity refreshed. */
+  /** Credentials accepted and the sign-in completed (`completeSignIn()`), before it navigates on. */
   success: [];
   /** Credentials accepted, but a second factor is required. */
   twoFactor: [];
@@ -149,8 +146,6 @@ defineExpose({ submitting, error });
       name="remember"
       :label="$t('auth.remember-me')"
     />
-
-    <slot name="fields" />
 
     <template v-if="errorPosition === 'above-submit'">
       <slot name="error" :error="error">

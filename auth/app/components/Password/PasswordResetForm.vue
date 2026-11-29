@@ -4,12 +4,10 @@
  * the user in. Without `email` in the link it shows an email field.
  */
 const route = useRoute();
-const { client, loginWithoutRedirect, refreshIdentity, loginRedirectTarget } =
-  useAuth();
+const { client, loginWithoutRedirect, completeSignIn } = useAuth();
 const { endpoints } = useCardanAuthConfig();
 const { minLength, maxLength } = usePasswordPolicy();
 const loginEmail = useLoginEmail();
-const { remindMfaSetup } = useMfaSetupReminder();
 const { createToast } = useToast();
 const { t } = useI18n();
 
@@ -56,10 +54,7 @@ async function resetPassword() {
         query: { redirect: route.query.redirect },
       });
     } else {
-      await refreshIdentity();
-      // Signed in like on the login page: without MFA, past the setup page
-      remindMfaSetup();
-      const target = loginRedirectTarget();
+      const target = await completeSignIn(route);
       if (target !== false) await navigateTo(target);
     }
   } catch {

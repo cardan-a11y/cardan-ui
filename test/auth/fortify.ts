@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, vi } from 'vitest';
+import { afterEach, beforeEach, onTestFinished, vi } from 'vitest';
 import {
   clearNuxtState,
   useAppConfig,
@@ -111,6 +111,13 @@ export function pending(value: unknown = {}) {
     answer,
     fail,
   };
+}
+
+/** Records each `sanctum:login` the layer fires during this test */
+export function onSignIn() {
+  const fired = vi.fn();
+  onTestFinished(useNuxtApp().hook('sanctum:login', fired));
+  return fired;
 }
 
 /** Signs a user in as the API's identity endpoint would describe them */

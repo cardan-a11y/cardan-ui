@@ -36,6 +36,11 @@ useHead({ title: 'Changelog' });
           does. An <code>openDialog()</code> during the exit animation of either
           opens once that has played.
         </li>
+        <li>
+          Auth layer: every sign-in ends in <code>completeSignIn()</code>, which
+          fires the <code>sanctum:login</code> hook for an app's own step.
+          LoginForm's unused <code>fields</code> slot is gone.
+        </li>
       </ul>
     </ChangelogEntry>
 

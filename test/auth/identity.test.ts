@@ -133,6 +133,17 @@ describe('identity load (Academy)', () => {
     expect(useSanctumAuth().isAuthenticated.value).toBe(true);
   });
 
+  it('fires no sanctum:init: $identityReady is the start-up’s contract', async () => {
+    identityApi(user, () => json({ data: academy.user() }));
+    const init = vi.fn();
+    onTestFinished(useNuxtApp().hook('sanctum:init', init));
+
+    await loadIdentity();
+
+    expect(useSanctumAuth().isAuthenticated.value).toBe(true);
+    expect(init).not.toHaveBeenCalled();
+  });
+
   it('does not hold up the app while the API is slow, and resolves once it answers', async () => {
     let answer!: () => void;
     const answered = new Promise<void>((resolve) => (answer = resolve));

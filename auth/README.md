@@ -256,7 +256,7 @@ Change the copy by overriding message keys in your app's locale files, e.g. `aut
 
 ### Signing in
 
-The `/login` page renders `<LoginForm />`; use it on its own in a login page of your app. It posts to the login endpoint from your Sanctum config, refreshes the identity, and redirects following the same `redirect.keepRequestedRoute` / `redirect.onLogin` rules nuxt-auth-sanctum applies itself — and when Fortify answers `two_factor: true` it sends the user to the challenge page instead, carrying the `?redirect=` along.
+The `/login` page renders `<LoginForm />`; use it on its own in a login page of your app. It posts to the login endpoint from your Sanctum config, completes the sign-in (see [After a sign-in](#after-a-sign-in)), and redirects following the same `redirect.keepRequestedRoute` / `redirect.onLogin` rules nuxt-auth-sanctum applies itself — and when Fortify answers `two_factor: true` it sends the user to the challenge page instead, carrying the `?redirect=` along.
 
 The defaults render email, password with a reveal button, error region, rule, then the submit button.
 
@@ -305,16 +305,15 @@ The buttons of every form and dialog in this layer have the Cardan look: `black`
 | `twoFactorPath`      | `'/two-factor-authentication'` | Where to go when a second factor is needed                                                                     |
 | `loadingDelay`       | `0`                            | Hold the submit button loading this many ms after a sign-in that navigates on, while the page transition plays |
 
-| Slot     | Scope       |                                                                |
-| -------- | ----------- | -------------------------------------------------------------- |
-| `error`  | `{ error }` | The error region, ErrorMessage with the API's error            |
-| `fields` |             | Extra fields after the password (and the remember-me checkbox) |
-| `footer` |             | Anything at the end of the form                                |
+| Slot     | Scope       |                                                     |
+| -------- | ----------- | --------------------------------------------------- |
+| `error`  | `{ error }` | The error region, ErrorMessage with the API's error |
+| `footer` |             | Anything at the end of the form                     |
 
 | Model / Event   |                                                                                   |
 | --------------- | --------------------------------------------------------------------------------- |
 | `v-model:email` | Optional. Bind it to share the address with a sibling form; local state otherwise |
-| `@success`      | Credentials accepted and the identity refreshed                                   |
+| `@success`      | Credentials accepted and the sign-in completed, before it navigates on            |
 | `@two-factor`   | Credentials accepted, second factor required                                      |
 | `@error`        | Login rejected, with the error payload                                            |
 
@@ -325,6 +324,25 @@ The layer registers the page **`/two-factor-authentication`** for you, and `Logi
 To give the challenge your own frame, create `pages/two-factor-authentication.vue` in your app (a page in your app wins over the layer's) and render `<MfaChallenge />` in it. Pass `:card="false"` when your frame already surrounds the form. Copy the page meta `sanctum: { guestOnly: true }` from the layer's page: the user is not signed in until the code is accepted. To use another route, also point `LoginForm`'s `twoFactorPath` at it.
 
 When the sign-in behind the challenge has expired by the time the code is sent (the API answers 401), the user goes back to `/login`, with the `?redirect=` they came with and a toast saying why (`mfa.session-expired`); mount Cardan UI's `ToastManager` for that toast, as for the one the password form shows.
+
+### After a sign-in
+
+Every way in completes a sign-in the same way, with `useAuth().completeSignIn()`: the login form, the challenge and the sign-in after a password reset. It reads the identity again, fires nuxt-auth-sanctum's `sanctum:login` hook, sets the [setup reminder](#setup-reminder) (not after the challenge: that account has MFA), empties `useLoginEmail()` once the next page has rendered, and then the form goes where the sign-in was headed. When the identity cannot be read, the hook does not fire: the login form shows the error, the challenge goes on all the same, and the reset hands over to the login page.
+
+A step of your app's own after a sign-in, such as choosing an organisation, hooks `sanctum:login` in a plugin; it fires once per sign-in, with the user loaded, before the navigation. A step that needs a page of its own does not navigate from the hook: it marks the step as pending and lets a global route middleware send the user there with the destination in `?redirect=`, as the layer's `mfa-setup` middleware does for the reminder.
+
+```ts
+// app/plugins/choose-organisation.ts
+export default defineNuxtPlugin((nuxtApp) => {
+  nuxtApp.hook('sanctum:login', () => {
+    nuxtApp.runWithContext(() => {
+      useState('organisation-pending').value = true;
+    });
+  });
+});
+```
+
+`sanctum:logout` fires after every sign-out. `sanctum:init` does not fire: the layer's identity load replaces the module's, and `$identityReady` is its contract (see [The user at start-up](#the-user-at-start-up)). A credential beyond the address and the password, which LoginForm does not send, is not supported yet.
 
 ### Enabling, disabling and recovery codes
 
@@ -412,7 +430,7 @@ The buttons follow the [button variants](#button-variants) of your app config.
 
 ### Passwords
 
-`/forgot-password` and `/reset-password` use `PasswordForgotForm` and `PasswordResetForm`. The forgot form starts from the address typed on the login page (`useLoginEmail()`), which a sign-out empties, together with the MFA setup reminder, so the next person on a shared machine does not see it. After a reset the user is signed in: straight on, or through the sign-in challenge when the account has MFA; when that sign-in fails, the password is set all the same, so the login page takes over with the address filled in and a toast that says the new password was saved. A sign-in without MFA there detours past `/mfa-setup`, as on the login page. A reset link that was sent once can be asked for again for another address.
+`/forgot-password` and `/reset-password` use `PasswordForgotForm` and `PasswordResetForm`. The forgot form starts from the address typed on the login page (`useLoginEmail()`), which a sign-out empties, together with the MFA setup reminder, so the next person on a shared machine does not see it. After a reset the user is signed in: straight on, or through the sign-in challenge when the account has MFA; when that sign-in fails, the password is set all the same, so the login page takes over with the address filled in and a toast that says the new password was saved. The sign-in completes as on the login page, so without MFA it detours past `/mfa-setup`. A reset link that was sent once can be asked for again for another address.
 
 `PasswordUpdateForm` changes the password while signed in, for an account settings page, and shows a toast when it is saved. Both password forms list the requirements with `PasswordRequirements` and check the length while the user types, read from the policy endpoint, or from the `passwordPolicy` settings for an API without one (see [Configuration](#configuration)). Every password field has a reveal button (`PasswordReveal`); in the reset and update forms the one beside the last field reveals them all. When the reset link carries no `?email=`, the reset form asks for the address.
 
@@ -422,7 +440,7 @@ The buttons follow the [button variants](#button-variants) of your app config.
 
 ### Setup reminder
 
-When the user payload has `mfa_enabled: false`, a sign-in on `/login` detours past `/mfa-setup` before continuing (once per sign-in, kept in sessionStorage). With `mfa_required` the page offers no skip, and the layer's middleware sends the user back there on every navigation. When the identity could not be read after the code was confirmed, the page's finish button reads it again before a required account leaves, and shows the error when that fails too, so the middleware never sends a user who has just turned MFA on back to the start. When the API answers `403` with the code `mfa_setup_required` or `backoffice_mfa_required` mid-session, the layer re-reads the user and goes to `/mfa-setup` too.
+When the user payload has `mfa_enabled: false`, a sign-in (the login form, or the one after a password reset) detours past `/mfa-setup` before continuing (once per sign-in, kept in sessionStorage). With `mfa_required` the page offers no skip, and the layer's middleware sends the user back there on every navigation. When the identity could not be read after the code was confirmed, the page's finish button reads it again before a required account leaves, and shows the error when that fails too, so the middleware never sends a user who has just turned MFA on back to the start. When the API answers `403` with the code `mfa_setup_required` or `backoffice_mfa_required` mid-session, the layer re-reads the user and goes to `/mfa-setup` too.
 
 ### Signing out
 
@@ -469,6 +487,7 @@ The app's authentication surface, wrapping nuxt-auth-sanctum so app code has one
 | `user`, `isAuthenticated`, `init`, `login`, `logout`, `refreshIdentity` | Passed through from `useSanctumAuth()`                                                                                                                                                              |
 | `loginWithoutRedirect(credentials)`                                     | Posts the credentials and returns the raw response, without fetching the identity or redirecting — both wrong while a second factor is pending                                                      |
 | `loginRedirectTarget()`                                                 | Where to go after a successful login, following your Sanctum `redirect` config. A `?redirect=` only counts when the browser would read it as a path within your app. `false` when the app opted out |
+| `completeSignIn(route?, { secondFactor? })`                             | See [After a sign-in](#after-a-sign-in); no setup reminder with `secondFactor`. Returns `loginRedirectTarget()`, throws when the identity cannot be read                                            |
 | `userName`, `userInitials`                                              | Read off the payload's `name`, for avatars; the initials are the first and last name's, so "Jan van Dam" is "JD"                                                                                    |
 
 `user` is typed as `{ data: AuthUser } | null`, and **`AuthUser` is an empty interface for your app to fill** by declaration merging. Put this anywhere in your app's types:

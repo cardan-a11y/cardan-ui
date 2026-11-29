@@ -8,8 +8,6 @@ const { t } = useI18n();
 useHead({ title: computed(() => t('general.login')) });
 
 const email = useLoginEmail();
-
-const { remindMfaSetup } = useMfaSetupReminder();
 </script>
 
 <template>
@@ -23,7 +21,6 @@ const { remindMfaSetup } = useMfaSetupReminder();
       remember
       error-position="below-submit"
       :loading-delay="transitionDuration('lg')"
-      @success="remindMfaSetup"
     />
 
     <template #footer>

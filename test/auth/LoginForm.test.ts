@@ -3,6 +3,7 @@ import { defineComponent, h, ref } from 'vue';
 import { flushPromises } from '@vue/test-utils';
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime';
 import { LoginForm } from '#components';
+import { useLoginEmail, useMfaSetupReminder, useNuxtApp } from '#imports';
 import {
   accessibleName,
   description,
@@ -14,6 +15,7 @@ import {
   client,
   fortify,
   navigate,
+  onSignIn,
   pending,
   refuse,
   refuseWith,
@@ -94,6 +96,7 @@ describe.each(scenarios)('LoginForm ($name)', (scenario) => {
 
   it('shows the API error in the alert, in its language, not on the fields', async () => {
     fortify({ [login]: refuseWith(scenario.loginRefused) });
+    const signedIn = onSignIn();
     const { wrapper, email, password, submit, signIn } = await mountForm();
 
     await signIn();
@@ -111,6 +114,7 @@ describe.each(scenarios)('LoginForm ($name)', (scenario) => {
     expectFocused(submit);
     expect(wrapper.emitted('error')).toHaveLength(1);
     expect(navigate).not.toHaveBeenCalled();
+    expect(signedIn).not.toHaveBeenCalled();
     await expectNoViolations();
   });
 
@@ -155,6 +159,51 @@ describe.each(scenarios)('LoginForm ($name)', (scenario) => {
     expect(client.mock.invocationCallOrder[identityCall]).toBeLessThan(
       navigate.mock.invocationCallOrder[0]!,
     );
+  });
+
+  it('completes the sign-in: sanctum:login once the identity is in, the setup reminder, the address forgotten on the next page', async () => {
+    const user = scenario.user(scenario.mfaFlags ? { mfa_enabled: false } : {});
+    fortify({
+      [login]: () => ({}),
+      [identity]: () => ({ data: user }),
+    });
+    const signedIn = onSignIn();
+    useLoginEmail().value = 'ada@example.com';
+    const { signIn } = await mountForm();
+
+    await signIn();
+
+    expect(signedIn).toHaveBeenCalledOnce();
+    const identityCall = client.mock.calls.findIndex(
+      ([url]) => url === scenario.sanctum.endpoints.user,
+    );
+    expect(client.mock.invocationCallOrder[identityCall]).toBeLessThan(
+      signedIn.mock.invocationCallOrder[0]!,
+    );
+    expect(signedIn.mock.invocationCallOrder[0]).toBeLessThan(
+      navigate.mock.invocationCallOrder[0]!,
+    );
+    expect(useMfaSetupReminder().isReminderPending.value).toBe(
+      scenario.mfaFlags,
+    );
+    expect(useLoginEmail().value).toBe('ada@example.com');
+    await useNuxtApp().callHook('page:finish');
+    expect(useLoginEmail().value).toBe('');
+  });
+
+  it('shows an identity that cannot be read as an error, without completing the sign-in', async () => {
+    fortify({ [login]: () => ({}), [identity]: refuse(500) });
+    const signedIn = onSignIn();
+    const { wrapper, signIn } = await mountForm();
+
+    await signIn();
+
+    expect(wrapper.get('[role="alert"]').text()).toBe(
+      'Something went wrong. Please try again later.',
+    );
+    expect(signedIn).not.toHaveBeenCalled();
+    expect(wrapper.emitted('success')).toBeUndefined();
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('sends what a password manager filled in without an input event', async () => {
@@ -253,6 +302,7 @@ describe.each(scenarios)('LoginForm ($name)', (scenario) => {
 
   it('sends a second factor to the challenge, carrying the redirect, without reading the identity', async () => {
     fortify({ [login]: () => ({ two_factor: true }) });
+    const signedIn = onSignIn();
     const { wrapper, signIn } = await mountForm(
       {},
       '/login?redirect=%2Fcourses%2F1',
@@ -267,6 +317,7 @@ describe.each(scenarios)('LoginForm ($name)', (scenario) => {
       query: { redirect: '/courses/1' },
     });
     expect(requests(identity)).toEqual([]);
+    expect(signedIn).not.toHaveBeenCalled();
   });
 
   it('is no longer busy once a sign-in fails, also with a loading delay', async () => {
