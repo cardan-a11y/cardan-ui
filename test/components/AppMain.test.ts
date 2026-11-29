@@ -1,5 +1,14 @@
 import { afterEach, describe, it, expect } from 'vitest';
-import { defineComponent, h, nextTick, ref, type Ref } from 'vue';
+import {
+  Transition,
+  createSSRApp,
+  defineComponent,
+  h,
+  nextTick,
+  ref,
+  type Ref,
+} from 'vue';
+import { renderToString } from 'vue/server-renderer';
 import type { VueWrapper } from '@vue/test-utils';
 import { mountSuspended } from '@nuxt/test-utils/runtime';
 import { AppMain, AppShell } from '#components';
@@ -11,6 +20,7 @@ import {
   roleOf,
 } from '../a11y';
 import { afterRouteFocus } from '../dom';
+import { expectConsole } from '../console';
 
 /**
  * AppMain is the page's `<main>` and the skip link's target, until an element
@@ -30,6 +40,7 @@ const PageContent = defineComponent({
 
 async function mountShell(children: () => unknown[] = () => []) {
   return mountSuspended(AppShell, {
+    global: { stubs: { transition: false } },
     slots: {
       default: () => [
         h('a', { href: '/somewhere' }, 'A link of the page'),
@@ -109,6 +120,102 @@ describe('AppMain', () => {
 
     skipLink(wrapper).click();
     expectFocused(main);
+  });
+
+  it('is the one target in the server’s HTML and in the render that hydrates it, and hands it over once mounted', async () => {
+    const page = () =>
+      createSSRApp({
+        render: () =>
+          h(AppMain, null, {
+            default: () => [h(PageContent, { active: ref(true) })],
+          }),
+      });
+    const app = page();
+    app.config.globalProperties.$t = (key: string) => key;
+    const html = await renderToString(app);
+
+    // AppMain's tag is written before the page's setup runs
+    expect(html.match(/id="main"/g)).toHaveLength(1);
+    expect(html).toMatch(/^<main id="main" tabindex="-1"/);
+
+    const container = document.createElement('div');
+    container.innerHTML = html;
+    document.body.append(container);
+    const main = container.querySelector('main')!;
+    const content = container.querySelector('[data-test="content"]')!;
+
+    // Hydrates without a mismatch (the console guard fails on Vue's warning)
+    const client = page();
+    client.config.globalProperties.$t = (key: string) => key;
+    client.mount(container);
+    await nextTick();
+
+    expect([...targets()]).toEqual([content]);
+    expect(content.getAttribute('tabindex')).toBe('-1');
+    expect(main.hasAttribute('id')).toBe(false);
+
+    client.unmount();
+    container.remove();
+  });
+
+  it('takes the target back from a claimed element that stays in the page while it leaves, in the same step', async () => {
+    const active = ref(true);
+    const shown = ref(true);
+    let finishLeave = () => {};
+    const wrapper = await mountShell(() => [
+      // A page transition: the element stays while it leaves, its claim gone
+      h(
+        Transition,
+        {
+          css: false,
+          onLeave: (_el: Element, done: () => void) => (finishLeave = done),
+        },
+        () => (shown.value ? h(PageContent, { active }) : null),
+      ),
+    ]);
+    const main = wrapper.get('main').element as HTMLElement;
+    await nextTick();
+    const content = wrapper.get('[data-test="content"]').element;
+    expect(content.id).toBe('main');
+
+    // Counted at every change of the DOM, as a screen reader's skip would see it
+    const counts = new Set<number>();
+    const observer = new MutationObserver(() => counts.add(targets().length));
+    observer.observe(document.body, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['id'],
+      childList: true,
+    });
+
+    shown.value = false;
+    await nextTick();
+    await nextTick();
+    expect(content.isConnected).toBe(true);
+    expect([...targets()]).toEqual([main]);
+    expect(content.hasAttribute('tabindex')).toBe(false);
+
+    finishLeave();
+    await nextTick();
+    expect(content.isConnected).toBe(false);
+    expect([...targets()]).toEqual([main]);
+
+    await new Promise((resolve) => setTimeout(resolve));
+    observer.disconnect();
+    expect([...counts]).toEqual([1]);
+  });
+
+  it('warns in development when two elements claim the target at once', async () => {
+    expectConsole('warn', /\[AppMain\] more than one element/);
+    const active = ref(true);
+    await mountShell(() => [
+      h(PageContent, { active }),
+      h(PageContent, { active }),
+    ]);
+    await nextTick();
+    await nextTick();
+
+    expect(targets()).toHaveLength(2);
   });
 
   it('leaves the route focus to AppShell', async () => {
