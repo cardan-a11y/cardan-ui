@@ -51,6 +51,10 @@ Removed: **LoginForm's `fields` slot**, whose fields were shown and never sent. 
 
 Changed: **the skip link's target shows no focus ring**, like the shell after a navigation: AppShell gives the element with `id="main"` in it a transparent outline on focus, which forced colors make visible. cardan-cms-nuxt drops its stopgap rule `[id='main']:focus` in `app/layouts/default.vue`; the other projects have nothing to do.
 
+New: **AppMain, AuthHosts and AccountMenu**, additive. AppMain is the layout's `<main id="main" tabindex="-1">`, named with the layer's `aria.main-content`; an element in it takes the skip link's target over with `useSkipTarget()`. The auth layer's AuthHosts mounts LogoutDialog, PasswordConfirmationDialog, ConfirmDialogHost and ToastManager; AccountMenu is the signed-in user's UserMenu with the name, the address, ThemeSelect, LanguageSelect with `language`, an `items` slot for the app's links and signing out. A project adopts them in place of its own:
+
+- **cardan-auditor-nuxt** removes its `app/composables/useSkipTarget.ts` (`provideSkipTarget()` and `useSkipTarget()`) in the commit that adopts AppMain: its own `useSkipTarget()` shadows the layer's, and a claim through it does not reach AppMain.
+
 ## Upgrading to 2.6
 
 Everything in 2.6 is additive, except the identity load of the auth layer (Cardan Auth UI 2.0.0): an app that extends the auth layer adopts it in the same release, in the order below. cardan-support-nuxt and cardan-cms-nuxt extend only the base layer, so neither has to change its app for 2.6, but both notice the config the layer now sets itself: cms no longer lets the browser fetch an icon from Iconify's API and loads its video thumbnails through `/_ipx` in development too, and support, which already carries the layer's Dutch, gets its locales in the order `nl`, `en` (nothing shows it there) and can leave the Dutch out with `i18n.bundle.onlyLocales: 'en'`.

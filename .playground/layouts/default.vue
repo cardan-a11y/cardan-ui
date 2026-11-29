@@ -13,7 +13,7 @@ const isAuthSubpage = computed(() => isAuthPage(route.path));
         <PlaygroundNav />
       </AppSidebar>
 
-      <main id="main" tabindex="-1">
+      <AppMain>
         <Button
           v-if="isAuthSubpage"
           variant="link"
@@ -24,11 +24,10 @@ const isAuthSubpage = computed(() => isAuthPage(route.path));
         />
 
         <slot />
-      </main>
+      </AppMain>
     </div>
 
-    <ConfirmDialogHost />
-    <LogoutDialog />
+    <AuthHosts />
   </AppShell>
 </template>
 

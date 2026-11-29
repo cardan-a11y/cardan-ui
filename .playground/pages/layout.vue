@@ -64,6 +64,8 @@ const rules = [
 ];
 
 const search = ref('');
+const pageIsSkipTarget = ref(false);
+const skipTarget = useSkipTarget(pageIsSkipTarget);
 const onlyOpen = ref(false);
 
 // Not in the template, where Prettier would format them as HTML
@@ -74,10 +76,21 @@ const shellExample =
 <AppShell>
   <AppHeader>…</AppHeader>
 
-  <main id="main" tabindex="-1">
+  <AppMain>
     <slot />
-  </main>
+  </AppMain>
 </AppShell>`);
+
+const mainExample = htmlFence(`<!-- A page with tabs that repeat at its top -->
+<script setup>
+const skipTarget = useSkipTarget();
+${'</'}script>
+
+<template>
+  <Tabs … />
+
+  <div v-bind="skipTarget">…</div>
+</template>`);
 
 const headerExample = htmlFence(`<AppHeader>
   <template #start>
@@ -132,7 +145,7 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
       The parts every Cardan app builds its pages in. They hold the rules that
       are easy to get wrong (what sticks where, what scrolls on its own, where
       focus goes after a navigation) and leave the look to the app. This
-      playground uses all four.
+      playground uses all five.
     </p>
 
     <ul role="list" class="demo-grid">
@@ -180,6 +193,46 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
         </ul>
 
         <MarkdownPreview :content="shellExample" class="layout-demo-code" />
+      </Card>
+    </section>
+
+    <section class="demo-section" aria-labelledby="layout-main">
+      <h2 id="layout-main">AppMain</h2>
+      <p class="demo-hint">
+        The page's <code>&lt;main&gt;</code>, in AppShell: named, and the skip
+        link's target.
+      </p>
+
+      <Card>
+        <ul class="layout-notes">
+          <li>
+            Where tabs or breadcrumbs repeat at the top of the pages, the
+            page's own content after them takes the skip link's target over
+            with <code>useSkipTarget()</code>; AppMain then has no
+            <code>id</code> of its own.
+          </li>
+          <li>
+            The claim follows a condition, <code>useSkipTarget(active)</code>,
+            and ends when the element goes.
+          </li>
+        </ul>
+
+        <Switch
+          v-model="pageIsSkipTarget"
+          label="The box below is the skip link's target"
+        />
+
+        <div v-bind="skipTarget" class="layout-skip-target">
+          <p>
+            {{
+              pageIsSkipTarget
+                ? 'Skip to main content lands here.'
+                : 'Skip to main content lands on AppMain.'
+            }}
+          </p>
+        </div>
+
+        <MarkdownPreview :content="mainExample" class="layout-demo-code" />
       </Card>
     </section>
 
@@ -405,6 +458,17 @@ main:has(.layout-page) {
 
   .layout-notes {
     margin-block: 0 1.5rem;
+  }
+
+  .layout-skip-target {
+    margin-block-start: 1rem;
+    padding: 1rem;
+    border: 1px dashed var(--color-grey-light);
+    border-radius: var(--radius-md);
+
+    p {
+      margin: 0;
+    }
   }
 
   .layout-demo-code {

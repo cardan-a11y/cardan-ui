@@ -46,6 +46,12 @@ useHead({ title: 'Changelog' });
           focus without a ring, as AppShell does after a navigation; forced
           colors show an outline.
         </li>
+        <li>
+          AppMain is the layout's named <code>&lt;main&gt;</code> and the skip
+          link's target, which <code>useSkipTarget()</code> hands to a page's
+          own content. The auth layer adds AuthHosts, the dialogs and toasts a
+          layout mounts once, and AccountMenu, the signed-in user's menu.
+        </li>
       </ul>
     </ChangelogEntry>
 

@@ -12,7 +12,12 @@
 
     <template #end>
       <ThemeSwitch />
-      <AppUserMenu />
+      <AccountMenu
+        name="Cardan UI Demo"
+        email="contact@cardan.com"
+        initials="C"
+        language
+      />
     </template>
   </AppHeader>
 </template>

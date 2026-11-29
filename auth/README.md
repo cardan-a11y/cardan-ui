@@ -442,9 +442,37 @@ The buttons follow the [button variants](#button-variants) of your app config.
 
 When the user payload has `mfa_enabled: false`, a sign-in (the login form, or the one after a password reset) detours past `/mfa-setup` before continuing (once per sign-in, kept in sessionStorage). With `mfa_required` the page offers no skip, and the layer's middleware sends the user back there on every navigation. When the identity could not be read after the code was confirmed, the page's finish button reads it again before a required account leaves, and shows the error when that fails too, so the middleware never sends a user who has just turned MFA on back to the start. When the API answers `403` with the code `mfa_setup_required` or `backoffice_mfa_required` mid-session, the layer re-reads the user and goes to `/mfa-setup` too.
 
+### The layout's hosts and the account menu
+
+`<AuthHosts />` mounts, once, in your layout, what an app with sign-in needs on every page: `LogoutDialog`, `PasswordConfirmationDialog` (its `username` prop goes to that dialog), and Cardan UI's `ConfirmDialogHost` and `ToastManager`. Each opens from its own composable: `useLogoutDialog()`, `usePasswordConfirmation()`, `useConfirm()` and `useToast()`. Mount none of them a second time next to it.
+
+```vue
+<!-- app/layouts/default.vue -->
+<AppShell>
+  <AppHeader>
+    …
+    <template #end>
+      <AccountMenu v-if="isAuthenticated" language>
+        <template #items>
+          <MenuList :list="accountLinks" button-size="lg" font-size="sm" icon-size="md" />
+        </template>
+      </AccountMenu>
+    </template>
+  </AppHeader>
+
+  <AppMain>
+    <slot />
+  </AppMain>
+
+  <AuthHosts />
+</AppShell>
+```
+
+`<AccountMenu />` is the signed-in user's menu in the header, on Cardan UI's UserMenu: the trigger with the initials (or `avatar`), the user's name and e-mail address, ThemeSelect, LanguageSelect with `language`, and signing out through `LogoutDialog`. The name, the address and the initials come from `useAuth()` (the payload's `name` and `email`), unless you pass `name`, `email` and `initials`. Your app's own links, such as the account page and the back office, go in the `items` slot as a `MenuList`: it shares the menu's one navigation landmark with the sign-out button, which comes last. The slot's `hideMenu` closes the menu with focus back on the trigger, for an item that stays on the page or opens a new window. Render the menu only for a signed-in user.
+
 ### Signing out
 
-Mount `<LogoutDialog />` once, in your layout, and open it with `useLogoutDialog().open()`. From a menu item, close the menu first (Cardan UI's UserMenu: `hideMenu()`), then call `open()`: it opens the dialog one task later, once the menu has handed focus back to its trigger, so focus returns to the trigger when the dialog closes. Your app needs no `setTimeout` of its own. `open()` returns a promise that resolves once the dialog is open. The dialog asks before signing out, keeps its button loading while the API answers, and closes once the user is signed out, before nuxt-auth-sanctum goes to `redirect.onLogout` (through its `sanctum:logout` hook), so the dialog never shows the next page's language while it fades out; a refusal shows in the dialog (`handleLogout()` throws it), so the user knows they are still signed in. The sign-out link of `/mfa-setup`, there when the setup cannot be skipped, does the same on the page.
+Mount `<LogoutDialog />` once, in your layout (or `<AuthHosts />`, which does), and open it with `useLogoutDialog().open()`. From a menu item, close the menu first (Cardan UI's UserMenu: `hideMenu()`), then call `open()`: it opens the dialog one task later, once the menu has handed focus back to its trigger, so focus returns to the trigger when the dialog closes. Your app needs no `setTimeout` of its own. `open()` returns a promise that resolves once the dialog is open. The dialog asks before signing out, keeps its button loading while the API answers, and closes once the user is signed out, before nuxt-auth-sanctum goes to `redirect.onLogout` (through its `sanctum:logout` hook), so the dialog never shows the next page's language while it fades out; a refusal shows in the dialog (`handleLogout()` throws it), so the user knows they are still signed in. The sign-out link of `/mfa-setup`, there when the setup cannot be skipped, does the same on the page.
 
 ### Password confirmation
 
@@ -550,6 +578,8 @@ Reach for it to build your own flow. For the standard one, `useMfaDialog()` plus
 | `PasswordReveal`                                                      | The reveal-password toggle beside a password field           |
 | `MfaSettings`                                                         | MFA status and actions for an account settings page          |
 | `LogoutDialog`                                                        | Asks before signing out                                      |
+| `AuthHosts`                                                           | The dialogs and toasts a layout mounts once                  |
+| `AccountMenu`                                                         | The signed-in user's menu in the header                      |
 | `MfaDialog`                                                           | The enable/disable flow, all six steps. Emits `refresh`      |
 | `MfaSetup`                                                            | The enable flow inline on a page, with an optional skip      |
 | `MfaRecoveryCodesDialog`                                              | Regenerates the recovery codes and shows the new ones once   |

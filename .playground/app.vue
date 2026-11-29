@@ -4,8 +4,4 @@
   </NuxtLayout>
 
   <AxePopup />
-
-  <ClientOnly>
-    <ToastManager />
-  </ClientOnly>
 </template>

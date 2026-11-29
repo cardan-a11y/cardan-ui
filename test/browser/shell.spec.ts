@@ -160,3 +160,37 @@ test('Dialog: after a link in it that closes it, focus is at the top of the new 
     page.getByRole('link', { name: 'Skip to main content' }),
   ).toBeFocused();
 });
+
+test("AppMain: the skip link lands on it, and on a page's own target once claimed, without a ring", async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/layout');
+  const skipLink = page.getByRole('link', { name: 'Skip to main content' });
+  const main = page.getByRole('main', { name: 'Main content' });
+  const box = page.getByText('lands here', { exact: false });
+
+  await skipLink.focus();
+  await page.keyboard.press('Enter');
+  await expect(main).toBeFocused();
+  expect(await focusOutline(page)).toMatchObject({
+    id: 'main',
+    color: 'rgba(0, 0, 0, 0)',
+  });
+
+  await page
+    .getByRole('switch', { name: "The box below is the skip link's target" })
+    .check();
+  await expect(box).toBeVisible();
+  await expect(page.locator('[id="main"]')).toHaveCount(1);
+  await expect(main).not.toHaveAttribute('id');
+
+  await skipLink.focus();
+  await page.keyboard.press('Enter');
+  const target = page.locator('[id="main"]');
+  await expect(target).toBeFocused();
+  await expect(target).toContainText('lands here');
+  expect(await focusOutline(page)).toMatchObject({
+    id: 'main',
+    color: 'rgba(0, 0, 0, 0)',
+  });
+});

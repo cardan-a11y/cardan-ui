@@ -1,0 +1,106 @@
+<script setup lang="ts">
+/**
+ * The signed-in user's menu in the header, on UserMenu: the name and e-mail
+ * address, ThemeSelect, LanguageSelect with `language`, the app's own links
+ * in `items` (a MenuList; `hideMenu` closes the menu) and signing out through
+ * LogoutDialog, which the layout mounts (AuthHosts). The name, the address
+ * and the initials come from `useAuth()` unless given.
+ */
+const {
+  name = undefined,
+  email = undefined,
+  initials = undefined,
+  avatar = undefined,
+} = defineProps<{
+  name?: string;
+  email?: string;
+  initials?: string;
+  avatar?: string;
+  language?: boolean;
+}>();
+
+defineSlots<{
+  items?: (props: { hideMenu: () => void }) => unknown;
+}>();
+
+const { t } = useI18n();
+const { user, userName, userInitials } = useAuth();
+const { open: openLogoutDialog } = useLogoutDialog();
+const menuRef = useTemplateRef<UserMenuComponent>('menu');
+
+const showMenu = ref(false);
+
+const shownName = computed(() => name ?? userName.value);
+// `AuthUser` is each app's own payload: the layer cannot declare `email` on it
+const shownEmail = computed(
+  () => email ?? (user.value?.data as { email?: string } | undefined)?.email,
+);
+
+function signOut() {
+  menuRef.value?.hideMenu();
+  void openLogoutDialog();
+}
+
+const signOutItems = computed<MenuItem[]>(() => [
+  {
+    id: 'sign-out',
+    label: t('general.sign-out'),
+    icon: 'material-symbols:logout-rounded',
+    onClick: signOut,
+  },
+]);
+
+// The app's MenuList and the sign-out share one landmark
+provide(menuListNestedKey, true);
+</script>
+
+<template>
+  <UserMenu
+    ref="menu"
+    v-model="showMenu"
+    :avatar="avatar"
+    :initials="initials ?? userInitials"
+  >
+    <template #default="{ hideMenu }">
+      <template v-if="shownName || shownEmail">
+        <div class="user-info-wrapper account-menu-user">
+          <span v-if="shownName" class="user-name">{{ shownName }}</span>
+          <span v-if="shownEmail" class="user-email">{{ shownEmail }}</span>
+        </div>
+        <hr />
+      </template>
+
+      <ThemeSelect />
+      <hr />
+
+      <template v-if="language">
+        <LanguageSelect />
+        <hr />
+      </template>
+
+      <nav :aria-label="$t('aria.user-menu')" class="account-menu-nav">
+        <template v-if="$slots.items">
+          <slot name="items" v-bind="{ hideMenu }" />
+          <hr />
+        </template>
+
+        <MenuList
+          :list="signOutItems"
+          button-size="lg"
+          font-size="sm"
+          icon-size="md"
+        />
+      </nav>
+    </template>
+  </UserMenu>
+</template>
+
+<style>
+.user-menu-popover {
+  .account-menu-user {
+    display: grid;
+    max-inline-size: min(20rem, 100vw - 2rem);
+    overflow-wrap: anywhere;
+  }
+}
+</style>
