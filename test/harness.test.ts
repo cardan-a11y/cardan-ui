@@ -144,11 +144,7 @@ describe('the config functions', () => {
 
     const inline = (options = {}) =>
       cardanVitestConfig({ root: dir, ...options }).test.server.deps.inline;
-    const wrapped = [
-      '@vueform/multiselect',
-      '@vuepic/vue-datepicker',
-      'md-editor-v3',
-    ];
+    const wrapped = ['@vuepic/vue-datepicker', 'md-editor-v3'];
 
     for (const id of wrapped) {
       expect(inline().some((pattern) => new RegExp(pattern).test(id))).toBe(

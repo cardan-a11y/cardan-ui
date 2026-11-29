@@ -259,8 +259,7 @@ const filterClient = ref<number | null>(null);
     <h1>ComboBox</h1>
     <p class="demo-lead">
       A searchable select of our own: a text field with a list under it, which
-      typing shortens. It replaces MultiSelect, which is deprecated and removed
-      in the next minor.
+      typing shortens.
     </p>
 
     <ul role="list" class="demo-grid">

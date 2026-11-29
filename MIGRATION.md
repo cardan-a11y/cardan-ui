@@ -4,6 +4,12 @@ This guide is for developers of projects that extend the layer. Each section say
 
 A release that needs nothing from projects has a one-line section that says so; what it changed is in the playground's changelog ([`.playground/pages/changelog.vue`](.playground/pages/changelog.vue)). The newest minor is at the top. Within a minor, its own notes come first, by topic, and its patch releases follow, newest first. The projects are kept up to date, so the file only holds the five most recent releases that ask something of them, with the one-line sections in between: each release that asks something removes the notes older than that. Older notes are in the history of this file (`git log -p MIGRATION.md`).
 
+## Upgrading to 2.7
+
+Removed: **MultiSelect and YouTube**, deprecated since 2.6 for ComboBox (with `multiple` for several values) and VideoPlayer, with their translation keys `multiselect.items-selected` and `error.youtube`. The layer no longer lists `@vueform/multiselect`, in its dependencies or in what Vite pre-bundles and vitest inlines.
+
+- **Nothing to do** for the four projects: none uses either component or key. A project that still has `@vueform/multiselect` installed for the layer can remove it. `@nuxt/scripts` stays, for CookiesDialog.
+
 ## Upgrading to 2.6
 
 Everything in 2.6 is additive, except the identity load of the auth layer (Cardan Auth UI 2.0.0): an app that extends the auth layer adopts it in the same release, in the order below. cardan-support-nuxt and cardan-cms-nuxt extend only the base layer, so neither has to change its app for 2.6, but both notice the config the layer now sets itself: cms no longer lets the browser fetch an icon from Iconify's API and loads its video thumbnails through `/_ipx` in development too, and support, which already carries the layer's Dutch, gets its locales in the order `nl`, `en` (nothing shows it there) and can leave the Dutch out with `i18n.bundle.onlyLocales: 'en'`.

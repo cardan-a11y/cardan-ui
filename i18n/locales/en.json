@@ -76,8 +76,7 @@
     "general": "Something went wrong. Please try again later.",
     "heading": "Error",
     "offline": "You are offline. Check your connection and try again.",
-    "page-not-found": "Page not found",
-    "youtube": "YouTube player failed to load"
+    "page-not-found": "Page not found"
   },
   "error-page": {
     "back": "Back to the previous page",
@@ -236,9 +235,6 @@
   },
   "meter": {
     "value-of-max": "{value} of {max}"
-  },
-  "multiselect": {
-    "items-selected": "{count} items selected"
   },
   "pagination": {
     "page-x-of-total": "page {page} of {total}",

@@ -63,11 +63,6 @@ async function tabAround(page: Page, dialog: Locator) {
 }
 
 const popupsOpenedByKeyboard = {
-  MultiSelect: async (page: Page, dialog: Locator) => {
-    await dialog.getByRole('combobox', { name: 'MultiSelect' }).focus();
-    await page.keyboard.press('ArrowDown');
-    return dialog.getByRole('listbox');
-  },
   DatePicker: async (page: Page, dialog: Locator) => {
     await dialog.getByRole('combobox', { name: 'DatePicker' }).focus();
     await page.keyboard.press('Enter');

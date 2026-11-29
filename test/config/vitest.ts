@@ -27,9 +27,9 @@ import { dependenciesOf } from './serve.mjs';
  *   project, not from ../cardan-ui/node_modules: without it a layer file loads
  *   a second Vue and rendering fails ("Cannot read properties of null (reading
  *   'ce')").
- * - **inline**: the libraries the layer's components wrap (DatePicker's,
- *   MultiSelect's, MarkdownEditor's) go through Vite with the project's Vue,
- *   also when the project does not install them; `inline` adds more.
+ * - **inline**: the libraries the layer's components wrap (DatePicker's and
+ *   MarkdownEditor's) go through Vite with the project's Vue, also when the
+ *   project does not install them; `inline` adds more.
  * - **`#layer-test`**: set here for vitest, to this checkout's `test/`. For
  *   `pnpm run typecheck` the project adds the tsconfig path in its
  *   `$development` block (`typescript.tsConfig.compilerOptions.paths`), never
@@ -97,7 +97,7 @@ export interface CardanVitestOptions {
 }
 
 /** The libraries the layer's components wrap: from the checkout they load a second Vue */
-const wrappedLibraries = [/@vueform\//, /@vuepic\//, /md-editor-v3/];
+const wrappedLibraries = [/@vuepic\//, /md-editor-v3/];
 
 /** This checkout's `test/` */
 const layerTest = resolve(dirname(fileURLToPath(import.meta.url)), '..');

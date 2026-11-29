@@ -341,12 +341,6 @@ function makeToast() {
 
         <Tooltip />
 
-        <MultiSelect
-          label="MultiSelect"
-          :options="['Lorem ipsum test long text']"
-          style="min-width: 240px"
-        />
-
         <DatePicker v-model="date" label="DatePicker" />
       </div>
     </Dialog>

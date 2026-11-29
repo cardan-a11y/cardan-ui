@@ -111,7 +111,7 @@ happens.
 
 - Components use design tokens, never hard-coded colors, sizes, radii or
   durations. Exceptions: the fixed artwork colors in `CardanLogo`, the black
-  video area in `VideoPlayer`/`YouTube` and the hue slider in `RangeInput`.
+  video area in `VideoPlayer` and the hue slider in `RangeInput`.
 - No chain that papers over a renamed token:
   `var(--new-token, var(--old-token))`. A bare read is preferred, not
   required: a default in `var()` that makes sense, such as

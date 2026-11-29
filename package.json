@@ -39,7 +39,6 @@
     "@nuxtjs/i18n": "^10.6.0",
     "@playwright/test": "^1.65.1",
     "@vue/test-utils": "^2.6.0",
-    "@vueform/multiselect": "^2.6.11",
     "@vuepic/vue-datepicker": "^14.1.0",
     "@vueuse/core": "^15.1.0",
     "@vueuse/integrations": "^15.1.0",

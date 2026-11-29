@@ -31,13 +31,6 @@ async function deleteDraft() {
   draftStatus.value = 'The saved draft was deleted.';
 }
 
-const wcagLevel = ref<string[]>([]);
-const wcagLevels = [
-  { value: 'A', label: 'Level A' },
-  { value: 'AA', label: 'Level AA' },
-  { value: 'AAA', label: 'Level AAA' },
-];
-
 const rules = [
   {
     title: 'Instruction and error',
@@ -581,26 +574,6 @@ async function handleSubmit(formData: FormData) {
       </Card>
     </section>
 
-    <section class="demo-section" aria-labelledby="form-multiselect">
-      <h2 id="form-multiselect">MultiSelect</h2>
-      <p class="demo-hint">
-        Deprecated: it goes in the next minor. New work uses ComboBox, with
-        <code>multiple</code> for several values.
-      </p>
-
-      <Card>
-        <div class="demo-multiselect">
-          <MultiSelect
-            v-model="wcagLevel"
-            :options="wcagLevels"
-            label="WCAG level filter"
-            mode="tags"
-            placeholder="All levels"
-            show-option-icons
-          />
-        </div>
-      </Card>
-    </section>
   </div>
 </template>
 
@@ -640,10 +613,6 @@ async function handleSubmit(formData: FormData) {
     display: flex;
     justify-content: space-between;
   }
-}
-
-.demo-multiselect {
-  max-inline-size: 24rem;
 }
 
 .demo-avatar-input {

@@ -97,13 +97,10 @@ pnpm add md-editor-v3 markdown-it @mdit/plugin-attrs @mdit/plugin-mark highlight
 # DatePicker
 pnpm add @vuepic/vue-datepicker date-fns
 
-# MultiSelect (deprecated for ComboBox, removed in the next minor)
-pnpm add @vueform/multiselect
-
 # VideoPlayer, or a video link in MarkdownPreview
 pnpm add @nuxt/image
 
-# CookiesDialog, or YouTube (deprecated for VideoPlayer, removed in the next minor)
+# CookiesDialog
 pnpm add @nuxt/scripts
 ```
 
