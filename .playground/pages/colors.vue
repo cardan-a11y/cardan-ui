@@ -529,7 +529,6 @@ const modes = ['light', 'dark'] as const;
       background-color: var(--dot-color);
       box-shadow: inset 0 0 0 1px var(--card-border-color);
     }
-
   }
 
   .colors-shares {
@@ -609,6 +608,11 @@ const modes = ['light', 'dark'] as const;
 
     @media (min-width: 480px) {
       padding: 3rem;
+    }
+
+    .colors-mode-card {
+      align-content: start;
+      min-height: 240px;
     }
   }
 }
