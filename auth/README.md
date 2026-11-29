@@ -115,6 +115,8 @@ The layer calls these endpoints, relative to your configured `sanctum.baseUrl`: 
 | `/api/v1/auth/login/first-time`                 | `POST`                           | `signInFirstTime`         | Send the link to set a first password; 409 with the state on another step                                  |
 | `/api/v1/auth/login/password-step`              | `POST`                           | `signInPasswordStep`      | From the first-time step to the password                                                                   |
 | `/api/v1/auth/login/restart`                    | `POST`                           | `signInRestart`           | Back to the address                                                                                        |
+| `/api/v1/session`                               | `GET`                            | `session`                 | The session's time left, for the [session warning](#session-timeout); `false` without one                  |
+| `/api/v1/session/extend`                        | `POST`                           | `sessionExtend`           | Extends the session, from the warning's button; `false` without one                                        |
 
 Enable Fortify's `two-factor-authentication` feature with `confirm: true`. Leave Fortify's `resetPasswords` feature off: its routes tell a known address from an unknown one. The password endpoints take Fortify's fields (`token`, `email`, `password`, `password_confirmation`, `current_password`) and answer a known and an unknown address identically. Errors may come in Laravel's shape (`{ message, errors: { field: [...] } }`) or as a JSON:API envelope (`{ errors: [{ detail, source: { parameter } }] }`); Cardan UI's `extractApiError()` reads both. Point the reset email at your app's `/reset-password` page with `?token=…&email=…`, or at `/reset-password/{token}` with the token in the path; a link without the `email`, such as Fortify's own or All-Access's, gets a visible email field on that page. `?first_password=1` makes it the page that sets a first password: its title, heading and the toast after it speak of setting one, not resetting it. Add `&locale=` with the account's language: a signed-out visitor sees `/login`, `/forgot-password`, `/reset-password` (both shapes) and `/two-factor-authentication` in the language a `?locale=` asks for, when the app offers it (a signed-in user keeps their own, see [Language](#language)).
 
@@ -460,7 +462,7 @@ When the user payload has `mfa_enabled: false`, a sign-in (the login form, or th
 
 ### The layout's hosts and the account menu
 
-`<AuthHosts />` mounts, once, in your layout, what an app with sign-in needs on every page: `LogoutDialog`, `PasswordConfirmationDialog` (its `username` prop goes to that dialog), and Cardan UI's `ConfirmDialogHost` and `ToastManager`. Each opens from its own composable: `useLogoutDialog()`, `usePasswordConfirmation()`, `useConfirm()` and `useToast()`. Mount none of them a second time next to it.
+`<AuthHosts />` mounts, once, in your layout, what an app with sign-in needs on every page: `LogoutDialog`, `PasswordConfirmationDialog` (its `username` prop goes to that dialog), `SessionTimeoutDialog`, and Cardan UI's `ConfirmDialogHost` and `ToastManager`. Each opens from its own composable: `useLogoutDialog()`, `usePasswordConfirmation()`, `useConfirm()` and `useToast()`; the session warning opens by itself (see [Session timeout](#session-timeout)). Mount none of them a second time next to it.
 
 ```vue
 <!-- app/layouts/default.vue -->
@@ -489,6 +491,26 @@ When the user payload has `mfa_enabled: false`, a sign-in (the login form, or th
 ### Signing out
 
 Mount `<LogoutDialog />` once, in your layout (or `<AuthHosts />`, which does), and open it with `useLogoutDialog().open()`. From a menu item, close the menu first (Cardan UI's UserMenu: `hideMenu()`), then call `open()`: it opens the dialog one task later, once the menu has handed focus back to its trigger, so focus returns to the trigger when the dialog closes. Your app needs no `setTimeout` of its own. `open()` returns a promise that resolves once the dialog is open. The dialog asks before signing out, keeps its button loading while the API answers, and closes once the user is signed out, before nuxt-auth-sanctum goes to `redirect.onLogout` (through its `sanctum:logout` hook), so the dialog never shows the next page's language while it fades out; a refusal shows in the dialog (`handleLogout()` throws it), so the user knows they are still signed in. The sign-out link of `/mfa-setup`, there when the setup cannot be skipped, does the same on the page.
+
+### Session timeout
+
+`SessionTimeoutDialog`, which `AuthHosts` mounts, warns before the API ends the session and lets the user extend it (WCAG 2.2.1, Timing Adjustable). While a user is signed in, its `useSessionTimeout()` asks `GET /api/v1/session` (`cardanAuth.endpoints.session`) how long the session has left, and asks again when the warning is due, planned by the clock, so a computer that slept still warns on time. The answer, under `data`, is the global type `AuthSessionStatus`: `signed_in`, `kind`, `timeout_seconds`, `remaining_seconds`, `warning_seconds` and `ends_at_limit`, the fields of the Cardan Academy API, which All-Access answers too.
+
+- Once `remaining_seconds` reaches `warning_seconds`, the dialog opens: an alertdialog with the time left and focus on "Extend session". A screen reader hears the time left at one minute and at 30 seconds, not every second. The button sends `POST /api/v1/session/extend` (`sessionExtend`), through Cardan UI's `useApiAction()`; once the dialog has closed, a toast confirms it. A refusal shows in the dialog, which stays open.
+- Asking for the status is no activity, so the API must not renew the session on that route: only the button extends it. Nothing extends by itself.
+- When a session the layer saw alive answers `signed_in: false`, also after the user pressed the button or after another request's 401 emptied the user while the warning was due, the dialog says the session has ended, with focus on "Sign in again". That loads your `sanctum.redirect.onAuthOnly` page (`/login`) afresh, with `?redirect=` back to this page when `redirect.keepRequestedRoute` is on.
+- No warning while `ends_at_limit` is false: a remember-me cookie would sign the user straight back in. None after a sign-out, which stops the questions until the next sign-in, and none at all for an API without the endpoints: set both to `false` (the warning is off unless both are set); a `404` from the status route stops it too.
+
+```ts
+// app/app.config.ts of an app whose API has no session endpoints
+export default defineAppConfig({
+  cardanAuth: {
+    endpoints: { session: false, sessionExtend: false },
+  },
+});
+```
+
+Change its texts through the `session.*` keys. A component or composable of your app with the name `SessionTimeoutDialog` or `useSessionTimeout` replaces the layer's, also inside `AuthHosts`.
 
 ### Password confirmation
 
@@ -554,6 +576,7 @@ Every `useAuth().user` in your app is then typed against your own payload, with 
 | `useLogoutDialog()`     | `open()` to open `LogoutDialog`, also from a closing menu; `logoutDialogRef`; and `handleLogout()`, which throws a refusal |
 | `useMfaSetupReminder()` | `mfaEnabled`, `mfaRequired`, `mfaExempt`, `needsMfaSetup` and the reminder used by `/mfa-setup`                            |
 | `useSignInSteps()`      | The sign-in in steps behind LoginForm: `enabled`, the API's `state`, and the calls that move it                            |
+| `useSessionTimeout()`   | `state` (`active`, `warning`, `expired`), `secondsLeft`, `extending`, `errorData` and `extend()`, for `SessionTimeoutDialog` |
 
 ### `isAuthPage()`
 
@@ -595,6 +618,7 @@ Reach for it to build your own flow. For the standard one, `useMfaDialog()` plus
 | `PasswordReveal`                                                      | The reveal-password toggle beside a password field           |
 | `MfaSettings`                                                         | MFA status and actions for an account settings page          |
 | `LogoutDialog`                                                        | Asks before signing out                                      |
+| `SessionTimeoutDialog`                                                | Warns before the session ends, extends it, says it ended     |
 | `AuthHosts`                                                           | The dialogs and toasts a layout mounts once                  |
 | `AccountMenu`                                                         | The signed-in user's menu in the header                      |
 | `MfaDialog`                                                           | The enable/disable flow, all six steps. Emits `refresh`      |
@@ -612,7 +636,7 @@ Reach for it to build your own flow. For the standard one, `useMfaDialog()` plus
 
 ## Translations
 
-English and Dutch ship in `i18n/locales`, under the `auth`, `mfa`, `password` and `password-confirmation` namespaces. `@nuxtjs/i18n` deep-merges the messages of every layer, so these arrive alongside your app's own namespaces without any configuration. Override a single string by declaring the same key in your app's locale file — the app's message wins.
+English and Dutch ship in `i18n/locales`, under the `auth`, `mfa`, `password`, `password-confirmation`, `sign-in`, `first-password` and `session` namespaces. `@nuxtjs/i18n` deep-merges the messages of every layer, so these arrive alongside your app's own namespaces without any configuration. Override a single string by declaring the same key in your app's locale file — the app's message wins.
 
 The `mfa` namespace also holds the strings an app needs around these components — `mfa.setup-title` and `mfa.setup-description` for a setup page (`mfa.setup-required-description` when the user cannot skip it), `mfa.status-on`, `mfa.status-off` and `mfa.change-app-description` for an account settings page, `mfa.organization-required*` for an organization setting that requires MFA of every member — so every MFA string lives in one place.
 
@@ -643,4 +667,4 @@ This layer lives in the `auth/` directory of the Cardan UI repository. From the 
 - Run `pnpm run dev` and open the Auth UI pages of the playground on [localhost:3003/auth](http://localhost:3003/auth)
 - Run `pnpm run lint` before opening a pull request
 
-The Cardan UI playground extends this layer and demoes it under `/auth`. It talks to mock Fortify endpoints in `.playground/server/routes`: any password is confirmed and any MFA code accepted except `000000`, and any password signs in except `wrong`; those show the validation error. The identity endpoint answers 401 until the sign-in challenge is solved, which sets a `demo-session` cookie that signing out removes: a visitor is a guest, as with a real API, and a reload keeps a session. The pages render client-side only, like the single-page apps that use the layer. The playground turns `sanctum.globalMiddleware` off, since its documentation pages are for everyone, and sets `waitForIdentity: false` on every page but `/auth` and the sign-in pages, so they render without waiting for the user.
+The Cardan UI playground extends this layer and demoes it under `/auth`. It talks to mock Fortify endpoints in `.playground/server/routes`: any password is confirmed and any MFA code accepted except `000000`, and any password signs in except `wrong`; those show the validation error. The mock session lasts 8 hours; the Session timeout section of `/auth` ends it sooner, to show the warning and the end. The identity endpoint answers 401 until the sign-in challenge is solved, which sets a `demo-session` cookie that signing out removes: a visitor is a guest, as with a real API, and a reload keeps a session. The pages render client-side only, like the single-page apps that use the layer. The playground turns `sanctum.globalMiddleware` off, since its documentation pages are for everyone, and sets `waitForIdentity: false` on every page but `/auth` and the sign-in pages, so they render without waiting for the user.

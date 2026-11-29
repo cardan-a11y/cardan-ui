@@ -63,6 +63,12 @@ declare global {
       signInFirstTime: string | false;
       signInPasswordStep: string | false;
       signInRestart: string | false;
+      /**
+       * The session's status and its extension, for `SessionTimeoutDialog`;
+       * the warning is off unless both are set (`false` for an API without them).
+       */
+      session: string | false;
+      sessionExtend: string | false;
     };
     /** `PATCH` on the Cardan APIs, `PUT` on Fortify's own route. */
     updatePasswordMethod: UpdatePasswordMethod;
@@ -103,6 +109,31 @@ declare global {
     email: string | null;
     sent_to: string | null;
   };
+
+  /**
+   * What `cardanAuth.endpoints.session` and `sessionExtend` answer under
+   * `data`; no times once signed out.
+   */
+  type AuthSessionStatus =
+    | {
+        signed_in: true;
+        kind: 'backoffice' | 'customer';
+        /** Seconds without activity until the session ends */
+        timeout_seconds: number;
+        remaining_seconds: number;
+        /** How long before the end the warning opens */
+        warning_seconds: number;
+        /** False while "remember me" would sign the user straight back in */
+        ends_at_limit: boolean;
+      }
+    | {
+        signed_in: false;
+        kind: null;
+        timeout_seconds: null;
+        remaining_seconds: number;
+        warning_seconds: null;
+        ends_at_limit: null;
+      };
 
   /** Where `LoginForm` renders its error relative to the submit button. */
   type LoginErrorPosition = 'above-submit' | 'below-submit';

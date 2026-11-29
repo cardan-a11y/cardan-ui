@@ -110,5 +110,22 @@
     "title": "Wachtwoord instellen",
     "description": "Kies een wachtwoord. Daarmee log je voortaan in.",
     "saved": "Je wachtwoord is ingesteld."
+  },
+  "session": {
+    "minutes": "{n} minuut | {n} minuten",
+    "seconds": "{n} seconde | {n} seconden",
+    "minutes-and-seconds": "{minutes} en {seconds}",
+    "extended": "Je sessie is verlengd. Je blijft ingelogd.",
+    "warning": {
+      "title": "Je sessie verloopt bijna",
+      "text": "Je hebt een tijd niets gedaan. Kies ‘Sessie verlengen’ om ingelogd te blijven. Anders loggen we je voor je veiligheid uit over {time}.",
+      "extend": "Sessie verlengen",
+      "time-left": "Nog {time} tot je wordt uitgelogd."
+    },
+    "expired": {
+      "title": "Je bent uitgelogd",
+      "text": "Je sessie is afgelopen. Log opnieuw in om verder te gaan waar je was.",
+      "sign-in": "Opnieuw inloggen"
+    }
   }
 }

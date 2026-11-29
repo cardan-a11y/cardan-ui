@@ -110,5 +110,22 @@
     "title": "Set your password",
     "description": "Choose a password. You will use it to sign in from now on.",
     "saved": "Your password has been set."
+  },
+  "session": {
+    "minutes": "{n} minute | {n} minutes",
+    "seconds": "{n} second | {n} seconds",
+    "minutes-and-seconds": "{minutes} and {seconds}",
+    "extended": "Your session was extended. You stay signed in.",
+    "warning": {
+      "title": "Your session is about to end",
+      "text": "You have not done anything for a while. Choose ‘Extend session’ to stay signed in. Otherwise we will sign you out for your security in {time}.",
+      "extend": "Extend session",
+      "time-left": "{time} left until you are signed out."
+    },
+    "expired": {
+      "title": "You have been signed out",
+      "text": "Your session has ended. Sign in again to continue where you were.",
+      "sign-in": "Sign in again"
+    }
   }
 }

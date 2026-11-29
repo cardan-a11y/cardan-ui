@@ -10,17 +10,30 @@ import {
   useToast,
 } from '#imports';
 import { accessibleName } from '../a11y';
-import { signIn, useScenario } from './fortify';
+import { fortify, signIn, useScenario } from './fortify';
 import { academy } from './scenarios';
 
 /**
  * AuthHosts mounts what an app with sign-in needs once: each opens from its
- * own composable, the dialogs also from their `useDialog()` key.
+ * own composable, the dialogs also from their `useDialog()` key, and the
+ * session warning by itself.
  */
 describe('AuthHosts', () => {
   useScenario(academy);
 
-  async function mountHosts() {
+  async function mountHosts(remainingSeconds = 8 * 3600) {
+    fortify({
+      'GET /api/v1/session': () => ({
+        data: {
+          signed_in: true,
+          kind: 'customer',
+          timeout_seconds: 8 * 3600,
+          remaining_seconds: remainingSeconds,
+          warning_seconds: 120,
+          ends_at_limit: true,
+        },
+      }),
+    });
     signIn(academy.user());
     await mountSuspended(AuthHosts, { attachTo: document.body });
   }
@@ -76,5 +89,12 @@ describe('AuthHosts', () => {
     expect(
       document.querySelector('#teleports [aria-live]')?.textContent,
     ).toContain('Saved');
+  });
+
+  it('opens SessionTimeoutDialog by itself when the session is about to end', async () => {
+    await mountHosts(90);
+    await flushPromises();
+
+    expect(openDialog('Your session is about to end')).toBeDefined();
   });
 });

@@ -2,6 +2,18 @@
 useHead({ title: 'Auth UI' });
 
 const { open: openLogoutDialog } = useLogoutDialog();
+
+const { client, isAuthenticated } = useAuth();
+const { run, loading: endingSession } = useApiAction();
+
+// The warning reads the new end on the next page load, as after a real pause
+async function endSessionIn(seconds: number) {
+  const result = await run(
+    () => client('/api/demo/session-ends', { method: 'POST', body: { seconds } }),
+    { errorToast: true },
+  );
+  if (result.ok) reloadNuxtApp({ force: true });
+}
 </script>
 
 <template>
@@ -128,6 +140,57 @@ const { open: openLogoutDialog } = useLogoutDialog();
         />
       </Card>
     </section>
+
+    <section class="demo-section" aria-labelledby="auth-session">
+      <h2 id="auth-session">Session timeout</h2>
+      <p class="demo-hint">
+        <code>SessionTimeoutDialog</code>, which <code>AuthHosts</code> mounts,
+        warns before the API ends the session and offers to extend it (WCAG
+        2.2.1); once the session has ended, it says so and offers to sign in
+        again, back to this page. It reads
+        <code>GET /api/v1/session</code> and extends with
+        <code>POST /api/v1/session/extend</code>; the mock session lasts 8
+        hours and warns 2 minutes before its end.
+      </p>
+
+      <Card>
+        <ul class="a11y-list">
+          <li>
+            The dialog is an alertdialog with focus on its one button, and
+            reads the time left out at a minute and at 30 seconds, not every
+            second.
+          </li>
+          <li>
+            Asking for the status is no activity: only the button extends the
+            session. Without the endpoints (<code>false</code> in
+            <code>cardanAuth.endpoints</code>) it sends nothing.
+          </li>
+          <li>
+            The buttons below shorten the mock session and load the page
+            again, in English: the warning opens 30 seconds later, time to
+            switch the language or the color mode, or at once, with the end
+            10 seconds later. Sign in first, through the Login page above.
+          </li>
+        </ul>
+
+        <div v-if="isAuthenticated" class="auth-demo-buttons">
+          <Button
+            variant="outline"
+            size="lg"
+            label="End the session in 2½ minutes"
+            :loading="endingSession"
+            @click="endSessionIn(150)"
+          />
+          <Button
+            variant="outline"
+            size="lg"
+            label="End the session in 10 seconds"
+            :loading="endingSession"
+            @click="endSessionIn(10)"
+          />
+        </div>
+      </Card>
+    </section>
   </div>
 </template>
 
@@ -140,9 +203,15 @@ const { open: openLogoutDialog } = useLogoutDialog();
   .a11y-list {
     margin-block: 0;
 
-    &:has(+ .button) {
+    &:has(+ .button, + .auth-demo-buttons) {
       margin-block-end: 1.5rem;
     }
+  }
+
+  .auth-demo-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
   }
 
   .auth-demo-form {

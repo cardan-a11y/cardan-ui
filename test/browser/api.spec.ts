@@ -109,6 +109,7 @@ test("an exact route wins over a `:name` route, and a test's routes over the sui
     'GET /api/audits/new': () => ({ body: 'exact' }),
     'GET /api/audits/:id': ({ params }) => ({ body: params.id }),
     'GET /api/user': () => ({ body: { id: 1 } }),
+    'GET /api/v1/session': () => ({ body: { data: { signed_in: false } } }),
   });
   await gotoHydrated(page, '/buttons');
 

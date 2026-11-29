@@ -53,6 +53,8 @@ const layerDefaults: CardanAuthConfig = {
     signInFirstTime: false,
     signInPasswordStep: false,
     signInRestart: false,
+    session: '/api/v1/session',
+    sessionExtend: '/api/v1/session/extend',
   },
   updatePasswordMethod: 'PATCH',
   passwordPolicy: { minLength: 14, maxLength: 128, serverChecks: true },

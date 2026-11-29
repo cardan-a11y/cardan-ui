@@ -81,6 +81,14 @@ useHead({ title: 'Changelog' });
           static build, which <code>serve()</code> now makes with
           <code>static: true</code>.
         </li>
+        <li>
+          Auth layer: SessionTimeoutDialog and <code>useSessionTimeout()</code>
+          warn before the API ends the session, extend it on request and say
+          when it has ended (WCAG 2.2.1); AuthHosts mounts the dialog. Its
+          endpoints are <code>cardanAuth.endpoints.session</code> and
+          <code>sessionExtend</code>, <code>false</code> for an API without
+          them. The Auth UI page shows it.
+        </li>
       </ul>
     </ChangelogEntry>
 

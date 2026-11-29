@@ -1,0 +1,178 @@
+<script setup lang="ts">
+/**
+ * The session's warning and its end (WCAG 2.2.1), from `useSessionTimeout()`:
+ * an alertdialog with the time left and one button to stay signed in, then,
+ * once the session has ended, one to sign in again, back to this page.
+ * `AuthHosts` mounts it; mount it yourself only without that.
+ */
+
+const ANNOUNCE_TIME_LEFT_AT_SECONDS = [60, 30];
+
+const { state, secondsLeft, extending, errorData, extend } =
+  useSessionTimeout();
+
+const { t } = useI18n();
+const route = useRoute();
+const sanctumConfig = useSanctumConfig();
+const { createToast } = useToast();
+
+const descriptionId = useId();
+const dialogRef = useTemplateRef<DialogComponent>('dialog');
+const extendButtonRef = useTemplateRef<ButtonComponent>('extendButton');
+const signInButtonRef = useTemplateRef<ButtonComponent>('signInButton');
+
+const announcement = ref('');
+
+const expired = computed(() => state.value === 'expired');
+
+const timeLeft = computed(() => formatTimeLeft(secondsLeft.value));
+
+function formatTimeLeft(total: number) {
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+
+  if (!minutes) return t('session.seconds', seconds);
+  if (!seconds) return t('session.minutes', minutes);
+
+  return t('session.minutes-and-seconds', {
+    minutes: t('session.minutes', minutes),
+    seconds: t('session.seconds', seconds),
+  });
+}
+
+watch(
+  state,
+  (current) => {
+    const dialog = dialogRef.value;
+    if (!dialog) return;
+
+    if (current === 'active') {
+      announcement.value = '';
+      void dialog.closeDialog();
+      return;
+    }
+
+    announcement.value =
+      current === 'expired' && dialog.isVisible
+        ? `${t('session.expired.title')}. ${t('session.expired.text')}`
+        : '';
+
+    dialog.openDialog();
+
+    const button = current === 'expired' ? signInButtonRef : extendButtonRef;
+    button.value?.focusElement();
+  },
+  { flush: 'post' },
+);
+
+watch(secondsLeft, (left, before) => {
+  if (state.value !== 'warning') return;
+
+  if (
+    ANNOUNCE_TIME_LEFT_AT_SECONDS.some((mark) => before > mark && left <= mark)
+  ) {
+    announcement.value = t('session.warning.time-left', {
+      time: formatTimeLeft(left),
+    });
+  }
+});
+
+async function staySignedIn() {
+  if (!(await extend())) return;
+
+  await dialogRef.value?.closeDialog();
+  createToast({ label: t('session.extended'), color: 'green' });
+}
+
+function signInAgain() {
+  const { onAuthOnly, keepRequestedRoute } = sanctumConfig.redirect;
+  const path = onAuthOnly || '/login';
+
+  return navigateTo(
+    keepRequestedRoute
+      ? { path, query: { redirect: route.fullPath } }
+      : { path },
+    { external: true },
+  );
+}
+</script>
+
+<template>
+  <Dialog
+    ref="dialog"
+    class="session-timeout-dialog"
+    role="alertdialog"
+    :label="
+      expired ? $t('session.expired.title') : $t('session.warning.title')
+    "
+    :aria-describedby="descriptionId"
+    :click-outside="false"
+    @close="errorData = undefined"
+  >
+    <div class="session-timeout-content">
+      <p v-if="expired" :id="descriptionId">
+        {{ $t('session.expired.text') }}
+      </p>
+
+      <i18n-t
+        v-else
+        :id="descriptionId"
+        scope="global"
+        tag="p"
+        keypath="session.warning.text"
+      >
+        <template #time>
+          <strong class="session-timeout-time">{{ timeLeft }}</strong>
+        </template>
+      </i18n-t>
+
+      <p class="visuallyhidden" aria-live="polite">{{ announcement }}</p>
+
+      <ErrorMessage :data="errorData" />
+
+      <Button
+        v-if="expired"
+        ref="signInButton"
+        autofocus
+        variant="black"
+        icon="material-symbols:login-rounded"
+        :label="$t('session.expired.sign-in')"
+        @click="signInAgain"
+      />
+
+      <Button
+        v-else
+        ref="extendButton"
+        autofocus
+        variant="black"
+        icon="material-symbols:update-rounded"
+        :label="$t('session.warning.extend')"
+        :loading="extending"
+        @click="staySignedIn"
+      />
+    </div>
+  </Dialog>
+</template>
+
+<style>
+.session-timeout-dialog {
+  --dialog-max-width: 440px;
+
+  .session-timeout-content {
+    display: grid;
+    gap: 1rem;
+
+    > p {
+      margin-block: 0;
+    }
+
+    > .button {
+      margin-block-start: 0.5rem;
+    }
+  }
+
+  .session-timeout-time {
+    font-variant-numeric: tabular-nums;
+  }
+}
+</style>

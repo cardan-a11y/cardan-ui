@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { defineComponent, h } from 'vue';
 import { flushPromises } from '@vue/test-utils';
 import { mountSuspended } from '@nuxt/test-utils/runtime';
+import { useCardanAuthConfig } from '#imports';
 import { AccountMenu, AuthHosts, MenuList } from '#components';
 import {
   accessibleName,
@@ -23,6 +24,7 @@ describe('AccountMenu', () => {
   addRoutes('/account');
 
   async function mountMenu(props: Record<string, unknown> = {}) {
+    useCardanAuthConfig().endpoints.session = false;
     signIn(academy.user());
 
     const wrapper = await mountSuspended(
