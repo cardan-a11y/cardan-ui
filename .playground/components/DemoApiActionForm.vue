@@ -50,7 +50,6 @@ async function saveNewsletter(value?: boolean) {
       <Button
         type="submit"
         label="Save"
-        icon="material-symbols:save-outline-rounded"
         :loading="profile.loading.value"
       />
     </Form>

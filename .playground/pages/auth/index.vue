@@ -150,8 +150,8 @@ async function endSessionIn(seconds: number) {
         2.2.1); once the session has ended, it says so and offers to sign in
         again, back to this page. It reads
         <code>GET /api/v1/session</code> and extends with
-        <code>POST /api/v1/session/extend</code>; the mock session lasts 8
-        hours and warns 2 minutes before its end.
+        <code>POST /api/v1/session/extend</code>; the mock session lasts 60
+        minutes and warns 2 minutes before its end.
       </p>
 
       <Card>

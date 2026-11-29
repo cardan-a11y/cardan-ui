@@ -42,6 +42,7 @@ function makeToast() {
   createToast({
     color: 'green',
     label: 'Lorem ipsum dolor sit amet consectetur adipisicing elit',
+    timeout: 5000,
   });
 }
 </script>

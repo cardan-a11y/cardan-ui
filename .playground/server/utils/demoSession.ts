@@ -3,10 +3,10 @@ import type { H3Event } from 'h3';
 /** The mock API's session: set by the sign-in challenge, removed by sign-out. */
 export const DEMO_SESSION_COOKIE = 'demo-session';
 
-/** When the demo session ends (ms since the epoch); without it, 8 hours from now */
+/** When the demo session ends (ms since the epoch); without it, 60 minutes from now */
 export const DEMO_SESSION_ENDS_COOKIE = 'demo-session-ends';
 
-const SESSION_SECONDS = 8 * 3600;
+const SESSION_SECONDS = 60 * 60;
 
 /**
  * The session status the Cardan APIs answer, for the mock session: once its
