@@ -24,10 +24,12 @@ Changed: **the font size scale has a 20px step**, a new `--font-size-xl`, betwee
 
   ```bash
   # tokens: xl→xxl, xxl→xxxl, xxxl→xxxxl, xxxxl→xxxxxl
-  perl -pi -e 's/--font-size-(x+)l\b/--font-size-x$1l/g' <files>
+  grep -rl --null -e '--font-size-x' app content | xargs -0 perl -pi -e 's/--font-size-(x+)l\b/--font-size-x$1l/g'
   # props: font-size, icon-size, close-button-icon-size, button-icon-size …
-  perl -pi -e 's/((?:font|icon)-size=")(x+)l"/$1x$2l"/g' <files>
+  grep -rlE --null -e '(font|icon)-size="x+l"' app content | xargs -0 perl -pi -e 's/((?:font|icon)-size=")(x+)l"/$1x$2l"/g'
   ```
+
+  Pass the files through `grep --null | xargs -0` as above. In a variable (`files=$(grep -l …); perl … $files`) zsh does not split them into words, so perl gets one long name and changes nothing, and a bare `$(grep -l …)` splits a path with a space in two. The lines work in zsh and bash, with macOS's grep and GNU's; list the project's folders with templates or MDC content in place of `app content` (grep names a folder that does not exist).
 
   A value bound in script (`:icon-size="size"`, `size: 'xl'`) is not caught by them: search for it by hand.
 - **Then replace the `--font-size-*` block in `main.css`** with the template's, by hand, since the first command shifts its names too, and set a use of 4rem that came out as `xxxxxl` back to `xxxxl` (48px): the one change on screen. Only cardan-academy-nuxt has one, the grade in `ExamResult.vue`.
@@ -65,7 +67,7 @@ Changed: **dates are day first in English and in Amsterdam time**. `formatDateTi
 
 New in the auth layer: **the sign-in in steps** and **the password link with its token in the path**, for All-Access. With the five `cardanAuth.endpoints.signIn*` set, LoginForm asks for the address first, then the password or the first-time link (auth/README.md, "In steps"); they are `false` by default, so the sign-in stays in one step. The password page moved to `pages/reset-password/[[token]].vue`: it serves `/reset-password?token=…&email=…` as before and `/reset-password/{token}`, and `?first_password=1` sets a first password. `isAuthPage()` knows `/reset-password/` as a prefix.
 
-- **Nothing to do**: no project overrides the password page or sets the new endpoints. An app that replaces the password page later does so at `pages/reset-password/[[token]].vue`. The page's route name is `reset-password-token` now (was `reset-password`); no project navigates by it.
+- **Nothing to do**: no project overrides the password page or sets the new endpoints. An app that replaces the password page later does so at `pages/reset-password/[[token]].vue`. Its route changed in name and path: `reset-password-token` (was `reset-password`) and `/reset-password/:token?` (was `/reset-password`). No project navigates by the name; a project test that lists route paths updates the path (cardan-auditor-nuxt's `test/unit/permission.test.ts` did).
 
 New: **icons on a static host**: a static SPA (`ssr: false`, built with `nuxt generate` and served without a Nitro server) sets `icon: { provider: 'none' }`, so the browser asks no one for an icon, and keeps every icon it shows in the client bundle (README, "Icons in an SPA"). Under `'none'` an icon outside the bundle stays empty and logs the console warning `` [Icon] failed to load icon `<name>` ``, which the browser suite's console guard does not count. The harness's `serve()` takes `static: true` to build a static app and serve it as a static host does, for such an SPA's browser suite.
 
@@ -87,7 +89,8 @@ Fixed in the auth layer: **signing out of a session the API has already ended**.
 
 New in the auth layer: **a 401 during use ends the session with a message**. When any request gets a 401 while a user is signed in (outside a sign-out), the layer's `cardan-auth:session-ended` plugin loads `redirect.onAuthOnly` afresh with `?redirect=` back and `?locale=` in the interface's language (as SessionTimeoutDialog's "Sign in again" now does too), and shows "You have been signed out: your session has ended" there (`session.ended`); until now the user became a guest in place and every request showed "Unauthenticated.". An open SessionTimeoutDialog says it instead. A dialog of a project's own that says it itself hooks `cardan-auth:session-ended` and sets `announced` (auth/README.md, "When the session ends during use"). `redirectIfUnauthenticated` stays off.
 
-- **cardan-academy-nuxt, the day it builds 2.7.0 unchanged:** a 401 mid-use now loads `/login?redirect=…` with the message, where the user stayed on the page as a guest. Its own `TheSessionTimeoutDialog` does not hook `cardan-auth:session-ended`, so when it has already said the session ended and a request then gets a 401, the login page says so a second time; the page load closes its dialog. That goes once it adopts the layer's dialog (the entry above). Its `app/plugins/cart-privacy.client.ts` hooks `sanctum:logout`, which an ended session does not fire, as before: check whether the cart must also be cleared then (the page load empties memory, not storage).
+- **cardan-academy-nuxt, the day it builds 2.7.0 unchanged:** a 401 mid-use now loads `/login?redirect=…` with the message, where the user stayed on the page as a guest. Until it adopts the layer's dialog (the entry above), its own `TheSessionTimeoutDialog` must handle `cardan-auth:session-ended` and set `announced` while it is open, so it says the end itself, as the layer's dialog does: without that, a 401 on its own extend loads the login page before its dialog can say the session ended (its `test/browser/session.spec.ts`, "an extend refused as signed out shows that the session ended, not an error", fails). Its `chore/cardan-ui-2.7.0` branch does this. Its `app/plugins/cart-privacy.client.ts` hooks `sanctum:logout`, which an ended session does not fire, as before: check whether the cart must also be cleared then (the page load empties memory, not storage).
+- **A test helper that empties the user without `sanctum:logout`** (a project's `signOut()` fixture, `user.value = null`) now starts the ended-session load a task later, with a navigation the test did not ask for. Such a helper fires `sanctum:logout`, or registers a one-time `cardan-auth:session-ended` handler that sets `announced`, as cardan-academy-nuxt's `signOut()` fixture on its `chore/cardan-ui-2.7.0` branch does.
 - **cardan-auditor-nuxt:** nothing to change; a 401 mid-use now goes to `/login` with the message. Its `useUserProfileDetails()` treats a guest's 401 as silent, which still holds: a guest has no session to end.
 - **cardan-cms-nuxt and cardan-support-nuxt:** nothing; they do not use the auth layer.
 
