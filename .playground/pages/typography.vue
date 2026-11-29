@@ -10,27 +10,33 @@ const weights = [
 ];
 
 const scale = [
-  { size: 'xxxxl', px: 64, use: 'Display', sample: 'Impact', weight: 'bold' },
   {
-    size: 'xxxl',
+    size: 'xxxxl',
     px: 48,
-    use: 'Heading 1',
+    use: 'Heading 1, display',
     sample: 'Our method',
     weight: 'bold',
   },
   {
-    size: 'xxl',
+    size: 'xxxl',
     px: 32,
     use: 'Heading 2',
     sample: 'Accessibility as a service',
     weight: 'bold',
   },
   {
-    size: 'xl',
+    size: 'xxl',
     px: 24,
     use: 'Heading 3',
     sample: 'Continuous WCAG monitoring',
     weight: 'bold',
+  },
+  {
+    size: 'xl',
+    px: 20,
+    use: 'Small heading, lead',
+    sample: 'Every audit ends in a clear report',
+    weight: 'semibold',
   },
   {
     size: 'lg',
@@ -139,8 +145,8 @@ const text = ref(
       <h2 id="typography-scale">Scale</h2>
       <p class="demo-hint">
         Nine sizes. <code>h1</code> grows from 32 to 48px with the window,
-        <code>h2</code> is <code>xxl</code> and <code>h3</code> is
-        <code>xl</code> by default.
+        <code>h2</code> is <code>xxxl</code> and <code>h3</code> is
+        <code>xxl</code> by default.
       </p>
 
       <ul role="list" class="typography-scale">

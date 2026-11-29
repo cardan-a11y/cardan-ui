@@ -11,6 +11,20 @@ useHead({ title: 'Changelog' });
       a release is in <code>MIGRATION.md</code>.
     </p>
 
+    <ChangelogEntry v="2.7.0" date="2026-11-29">
+      <ul>
+        <li>
+          The font size scale has a 20px step: <code>--font-size-xl</code> is
+          1.25rem, and every size above it moves up one name
+          (<code>xxl</code> 24px, <code>xxxl</code> 32px, <code>xxxxl</code>
+          48px); 64px is gone. The components and the headings read the new
+          names, so nothing changes size. Breaking for a project's
+          <code>main.css</code> and its own uses: see
+          <code>MIGRATION.md</code>.
+        </li>
+      </ul>
+    </ChangelogEntry>
+
     <ChangelogEntry v="2.6.3" date="2026-11-29">
       <ul>
         <li>

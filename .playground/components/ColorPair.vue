@@ -85,7 +85,7 @@ const level = computed(() => {
   .color-pair-sample {
     block-size: 2.25rem;
     color: var(--pair-fg);
-    font-size: var(--font-size-xl);
+    font-size: var(--font-size-xxl);
     font-weight: var(--font-weight-bold);
   }
 

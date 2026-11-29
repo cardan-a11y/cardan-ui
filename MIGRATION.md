@@ -6,6 +6,32 @@ A release that needs nothing from projects has a one-line section that says so; 
 
 ## Upgrading to 2.7
 
+Changed: **the font size scale has a 20px step**, a new `--font-size-xl`, between `lg` (18px) and the old `xl` (24px). Every name above it moves up one, so the scale keeps nine names and 4rem (64px) goes:
+
+| Token | 2.6 | 2.7 |
+| --- | --- | --- |
+| `--font-size-lg` | 1.125rem (18px) | 1.125rem (18px) |
+| `--font-size-xl` | 1.5rem (24px) | **1.25rem (20px)** |
+| `--font-size-xxl` | 2rem (32px) | 1.5rem (24px) |
+| `--font-size-xxxl` | 3rem (48px) | 2rem (32px) |
+| `--font-size-xxxxl` | 4rem (64px) | 3rem (48px) |
+
+`xxs` to `lg` and the `FontSize` type do not change. The layer's components, and `h2` and `h3` in the template, read the new names, so they keep their size.
+
+- **Do both in one commit, never one without the other**, on each project's `chore/cardan-ui-2.7.0`. A project that builds 2.7.0 with its old block renders the layer's text and icons one step too large (FileInput's and Popover's icons at 32px instead of 24px, the auth layer's MFA code field at 64px); a project that takes the new block without shifting its own uses renders its own text one step too small.
+- **The release order is a step of its own.** The projects extend `github:cardan-a11y/cardan-ui` unpinned, so every build after 2.7.0 reaches `main` has the new names. So: Cardan UI 2.7.0 to `main` first, then the four adoptions right after (the Academy's and the Auditor's through `develop` into `main`), with no other build of a project in between. `pnpm test:projects --branch chore/cardan-ui-2.7.0` passes before the release.
+- **Shift the project's own uses one name up** in one pass, so nothing moves twice, over `app/` and any other folder with templates or MDC content (cardan-support-nuxt's `content/`), and then search the branch for `font-size-x` and `size="x`, since unmerged work may add uses:
+
+  ```bash
+  # tokens: xl→xxl, xxl→xxxl, xxxl→xxxxl, xxxxl→xxxxxl
+  perl -pi -e 's/--font-size-(x+)l\b/--font-size-x$1l/g' <files>
+  # props: font-size, icon-size, close-button-icon-size, button-icon-size …
+  perl -pi -e 's/((?:font|icon)-size=")(x+)l"/$1x$2l"/g' <files>
+  ```
+
+  A value bound in script (`:icon-size="size"`, `size: 'xl'`) is not caught by them: search for it by hand.
+- **Then replace the `--font-size-*` block in `main.css`** with the template's, by hand, since the first command shifts its names too, and set a use of 4rem that came out as `xxxxxl` back to `xxxxl` (48px): the one change on screen. Only cardan-academy-nuxt has one, the grade in `ExamResult.vue`.
+
 Removed: **MultiSelect and YouTube**, deprecated since 2.6 for ComboBox (with `multiple` for several values) and VideoPlayer, with their translation keys `multiselect.items-selected` and `error.youtube`. The layer no longer lists `@vueform/multiselect`, in its dependencies or in what Vite pre-bundles and vitest inlines.
 
 - **Nothing to do** for the four projects: none uses either component or key. A project that still has `@vueform/multiselect` installed for the layer can remove it. `@nuxt/scripts` stays, for CookiesDialog.

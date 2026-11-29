@@ -371,7 +371,7 @@ const tones = [
             :role="role"
             :color="color"
             size="xl"
-            font-size="xl"
+            font-size="xxl"
           />
           <ProgressCircle
             label="Progress"
@@ -561,7 +561,7 @@ const tones = [
     }
 
     dd {
-      font-size: var(--font-size-xxl);
+      font-size: var(--font-size-xxxl);
       font-weight: var(--font-weight-bold);
       line-height: 1;
 

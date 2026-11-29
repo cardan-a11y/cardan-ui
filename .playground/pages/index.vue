@@ -42,7 +42,7 @@ useHead({ title: 'Getting Started' });
 
     p {
       margin-block: 0;
-      font-size: var(--font-size-xl);
+      font-size: var(--font-size-xxl);
       font-weight: var(--font-weight-bold);
       line-height: var(--line-height-heading);
     }

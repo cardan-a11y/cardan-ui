@@ -19,7 +19,7 @@ This layer does **not** stand on its own. Extend it alongside its two dependenci
 
 Every rule in this layer styles with Cardan UI tokens, the colors, font sizes and radii Cardan UI documents. It has no tokens of its own:
 
-`--color-text` · `--color-grey-text` · `--color-grey-light` · `--color-card-bg` · `--color-white` · `--color-red-text` · `--color-red-bg` · `--color-green-graphic` · `--font-size-sm|md|lg|xxl|xxxl` · `--font-weight-bold` · `--radius-sm|md`
+`--color-text` · `--color-grey-text` · `--color-grey-light` · `--color-card-bg` · `--color-white` · `--color-red-text` · `--color-red-bg` · `--color-green-graphic` · `--font-size-xs|sm|md|lg|xxl|xxxxl` · `--font-weight-bold` · `--radius-sm|md`
 
 Cardan UI's `app/assets/main.css` is a template rather than an auto-loaded stylesheet: each app keeps its own palette and scale under those names, as it already does for Cardan UI components. If your app renders Cardan UI correctly, this layer inherits the same theming, dark mode included, with no extra CSS.
 

@@ -81,7 +81,7 @@ onMounted(() => {
 
   /* Its own title, or the h1 of the challenge or setup flow inside it */
   h1 {
-    font-size: var(--font-size-xl);
+    font-size: var(--font-size-xxl);
   }
 }
 

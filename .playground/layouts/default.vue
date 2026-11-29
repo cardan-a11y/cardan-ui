@@ -51,7 +51,7 @@ main {
 }
 
 h2 {
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-xxl);
 }
 
 h3 {
@@ -93,7 +93,7 @@ h3 {
 
   /* The page's title, not a Dialog's: Dialog is not teleported */
   h1:not(:where(dialog h1)) {
-    font-size: var(--font-size-xxl);
+    font-size: var(--font-size-xxxl);
   }
 
   .section-topbar {

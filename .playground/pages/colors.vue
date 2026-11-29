@@ -491,7 +491,7 @@ const modes = ['light', 'dark'] as const;
       }
 
       .iconify {
-        font-size: var(--font-size-xl);
+        font-size: var(--font-size-xxl);
       }
     }
 

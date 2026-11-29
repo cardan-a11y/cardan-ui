@@ -263,10 +263,10 @@
   --line-height-heading: 1.25;
   --line-height-ui: 1.25;
 
-  --font-size-xxxxl: 4rem;
-  --font-size-xxxl: 3rem;
-  --font-size-xxl: 2rem;
-  --font-size-xl: 1.5rem;
+  --font-size-xxxxl: 3rem;
+  --font-size-xxxl: 2rem;
+  --font-size-xxl: 1.5rem;
+  --font-size-xl: 1.25rem;
   --font-size-lg: 1.125rem;
   --font-size-md: 1rem;
   --font-size-sm: 0.875rem;
@@ -425,11 +425,11 @@
 }
 
 :where(h2) {
-  font-size: var(--font-size-xxl);
+  font-size: var(--font-size-xxxl);
 }
 
 :where(h3) {
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-xxl);
 }
 
 :where(p) {

@@ -230,7 +230,7 @@ const tintedPosts = [
     }
 
     > .iconify {
-      font-size: var(--font-size-xl);
+      font-size: var(--font-size-xxl);
     }
 
     ul {
@@ -254,7 +254,7 @@ const tintedPosts = [
     }
 
     .cards-figure {
-      font-size: var(--font-size-xxxl);
+      font-size: var(--font-size-xxxxl);
       font-weight: var(--font-weight-bold);
       line-height: 1;
 
@@ -291,11 +291,11 @@ const tintedPosts = [
     }
 
     h3 {
-      font-size: var(--font-size-xl);
+      font-size: var(--font-size-xxl);
     }
 
     .iconify {
-      font-size: var(--font-size-xl);
+      font-size: var(--font-size-xxl);
     }
   }
 
@@ -316,7 +316,7 @@ const tintedPosts = [
     line-height: var(--line-height-heading);
 
     strong {
-      font-size: var(--font-size-xl);
+      font-size: var(--font-size-xxl);
     }
 
     .cards-art-label {

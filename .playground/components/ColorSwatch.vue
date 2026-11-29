@@ -59,7 +59,7 @@ useModeColors(() => {
     border-block-end: 1px solid var(--card-border-color);
     background-color: var(--swatch-on, var(--color-bg));
     color: var(--swatch-color);
-    font-size: var(--font-size-xxl);
+    font-size: var(--font-size-xxxl);
     font-weight: var(--font-weight-bold);
   }
 

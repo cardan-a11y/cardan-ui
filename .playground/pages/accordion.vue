@@ -120,7 +120,7 @@ const isAccordionOpen = ref(false);
           </template>
         </Accordion>
 
-        <Accordion icon-size="xl" h-tag="h3">
+        <Accordion icon-size="xxl" h-tag="h3">
           <template #trigger>Accordion with a larger icon</template>
 
           <template #content>
