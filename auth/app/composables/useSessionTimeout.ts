@@ -52,7 +52,7 @@ export function useSessionTimeout() {
     const now = Date.now();
 
     if (!status.signed_in) {
-      if (seenSignedIn) state.value = 'expired';
+      if (seenSignedIn) showEnded();
       stop();
       return;
     }
@@ -126,7 +126,6 @@ export function useSessionTimeout() {
     if ('error' in result) {
       if (isAuthenticated.value) resume();
       await check();
-      if (state.value === 'expired') errorData.value = undefined;
     }
 
     return false;
@@ -147,10 +146,15 @@ export function useSessionTimeout() {
     pause();
   }
 
+  function showEnded() {
+    state.value = 'expired';
+    errorData.value = undefined;
+  }
+
   /** Shows the session as ended, as after a 401 elsewhere, and stops asking */
   function end() {
     stop();
-    state.value = 'expired';
+    showEnded();
   }
 
   watch(isAuthenticated, (signedIn) => (signedIn ? start() : stop()));

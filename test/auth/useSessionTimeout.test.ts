@@ -272,6 +272,38 @@ describe('useSessionTimeout', () => {
     expect(session.errorData.value).toBeUndefined();
   });
 
+  it('drops the error of a refused extend once the session has ended', async () => {
+    let signedIn = true;
+    fortify({
+      [SESSION]: () => (signedIn ? status(60) : SIGNED_OUT),
+      [EXTEND]: refuse(503, { message: 'Service Unavailable' }),
+    });
+    await mountProbe();
+    await session.extend();
+    expect(session.errorData.value?.message).toBe('Service Unavailable');
+
+    signedIn = false;
+    await vi.advanceTimersByTimeAsync(16_000);
+
+    expect(session.state.value).toBe('expired');
+    expect(session.errorData.value).toBeUndefined();
+  });
+
+  it('drops the error of a refused extend on end(), as after a 401 elsewhere', async () => {
+    fortify({
+      [SESSION]: () => status(60),
+      [EXTEND]: refuse(503, { message: 'Service Unavailable' }),
+    });
+    await mountProbe();
+    await session.extend();
+    expect(session.errorData.value?.message).toBe('Service Unavailable');
+
+    session.end();
+
+    expect(session.state.value).toBe('expired');
+    expect(session.errorData.value).toBeUndefined();
+  });
+
   it('shows any other refusal of the extend, and the warning stays', async () => {
     fortify({
       [SESSION]: () => status(60),
