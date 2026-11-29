@@ -34,6 +34,12 @@ import { dependenciesOf } from './serve.mjs';
  *   `pnpm run typecheck` the project adds the tsconfig path in its
  *   `$development` block (`typescript.tsConfig.compilerOptions.paths`), never
  *   in the production config.
+ * - **layerSetup**: lists test/setup.ts, which unmounts what a test mounted and
+ *   puts back the real clock and the app's default language after each test.
+ *   Listed, not imported from the project's own setup file: in a shared app a
+ *   module that file imports runs once per worker, so its hooks reach only the
+ *   first files. Not with a setup of the project's that calls
+ *   `enableAutoUnmount()` itself.
  * - **sanctumClient**: lists test/api-setup.ts, which mocks nuxt-auth-sanctum's
  *   client for every test with the API fake of test/api.ts.
  * - **failOnConsole**: lists test/console-setup.ts, which fails a test that
@@ -78,6 +84,8 @@ export interface CardanVitestOptions {
   include?: string[];
   exclude?: string[];
   globals?: boolean;
+  /** Unmounts, and puts back the clock and the language, after each test (test/setup.ts) */
+  layerSetup?: boolean;
   /** Mocks nuxt-auth-sanctum's client for every test (test/api-setup.ts) */
   sanctumClient?: boolean;
   /** A console error or warning fails the test (test/console-setup.ts) */
@@ -109,6 +117,7 @@ export function cardanVitestConfig(options: CardanVitestOptions) {
       setupFiles: [
         ...(options.failOnConsole ? [join(layerTest, 'console-setup.ts')] : []),
         ...(options.sanctumClient ? [join(layerTest, 'api-setup.ts')] : []),
+        ...(options.layerSetup ? [join(layerTest, 'setup.ts')] : []),
         ...(options.setupFiles ?? []),
       ],
       include: options.include ?? ['test/**/*.test.ts'],
