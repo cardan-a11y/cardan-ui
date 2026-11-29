@@ -22,6 +22,13 @@ useHead({ title: 'Changelog' });
           <code>main.css</code> and its own uses: see
           <code>MIGRATION.md</code>.
         </li>
+        <li>
+          Shared utilities: the global type <code>PaginationMeta</code>,
+          <code>responseStatus()</code> (from the auth layer),
+          <code>isNetworkError()</code>, <code>isRetryableError()</code> and
+          <code>saveBlob()</code>. A project that declares its own
+          <code>PaginationMeta</code> removes it when it upgrades.
+        </li>
       </ul>
     </ChangelogEntry>
 

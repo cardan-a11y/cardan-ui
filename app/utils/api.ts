@@ -95,3 +95,44 @@ export function apiErrorMessages(data?: ApiErrorData | null): string[] {
   if (data?.errors) return [...new Set(Object.values(data.errors).flat())];
   return data?.message ? [data.message] : [];
 }
+
+type StatusSource = {
+  name?: string;
+  status?: number;
+  statusCode?: number;
+  response?: { status?: number };
+  cause?: unknown;
+};
+
+/**
+ * The HTTP status a failed request was answered with: on `response` for an
+ * `ofetch` error, or on the error itself once unwrapped (`statusCode`, then
+ * `status`). `undefined` when no answer came; the error of `useFetch` or
+ * `useAsyncData` says 500 then.
+ */
+export function responseStatus(error: unknown): number | undefined {
+  const source = error as StatusSource | null;
+  return source?.response?.status ?? source?.statusCode ?? source?.status;
+}
+
+/**
+ * Whether a `$fetch` request got no answer: offline, a refused connection, a
+ * timeout. A request its caller aborted is no network error.
+ */
+export function isNetworkError(error: unknown): boolean {
+  const source = error as StatusSource | null;
+  if (source?.name !== 'FetchError' || source.response) return false;
+
+  return (source.cause as StatusSource | undefined)?.name !== 'AbortError';
+}
+
+/**
+ * Whether the same request may succeed later: no answer, a timeout (408), too
+ * many requests (429) or a server error (5xx). Any other 4xx fails again.
+ */
+export function isRetryableError(error: unknown): boolean {
+  if (isNetworkError(error)) return true;
+
+  const status = responseStatus(error);
+  return !!status && (status >= 500 || status === 408 || status === 429);
+}

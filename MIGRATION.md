@@ -36,6 +36,11 @@ Removed: **MultiSelect and YouTube**, deprecated since 2.6 for ComboBox (with `m
 
 - **Nothing to do** for the four projects: none uses either component or key. A project that still has `@vueform/multiselect` installed for the layer can remove it. `@nuxt/scripts` stays, for CookiesDialog.
 
+New: **shared utilities** that projects kept their own copies of: the global type `PaginationMeta` (the `meta` of a Laravel API's paged list, with `from` and `to` `null` on an empty page), `responseStatus()`, `isNetworkError()` and `isRetryableError()` next to `extractApiError()` (`responseStatus()` moved there from the auth layer, which still uses it), and `saveBlob(blob, fileName)`.
+
+- **A project that declares `PaginationMeta` globally removes its own in the commit that upgrades**: two global declarations of one name fail the typecheck. cardan-academy-nuxt and cardan-auditor-nuxt (`app/types/api.ts`) and cardan-cms-nuxt (`app/types/statamic.ts`) have one; cardan-support-nuxt has none.
+- **Optional**: a project's own util of the same name shadows the layer's, so nothing changes until it removes it (cardan-academy-nuxt's `isNetworkError()` and `isRetryableError()` in `app/utils/errors.ts`; the `saveBlob()` of cardan-academy-nuxt and cardan-auditor-nuxt in `app/utils/download.ts`). The layer's `isNetworkError()` is false for a request its caller aborted, `isRetryableError()` also retries a 408 or 429, and `saveBlob()` revokes the URL one task later, as the Auditor's does (the Academy's after 1000 ms); the Academy's `errorStatus()` becomes `responseStatus()`, which also reads an error Nuxt unwrapped.
+
 ## Upgrading to 2.6
 
 Everything in 2.6 is additive, except the identity load of the auth layer (Cardan Auth UI 2.0.0): an app that extends the auth layer adopts it in the same release, in the order below. cardan-support-nuxt and cardan-cms-nuxt extend only the base layer, so neither has to change its app for 2.6, but both notice the config the layer now sets itself: cms no longer lets the browser fetch an icon from Iconify's API and loads its video thumbnails through `/_ipx` in development too, and support, which already carries the layer's Dutch, gets its locales in the order `nl`, `en` (nothing shows it there) and can leave the Dutch out with `i18n.bundle.onlyLocales: 'en'`.

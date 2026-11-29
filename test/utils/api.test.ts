@@ -1,5 +1,12 @@
 import { describe, it, expect, vi } from 'vitest';
-import { apiErrorMessages, extractApiError } from '#imports';
+import {
+  apiErrorMessages,
+  createError,
+  extractApiError,
+  isNetworkError,
+  isRetryableError,
+  responseStatus,
+} from '#imports';
 import { fetchError } from '../fetch';
 import academyCheckout from '../fixtures/api-errors/academy-checkout-validation.json';
 import academyQuote from '../fixtures/api-errors/academy-quote-refused.json';
@@ -233,5 +240,92 @@ describe('extractApiError on what the backends send', () => {
       '': ['Too many submissions.'],
       email: ['The E-mailadres field is required.'],
     });
+  });
+});
+
+/** What the real `$fetch` throws when `fetch` itself fails, without a server */
+function failedFetch(reject: (signal?: AbortSignal | null) => unknown) {
+  const $failing = $fetch.create(
+    { retry: false },
+    { fetch: (_input, init) => Promise.reject(reject(init?.signal)) },
+  );
+  return $failing('/api/save', { method: 'POST' }).catch((error) => error);
+}
+
+describe('responseStatus, isNetworkError and isRetryableError', () => {
+  it('no answer: a network error, retryable, without a status', async () => {
+    const error = await failedFetch(() => new TypeError('Failed to fetch'));
+
+    expect(responseStatus(error)).toBeUndefined();
+    expect(isNetworkError(error)).toBe(true);
+    expect(isRetryableError(error)).toBe(true);
+  });
+
+  it("a timeout of `$fetch`'s own is a network error", async () => {
+    const $slow = $fetch.create(
+      { retry: false, timeout: 1 },
+      {
+        fetch: (_input, init) =>
+          new Promise((_resolve, reject) =>
+            init?.signal?.addEventListener('abort', () =>
+              reject(init.signal?.reason),
+            ),
+          ),
+      },
+    );
+    const error = await $slow('/api/save').catch((caught) => caught);
+
+    expect(isNetworkError(error)).toBe(true);
+    expect(isRetryableError(error)).toBe(true);
+  });
+
+  it('a request its caller aborted is neither', async () => {
+    const error = await failedFetch(
+      () => new DOMException('The user aborted a request.', 'AbortError'),
+    );
+
+    expect(isNetworkError(error)).toBe(false);
+    expect(isRetryableError(error)).toBe(false);
+  });
+
+  it.each([400, 401, 403, 404, 419, 422, 423])(
+    'a %i answer is not retried',
+    (status) => {
+      const error = fetchError(status, { message: 'No.' });
+
+      expect(responseStatus(error)).toBe(status);
+      expect(isNetworkError(error)).toBe(false);
+      expect(isRetryableError(error)).toBe(false);
+    },
+  );
+
+  it.each([408, 429, 500, 502, 503])('a %i answer may succeed later', (status) => {
+    const error = fetchError(status, null);
+
+    expect(responseStatus(error)).toBe(status);
+    expect(isNetworkError(error)).toBe(false);
+    expect(isRetryableError(error)).toBe(true);
+  });
+
+  it('reads the status of an error unwrapped by Nuxt', () => {
+    expect(responseStatus(createError({ statusCode: 404 }))).toBe(404);
+    expect(responseStatus({ status: 503 })).toBe(503);
+  });
+
+  it("useFetch's error for no answer says 500, and is retryable", async () => {
+    const error = createError(
+      await failedFetch(() => new TypeError('Failed to fetch')),
+    );
+
+    expect(responseStatus(error)).toBe(500);
+    expect(isRetryableError(error)).toBe(true);
+  });
+
+  it('an error that is no request failure is neither', () => {
+    for (const error of [new TypeError('x is undefined'), null, undefined, {}]) {
+      expect(responseStatus(error)).toBeUndefined();
+      expect(isNetworkError(error)).toBe(false);
+      expect(isRetryableError(error)).toBe(false);
+    }
   });
 });

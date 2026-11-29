@@ -47,6 +47,18 @@ declare global {
     offline?: boolean;
   };
 
+  /** The `meta` of a page of a Laravel API's paged list; `from` and `to` are `null` on an empty page */
+  type PaginationMeta = {
+    current_page: number;
+    from: number | null;
+    last_page: number;
+    links: { url: string | null; label: string; active: boolean }[];
+    path: string;
+    per_page: number;
+    to: number | null;
+    total: number;
+  };
+
   /**
    * An option of Select: any object, whose fields the `value-key`, `label-key`
    * and `disabled-key` props name; `lang` marks a label in another language.
