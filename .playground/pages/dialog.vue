@@ -8,6 +8,13 @@ const closeStatus = useState('demo:close-sequence', () => '');
 const position = ref<DialogPosition>('center');
 const date = ref();
 
+// Within this page: a link to another page would unmount the menus with it,
+// before their exit animation plays (a menu in the layout plays it)
+const menuList: MenuItem[] = [
+  { id: 'dialog', label: 'Modal dialog pattern', to: '/dialog' },
+  { id: 'results', label: 'Search result', to: '/dialog/results' },
+];
+
 // Mounted on the first press only: mounted, it opens until a choice is stored
 const { openCookiesDialog } = useCookiesDialog();
 const cookiesDialogMounted = ref(false);
@@ -213,14 +220,17 @@ function makeToast() {
         browser's Back button (<code>close-on-navigate</code>, on by default),
         and its <code>closeDialog()</code> resolves once it has closed, as
         Dialog's does. The left menu is bound to the key
-        <code>demo-menu</code> with <code>useDialog()</code>.
+        <code>demo-menu</code> with <code>useDialog()</code>. Their links stay
+        on this page, which a link to another page would remove together with
+        the menus, before they slide out; a menu in the layout, such as this
+        site's own, slides out on every link.
       </p>
 
       <Card>
         <div class="flex-wrapper">
           <MobileMenu
             ref="menuRef"
-            :list="navList"
+            :list="menuList"
             :hide-button-label="false"
             button-label="Open left menu"
             menu-button-size="lg"
@@ -231,7 +241,7 @@ function makeToast() {
           </MobileMenu>
 
           <MobileMenu
-            :list="navList"
+            :list="menuList"
             :hide-button-label="false"
             button-label="Open right menu"
             button-icon-pos="end"

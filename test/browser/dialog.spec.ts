@@ -101,6 +101,29 @@ test('MobileMenu: a click on the backdrop closes and returns focus', async ({
   expect(await inertElements(page)).toEqual([]);
 });
 
+test('MobileMenu: a link in it closes it through its exit animation', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/dialog');
+  const trigger = page.getByRole('button', { name: 'Open left menu' });
+  const menu = page.locator(`#${await trigger.getAttribute('aria-controls')}`);
+
+  await trigger.click();
+  await settledBox(menu);
+  // Watched from the click on: the close starts once the route has changed
+  await menu.evaluate((element) => {
+    new MutationObserver(() => {
+      if (element.hasAttribute('closing')) element.dataset.sawClosing = '';
+    }).observe(element, { attributes: true, attributeFilter: ['closing'] });
+  });
+  await menu.getByRole('link', { name: 'Search result' }).click();
+
+  await expect(page).toHaveURL(/\/dialog\/results$/);
+  await expect(menu).toBeHidden();
+  await expect(menu).toHaveAttribute('data-saw-closing', '');
+  expect(await inertElements(page)).toEqual([]);
+});
+
 for (const { name, trigger, dialog } of [
   {
     name: 'Dialog',
