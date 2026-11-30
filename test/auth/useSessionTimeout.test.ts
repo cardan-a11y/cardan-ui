@@ -145,6 +145,25 @@ describe('useSessionTimeout', () => {
     expect(requests(SESSION)).toHaveLength(1);
   });
 
+  it('closes an open warning when the endpoint answers 404 from then on', async () => {
+    let gone = false;
+    fortify({
+      [SESSION]: () => {
+        if (gone) refuse(404)(undefined);
+        return status(60);
+      },
+    });
+    await mountProbe();
+    expect(session.state.value).toBe('warning');
+
+    gone = true;
+    await vi.advanceTimersByTimeAsync(16_000);
+
+    expect(session.state.value).toBe('active');
+    await vi.advanceTimersByTimeAsync(10 * 60_000);
+    expect(requests(SESSION)).toHaveLength(2);
+  });
+
   it('asks again a minute after a failed request', async () => {
     let fails = true;
     fortify({

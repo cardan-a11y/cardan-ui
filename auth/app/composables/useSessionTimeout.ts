@@ -12,7 +12,8 @@ const COUNTDOWN_TICK_MS = 250;
  * it saw alive has ended. Reading the status is no activity; only the user
  * extends, with `extend()`. No warning while `ends_at_limit` is false, none
  * after a sign-out, and nothing at all without both endpoints or on an API
- * that answers 404. `SessionTimeoutDialog` calls it; call it once.
+ * that answers 404 (a warning open at that point closes).
+ * `SessionTimeoutDialog` calls it; call it once.
  */
 export function useSessionTimeout() {
   const { client, isAuthenticated } = useAuth();
@@ -90,7 +91,9 @@ export function useSessionTimeout() {
       if (request !== latestRequest) return;
 
       if (responseStatus(error) === 404) {
+        // The endpoint is gone: an open warning closes, as its dialog has no other way out
         stop();
+        if (state.value === 'warning') state.value = 'active';
         return;
       }
 
