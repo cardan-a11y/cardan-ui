@@ -128,5 +128,59 @@
       "sign-in": "Sign in again"
     },
     "ended": "You have been signed out: your session has ended. Sign in again to continue where you were."
+  },
+  "profile": {
+    "job-function": "Job function",
+    "job-function-placeholder": "Choose your job function",
+    "job-functions": {
+      "accessibility_specialist": "Accessibility specialist",
+      "communications_specialist": "Communications specialist",
+      "content_creator": "Content creator",
+      "copywriter": "Copywriter",
+      "developer": "Developer",
+      "digital_strategist": "Digital strategist",
+      "document_creator": "Document creator",
+      "graphic_designer": "Graphic designer",
+      "marketing_manager": "Marketing manager",
+      "product_owner": "Product owner",
+      "seo_specialist": "SEO specialist",
+      "ux_or_ui_designer": "UX/UI designer",
+      "video_producer": "Video producer",
+      "other": "Other",
+      "director_or_executive": "Director or executive"
+    },
+    "bio": "Short biography",
+    "linkedin": "LinkedIn profile",
+    "working-days": "Working days",
+    "weekdays": {
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday",
+      "sunday": "Sunday"
+    },
+    "working-hours-start": "Working hours from",
+    "working-hours-end": "Working hours until"
+  },
+  "onboarding": {
+    "step": "Step {step} of {steps}",
+    "user-title": "Set up your account",
+    "user-description": "Tell us a bit about yourself, so we can tailor the app to your work. You can always change this later in your profile.",
+    "user-save": "Save and get started",
+    "user-save-continue": "Save and continue",
+    "user-completed": "Your account is set up.",
+    "organization-title": "Set up your organization",
+    "organization-description": "As a manager of {name}, check the settings that apply to everyone in your organization. You can change them later in the organization's settings.",
+    "organization-description-without-name": "As a manager, check the settings that apply to everyone in your organization. You can change them later in the organization's settings.",
+    "organization-later": "Not sure yet? Skip this step: it stays open in your organization's settings until you save it.",
+    "organization-loading": "Loading your organization's settings…",
+    "organization-save": "Save and finish",
+    "organization-skip": "Skip for now",
+    "organization-completed": "Your organization is set up.",
+    "default-locale": "Default language",
+    "default-locale-description": "Invitations and new accounts start in this language. Whoever invites can choose another language, and members can change their own language in their profile.",
+    "default-locale-none": "No default (the language most members use)"
   }
 }

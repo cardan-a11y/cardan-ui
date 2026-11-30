@@ -110,6 +110,26 @@ useHead({ title: 'Changelog' });
           ended, unless SessionTimeoutDialog is open and says it. A dialog of an
           app's own hooks <code>cardan-auth:session-ended</code>.
         </li>
+        <li>
+          LanguageSelect and ThemeSelect take <code>variant="field"</code>: a
+          form field on RadioGroup, with a flag before each language and an icon
+          before each theme. RadioGroup has an <code>option</code> slot for an
+          option's label.
+        </li>
+        <li>
+          Auth layer: ProfileForm saves the signed-in user's profile, with the
+          fields a page picks, each API's shape (one name or two, an editable
+          address, a separate picture upload) and a refused field's message on
+          that field; a save with a picture goes as <code>POST</code> with
+          <code>_method</code>. UserOnboardingDialog and
+          OrganizationOnboardingDialog, with <code>useOnboarding()</code>, ask a
+          new user for their profile and a manager for the organization's
+          settings. A theme or language picked in AccountMenu is saved to the
+          profile. New config: <code>endpoints.profile</code>,
+          <code>onboardingUser</code>, <code>onboardingOrganization</code>,
+          <code>organization</code> and <code>profileMethod</code>. The Auth UI
+          page shows them.
+        </li>
       </ul>
     </ChangelogEntry>
 

@@ -1,11 +1,89 @@
 <script setup lang="ts">
+/**
+ * The color mode: light, dark or the system's, as radios with an icon.
+ * `variant="menu"` (default) is the compact group of a user menu.
+ * `variant="field"` is a form field on RadioGroup that also writes
+ * `v-model`, for the form to save. Both set `useColorMode().preference` at
+ * once and emit `change` with the choice.
+ */
+const {
+  variant = 'menu',
+  label = undefined,
+  name = undefined,
+  customError = undefined,
+} = defineProps<{
+  variant?: 'menu' | 'field';
+  /** Field: the legend; "Theme" by default */
+  label?: string;
+  /** Field: the radios' name, for a form post */
+  name?: string;
+  required?: boolean;
+  /** Field: an error the browser cannot find, such as the server's */
+  customError?: string;
+  showInvalid?: boolean;
+}>();
+
+/** Field: the chosen color mode, `light`, `dark` or `system` */
+const model = defineModel<string>();
+
+const emit = defineEmits<{
+  change: [string];
+}>();
+
+const { t } = useI18n();
 const colorMode = useColorMode();
 
 const id = useId();
+
+const options = computed(() => [
+  {
+    value: 'light',
+    label: t('theme.light'),
+    icon: 'material-symbols:light-mode-outline-rounded',
+  },
+  {
+    value: 'dark',
+    label: t('theme.dark'),
+    icon: 'material-symbols:dark-mode-outline-rounded',
+  },
+  {
+    value: 'system',
+    label: t('theme.system'),
+    icon: 'material-symbols:computer-outline-rounded',
+  },
+]);
+
+// RadioGroup's model takes any option value; these are the three modes
+const fieldValue = computed<string | number | boolean | undefined>({
+  get: () => model.value,
+  set: (value) => {
+    model.value = String(value);
+    colorMode.preference = String(value);
+    emit('change', String(value));
+  },
+});
 </script>
 
 <template>
-  <div class="theme-select-wrapper">
+  <RadioGroup
+    v-if="variant === 'field'"
+    v-model="fieldValue"
+    :options="options"
+    :label="label ?? t('theme.heading')"
+    :name="name"
+    :required="required"
+    :custom-error="customError"
+    :show-invalid="showInvalid"
+    class="theme-select-field"
+    variant="outline"
+    inline
+  >
+    <template #option="{ option }">
+      <Icon :name="option.icon" />
+    </template>
+  </RadioGroup>
+
+  <div v-else class="theme-select-wrapper">
     <fieldset class="color-theme-fieldset">
       <legend>
         {{ $t('theme.heading') }}
@@ -19,6 +97,7 @@ const id = useId();
             :name="id"
             value="light"
             type="radio"
+            @change="emit('change', 'light')"
           />
 
           <label :for="`${id}-light`">
@@ -37,6 +116,7 @@ const id = useId();
             :name="id"
             value="dark"
             type="radio"
+            @change="emit('change', 'dark')"
           />
 
           <label :for="`${id}-dark`">
@@ -55,6 +135,7 @@ const id = useId();
             :name="id"
             value="system"
             type="radio"
+            @change="emit('change', 'system')"
           />
 
           <label :for="`${id}-system`">
@@ -71,6 +152,12 @@ const id = useId();
 </template>
 
 <style>
+.theme-select-field label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
 .theme-select-wrapper {
   label,
   legend {

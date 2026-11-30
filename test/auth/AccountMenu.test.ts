@@ -1,8 +1,14 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 import { flushPromises } from '@vue/test-utils';
 import { mountSuspended } from '@nuxt/test-utils/runtime';
-import { useCardanAuthConfig } from '#imports';
+import {
+  useCardanAuthConfig,
+  useColorMode,
+  useNuxtApp,
+  useSanctumAuth,
+  useToast,
+} from '#imports';
 import { AccountMenu, AuthHosts, MenuList } from '#components';
 import {
   accessibleName,
@@ -10,9 +16,11 @@ import {
   expectNoViolations,
   roleOf,
 } from '../a11y';
+import { api, requests } from '../api';
 import { addRoutes, fakePopover } from '../dom';
+import { fetchError } from '../fetch';
 import { signIn, useScenario } from './fortify';
-import { academy } from './scenarios';
+import { academy, auditor } from './scenarios';
 
 /**
  * AccountMenu is UserMenu with the signed-in user's details, the app's own
@@ -183,5 +191,169 @@ describe('AccountMenu', () => {
     menu.value!.focusMenu();
     await flushPromises();
     expectFocused(trigger);
+  });
+
+  /**
+   * A theme or language picked in the menu goes to the profile, as JSON with
+   * the app's method, and the answer becomes the user; the field comes from
+   * `themeField` and `localeFields`.
+   */
+  describe('saving the choice to the profile', () => {
+    afterEach(async () => {
+      useColorMode().preference = 'system';
+      await useNuxtApp().$i18n.setLocale('en');
+    });
+
+    const radioNamed = (panel: HTMLElement, name: string) =>
+      Array.from(
+        panel.querySelectorAll<HTMLInputElement>('input[type="radio"]'),
+      ).find((radio) => accessibleName(radio) === name)!;
+
+    const profileUser = () =>
+      useSanctumAuth<{ data: Record<string, unknown> }>().user.value?.data;
+
+    it('saves the theme to `settings.theme` (Academy), and the answer becomes the user', async () => {
+      api({
+        'PUT /api/v1/profile': ({ body }) => ({
+          data: academy.user(body as Record<string, unknown>),
+        }),
+      });
+      const { panel } = await mountMenu();
+
+      radioNamed(panel, 'Dark').click();
+      await flushPromises();
+
+      expect(requests('PUT /api/v1/profile').map(({ body }) => body)).toEqual([
+        { settings: { theme: 'dark' } },
+      ]);
+      expect(profileUser()).toMatchObject({ settings: { theme: 'dark' } });
+      expect(useColorMode().preference).toBe('dark');
+      expect(useToast().toasts.value).toEqual([]);
+    });
+
+    it('saves the language to `preferred_locale` (Academy)', async () => {
+      api({
+        'PUT /api/v1/profile': ({ body }) => ({
+          data: academy.user(body as Record<string, unknown>),
+        }),
+      });
+      const { panel } = await mountMenu({ language: true });
+
+      radioNamed(panel, 'Nederlands').click();
+      await flushPromises();
+
+      expect(requests('PUT /api/v1/profile').map(({ body }) => body)).toEqual([
+        { preferred_locale: 'nl' },
+      ]);
+      expect(profileUser()).toMatchObject({ preferred_locale: 'nl' });
+    });
+
+    it('sends nothing when the profile already holds the choice', async () => {
+      api({});
+      useColorMode().preference = 'dark';
+      const { panel } = await mountMenu({ language: true });
+      signIn(academy.user({ preferred_locale: 'en' }));
+      await flushPromises();
+
+      // English is checked; the menu's change event fires only on another choice
+      await useNuxtApp().$i18n.setLocale('nl');
+      await flushPromises();
+      radioNamed(panel, 'English').click();
+      await flushPromises();
+
+      expect(requests()).not.toContain('PUT /api/v1/profile');
+    });
+
+    it('sends nothing without a signed-in user', async () => {
+      api({});
+      const { panel } = await mountMenu();
+      useSanctumAuth().user.value = null;
+      await flushPromises();
+
+      radioNamed(panel, 'Dark').click();
+      await flushPromises();
+
+      expect(requests()).not.toContain('PUT /api/v1/profile');
+    });
+
+    it('sends nothing with the profile endpoint `false`', async () => {
+      api({});
+      useCardanAuthConfig().endpoints.profile = false;
+      const { panel } = await mountMenu({ language: true });
+
+      radioNamed(panel, 'Dark').click();
+      radioNamed(panel, 'Nederlands').click();
+      await flushPromises();
+
+      expect(requests()).toEqual([]);
+      expect(useColorMode().preference).toBe('dark');
+    });
+
+    it('keeps the choice and shows the failure in a toast', async () => {
+      api({
+        'PUT /api/v1/profile': () => {
+          throw fetchError(500, '<!doctype html><title>Server Error</title>');
+        },
+      });
+      const { panel } = await mountMenu();
+
+      radioNamed(panel, 'Dark').click();
+      await flushPromises();
+
+      expect(useColorMode().preference).toBe('dark');
+      expect(useToast().toasts.value).toMatchObject([
+        {
+          color: 'red',
+          label: 'Something went wrong. Please try again later.',
+        },
+      ]);
+    });
+
+    it('sends the last of two quick choices last, and keeps it', async () => {
+      let answer: (() => void) | undefined;
+      api({
+        'PUT /api/v1/profile': async ({ body }) => {
+          if (!answer) await new Promise<void>((done) => (answer = done));
+          return { data: academy.user(body as Record<string, unknown>) };
+        },
+      });
+      const { panel } = await mountMenu();
+
+      radioNamed(panel, 'Dark').click();
+      await flushPromises();
+      radioNamed(panel, 'Light').click();
+      await flushPromises();
+      answer!();
+      await flushPromises();
+
+      expect(requests('PUT /api/v1/profile').map(({ body }) => body)).toEqual([
+        { settings: { theme: 'dark' } },
+        { settings: { theme: 'light' } },
+      ]);
+      expect(profileUser()).toMatchObject({ settings: { theme: 'light' } });
+      expect(useColorMode().preference).toBe('light');
+    });
+
+    describe('Auditor', () => {
+      useScenario(auditor);
+
+      it('saves the language to `language` with PATCH, and not the theme', async () => {
+        api({
+          'PATCH /api/profile': ({ body }) => ({
+            data: auditor.user(body as Record<string, unknown>),
+          }),
+        });
+        const { panel } = await mountMenu({ language: true });
+
+        radioNamed(panel, 'Dark').click();
+        radioNamed(panel, 'Nederlands').click();
+        await flushPromises();
+
+        expect(requests()).toEqual(['PATCH /api/profile']);
+        expect(requests('PATCH /api/profile')[0]!.body).toEqual({
+          language: 'nl',
+        });
+      });
+    });
   });
 });

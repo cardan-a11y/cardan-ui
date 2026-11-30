@@ -181,6 +181,7 @@ export function useScenario(scenario: AuthScenario) {
       cardanAuth: {
         endpoints: { ...cardanAuth.endpoints },
         updatePasswordMethod: cardanAuth.updatePasswordMethod,
+        profileMethod: cardanAuth.profileMethod,
         passwordPolicy: { ...cardanAuth.passwordPolicy },
         localeFields: [...cardanAuth.localeFields],
         themeField: cardanAuth.themeField,
@@ -196,6 +197,7 @@ export function useScenario(scenario: AuthScenario) {
       scenario.cardanAuth.passwordPolicy,
     );
     cardanAuth.updatePasswordMethod = scenario.cardanAuth.updatePasswordMethod;
+    cardanAuth.profileMethod = scenario.cardanAuth.profileMethod;
     cardanAuth.localeFields = [...scenario.cardanAuth.localeFields];
     cardanAuth.themeField = scenario.cardanAuth.themeField;
     cardanAuth.authPages = [...scenario.cardanAuth.authPages];
@@ -206,6 +208,7 @@ export function useScenario(scenario: AuthScenario) {
       Object.assign(cardanAuth.endpoints, saved.cardanAuth.endpoints);
       Object.assign(cardanAuth.passwordPolicy, saved.cardanAuth.passwordPolicy);
       cardanAuth.updatePasswordMethod = saved.cardanAuth.updatePasswordMethod;
+      cardanAuth.profileMethod = saved.cardanAuth.profileMethod;
       cardanAuth.localeFields = saved.cardanAuth.localeFields;
       cardanAuth.themeField = saved.cardanAuth.themeField;
       cardanAuth.authPages = saved.cardanAuth.authPages;

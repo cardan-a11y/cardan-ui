@@ -38,8 +38,13 @@ const cardanAuth: CardanAuthConfig = {
     signInRestart: false,
     session: '/api/v1/session',
     sessionExtend: '/api/v1/session/extend',
+    profile: '/api/v1/profile',
+    onboardingUser: '/api/v1/onboarding/user/complete',
+    onboardingOrganization: '/api/v1/onboarding/organization/complete',
+    organization: '/api/v1/organizations/{organization}',
   },
   updatePasswordMethod: 'PATCH',
+  profileMethod: 'PUT',
   passwordPolicy: {
     minLength: 14,
     maxLength: 128,

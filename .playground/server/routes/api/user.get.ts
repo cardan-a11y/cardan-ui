@@ -1,12 +1,6 @@
-// A guest until the sign-in challenge is solved, as a real API answers.
-// `mfa_enabled: false` keeps the MFA setup page reachable after signing in
+// A guest until the sign-in challenge is solved, as a real API answers; the
+// signed-in user is the demo profile the profile routes keep
 export default defineEventHandler((event) => {
-  if (!demoSessionStatus(event).data.signed_in) {
-    setResponseStatus(event, 401);
-    return { message: 'Unauthenticated.' };
-  }
-
-  return {
-    data: { name: 'Demo User', email: 'demo@example.com', mfa_enabled: false },
-  };
+  const profile = readDemoProfile(event);
+  return profile ? { data: profile } : { message: 'Unauthenticated.' };
 });

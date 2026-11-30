@@ -3,7 +3,32 @@ useHead({ title: 'Auth UI' });
 
 const { open: openLogoutDialog } = useLogoutDialog();
 
-const { client, isAuthenticated } = useAuth();
+const { client, isAuthenticated, user } = useAuth();
+const { t } = useI18n();
+
+// All-Access serves these from `GET /api/v1/job-functions`, with descriptions
+const allAccessJobFunctions = computed<JobFunctionOption[]>(() => [
+  {
+    value: 'accessibility_specialist',
+    label: t('profile.job-functions.accessibility_specialist'),
+    description: 'Tests and advises on digital accessibility.',
+  },
+  {
+    value: 'developer',
+    label: t('profile.job-functions.developer'),
+    description: 'Builds websites and apps.',
+  },
+  {
+    value: 'director_or_executive',
+    label: t('profile.job-functions.director_or_executive'),
+    description: 'Leads an organization or a department.',
+  },
+  { value: 'other', label: t('profile.job-functions.other') },
+]);
+
+const auditorImage = computed(
+  () => (user.value?.data as { image?: string | null } | undefined)?.image,
+);
 const { run, loading: endingSession } = useApiAction();
 
 // The warning reads the new end on the next page load, as after a real pause
@@ -104,6 +129,106 @@ async function endSessionIn(seconds: number) {
 
       <Card class="auth-demo-form">
         <PasswordUpdateForm />
+      </Card>
+    </section>
+
+    <section class="demo-section" aria-labelledby="auth-profile">
+      <h2 id="auth-profile">Profile form</h2>
+      <p class="demo-hint">
+        <code>ProfileForm</code> saves the signed-in user's profile to
+        <code>cardanAuth.endpoints.profile</code> with
+        <code>profileMethod</code>: JSON, or a multipart <code>POST</code> with
+        <code>_method</code> when a picture goes along. This one is the
+        Academy's: the default fields plus job function, bio and theme. Sign in
+        first: for a visitor the mock API answers 401. Type
+        <code>wrong</code> in a text field to see the API refuse it on that
+        field.
+      </p>
+
+      <Card class="auth-demo-profile">
+        <ProfileForm
+          :fields="[
+            'avatar',
+            'name',
+            'email',
+            'jobFunction',
+            'description',
+            'language',
+            'theme',
+          ]"
+        />
+      </Card>
+    </section>
+
+    <section class="demo-section" aria-labelledby="auth-profile-all-access">
+      <h2 id="auth-profile-all-access">Profile form: All-Access</h2>
+      <p class="demo-hint">
+        All ten fields, with the job functions and their descriptions as the
+        All-Access API serves them. All-Access sets
+        <code>profileMethod: 'PATCH'</code>; the playground's config is the
+        Academy's, so this form sends <code>PUT</code> to the same mock.
+      </p>
+
+      <Card class="auth-demo-profile">
+        <ProfileForm
+          :fields="[
+            'avatar',
+            'name',
+            'email',
+            'language',
+            'jobFunction',
+            'description',
+            'theme',
+            'phone',
+            'linkedin',
+            'availability',
+          ]"
+          :job-functions="allAccessJobFunctions"
+        />
+      </Card>
+    </section>
+
+    <section class="demo-section" aria-labelledby="auth-profile-auditor">
+      <h2 id="auth-profile-auditor">Profile form: Auditor</h2>
+      <p class="demo-hint">
+        One name field, an editable address, and the picture uploaded to its
+        own endpoint after the profile is saved
+        (<code>POST /api/profile/profile-picture</code>, field
+        <code>profile_picture</code>), shown from the user's
+        <code>image</code>. The Auditor sets
+        <code>endpoints.profile: '/api/profile'</code>,
+        <code>profileMethod: 'PATCH'</code> and
+        <code>localeFields: ['language', 'team.language']</code>, and has no
+        theme field; here the profile goes to the playground's endpoint.
+      </p>
+
+      <Card class="auth-demo-profile">
+        <ProfileForm
+          name-fields="single"
+          email-editable
+          avatar-endpoint="/api/profile/profile-picture"
+          avatar-field="profile_picture"
+          :avatar-max-kb="2000"
+          :avatar-url="auditorImage ?? undefined"
+        />
+      </Card>
+    </section>
+
+    <section class="demo-section" aria-labelledby="auth-onboarding">
+      <h2 id="auth-onboarding" tabindex="-1">Onboarding</h2>
+      <p class="demo-hint">
+        <code>UserOnboardingDialog</code> asks for the profile and
+        <code>OrganizationOnboardingDialog</code> for a manager's organization
+        settings; <code>useOnboarding()</code> says which step a user still
+        needs, from the user payload's <code>onboarding</code>. An app opens
+        them, as its dashboard does here: one step, or both as step 1 and 2 of
+        2, with focus on this heading after the last. Sign in first. After a
+        skip, <code>asksOrganizationOnboarding</code> is false for the rest of
+        the session; these buttons open the dialogs regardless.
+      </p>
+
+      <Card>
+        <OnboardingDemo heading-id="auth-onboarding" />
       </Card>
     </section>
 
@@ -221,7 +346,8 @@ async function endSessionIn(seconds: number) {
     gap: 1rem;
   }
 
-  .auth-demo-form {
+  .auth-demo-form,
+  .auth-demo-profile {
     max-inline-size: 36rem;
   }
 }

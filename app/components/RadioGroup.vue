@@ -43,6 +43,11 @@ const {
   variant?: 'default' | '3d' | 'outline';
 }>();
 
+defineSlots<{
+  /** Inside each option's label, before its text: decoration such as an icon or a flag, hidden from assistive technology */
+  option?: (props: { option: T; label?: string }) => unknown;
+}>();
+
 const { t } = useI18n();
 
 function optionValue(option: T) {
@@ -131,7 +136,15 @@ const { customErrorActive, clearCustomError, errorShown } = useCustomError(
             :required="required"
             :variant="variant"
             type="radio"
-          />
+          >
+            <template v-if="$slots.option" #label>
+              <slot
+                name="option"
+                :option="option"
+                :label="optionText(option, labelKey)"
+              />
+            </template>
+          </Radio>
         </li>
       </ul>
     </fieldset>

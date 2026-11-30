@@ -31,6 +31,91 @@ declare global {
 
   type UpdatePasswordMethod = 'PATCH' | 'PUT' | 'POST';
 
+  type ProfileMethod = 'PUT' | 'PATCH';
+
+  /** The 15 values the Cardan APIs know; the Academy's API takes the first 14, All-Access all. */
+  type JobFunction =
+    | 'accessibility_specialist'
+    | 'communications_specialist'
+    | 'content_creator'
+    | 'copywriter'
+    | 'developer'
+    | 'digital_strategist'
+    | 'document_creator'
+    | 'graphic_designer'
+    | 'marketing_manager'
+    | 'product_owner'
+    | 'seo_specialist'
+    | 'ux_or_ui_designer'
+    | 'video_producer'
+    | 'other'
+    | 'director_or_executive';
+
+  /** An option of ProfileForm's job function; `description` shows as the field's instruction once chosen. */
+  type JobFunctionOption = {
+    value: JobFunction | string;
+    label: string;
+    description?: string;
+  };
+
+  /** A field ProfileForm can show, see its `fields` prop. */
+  type ProfileField =
+    | 'avatar'
+    | 'name'
+    | 'email'
+    | 'language'
+    | 'jobFunction'
+    | 'description'
+    | 'theme'
+    | 'phone'
+    | 'linkedin'
+    | 'availability';
+
+  type Weekday =
+    | 'monday'
+    | 'tuesday'
+    | 'wednesday'
+    | 'thursday'
+    | 'friday'
+    | 'saturday'
+    | 'sunday';
+
+  /**
+   * The fields of the user payload ProfileForm reads; every one optional,
+   * since each API has its own set. The language and theme fields are read
+   * through `localeFields` and `themeField`.
+   */
+  type ProfileUser = {
+    name?: string | null;
+    first_name?: string | null;
+    last_name?: string | null;
+    email?: string;
+    avatar_url?: string | null;
+    description?: string | null;
+    job_function?: string | null;
+    phone_number?: string | null;
+    linkedin_url?: string | null;
+    working_days?: Weekday[] | null;
+    working_hours_start?: string | null;
+    working_hours_end?: string | null;
+    organization_uid?: string | null;
+    onboarding?: {
+      needs_user_onboarding?: boolean;
+      organization_onboarding_applicable?: boolean;
+      needs_organization_onboarding?: boolean;
+      user_completed_at?: string | null;
+      organization_manager_completed_at?: string | null;
+    };
+  };
+
+  /** What `endpoints.organization` answers under `data`: the two fields the manager's onboarding sets. */
+  type OnboardingOrganization = {
+    uid: string;
+    name?: string;
+    default_locale?: string | null;
+    mfa_required?: boolean;
+  };
+
   /**
    * The settings of Cardan Auth UI, under `cardanAuth` in the app config. The
    * defaults in the layer's `app/app.config.ts` are the Cardan Academy API's;
@@ -69,9 +154,24 @@ declare global {
        */
       session: string | false;
       sessionExtend: string | false;
+      /**
+       * The profile, read with `GET` and saved with `profileMethod`; `false`
+       * turns ProfileForm's save and the menu's save off.
+       */
+      profile: string | false;
+      /** The onboarding completions; `false` for an API without them: the dialogs are then never asked for. */
+      onboardingUser: string | false;
+      onboardingOrganization: string | false;
+      /**
+       * The organisation the manager's onboarding reads (`GET`) and saves
+       * (`PATCH`); `{organization}` is the user's `organization_uid`.
+       */
+      organization: string | false;
     };
     /** `PATCH` on the Cardan APIs, `PUT` on Fortify's own route. */
     updatePasswordMethod: UpdatePasswordMethod;
+    /** `PUT` on the Academy's API, `PATCH` on the Auditor's; All-Access takes both. */
+    profileMethod: ProfileMethod;
     passwordPolicy: {
       /** Shown until the policy endpoint answers, or as the policy without one. */
       minLength: number;
@@ -159,6 +259,8 @@ declare global {
     'auth:mfa': true;
     'auth:mfa-recovery-codes': true;
     'auth:password-confirmation': true;
+    'auth:user-onboarding': true;
+    'auth:organization-onboarding': true;
   }
 }
 

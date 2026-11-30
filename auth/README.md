@@ -95,28 +95,32 @@ export default defineNuxtConfig({
 
 The layer calls these endpoints, relative to your configured `sanctum.baseUrl`: Fortify's own for sign-in and MFA, and the Cardan API's `/api/v1` paths for passwords. These are the defaults, the Cardan Academy API's; [Configuration](#configuration) shows how an app points them elsewhere.
 
-| Endpoint                                        | Method                           | Config key                | Used for                                                                                                   |
-| ----------------------------------------------- | -------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `/api/user/two-factor-authentication`           | `POST` / `DELETE`                | `twoFactorAuthentication` | Enable / disable MFA                                                                                       |
-| `/api/user/two-factor-qr-code`                  | `GET`                            | `twoFactorQrCode`         | The setup QR code (an SVG, inlined once reduced to a code) and its `otpauth://` link                       |
-| `/api/user/confirmed-two-factor-authentication` | `POST`                           | `twoFactorConfirmation`   | Confirm the first code                                                                                     |
-| `/api/user/two-factor-recovery-codes`           | `GET` / `POST`                   | `twoFactorRecoveryCodes`  | Read recovery codes once after setup or regenerating / regenerate them                                     |
-| `/api/two-factor-challenge`                     | `POST`                           | `twoFactorChallenge`      | Second factor at sign-in                                                                                   |
-| `/api/user/confirmed-password-status`           | `GET`                            | `confirmedPasswordStatus` | Whether the password was confirmed recently                                                                |
-| `/api/user/confirm-password`                    | `POST`                           | `confirmPassword`         | Confirm the password                                                                                       |
-| your `sanctum.endpoints.login`                  | `POST`                           |                           | Sign in (path taken from your Sanctum config)                                                              |
-| your `sanctum.endpoints.user`                   | `GET`                            |                           | The user, `{ data: … }`: once at start-up in the browser, and after a sign-in or a change                  |
-| `/api/v1/auth/forgot-password`                  | `POST`                           | `forgotPassword`          | Request a reset link (`email`)                                                                             |
-| `/api/v1/auth/reset-password`                   | `POST`                           | `resetPassword`           | Set a new password from the reset link                                                                     |
-| `/api/v1/profile/password`                      | `PATCH` (`updatePasswordMethod`) | `updatePassword`          | Change the password while signed in                                                                        |
-| `/api/v1/password-policy`                       | `GET`                            | `passwordPolicy`          | `{ data: { min_length, max_length } }`, or `false` without one. Public: the reset form reads it as a guest |
-| `/api/v1/auth/login/state`                      | `GET`                            | `signInState`             | Where a sign-in in steps stands, `{ data: { step, email, sent_to } }`                                      |
-| `/api/v1/auth/login/email`                      | `POST`                           | `signInEmail`             | Step 1, the address (`email`): on to `password` or `first_time`                                            |
-| `/api/v1/auth/login/first-time`                 | `POST`                           | `signInFirstTime`         | Send the link to set a first password; 409 with the state on another step                                  |
-| `/api/v1/auth/login/password-step`              | `POST`                           | `signInPasswordStep`      | From the first-time step to the password                                                                   |
-| `/api/v1/auth/login/restart`                    | `POST`                           | `signInRestart`           | Back to the address                                                                                        |
-| `/api/v1/session`                               | `GET`                            | `session`                 | The session's time left, for the [session warning](#session-timeout); `false` without one                  |
-| `/api/v1/session/extend`                        | `POST`                           | `sessionExtend`           | Extends the session, from the warning's button; `false` without one                                        |
+| Endpoint                                        | Method                           | Config key                | Used for                                                                                                                           |
+| ----------------------------------------------- | -------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/user/two-factor-authentication`           | `POST` / `DELETE`                | `twoFactorAuthentication` | Enable / disable MFA                                                                                                               |
+| `/api/user/two-factor-qr-code`                  | `GET`                            | `twoFactorQrCode`         | The setup QR code (an SVG, inlined once reduced to a code) and its `otpauth://` link                                               |
+| `/api/user/confirmed-two-factor-authentication` | `POST`                           | `twoFactorConfirmation`   | Confirm the first code                                                                                                             |
+| `/api/user/two-factor-recovery-codes`           | `GET` / `POST`                   | `twoFactorRecoveryCodes`  | Read recovery codes once after setup or regenerating / regenerate them                                                             |
+| `/api/two-factor-challenge`                     | `POST`                           | `twoFactorChallenge`      | Second factor at sign-in                                                                                                           |
+| `/api/user/confirmed-password-status`           | `GET`                            | `confirmedPasswordStatus` | Whether the password was confirmed recently                                                                                        |
+| `/api/user/confirm-password`                    | `POST`                           | `confirmPassword`         | Confirm the password                                                                                                               |
+| your `sanctum.endpoints.login`                  | `POST`                           |                           | Sign in (path taken from your Sanctum config)                                                                                      |
+| your `sanctum.endpoints.user`                   | `GET`                            |                           | The user, `{ data: … }`: once at start-up in the browser, and after a sign-in or a change                                          |
+| `/api/v1/auth/forgot-password`                  | `POST`                           | `forgotPassword`          | Request a reset link (`email`)                                                                                                     |
+| `/api/v1/auth/reset-password`                   | `POST`                           | `resetPassword`           | Set a new password from the reset link                                                                                             |
+| `/api/v1/profile/password`                      | `PATCH` (`updatePasswordMethod`) | `updatePassword`          | Change the password while signed in                                                                                                |
+| `/api/v1/password-policy`                       | `GET`                            | `passwordPolicy`          | `{ data: { min_length, max_length } }`, or `false` without one. Public: the reset form reads it as a guest                         |
+| `/api/v1/auth/login/state`                      | `GET`                            | `signInState`             | Where a sign-in in steps stands, `{ data: { step, email, sent_to } }`                                                              |
+| `/api/v1/auth/login/email`                      | `POST`                           | `signInEmail`             | Step 1, the address (`email`): on to `password` or `first_time`                                                                    |
+| `/api/v1/auth/login/first-time`                 | `POST`                           | `signInFirstTime`         | Send the link to set a first password; 409 with the state on another step                                                          |
+| `/api/v1/auth/login/password-step`              | `POST`                           | `signInPasswordStep`      | From the first-time step to the password                                                                                           |
+| `/api/v1/auth/login/restart`                    | `POST`                           | `signInRestart`           | Back to the address                                                                                                                |
+| `/api/v1/session`                               | `GET`                            | `session`                 | The session's time left, for the [session warning](#session-timeout); `false` without one                                          |
+| `/api/v1/session/extend`                        | `POST`                           | `sessionExtend`           | Extends the session, from the warning's button; `false` without one                                                                |
+| `/api/v1/profile`                               | `PUT` (`profileMethod`)          | `profile`                 | Saves the profile: ProfileForm and the account menu. `false` turns both off; see [Profile](#profile-language-theme-and-onboarding) |
+| `/api/v1/onboarding/user/complete`              | `POST`                           | `onboardingUser`          | Marks the profile step of the onboarding done, answers the user; `false` without one                                               |
+| `/api/v1/onboarding/organization/complete`      | `POST`                           | `onboardingOrganization`  | Marks the manager's organization step done, answers the user; `false` without one                                                  |
+| `/api/v1/organizations/{organization}`          | `GET` / `PATCH`                  | `organization`            | The organization step's settings, `{organization}` the user's `organization_uid`; `false` without one                              |
 
 Enable Fortify's `two-factor-authentication` feature with `confirm: true`. Leave Fortify's `resetPasswords` feature off: its routes tell a known address from an unknown one. The password endpoints take Fortify's fields (`token`, `email`, `password`, `password_confirmation`, `current_password`) and answer a known and an unknown address identically. Errors may come in Laravel's shape (`{ message, errors: { field: [...] } }`) or as a JSON:API envelope (`{ errors: [{ detail, source: { parameter } }] }`); Cardan UI's `extractApiError()` reads both. Point the reset email at your app's `/reset-password` page with `?token=…&email=…`, or at `/reset-password/{token}` with the token in the path; a link without the `email`, such as Fortify's own or All-Access's, gets a visible email field on that page. `?first_password=1` makes it the page that sets a first password: its title, heading and the toast after it speak of setting one, not resetting it. Add `&locale=` with the account's language: a signed-out visitor sees `/login`, `/forgot-password`, `/reset-password` (both shapes) and `/two-factor-authentication` in the language a `?locale=` asks for, when the app offers it (a signed-in user keeps their own, see [Language](#language)).
 
@@ -151,6 +155,7 @@ export default defineAppConfig({
 | --------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `endpoints.*`                           | the paths above | Relative to `sanctum.baseUrl`. Sign-in, sign-out, the identity and the CSRF cookie stay in the `sanctum` config. The five `signIn*` are `false`: the sign-in in one step                                                                |
 | `updatePasswordMethod`                  | `'PATCH'`       | `'PUT'` for Fortify's own `/user/password` route                                                                                                                                                                                        |
+| `profileMethod`                         | `'PUT'`         | How ProfileForm and the account menu save the profile: `'PATCH'` for the Auditor's API (All-Access takes both). A save with a file goes as `POST` with `_method` set to it                                                              |
 | `passwordPolicy.minLength`, `maxLength` | `14`, `128`     | Shown until the policy endpoint answers, or as the policy when `endpoints.passwordPolicy` is `false` or the endpoint answers with anything but a policy (a 401 from a route that is not public, say). `maxLength: null` sets no maximum |
 | `passwordPolicy.serverChecks`           | `true`          | Whether the API also refuses breached and common passwords and ones with personal information on save; the forms list those checks when it does                                                                                         |
 | `localeFields`                          | `[]`            | The fields of the user payload with the account's language, in order; a dotted path reaches into an object (`team.language`). Empty: the profile sets no language. See [Language](#language)                                            |
@@ -460,6 +465,121 @@ The buttons follow the [button variants](#button-variants) of your app config.
 
 When the user payload has `mfa_enabled: false`, a sign-in (the login form, or the one after a password reset) detours past `/mfa-setup` before continuing (once per sign-in, kept in sessionStorage). With `mfa_required` the page offers no skip, and the layer's middleware sends the user back there on every navigation. When the identity could not be read after the code was confirmed, the page's finish button reads it again before a required account leaves, and shows the error when that fails too, so the middleware never sends a user who has just turned MFA on back to the start. When the API answers `403` with the code `mfa_setup_required` or `backoffice_mfa_required` mid-session, the layer re-reads the user and goes to `/mfa-setup` too.
 
+### Profile, language, theme and onboarding
+
+`<ProfileForm />` edits the signed-in user's profile, for an account page. It starts from `useAuth().user` and saves to `endpoints.profile` with `profileMethod`. A save without a file goes as JSON with that method. A save with a picture goes as `multipart/form-data` with `POST` and `_method` set to `profileMethod`, because PHP reads a multipart body only on a `POST` and Laravel routes it by `_method`. After a save the answer becomes the user, the interface switches to a new language before the confirmation shows (`useProfileLocale().apply()`), the toast says the profile was saved, and `saved` fires with the answer. A refusal (422) shows each field's message on that field until its value changes, and focus moves to the first of them; whatever names no field, and the picture's message, shows in the form's error box. With `endpoints.profile: false` the form renders nothing, and warns in development.
+
+The fields are built in, and `fields` picks the ones a page shows; they always render in this order: `avatar`, `name`, `email`, `jobFunction`, `description` (a short biography), `phone`, `linkedin`, `availability` (the working days and hours), then, under a rule, `language` and `theme`. The default is `['avatar', 'name', 'email', 'language']`, the fields every app has. `language` needs `cardanAuth.localeFields` (the form reads the first field that holds a language and saves under the first entry) and `theme` needs `cardanAuth.themeField`; without them the field is left out with a warning in development. The language field shows each language with its flag and never switches the interface by itself: the profile's language applies after the save. The theme field sets the color mode at once. A value the profile takes elsewhere while the form is open, such as a theme picked in the account menu, follows into the form; what the user typed in other fields stays.
+
+| Prop               | Default                                   |                                                                                                                                                                                                            |
+| ------------------ | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fields`           | `['avatar', 'name', 'email', 'language']` | The fields shown, see above                                                                                                                                                                                |
+| `nameFields`       | `'split'`                                 | `first_name` and `last_name` (100 characters each, the first required; the last required only when the user has one, and left out when empty); `'single'`: one `name`                                      |
+| `emailEditable`    | `false`                                   | The address shows read-only and is not sent; `true` makes it a field that is sent                                                                                                                          |
+| `jobFunctions`     | the Academy API's 14                      | `{ value, label, description? }[]`; a chosen option's `description` shows as the field's instruction                                                                                                       |
+| `avatarEndpoint`   |                                           | A separate upload route: after the profile is saved, a chosen picture goes there as a multipart `POST` and its answer (`{ data }`) becomes the user. Without it the picture travels in the profile request |
+| `avatarField`      | `'avatar'`                                | The picture's field name, in either request                                                                                                                                                                |
+| `avatarMaxKb`      | `5120`                                    | The largest picture, in kB                                                                                                                                                                                 |
+| `avatarAccept`     | `'image/*'`                               | The picture types the field takes                                                                                                                                                                          |
+| `avatarUrl`        | the user's `avatar_url`                   | The current picture                                                                                                                                                                                        |
+| `submitLabel`      | "Save changes"                            |                                                                                                                                                                                                            |
+| `successMessage`   | "Your profile was updated."               |                                                                                                                                                                                                            |
+| `hideSuccessToast` | `false`                                   | For a parent that confirms the save itself                                                                                                                                                                 |
+| `deferIdentity`    | `false`                                   | The parent puts the saved profile into the session itself, from `saved`; the language then applies when it does                                                                                            |
+
+| Slot      | Scope          |                                                                                                                                                              |
+| --------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `default` | `{ errorFor }` | Your own fields, after the built-in ones and before the language: they join the post. `errorFor(key)` gives a refused key's message for their `custom-error` |
+| `after`   |                | Anything before the error box and the submit button                                                                                                          |
+
+The three apps' pages:
+
+```vue
+<!-- Cardan Academy: the layer's defaults, with localeFields ['preferred_locale'] and themeField 'settings.theme' -->
+<ProfileForm
+  :fields="[
+    'avatar',
+    'name',
+    'email',
+    'jobFunction',
+    'description',
+    'language',
+    'theme',
+  ]"
+/>
+
+<!-- All-Access: cardanAuth.profileMethod 'PATCH', every field, the job functions of GET /api/v1/job-functions -->
+<ProfileForm
+  :fields="[
+    'avatar',
+    'name',
+    'email',
+    'language',
+    'jobFunction',
+    'description',
+    'theme',
+    'phone',
+    'linkedin',
+    'availability',
+  ]"
+  :job-functions="jobFunctions"
+/>
+
+<!-- Cardan Auditor: endpoints.profile '/api/profile', profileMethod 'PATCH', the onboarding endpoints false -->
+<ProfileForm
+  name-fields="single"
+  email-editable
+  avatar-endpoint="/api/profile/profile-picture"
+  avatar-field="profile_picture"
+  :avatar-max-kb="2000"
+  :avatar-url="user?.data.image"
+/>
+```
+
+```ts
+// All-Access's app/app.config.ts
+export default defineAppConfig({
+  cardanAuth: {
+    profileMethod: 'PATCH',
+    localeFields: ['preferred_locale'],
+    themeField: 'settings.theme',
+  },
+});
+```
+
+The account menu saves too: a theme or language picked in `AccountMenu` goes to `endpoints.profile` as JSON with `profileMethod` (`{ preferred_locale: 'en' }`, `{ settings: { theme: 'dark' } }`), through `useProfileSave()`, when `localeFields` or `themeField` names the field. Its answer becomes the user; a failure is a toast.
+
+**Onboarding.** `<UserOnboardingDialog />` asks a new user for their profile: ProfileForm in a dialog, with the avatar, name, job function, bio, language and theme by default (`fields`, without what the config lacks). Once saved it closes, the profile becomes the user and its language applies, then the step is marked done (`endpoints.onboardingUser`; a failure is a toast). `<OrganizationOnboardingDialog />` asks a manager for the organization's default language and whether MFA is required: it loads the organization when it opens (or takes `organization`), saves only what changed with `PATCH` to `endpoints.organization`, marks the step done (`endpoints.onboardingOrganization`) and reloads the user after requiring MFA. "Skip for now", Escape or the close button skips the step for this session. Both take `step` and `steps` and say "Step 1 of 2" when there is more than one; both emit `closed` with whether the step was completed, for the page to open the next step or move focus, and the organization dialog emits `updated` with the saved organization. A page opens them with `useDialog('auth:user-onboarding').open()` and `useDialog('auth:organization-onboarding').open()`.
+
+`useOnboarding()` reads the user payload's `onboarding` (`needs_user_onboarding`, `needs_organization_onboarding`) and `organization_uid`: `needsUserOnboarding`, `needsOrganizationOnboarding`, `asksOrganizationOnboarding` (false once skipped this session), `skipOrganizationOnboarding()`, and the two completions. With an endpoint `false`, its step is never needed. A dashboard that asks for both:
+
+```vue
+<script setup lang="ts">
+const { needsUserOnboarding, asksOrganizationOnboarding } = useOnboarding();
+const steps =
+  needsUserOnboarding.value && asksOrganizationOnboarding.value ? 2 : 1;
+
+onMounted(() => {
+  if (needsUserOnboarding.value) useDialog('auth:user-onboarding').open();
+  else if (asksOrganizationOnboarding.value)
+    useDialog('auth:organization-onboarding').open();
+});
+
+function userClosed(saved: boolean) {
+  if (saved && asksOrganizationOnboarding.value)
+    useDialog('auth:organization-onboarding').open();
+  else focusHeading();
+}
+</script>
+
+<template>
+  <UserOnboardingDialog :steps @closed="userClosed" />
+  <OrganizationOnboardingDialog :step="steps" :steps @closed="focusHeading" />
+</template>
+```
+
+With one step the user dialog confirms the profile itself; with two, the organization dialog confirms its own completion, and the page confirms the profile when the second step is skipped. Their texts are the layer's `onboarding` messages; an app overrides `onboarding.user-title` and the others with its own name.
+
 ### The layout's hosts and the account menu
 
 `<AuthHosts />` mounts, once, in your layout, what an app with sign-in needs on every page: `LogoutDialog`, `PasswordConfirmationDialog` (its `username` prop goes to that dialog), `SessionTimeoutDialog`, and Cardan UI's `ConfirmDialogHost` and `ToastManager`. Each opens from its own composable: `useLogoutDialog()`, `usePasswordConfirmation()`, `useConfirm()` and `useToast()`; the session warning opens by itself (see [Session timeout](#session-timeout)). Mount none of them a second time next to it.
@@ -592,14 +712,16 @@ Every `useAuth().user` in your app is then typed against your own payload, with 
 
 ### Other composables
 
-|                         |                                                                                                                            |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `useLoginEmail()`       | The address typed on the login page, shared with the forgot-password page                                                  |
-| `usePasswordPolicy()`   | `minLength`, `maxLength` and `serverChecks` of new passwords                                                               |
-| `useCardanAuthConfig()` | The `cardanAuth` settings of the app config, see [Configuration](#configuration)                                           |
-| `useLogoutDialog()`     | `open()` to open `LogoutDialog`, also from a closing menu; `logoutDialogRef`; and `handleLogout()`, which throws a refusal |
-| `useMfaSetupReminder()` | `mfaEnabled`, `mfaRequired`, `mfaExempt`, `needsMfaSetup` and the reminder used by `/mfa-setup`                            |
-| `useSignInSteps()`      | The sign-in in steps behind LoginForm: `enabled`, the API's `state`, and the calls that move it                            |
+|                         |                                                                                                                                                                       |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useLoginEmail()`       | The address typed on the login page, shared with the forgot-password page                                                                                             |
+| `usePasswordPolicy()`   | `minLength`, `maxLength` and `serverChecks` of new passwords                                                                                                          |
+| `useCardanAuthConfig()` | The `cardanAuth` settings of the app config, see [Configuration](#configuration)                                                                                      |
+| `useLogoutDialog()`     | `open()` to open `LogoutDialog`, also from a closing menu; `logoutDialogRef`; and `handleLogout()`, which throws a refusal                                            |
+| `useMfaSetupReminder()` | `mfaEnabled`, `mfaRequired`, `mfaExempt`, `needsMfaSetup` and the reminder used by `/mfa-setup`                                                                       |
+| `useSignInSteps()`      | The sign-in in steps behind LoginForm: `enabled`, the API's `state`, and the calls that move it                                                                       |
+| `useProfileSave()`      | `save(changes)` and `saveField(path, value)` of the profile, JSON with `profileMethod`; `fieldFor('locale' \| 'theme')`; what the account menu saves with             |
+| `useOnboarding()`       | The onboarding steps a user still needs, the skip and the completions, see [Onboarding](#profile-language-theme-and-onboarding)                                       |
 | `useSessionTimeout()`   | `state` (`active`, `warning`, `expired`), `secondsLeft`, `extending`, `errorData`, `extend()` and `end()` (shows the end, as after a 401), for `SessionTimeoutDialog` |
 
 ### `isAuthPage()`
@@ -653,6 +775,8 @@ Reach for it to build your own flow. For the standard one, `useMfaDialog()` plus
 | `MfaQr`, `MfaEnableResult`, `MfaDisableResult`, `MfaRecoveryCodeList` | Steps of the flow, reusable on their own                     |
 | `MfaSetupKey`                                                         | The setup key as text, with a copy button                    |
 | `PasswordConfirmationDialog`                                          | Asks for the password when Fortify's `password.confirm` does |
+| `ProfileForm`                                                         | The signed-in user's profile, for an account page            |
+| `UserOnboardingDialog`, `OrganizationOnboardingDialog`                | The onboarding steps of a new user and of a manager          |
 
 `MfaQr` connects the authenticator app two ways. On a desktop the QR code leads, with the setup key behind a "can't scan?" toggle. On a phone (a coarse pointer below 480px), where the app is usually on the same device, a link that opens the app leads (the `otpauth://` link Fortify's QR code endpoint returns next to the SVG), with two fallbacks behind toggles: the setup key, for apps that do not open from the link, and the QR code, for another device.
 
@@ -660,13 +784,13 @@ Reach for it to build your own flow. For the standard one, `useMfaDialog()` plus
 
 ## Translations
 
-English and Dutch ship in `i18n/locales`, under the `auth`, `mfa`, `password`, `password-confirmation`, `sign-in`, `first-password` and `session` namespaces. `@nuxtjs/i18n` deep-merges the messages of every layer, so these arrive alongside your app's own namespaces without any configuration. Override a single string by declaring the same key in your app's locale file — the app's message wins.
+English and Dutch ship in `i18n/locales`, under the `auth`, `mfa`, `password`, `password-confirmation`, `sign-in`, `first-password`, `session`, `profile` (ProfileForm's labels, the job functions and the weekdays) and `onboarding` namespaces. `@nuxtjs/i18n` deep-merges the messages of every layer, so these arrive alongside your app's own namespaces without any configuration. Override a single string by declaring the same key in your app's locale file — the app's message wins.
 
 The `mfa` namespace also holds the strings an app needs around these components — `mfa.setup-title` and `mfa.setup-description` for a setup page (`mfa.setup-required-description` when the user cannot skip it), `mfa.status-on`, `mfa.status-off` and `mfa.change-app-description` for an account settings page, `mfa.organization-required*` for an organization setting that requires MFA of every member — so every MFA string lives in one place.
 
 The `password` namespace holds every password string: the field labels, the forgot, reset and update forms, and `password.requirements.*` for the policy `GET /api/v1/password-policy` describes — a minimum length checked while typing, and the breach, common-password and personal-information checks the API runs on save.
 
-The layer also uses `general.back`, `general.continue`, `general.confirm`, `general.done`, `general.sign-in` and `general.email` from Cardan UI.
+The layer also uses `general.back`, `general.continue`, `general.confirm`, `general.done`, `general.sign-in`, `general.email`, `general.avatar`, `general.name`, `general.first-name`, `general.last-name`, `general.phone-number`, `general.save-changes` and `toasts.profile-updated` from Cardan UI.
 
 The forms show the API's errors in Cardan UI's ErrorMessage, as the backend sends them. The layer sends `Accept-Language` with the interface language (see [Language](#language)); translate Laravel's messages in the backend; ErrorMessage marks the messages with the `lang` of the API's `Content-Language` header, or English without one, so screen readers announce them in the right voice (WCAG 3.1.2).
 

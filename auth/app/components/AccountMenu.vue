@@ -6,6 +6,8 @@
  * `hideMenu` closes the menu) and signing out through LogoutDialog, which the
  * layout mounts (AuthHosts). The name, the address and the initials come from
  * `useAuth()` unless given; `icon` replaces the initials on the trigger.
+ * A theme or language picked here is saved to the profile when
+ * `themeField` or `localeFields` names its field (`useProfileSave()`).
  */
 const {
   name = undefined,
@@ -39,6 +41,23 @@ const shownName = computed(() => name ?? userName.value);
 const shownEmail = computed(
   () => email ?? (user.value?.data as { email?: string } | undefined)?.email,
 );
+
+const { saveField, fieldFor, pending } = useProfileSave();
+
+// A failure shows as a toast: a menu is no modal dialog
+function saveChoice(kind: 'locale' | 'theme', value: string) {
+  const field = fieldFor(kind);
+  if (!field || !user.value) return;
+
+  // While a save runs the profile is not yet the last choice
+  const saved = profileField(
+    user.value.data as Record<string, unknown>,
+    field,
+  );
+  if (!pending.value && saved === value) return;
+
+  void saveField(field, value, { errorToast: true });
+}
 
 function hideMenu() {
   menuRef.value?.hideMenu();
@@ -87,11 +106,11 @@ defineExpose({ hideMenu, focusMenu });
         <hr />
       </template>
 
-      <ThemeSelect />
+      <ThemeSelect @change="saveChoice('theme', $event)" />
       <hr />
 
       <template v-if="language">
-        <LanguageSelect />
+        <LanguageSelect @change="saveChoice('locale', $event)" />
         <hr />
       </template>
 

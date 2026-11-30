@@ -22,6 +22,11 @@ const avatar = ref<File>();
 
 const serverError = ref<string>();
 
+// The values a profile form would post; the language field leaves the interface's language alone
+const profileLocale = ref('en');
+const profileTheme = ref('system');
+const refusedLocale = ref('nl');
+
 // A ConfirmDialog inside the Form, whose action leaves the form as it is
 const draftDialog = useTemplateRef<ConfirmDialogComponent>('draftDialog');
 const draftStatus = ref('');
@@ -532,6 +537,65 @@ async function handleSubmit(formData: FormData) {
       </Card>
     </div>
 
+    <section
+      class="demo-section"
+      aria-labelledby="form-language-theme-heading"
+    >
+      <h2 id="form-language-theme-heading">LanguageSelect and ThemeSelect</h2>
+      <p class="demo-hint">
+        The default <code>variant="menu"</code> is the compact group of a user
+        menu: LanguageSelect switches the interface at once, ThemeSelect the
+        color mode. <code>variant="field"</code> is a form field on RadioGroup,
+        with a legend (<code>label</code>), <code>name</code>,
+        <code>required</code> and <code>custom-error</code>: it writes
+        <code>v-model</code> for the form to save. The language field shows a
+        flag before each name and leaves the interface's language alone until
+        the profile holds the new one; the theme field applies the color mode
+        at once. Both variants emit <code>change</code> with the choice.
+      </p>
+
+      <div class="card-cols">
+        <Card>
+          <h3>In a menu</h3>
+          <ThemeSelect />
+          <hr class="demo-divider" />
+          <LanguageSelect />
+        </Card>
+
+        <Card>
+          <h3>In a form</h3>
+          <div class="form-language-theme">
+            <LanguageSelect
+              v-model="profileLocale"
+              variant="field"
+              name="preferred_locale"
+              required
+            />
+            <ThemeSelect
+              v-model="profileTheme"
+              variant="field"
+              name="settings[theme]"
+            />
+            <p class="form-language-theme-values">
+              Posts <code>preferred_locale={{ profileLocale }}</code> and
+              <code>settings[theme]={{ profileTheme }}</code>
+            </p>
+          </div>
+        </Card>
+
+        <Card>
+          <h3>With an error from the server</h3>
+          <LanguageSelect
+            v-model="refusedLocale"
+            variant="field"
+            name="refused_locale"
+            label="Preferred language"
+            custom-error="This language is not available for your organisation."
+          />
+        </Card>
+      </div>
+    </section>
+
     <section class="demo-section" aria-labelledby="form-save-heading">
       <h2 id="form-save-heading">Saving with useApiAction()</h2>
       <p class="demo-hint">
@@ -627,6 +691,16 @@ async function handleSubmit(formData: FormData) {
 
   .form-documents {
     margin-block-start: 1.5rem;
+  }
+
+  .form-language-theme {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .form-language-theme-values {
+    margin: 0;
+    color: var(--color-grey-text);
   }
 
   .form-bottom-row {

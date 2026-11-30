@@ -18,6 +18,17 @@ const test = withApi(base, expect, {
         },
       },
     }),
+    // The account menu saves a language picked in it to the profile
+    'PUT /api/v1/profile': ({ body }) => ({
+      body: {
+        data: {
+          name: 'Demo User',
+          email: 'demo@example.com',
+          mfa_enabled: true,
+          ...(body as object),
+        },
+      },
+    }),
     'GET /api/v1/password-policy': () => ({
       body: { data: { min_length: 14, max_length: 128 } },
     }),
