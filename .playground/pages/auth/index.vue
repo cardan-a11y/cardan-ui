@@ -1,11 +1,11 @@
 <script setup lang="ts">
-useHead({ title: 'Auth UI' });
+useHead({ title: 'Sign-in and MFA' });
 </script>
 
 <template>
   <div class="demo-page auth-demo">
     <p class="demo-eyebrow">Auth</p>
-    <h1>Auth UI</h1>
+    <h1>Sign-in and MFA</h1>
     <p class="demo-lead">
       Cardan Auth UI is a separate layer in the <code>auth/</code> directory,
       with the sign-in and MFA forms for apps backed by Laravel Fortify.
@@ -13,7 +13,7 @@ useHead({ title: 'Auth UI' });
       This page has what a visitor sees, the sign-in pages, and the MFA dialogs;
       what needs a signed-in user, the profile and password forms, onboarding,
       signing out and the session timeout, is on
-      <NuxtLink to="/auth/account">Auth UI: signed in</NuxtLink>.
+      <NuxtLink to="/auth/account">Account and session</NuxtLink>.
     </p>
 
     <section class="demo-section" aria-labelledby="auth-pages">

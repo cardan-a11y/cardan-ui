@@ -1,5 +1,5 @@
 <script setup lang="ts">
-useHead({ title: 'Auth UI: signed in' });
+useHead({ title: 'Account and session' });
 
 const { open: openLogoutDialog } = useLogoutDialog();
 
@@ -52,7 +52,7 @@ async function endSessionIn(seconds: number) {
 <template>
   <div class="demo-page auth-demo">
     <p class="demo-eyebrow">Auth</p>
-    <h1>Auth UI: signed in</h1>
+    <h1>Account and session</h1>
     <p class="demo-lead">
       The parts of Cardan Auth UI for a signed-in user: the profile and password
       forms, the onboarding dialogs, signing out and the session timeout. For a

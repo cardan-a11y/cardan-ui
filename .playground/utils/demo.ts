@@ -1,4 +1,8 @@
-type NavItem = MenuItem & { to: string };
+type NavItem = MenuItem & {
+  to: string;
+  /** Current only on its own path, not on the pages below it */
+  exact?: boolean;
+};
 
 export const navGroups: { id: string; label: string; items: NavItem[] }[] = [
   {
@@ -81,8 +85,8 @@ export const navGroups: { id: string; label: string; items: NavItem[] }[] = [
     id: 'auth',
     label: 'Auth',
     items: [
-      { id: 'auth', to: '/auth', label: 'Auth UI' },
-      { id: 'auth-account', to: '/auth/account', label: 'Auth UI: signed in' },
+      { id: 'auth', to: '/auth', label: 'Sign-in and MFA', exact: true },
+      { id: 'auth-account', to: '/auth/account', label: 'Account and session' },
     ],
   },
 ];

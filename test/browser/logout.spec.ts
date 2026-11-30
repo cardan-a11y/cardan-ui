@@ -74,7 +74,9 @@ test('Sign-out: the next person finds the login form empty', async ({
   await dialog.getByRole('button', { name: 'Sign out' }).click();
   await page.waitForURL((url) => url.pathname === '/');
   // Through links, not a reload, which would forget the address anyway
-  await page.getByRole('link', { name: 'Auth UI', exact: true }).click();
+  await page
+    .getByRole('link', { name: 'Sign-in and MFA', exact: true })
+    .click();
   await page.waitForURL('**/auth');
   await page.getByRole('link', { name: 'Login', exact: true }).click();
   await page.waitForURL('**/login');
@@ -113,7 +115,9 @@ test('Sign-out of a session the API has already ended: out all the same, and the
   expect(
     await page.evaluate(() => sessionStorage.getItem('mfa-setup-reminder')),
   ).toBeNull();
-  await page.getByRole('link', { name: 'Auth UI', exact: true }).click();
+  await page
+    .getByRole('link', { name: 'Sign-in and MFA', exact: true })
+    .click();
   await page.waitForURL('**/auth');
   await page.getByRole('link', { name: 'Login', exact: true }).click();
   await page.waitForURL('**/login');

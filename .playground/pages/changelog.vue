@@ -91,7 +91,7 @@ useHead({ title: 'Changelog' });
           mounts the dialog. Its endpoints are
           <code>cardanAuth.endpoints.session</code> and
           <code>sessionExtend</code>, <code>false</code> for an API without
-          them. The Auth UI page shows it.
+          them. The playground's Account and session page shows it.
         </li>
         <li>
           The README says what a static SPA's build inlines under a strict
@@ -128,8 +128,8 @@ useHead({ title: 'Changelog' });
           settings. A theme or language picked in AccountMenu is saved to the
           profile. New config: <code>endpoints.profile</code>,
           <code>onboardingUser</code>, <code>onboardingOrganization</code>,
-          <code>organization</code> and <code>profileMethod</code>. The Auth UI
-          page shows them.
+          <code>organization</code> and <code>profileMethod</code>. The
+          playground's Account and session page shows them.
         </li>
         <li>
           Auth layer: SessionTimeoutDialog's buttons are its only ways out:
@@ -140,18 +140,18 @@ useHead({ title: 'Changelog' });
           <code>hide-close-button</code> prop for such a dialog.
         </li>
         <li>
-          Auth layer: UserOnboardingDialog marks the step done while it is
-          open, so a failure shows in the dialog, where its toast sat under the
-          next step's dialog, and the form submits again.
+          Auth layer: UserOnboardingDialog marks the step done while it is open,
+          so a failure shows in the dialog, where its toast sat under the next
+          step's dialog, and the form submits again.
           <code>completeUserOnboarding()</code> takes
           <code>apply: false</code> and returns the answer. ProfileForm is 600px
           wide at most, which <code>--profile-form-max-width</code> changes.
         </li>
         <li>
           Playground: <code>/auth</code> has the visitor's pages and the MFA
-          dialogs, <code>/auth/account</code> the signed-in user's: the
-          password form, the profile forms, onboarding, the sign-out and the
-          session timeout.
+          dialogs, <code>/auth/account</code> the signed-in user's: the password
+          form, the profile forms, onboarding, the sign-out and the session
+          timeout.
         </li>
       </ul>
     </ChangelogEntry>

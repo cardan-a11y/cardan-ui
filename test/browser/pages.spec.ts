@@ -348,3 +348,23 @@ test.describe('open', () => {
     });
   }
 });
+
+test('the playground nav: an exact item is not current on the pages below it', async ({
+  page,
+}) => {
+  const nav = page.getByRole('navigation', { name: 'Components' });
+
+  await gotoHydrated(page, '/auth/account');
+  await expect(
+    nav.getByRole('link', { name: 'Account and session' }),
+  ).toHaveAttribute('aria-current', 'page');
+  await expect(
+    nav.getByRole('link', { name: 'Sign-in and MFA' }),
+  ).not.toHaveAttribute('aria-current');
+
+  await gotoHydrated(page, '/dialog/results');
+  await expect(nav.getByRole('link', { name: 'Modal Dialog' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+});

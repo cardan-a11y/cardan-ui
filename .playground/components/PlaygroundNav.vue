@@ -7,10 +7,11 @@ const { label = 'Components' } = defineProps<{
 const id = useId();
 const route = useRoute();
 
-function current(to: string) {
+function current({ to, exact }: { to: string; exact?: boolean }) {
   if (route.path === to) return 'page';
+  if (exact || to === '/') return undefined;
 
-  return to !== '/' && route.path.startsWith(`${to}/`) ? 'true' : undefined;
+  return route.path.startsWith(`${to}/`) ? 'true' : undefined;
 }
 </script>
 
@@ -21,7 +22,7 @@ function current(to: string) {
 
       <ul role="list" :aria-labelledby="`${id}-${group.id}`">
         <li v-for="item in group.items" :key="item.id">
-          <NuxtLink :to="item.to" :aria-current="current(item.to)">
+          <NuxtLink :to="item.to" :aria-current="current(item)">
             {{ item.label }}
           </NuxtLink>
         </li>
