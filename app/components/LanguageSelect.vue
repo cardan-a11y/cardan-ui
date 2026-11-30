@@ -4,10 +4,10 @@ import type { Locale } from '#i18n';
 /**
  * The languages the app offers, as radios named in their own language.
  * `variant="menu"` (default) switches the interface at once, as in a user
- * menu. `variant="field"` is a form field on RadioGroup, with a flag before
- * each name: it writes only `v-model`, the form saves it, and the interface
- * follows once the profile holds it (the auth layer applies it). Both emit
- * `change` with the chosen code.
+ * menu. `variant="field"` is a form field on RadioGroup's tiles, a flag
+ * before each name, as the Academy's profile form: it writes only `v-model`,
+ * the form saves it, and the interface follows once the profile holds it (the
+ * auth layer applies it). Both emit `change` with the chosen code.
  */
 const {
   variant = 'menu',
@@ -74,7 +74,7 @@ const fieldValue = computed<string | number | boolean | undefined>({
     :custom-error="customError"
     :show-invalid="showInvalid"
     class="language-select-field"
-    variant="outline"
+    variant="tile"
     inline
   >
     <template #option="{ option }">
@@ -151,9 +151,7 @@ const fieldValue = computed<string | number | boolean | undefined>({
 
 <style>
 .language-select-field {
-  label {
-    display: inline-flex;
-    align-items: center;
+  .radio-list.inline {
     gap: 0.5rem;
   }
 

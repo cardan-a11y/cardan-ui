@@ -112,7 +112,8 @@ useHead({ title: 'Changelog' });
         </li>
         <li>
           LanguageSelect and ThemeSelect take <code>variant="field"</code>: a
-          form field on RadioGroup, with a flag before each language and an icon
+          form field on RadioGroup's new <code>tile</code> variant, as the
+          Academy's profile form, with a flag before each language and an icon
           before each theme. RadioGroup has an <code>option</code> slot for an
           option's label.
         </li>

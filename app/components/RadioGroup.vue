@@ -40,7 +40,8 @@ const {
   errorMessage?: string;
   /** An error the browser cannot find, such as the server's: shown until the choice changes */
   customError?: string;
-  variant?: 'default' | '3d' | 'outline';
+  /** `tile`: each option a bordered tile, the radio hidden (Radio) */
+  variant?: 'default' | '3d' | 'outline' | 'tile';
 }>();
 
 defineSlots<{

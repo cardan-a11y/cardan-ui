@@ -100,7 +100,7 @@ New in the auth layer: **a 401 during use ends the session with a message**. Whe
 - **cardan-auditor-nuxt:** nothing to change; a 401 mid-use now goes to `/login` with the message. Its `useUserProfileDetails()` treats a guest's 401 as silent, which still holds: a guest has no session to end.
 - **cardan-cms-nuxt and cardan-support-nuxt:** nothing; they do not use the auth layer.
 
-New: **LanguageSelect and ThemeSelect take `variant="field"`**, a form field on RadioGroup (`v-model`, `label`, `name`, `required`, `custom-error`, `show-invalid`) with a flag before each language and an icon before each theme. The default, `variant="menu"`, is the menu's group as before; ThemeSelect now also emits `change`, as LanguageSelect does. RadioGroup has an `option` slot for an option's label content.
+New: **LanguageSelect and ThemeSelect take `variant="field"`**, a form field on RadioGroup (`v-model`, `label`, `name`, `required`, `custom-error`, `show-invalid`) with a flag before each language and an icon before each theme, in the tiles of the Academy's profile form. The default, `variant="menu"`, is the menu's group as before; ThemeSelect now also emits `change`, as LanguageSelect does. RadioGroup and Radio have a `tile` variant (the label as a bordered tile, the radio hidden) and RadioGroup an `option` slot for an option's label content.
 
 - **Nothing to do**: a project's own language or theme fieldset can go once it uses ProfileForm (below), which renders these.
 

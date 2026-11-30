@@ -2,9 +2,9 @@
 /**
  * The color mode: light, dark or the system's, as radios with an icon.
  * `variant="menu"` (default) is the compact group of a user menu.
- * `variant="field"` is a form field on RadioGroup that also writes
- * `v-model`, for the form to save. Both set `useColorMode().preference` at
- * once and emit `change` with the choice.
+ * `variant="field"` is a form field on RadioGroup's tiles, as the Academy's
+ * profile form, that also writes `v-model`, for the form to save. Both set
+ * `useColorMode().preference` at once and emit `change` with the choice.
  */
 const {
   variant = 'menu',
@@ -75,7 +75,7 @@ const fieldValue = computed<string | number | boolean | undefined>({
     :custom-error="customError"
     :show-invalid="showInvalid"
     class="theme-select-field"
-    variant="outline"
+    variant="tile"
     inline
   >
     <template #option="{ option }">
@@ -152,10 +152,8 @@ const fieldValue = computed<string | number | boolean | undefined>({
 </template>
 
 <style>
-.theme-select-field label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
+.theme-select-field .radio-list.inline {
+  gap: 0.5rem;
 }
 
 .theme-select-wrapper {

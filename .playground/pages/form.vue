@@ -545,8 +545,8 @@ async function handleSubmit(formData: FormData) {
       <p class="demo-hint">
         The default <code>variant="menu"</code> is the compact group of a user
         menu: LanguageSelect switches the interface at once, ThemeSelect the
-        color mode. <code>variant="field"</code> is a form field on RadioGroup,
-        with a legend (<code>label</code>), <code>name</code>,
+        color mode. <code>variant="field"</code> is a form field on RadioGroup's
+        <code>tile</code> variant, with a legend (<code>label</code>), <code>name</code>,
         <code>required</code> and <code>custom-error</code>: it writes
         <code>v-model</code> for the form to save. The language field shows a
         flag before each name and leaves the interface's language alone until
