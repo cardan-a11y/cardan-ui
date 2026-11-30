@@ -8,7 +8,8 @@
  * shows on its field, the rest in ErrorMessage. After a save the answer
  * becomes the user (unless `deferIdentity`), the interface takes the saved
  * language, a toast confirms (unless `hideSuccessToast`) and `saved` fires.
- * Nothing renders with the endpoint `false`.
+ * Nothing renders with the endpoint `false`. `--profile-form-max-width` on its
+ * class sets its width (600px by default).
  */
 const {
   fields = ['avatar', 'name', 'email', 'language'],
@@ -590,7 +591,7 @@ async function handleSubmit(data: FormData) {
 
 <style>
 .profile-form {
-  max-width: 600px;
+  max-width: var(--profile-form-max-width, 600px);
 
   .profile-form-name,
   .profile-form-hours {
