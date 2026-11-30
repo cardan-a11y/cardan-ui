@@ -53,7 +53,7 @@ const PRODUCT_WIDTHS_IN_HANKEN_GROTESK: Record<string, number> = {
   Auditor: 106.1,
   Support: 115.7,
   UI: 28.9,
-  'All Access': 146.2,
+  'All-Access': 148.4,
 };
 const AVERAGE_LETTER_WIDTH = 0.5 * PRODUCT_FONT_SIZE;
 

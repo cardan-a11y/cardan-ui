@@ -153,6 +153,10 @@ useHead({ title: 'Changelog' });
           form, the profile forms, onboarding, the sign-out and the session
           timeout.
         </li>
+        <li>
+          CardanLogo fits the All-Access lockup to its name with the hyphen,
+          <code>product="All-Access"</code>, as the product is written.
+        </li>
       </ul>
     </ChangelogEntry>
 
