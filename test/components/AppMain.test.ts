@@ -11,7 +11,7 @@ import {
 import { renderToString } from 'vue/server-renderer';
 import type { VueWrapper } from '@vue/test-utils';
 import { mountSuspended } from '@nuxt/test-utils/runtime';
-import { AppMain, AppShell } from '#components';
+import { AppMain, AppShell, SkipTarget } from '#components';
 import { useRouter, useSkipTarget } from '#imports';
 import {
   accessibleName,
@@ -120,6 +120,33 @@ describe('AppMain', () => {
 
     skipLink(wrapper).click();
     expectFocused(main);
+  });
+
+  it('SkipTarget is the target while active, as the element it is asked to be', async () => {
+    const active = ref(true);
+    const wrapper = await mountShell(() => [
+      h(
+        SkipTarget,
+        { as: 'section', active: active.value, 'data-test': 'content' },
+        () => 'Content',
+      ),
+    ]);
+    const main = wrapper.get('main').element as HTMLElement;
+    const content = wrapper.get('[data-test="content"]');
+    await nextTick();
+
+    expect(content.element.tagName).toBe('SECTION');
+    expect([...targets()]).toEqual([content.element]);
+    skipLink(wrapper).click();
+    expectFocused(content.element as HTMLElement);
+
+    active.value = false;
+    await wrapper.vm.$forceUpdate();
+    await nextTick();
+    expect([...targets()]).toEqual([main]);
+    expect(content.attributes('tabindex')).toBeUndefined();
+
+    await expectNoViolations();
   });
 
   it('is the one target in the server’s HTML and in the render that hydrates it, and hands it over once mounted', async () => {

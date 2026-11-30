@@ -1,7 +1,13 @@
 import { readdirSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './test';
-import { type AxeViolation, gotoHydrated, runAxe, settled } from './helpers';
+import {
+  type AxeViolation,
+  gotoHydrated,
+  runAxe,
+  settled,
+  skipLinkLanding,
+} from './helpers';
 import { DEMO_SESSION_COOKIE } from '../../.playground/server/utils/demoSession';
 
 /** The routes of a Nuxt pages folder, from its file names */
@@ -265,6 +271,10 @@ for (const mode of modes) {
           await page.keyboard.press('Escape');
           await expect(openOnLoad).toBeHidden();
         }
+        // The skip link lands on the one target, past what repeats (WCAG 2.4.1)
+        expect
+          .soft(await skipLinkLanding(page), 'the skip link')
+          .toEqual({ landed: true, notSkipped: [] });
         await switchToDutch(page);
         if (reopen) {
           await page.getByRole('button', { name: /^Cookies/ }).click();

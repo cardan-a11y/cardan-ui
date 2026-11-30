@@ -29,6 +29,49 @@ export async function settled(page: Page) {
   );
 }
 
+/** Where the skip link put focus, and what it should have passed */
+export interface SkipLinkLanding {
+  /** Focus is on the one element with `id="main"` */
+  landed: boolean;
+  /** The repeated navigation inside that target: its name, or its tag */
+  notSkipped: string[];
+}
+
+/**
+ * Follows the page's first skip link (the first link to `#main`) with Enter
+ * and tells where it lands. `notSkipped` lists what repeats at the top of the
+ * pages and is still inside the target: the layer's Breadcrumbs, Tabs with
+ * `page-navigation` and whatever a project marks with `useSkipPast()`
+ * (`data-skip-past`), plus the project's own `repeated` selector. Both empty
+ * and `landed` is what a page has to answer (WCAG 2.4.1).
+ */
+export async function skipLinkLanding(
+  page: Page,
+  { repeated = '' }: { repeated?: string } = {},
+): Promise<SkipLinkLanding> {
+  await page.locator('a[href="#main"]').first().focus();
+  await page.keyboard.press('Enter');
+
+  return page.evaluate((selector) => {
+    const targets = document.querySelectorAll('[id="main"]');
+    const target = targets[0];
+    const landed = targets.length === 1 && document.activeElement === target;
+    const inside = target
+      ? [...target.querySelectorAll(selector)].filter(
+          (element) => (element as HTMLElement).checkVisibility?.() !== false,
+        )
+      : [];
+
+    return {
+      landed,
+      notSkipped: inside.map(
+        (element) =>
+          element.getAttribute('aria-label') ?? element.tagName.toLowerCase(),
+      ),
+    };
+  }, ['[data-skip-past]', repeated].filter(Boolean).join(', '));
+}
+
 /** Where focus is after one key press of a walk */
 export interface FocusStop {
   /** `tag[role] "name"`, for messages */

@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
+import { h, nextTick } from 'vue';
 import { mountSuspended } from '@nuxt/test-utils/runtime';
-import { Breadcrumbs } from '#components';
+import { AppMain, Breadcrumbs, SkipTarget } from '#components';
 import { accessibleName, expectNoViolations, roleOf } from '../a11y';
 import { addRoutes } from '../dom';
+import { expectConsole } from '../console';
 
 /**
  * The APG breadcrumb pattern
@@ -89,5 +91,42 @@ describe('Breadcrumbs', () => {
     });
 
     expect(wrapper.find('nav').exists()).toBe(false);
+  });
+
+  /** The trail in AppMain, with the page's content after it */
+  const inMain = (trail: Record<string, unknown>, content: () => unknown) =>
+    mountSuspended(AppMain, {
+      slots: {
+        default: () => [h(Breadcrumbs, { items, ...trail }), content()],
+      },
+      attachTo: document.body,
+    });
+
+  it('warns when the skip link does not pass it: the trail inside the target', async () => {
+    expectConsole('warn', /\[Breadcrumbs\] is inside the skip link's target/);
+    const wrapper = await inMain({}, () => h('h1', 'Page'));
+    await nextTick();
+
+    expect(wrapper.get('nav').attributes('data-skip-past')).toBe('');
+  });
+
+  it('is passed by the skip link before a SkipTarget, without a warning', async () => {
+    // The console guard fails the test on a warning
+    const wrapper = await inMain({}, () =>
+      h(SkipTarget, null, () => h('h1', 'Page')),
+    );
+    await nextTick();
+    await nextTick();
+
+    const target = document.querySelector('[id="main"]')!;
+    expect(target.textContent).toBe('Page');
+    expect(target.contains(wrapper.get('nav').element)).toBe(false);
+  });
+
+  it('is not checked as content of the page (in-content)', async () => {
+    const wrapper = await inMain({ inContent: true }, () => h('h1', 'Page'));
+    await nextTick();
+
+    expect(wrapper.get('nav').attributes('data-skip-past')).toBeUndefined();
   });
 });

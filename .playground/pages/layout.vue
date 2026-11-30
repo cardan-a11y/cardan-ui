@@ -65,7 +65,6 @@ const rules = [
 
 const search = ref('');
 const pageIsSkipTarget = ref(false);
-const skipTarget = useSkipTarget(pageIsSkipTarget);
 const onlyOpen = ref(false);
 
 // Not in the template, where Prettier would format them as HTML
@@ -81,16 +80,19 @@ const shellExample =
   </AppMain>
 </AppShell>`);
 
-const mainExample = htmlFence(`<!-- A page with tabs that repeat at its top -->
-<script setup>
-const skipTarget = useSkipTarget();
-${'</'}script>
+const mainExample = htmlFence(`<!-- A page with breadcrumbs at its top -->
+<Breadcrumbs :items="trail" />
 
-<template>
-  <Tabs … />
+<SkipTarget>
+  <h1>…</h1>
+</SkipTarget>
 
-  <div v-bind="skipTarget">…</div>
-</template>`);
+<!-- Tabs that are the page's navigation: the open panel is the target -->
+<Tabs v-model="tab" :tabs="tabs" page-navigation>
+  <template #account>
+    <SkipTarget :active="tab === 'account'">…</SkipTarget>
+  </template>
+</Tabs>`);
 
 const headerExample = htmlFence(`<AppHeader>
   <template #start>
@@ -186,9 +188,9 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
             the top of the pages, the page's own content after them.
           </li>
           <li>
-            The shell and the skip link's target take focus without a ring:
-            they are no controls, and a ring around the whole page says
-            nothing. In forced colors they show an outline.
+            The shell and the skip link's target take focus without a ring: they
+            are no controls, and a ring around the whole page says nothing. In
+            forced colors they show an outline.
           </li>
         </ul>
 
@@ -206,14 +208,21 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
       <Card>
         <ul class="layout-notes">
           <li>
-            Where tabs or breadcrumbs repeat at the top of the pages, the
-            page's own content after them takes the skip link's target over
-            with <code>useSkipTarget()</code>; AppMain then has no
-            <code>id</code> of its own.
+            Where tabs or breadcrumbs repeat at the top of the pages, the page's
+            own content after them takes the skip link's target over in a
+            <code>SkipTarget</code>; AppMain then has no <code>id</code> of its
+            own.
           </li>
           <li>
-            The claim follows a condition, <code>useSkipTarget(active)</code>,
-            and ends when the element goes.
+            The claim follows a condition, <code>active</code>, and ends when
+            the element goes. <code>useSkipTarget()</code> gives the same
+            attributes to an element of the page's own.
+          </li>
+          <li>
+            Breadcrumbs, and Tabs with <code>page-navigation</code>, warn in
+            development and in tests when they are inside the skip link's
+            target; a project's own navigation joins with
+            <code>useSkipPast()</code>.
           </li>
         </ul>
 
@@ -222,7 +231,7 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
           label="The box below is the skip link's target"
         />
 
-        <div v-bind="skipTarget" class="layout-skip-target">
+        <SkipTarget :active="pageIsSkipTarget" class="layout-skip-target">
           <p>
             {{
               pageIsSkipTarget
@@ -230,7 +239,7 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
                 : 'Skip to main content lands on AppMain.'
             }}
           </p>
-        </div>
+        </SkipTarget>
 
         <MarkdownPreview :content="mainExample" class="layout-demo-code" />
       </Card>
@@ -239,9 +248,9 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
     <section class="demo-section" aria-labelledby="layout-header">
       <h2 id="layout-header">AppHeader</h2>
       <p class="demo-hint">
-        The bar at the top, with the page loading indicator: the menu button
-        and the logo in <code>start</code>, the navigation in the default slot
-        and the user menu in <code>end</code>.
+        The bar at the top, with the page loading indicator: the menu button and
+        the logo in <code>start</code>, the navigation in the default slot and
+        the user menu in <code>end</code>.
       </p>
 
       <Card>
@@ -250,9 +259,7 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
             It stays in view from 360px wide and 480px high. On a smaller or
             lower screen, or zoomed in, it scrolls along.
           </li>
-          <li>
-            Its height is <code>--app-header-height</code> plus its line.
-          </li>
+          <li>Its height is <code>--app-header-height</code> plus its line.</li>
           <li>
             Its look: <code>--app-header-bg</code>,
             <code>--app-header-border-color</code>,
@@ -283,9 +290,9 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
             <code>--app-sidebar-display: none</code>.
           </li>
           <li>
-            The navigation keeps room at its inline end for the scrollbar,
-            which macOS and phones draw over the content: without that room it
-            would cover the end of the links while the reader scrolls.
+            The navigation keeps room at its inline end for the scrollbar, which
+            macOS and phones draw over the content: without that room it would
+            cover the end of the links while the reader scrolls.
           </li>
           <li>
             That room is <code>--app-sidebar-scrollbar-room</code>, 0.75rem by
@@ -328,23 +335,25 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
 
       <ul class="layout-notes">
         <li>
-          The panel sits beside the main content from <code>beside</code>
-          (<code>md</code>, <code>lg</code> or <code>xl</code>, or a boolean the
-          app works out itself). Below that width they stack.
+          The panel sits beside the main content from
+          <code>beside</code> (<code>md</code>, <code>lg</code> or
+          <code>xl</code>, or a boolean the app works out itself). Below that
+          width they stack.
         </li>
         <li>
           It follows the main content in the document, or comes first with
           <code>side="start"</code>.
         </li>
         <li>
-          With <code>sticky</code> it stays in view under the header and
-          scrolls on its own when it is taller than the viewport.
+          With <code>sticky</code> it stays in view under the header and scrolls
+          on its own when it is taller than the viewport.
         </li>
         <li>
-          The page's spacing above and below is each column's own
-          (<code>--sidebar-layout-padding-start</code> and
-          <code>--sidebar-layout-padding-end</code>), so the panel runs down to
-          the end of the page instead of being cut off above a wrapper's
+          The page's spacing above and below is each column's own (<code
+            >--sidebar-layout-padding-start</code
+          >
+          and <code>--sidebar-layout-padding-end</code>), so the panel runs down
+          to the end of the page instead of being cut off above a wrapper's
           padding.
         </li>
       </ul>
@@ -405,8 +414,7 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
           would be out of reach of the keyboard.
         </li>
         <li>
-          On a screen tall enough for the whole order, the panel is no tab
-          stop.
+          On a screen tall enough for the whole order, the panel is no tab stop.
         </li>
       </ul>
 

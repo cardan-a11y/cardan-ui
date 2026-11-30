@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { defineComponent, h, nextTick } from 'vue';
 import { mountSuspended } from '@nuxt/test-utils/runtime';
-import { Tabs } from '#components';
+import { AppMain, SkipTarget, Tabs } from '#components';
 import {
   accessibleName,
   expectFocused,
@@ -9,6 +9,7 @@ import {
   roleOf,
 } from '../a11y';
 import { press } from '../dom';
+import { expectConsole } from '../console';
 
 /**
  * The APG tabs pattern with automatic activation
@@ -240,5 +241,61 @@ describe('Tabs', () => {
     expectFocused(
       document.querySelector('[role="tabpanel"]')!.parentElement as HTMLElement,
     );
+  });
+
+  /** Tabs that are a page's navigation, in AppMain */
+  const pageTabs = (panel: () => unknown) =>
+    mountSuspended(AppMain, {
+      slots: {
+        default: () =>
+          h(
+            Tabs,
+            {
+              tabs,
+              modelValue: 'a',
+              ariaLabel: 'Profile',
+              pageNavigation: true,
+            },
+            { a: panel },
+          ),
+      },
+      attachTo: document.body,
+    });
+
+  it('warns as a page’s navigation when the skip link does not pass the tab list', async () => {
+    expectConsole('warn', /\[Tabs\] is inside the skip link's target/);
+    const wrapper = await pageTabs(() => h('p', 'Account'));
+    await nextTick();
+
+    expect(wrapper.get('[role="tablist"]').attributes('data-skip-past')).toBe(
+      '',
+    );
+  });
+
+  it('is passed by the skip link when the open panel holds the SkipTarget, and is not checked without page-navigation', async () => {
+    // The console guard fails the test on a warning
+    const wrapper = await pageTabs(() =>
+      h(SkipTarget, null, () => h('p', 'Account')),
+    );
+    await nextTick();
+    await nextTick();
+
+    const target = document.querySelector('[id="main"]')!;
+    expect(target.textContent).toBe('Account');
+    expect(target.contains(wrapper.get('[role="tablist"]').element)).toBe(
+      false,
+    );
+    wrapper.unmount();
+
+    const plain = await mountSuspended(AppMain, {
+      slots: {
+        default: () => h(Tabs, { tabs, modelValue: 'a', ariaLabel: 'Letters' }),
+      },
+      attachTo: document.body,
+    });
+    await nextTick();
+    expect(
+      plain.get('[role="tablist"]').attributes('data-skip-past'),
+    ).toBeUndefined();
   });
 });

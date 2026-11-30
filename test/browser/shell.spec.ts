@@ -1,6 +1,11 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './test';
-import { focusStop, gotoHydrated, inertElements } from './helpers';
+import {
+  focusStop,
+  gotoHydrated,
+  inertElements,
+  skipLinkLanding,
+} from './helpers';
 
 test('SkipLink: the first Tab stop, in view when focused, moves focus to main', async ({
   page,
@@ -96,7 +101,7 @@ test('MobileMenu: after a link in it, focus is at the top of the new page, not o
   ).toBeFocused();
 });
 
-test('MobileMenu: the browser\'s Back button closes it, and focus is at the top of the page it returns to', async ({
+test("MobileMenu: the browser's Back button closes it, and focus is at the top of the page it returns to", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
@@ -192,5 +197,37 @@ test("AppMain: the skip link lands on it, and on a page's own target once claime
   expect(await focusOutline(page)).toMatchObject({
     id: 'main',
     color: 'rgba(0, 0, 0, 0)',
+  });
+});
+
+test('skipLinkLanding: names the repeated navigation the skip link did not pass', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/layout');
+  expect(await skipLinkLanding(page)).toEqual({ landed: true, notSkipped: [] });
+
+  // A trail at the top of main, as a page that forgot its SkipTarget has it
+  await page.evaluate(() => {
+    const trail = document.createElement('nav');
+    trail.setAttribute('aria-label', 'Breadcrumb');
+    trail.setAttribute('data-skip-past', '');
+    trail.textContent = 'Home';
+    const own = document.createElement('p');
+    own.className = 'own-trail';
+    own.textContent = 'Docs';
+    document.querySelector('main')!.prepend(trail, own);
+  });
+  expect(await skipLinkLanding(page, { repeated: '.own-trail' })).toEqual({
+    landed: true,
+    notSkipped: ['Breadcrumb', 'p'],
+  });
+
+  // Past it once the page's own content is the target
+  await page
+    .getByRole('switch', { name: "The box below is the skip link's target" })
+    .check();
+  expect(await skipLinkLanding(page, { repeated: '.own-trail' })).toEqual({
+    landed: true,
+    notSkipped: [],
   });
 });

@@ -9,6 +9,12 @@
  * A panel is the slot named after its tab's value. The `tabpanel` slot
  * instead renders one panel for every tab, such as a list the tab filters,
  * labelled by the selected tab.
+ *
+ * With `page-navigation` the tabs are a page's navigation, the same at the
+ * top of several pages or on every visit of one: the skip link has to land
+ * past the tab list, so the content of the open panel goes in a SkipTarget
+ * (`active` for the open panel only). It then warns in development when the
+ * tab list is inside the skip link's target (`useSkipPast()`).
  */
 
 const activeTab = defineModel<string>();
@@ -21,6 +27,7 @@ const {
   variant = 'default',
   color = 'text',
   ariaLabel = undefined,
+  pageNavigation = false,
 } = defineProps<{
   tabs: TabOption[];
   size?: TabsSize;
@@ -29,11 +36,14 @@ const {
   variant?: TabsVariant;
   color?: 'text' | 'green' | 'accent';
   ariaLabel?: string;
+  /** The tabs are the page's navigation, which the skip link has to pass. */
+  pageNavigation?: boolean;
 }>();
 
 const id = useId();
 const tablistRef = useTemplateRef<HTMLElement>('tablist');
 const tabpanelRef = useTemplateRef('tabpanel');
+const skipPast = useSkipPast(tablistRef, 'Tabs', () => pageNavigation);
 
 function enabledTabElements() {
   return Array.from(
@@ -106,7 +116,13 @@ defineExpose({
       '--tabs-icon-size': iconSize && `var(--font-size-${iconSize})`,
     }"
   >
-    <div ref="tablist" class="tablist" role="tablist" :aria-label="ariaLabel">
+    <div
+      ref="tablist"
+      v-bind="skipPast"
+      class="tablist"
+      role="tablist"
+      :aria-label="ariaLabel"
+    >
       <template v-for="(tab, index) in tabs" :key="'tab-' + tab.value">
         <button
           :id="tabId(index)"

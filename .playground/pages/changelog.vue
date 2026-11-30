@@ -7,20 +7,19 @@ useHead({ title: 'Changelog' });
     <p class="demo-eyebrow">Start</p>
     <h1>Changelog</h1>
     <p class="demo-lead">
-      Release notes for new features and bug fixes. What a project must do for
-      a release is in <code>MIGRATION.md</code>.
+      Release notes for new features and bug fixes. What a project must do for a
+      release is in <code>MIGRATION.md</code>.
     </p>
 
     <ChangelogEntry v="2.7.0" date="2026-11-29">
       <ul>
         <li>
           The font size scale has a 20px step: <code>--font-size-xl</code> is
-          1.25rem, and every size above it moves up one name
-          (<code>xxl</code> 24px, <code>xxxl</code> 32px, <code>xxxxl</code>
+          1.25rem, and every size above it moves up one name (<code>xxl</code>
+          24px, <code>xxxl</code> 32px, <code>xxxxl</code>
           48px); 64px is gone. The components and the headings read the new
           names, so nothing changes size. Breaking for a project's
-          <code>main.css</code> and its own uses: see
-          <code>MIGRATION.md</code>.
+          <code>main.css</code> and its own uses: see <code>MIGRATION.md</code>.
         </li>
         <li>
           Shared utilities: the global type <code>PaginationMeta</code>,
@@ -42,15 +41,20 @@ useHead({ title: 'Changelog' });
           LoginForm's unused <code>fields</code> slot is gone.
         </li>
         <li>
-          The skip link's target, the page's <code>id="main"</code>, takes
-          focus without a ring, as AppShell does after a navigation; forced
-          colors show an outline.
+          The skip link's target, the page's <code>id="main"</code>, takes focus
+          without a ring, as AppShell does after a navigation; forced colors
+          show an outline.
         </li>
         <li>
           AppMain is the layout's named <code>&lt;main&gt;</code> and the skip
-          link's target, which <code>useSkipTarget()</code> hands to a page's
-          own content. The auth layer adds AuthHosts, the dialogs and toasts a
-          layout mounts once, and AccountMenu, the signed-in user's menu.
+          link's target, which a <code>SkipTarget</code> (or
+          <code>useSkipTarget()</code>) hands to a page's own content after
+          breadcrumbs or tabs. Breadcrumbs, and Tabs with
+          <code>page-navigation</code>, warn in development when the skip link
+          does not pass them (<code>useSkipPast()</code>), and
+          <code>skipLinkLanding()</code> checks a page in the browser. The auth
+          layer adds AuthHosts, the dialogs and toasts a layout mounts once, and
+          AccountMenu, the signed-in user's menu.
         </li>
         <li>
           Dates are day first in English (<code>10/11/2026</code>, "10 November
@@ -65,8 +69,8 @@ useHead({ title: 'Changelog' });
           <code>onError</code>. <code>run()</code> answers
           <code>{ ok, data }</code>, and a second run of the same action while
           one runs sends nothing. The form page shows it. Toast takes
-          <code>lang</code> for a label in another language than the page,
-          which the error toast sets from the API's answer.
+          <code>lang</code> for a label in another language than the page, which
+          the error toast sets from the API's answer.
         </li>
         <li>
           Auth layer: the sign-in in steps, the address first, behind five
@@ -76,23 +80,23 @@ useHead({ title: 'Changelog' });
         </li>
         <li>
           A static SPA sets the icon provider <code>'none'</code>: the browser
-          asks no one for an icon, and one outside the client bundle stays
-          empty with a console warning. The browser suite pins this on a
-          static build, which <code>serve()</code> now makes with
-          <code>static: true</code>.
+          asks no one for an icon, and one outside the client bundle stays empty
+          with a console warning. The browser suite pins this on a static build,
+          which <code>serve()</code> now makes with <code>static: true</code>.
         </li>
         <li>
-          Auth layer: SessionTimeoutDialog and <code>useSessionTimeout()</code>
-          warn before the API ends the session, extend it on request and say
-          when it has ended (WCAG 2.2.1); AuthHosts mounts the dialog. Its
-          endpoints are <code>cardanAuth.endpoints.session</code> and
+          Auth layer: SessionTimeoutDialog and
+          <code>useSessionTimeout()</code> warn before the API ends the session,
+          extend it on request and say when it has ended (WCAG 2.2.1); AuthHosts
+          mounts the dialog. Its endpoints are
+          <code>cardanAuth.endpoints.session</code> and
           <code>sessionExtend</code>, <code>false</code> for an API without
           them. The Auth UI page shows it.
         </li>
         <li>
           The README says what a static SPA's build inlines under a strict
-          Content Security Policy, and how its build hashes the two scripts
-          that run; the browser suite starts a static build under that policy.
+          Content Security Policy, and how its build hashes the two scripts that
+          run; the browser suite starts a static build under that policy.
         </li>
         <li>
           Auth layer: signing out of a session the API has already ended signs
@@ -124,14 +128,13 @@ useHead({ title: 'Changelog' });
           cached a day), where the browser asked YouTube or Vimeo on every page
           with a video. A URL that is no video is a plain link, and a
           <code>title</code> prop skips the request. YouTube is deprecated for
-          VideoPlayer, and its thumbnail now comes through
-          <code>/_ipx</code>.
+          VideoPlayer, and its thumbnail now comes through <code>/_ipx</code>.
         </li>
         <li>
           <code>useCookiesDialog().pushDataLayer()</code> sends a project's own
-          event to Google Tag Manager once the visitor has accepted cookies,
-          and drops it before. An Accept after a Deny in the same visit now
-          loads Tag Manager.
+          event to Google Tag Manager once the visitor has accepted cookies, and
+          drops it before. An Accept after a Deny in the same visit now loads
+          Tag Manager.
         </li>
         <li>
           FileInput's form post carries the compressed image, and FileInput
@@ -141,16 +144,16 @@ useHead({ title: 'Changelog' });
           <code>reset()</code> empties the value, the input and the preview.
           compressorjs loads on the first image. Its file-type icons are in the
           client bundle, where the browser fetched them at run time, and so is
-          AvatarButton's person icon; the README has a new section, "Icons in
-          an SPA".
+          AvatarButton's person icon; the README has a new section, "Icons in an
+          SPA".
         </li>
         <li>
-          The auth layer refreshes the identity after the MFA code is
-          confirmed, so an account that must set up MFA is no longer sent back
-          to <code>/mfa-setup</code> after its recovery codes. MfaSetup has a
+          The auth layer refreshes the identity after the MFA code is confirmed,
+          so an account that must set up MFA is no longer sent back to
+          <code>/mfa-setup</code> after its recovery codes. MfaSetup has a
           <code>finishing</code> prop, and the page's error box is
-          <code>.mfa-setup-page-error</code>, for a failed finish too. A sign-out
-          forgets the address typed on the login page and the MFA setup
+          <code>.mfa-setup-page-error</code>, for a failed finish too. A
+          sign-out forgets the address typed on the login page and the MFA setup
           reminder.
         </li>
         <li>
@@ -171,9 +174,9 @@ useHead({ title: 'Changelog' });
           CheckboxGroup's model is always an array.
         </li>
         <li>
-          Tabs' <code>aria-controls</code> and <code>aria-labelledby</code>
-          hold for any value, and the <code>tabpanel</code> slot is one real
-          tab panel that every tab controls.
+          Tabs' <code>aria-controls</code> and <code>aria-labelledby</code> hold
+          for any value, and the <code>tabpanel</code> slot is one real tab
+          panel that every tab controls.
         </li>
         <li>
           Dialog's and MobileMenu's styles stop at their own parts: a Dialog in
@@ -200,11 +203,10 @@ useHead({ title: 'Changelog' });
           <code>serve()</code> reuses a build while nothing it is built from
           changed; <code>test/setup.ts</code> puts back the app's default
           language and the real clock after every test, and
-          <code>layerSetup: true</code> lists it for every file of a shared
-          app, where an import from a project's setup reached only the first
-          files; the projects' CI job
-          caches pnpm's store. The page sweep
-          covers the auth pages, Dutch, 320px and open states.
+          <code>layerSetup: true</code> lists it for every file of a shared app,
+          where an import from a project's setup reached only the first files;
+          the projects' CI job caches pnpm's store. The page sweep covers the
+          auth pages, Dutch, 320px and open states.
         </li>
         <li>
           The cardan Claude Code plugin: a Notion issue is written to last,
