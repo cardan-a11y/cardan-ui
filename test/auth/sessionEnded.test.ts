@@ -221,7 +221,7 @@ describe('A session that ends during use', () => {
       expect(useToast().toasts.value).toEqual([]);
     });
 
-    it('says it itself once the dialog was closed', async () => {
+    it('comes back after a forced close and says it ended itself, with no page load', async () => {
       const wrapper = await mountSuspended(SessionTimeoutDialog, {
         attachTo: document.body,
       });
@@ -229,12 +229,15 @@ describe('A session that ends during use', () => {
       await (
         wrapper.vm.$refs.dialog as DialogComponent | undefined
       )?.closeDialog();
-      expect(dialog().open).toBe(false);
+      await flushPromises();
+      expect(dialog().open).toBe(true);
 
       await requestAfterTheEnd();
       await nextTask();
 
-      expect(fullLoads()).toHaveLength(1);
+      expect(accessibleName(dialog())).toBe('You have been signed out');
+      expect(fullLoads()).toEqual([]);
+      expect(navigate).not.toHaveBeenCalled();
     });
   });
 });
