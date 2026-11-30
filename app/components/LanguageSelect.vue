@@ -45,7 +45,9 @@ const userLang = computed({
   },
 });
 
-const options = computed(() =>
+// Plain strings: an app with one locale narrows `code` to it, and the
+// template's flag checks would no longer type-check
+const options = computed<{ value: string; label: string; lang: string }[]>(() =>
   locales.value.map((option) => ({
     value: option.code,
     label: option.name ?? option.code,
