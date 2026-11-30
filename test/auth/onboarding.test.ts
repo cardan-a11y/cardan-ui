@@ -370,7 +370,7 @@ describe('onboarding (Academy)', () => {
     expect(changes).toEqual([{ locale: 'nl', underDialog: false }]);
   });
 
-  it('goes on to step 2 while the profile step is marked done, and says so when that fails', async () => {
+  it('stays open and says so when the profile step cannot be marked done, and goes on once a resubmit can', async () => {
     signInManager(onboarding(true, true));
     const complete = pending();
     fortify({
@@ -383,17 +383,132 @@ describe('onboarding (Academy)', () => {
     await mountDashboard();
     userDialog().querySelector('form')!.requestSubmit();
 
-    await vi.waitFor(() => expect(openDialogs()).toEqual([ORGANIZATION_STEP]));
-    expect(requests('POST /api/v1/onboarding/user/complete')).toHaveLength(1);
+    await vi.waitFor(() =>
+      expect(requests('POST /api/v1/onboarding/user/complete')).toHaveLength(1),
+    );
     complete.fail(
       fetchError(422, { message: 'Onboarding could not be completed.' }),
     );
     await flushPromises();
-    expect(shown).toContainEqual({
-      label: 'Onboarding could not be completed.',
-      underDialog: true,
+
+    // The error is in the dialog, not in a toast under the next step's
+    expect(openDialogs()).toEqual([USER_STEP]);
+    expect(userDialog().textContent).toContain(
+      'Your profile is saved, but the step could not be finished. Try again.',
+    );
+    expect(userDialog().textContent).toContain(
+      'Onboarding could not be completed.',
+    );
+    expect(shown).toEqual([]);
+
+    fortify({
+      ...IDENTITY,
+      [`GET ${ORGANIZATION_ROUTE}`]: () => ({ data: ORGANIZATION }),
+      'PUT /api/v1/profile': () => profile(onboarding(true, true)),
+      'POST /api/v1/onboarding/user/complete': () =>
+        profile(onboarding(false, true)),
     });
+    userDialog().querySelector('form')!.requestSubmit();
+
+    await vi.waitFor(() => expect(openDialogs()).toEqual([ORGANIZATION_STEP]));
+    // Saved again, then marked done
+    expect(requests('PUT /api/v1/profile')).toHaveLength(2);
+    expect(requests('POST /api/v1/onboarding/user/complete')).toHaveLength(2);
+    expect(shown).toEqual([]);
   });
+
+  it('applies the saved profile and its language when the dialog is left after a failure to mark the step done', async () => {
+    signInManager(onboarding(true, true));
+    fortify({
+      ...IDENTITY,
+      'PUT /api/v1/profile': () =>
+        profile(onboarding(true, true), {
+          first_name: 'Grace',
+          preferred_locale: 'nl',
+        }),
+      'POST /api/v1/onboarding/user/complete': refuse(422, {
+        message: 'Not completed.',
+      }),
+    });
+
+    const wrapper = await mountSuspended(UserOnboardingDialog, {
+      props: { step: 1, steps: 2 },
+      attachTo: document.body,
+    });
+    mounted.push(wrapper);
+    useDialog('auth:user-onboarding').open();
+    await flushPromises();
+    userDialog().querySelector('form')!.requestSubmit();
+    await vi.waitFor(() =>
+      expect(userDialog().textContent).toContain('Not completed.'),
+    );
+    // Not the user while the dialog is open: its language would change
+    expect(useSanctumAuth().user.value).toMatchObject({
+      data: { first_name: 'Ada' },
+    });
+
+    button(userDialog(), 'Close').click();
+    await flushPromises();
+
+    expect(wrapper.emitted('closed')).toEqual([[false]]);
+    expect(useSanctumAuth().user.value).toMatchObject({
+      data: { first_name: 'Grace', onboarding: onboarding(true, true) },
+    });
+    await vi.waitFor(() =>
+      expect(useNuxtApp().$i18n.locale.value).toBe('nl'),
+    );
+    expect(shown).toEqual([]);
+  });
+
+  it.each([
+    ['done', true],
+    ['failed', false],
+  ] as const)(
+    'a dismissal while the profile step is being marked done is no cancel: closed once, with what came of it (%s)',
+    async (_, done) => {
+      signInManager(onboarding(true, true));
+      const complete = pending(profile(onboarding(false, true)));
+      fortify({
+        ...IDENTITY,
+        [`GET ${ORGANIZATION_ROUTE}`]: () => ({ data: ORGANIZATION }),
+        'PUT /api/v1/profile': () => profile(onboarding(true, true)),
+        'POST /api/v1/onboarding/user/complete': complete.handler,
+      });
+
+      const wrapper = await mountSuspended(UserOnboardingDialog, {
+        props: { step: 1, steps: 2 },
+        attachTo: document.body,
+      });
+      mounted.push(wrapper);
+      useDialog('auth:user-onboarding').open();
+      await flushPromises();
+      userDialog().querySelector('form')!.requestSubmit();
+      await vi.waitFor(() =>
+        expect(requests('POST /api/v1/onboarding/user/complete')).toHaveLength(
+          1,
+        ),
+      );
+
+      button(userDialog(), 'Close').click();
+      await flushPromises();
+      expect(openDialogs()).toEqual([]);
+      expect(wrapper.emitted('closed')).toBeUndefined();
+
+      if (done) complete.answer();
+      else complete.fail(fetchError(422, { message: 'Not completed.' }));
+      await flushPromises();
+
+      expect(wrapper.emitted('closed')).toEqual([[done]]);
+      expect(shown).toEqual(
+        done ? [] : [{ label: 'Not completed.', underDialog: false }],
+      );
+      if (done) {
+        expect(useSanctumAuth().user.value).toMatchObject({
+          data: { onboarding: onboarding(false, true) },
+        });
+      }
+    },
+  );
 
   it('asks a manager whose profile is done for the organisation alone, without a step count', async () => {
     signInManager(onboarding(false, true));

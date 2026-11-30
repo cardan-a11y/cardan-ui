@@ -4,10 +4,14 @@ import { useOnboarding } from '../composables/useOnboarding';
 
 /**
  * The user's onboarding step: ProfileForm in a Dialog, opened with
- * `useDialog('auth:user-onboarding').open()`. Once saved it closes, the
- * profile becomes the user and its language applies, then the step is marked
- * done (`endpoints.onboardingUser`; a failure is a toast). `step` of `steps`
- * shows when there is more than one; with one, it confirms itself.
+ * `useDialog('auth:user-onboarding').open()`. Once saved the step is marked
+ * done (`endpoints.onboardingUser`), then it closes, the answer becomes the
+ * user and its language applies. A failure to mark it done shows in the
+ * dialog, which stays open: a toast would sit under the next step's dialog;
+ * the form submits again. A dismissal while the step is being marked done
+ * is no cancel: `closed` says what came of it, with a toast for a failure.
+ * `step` of `steps` shows when there is more than one; with one, it confirms
+ * itself.
  */
 const {
   step = 1,
@@ -28,14 +32,16 @@ const emit = defineEmits<{
 const { user } = useAuth();
 const config = useCardanAuthConfig();
 const { completeUserOnboarding } = useOnboarding();
-const { dialogRef, close } = useLayerDialog('auth:user-onboarding');
-const { run } = useApiAction();
+const { dialogRef, close, isOpen } = useLayerDialog('auth:user-onboarding');
+const { run, errorData } = useApiAction();
 const { createToast } = useToast();
 const { t } = useI18n();
 
 const stepId = useId();
 const descriptionId = useId();
 const saved = ref(false);
+// Saved while the step could not be marked done: the user once the dialog closes
+let pendingProfile: { data: ProfileUser } | undefined;
 
 // ProfileForm warns of a field config lacks: the default leaves those out
 const shownFields = computed<ProfileField[]>(
@@ -57,17 +63,50 @@ const shownFields = computed<ProfileField[]>(
     ),
 );
 
-function handleClose() {
+async function handleClose() {
   if (!saved.value) emit('closed', false);
   saved.value = false;
+  errorData.value = undefined;
+
+  const profile = pendingProfile;
+  pendingProfile = undefined;
+  if (profile) {
+    user.value = profile as never;
+    await useProfileLocale().apply();
+  }
 }
 
 async function handleSaved(profile: { data: ProfileUser }) {
+  // Saved: a dismissal from here on is no cancel
   saved.value = true;
+  pendingProfile = profile;
+  const result = await run(() => completeUserOnboarding({ apply: false }));
+
+  if (!result.ok) {
+    saved.value = false;
+    // The error shows in the dialog, and the form submits again
+    if (isOpen.value) return;
+
+    // Dismissed meanwhile: no dialog to show it in
+    const [message] = apiErrorMessages(errorData.value);
+    createToast({
+      color: 'red',
+      label:
+        message ??
+        t(errorData.value?.offline ? 'error.offline' : 'error.general'),
+      lang: message ? errorData.value?.language : undefined,
+    });
+    emit('closed', false);
+    return;
+  }
+
+  pendingProfile = undefined;
   await close();
 
-  // Once closed: the next step opens in the saved language
-  user.value = profile as never;
+  // Once closed: the next step opens in the saved language. The completion's
+  // answer says the step is done; without one (the step was not needed) the
+  // saved profile is the user
+  user.value = (result.data ?? profile) as never;
   await useProfileLocale().apply();
 
   if (steps === 1) {
@@ -75,9 +114,6 @@ async function handleSaved(profile: { data: ProfileUser }) {
   }
 
   emit('closed', true);
-
-  // A toast on failure: the dialog has closed
-  await run(() => completeUserOnboarding(), { errorToast: true });
 }
 </script>
 
@@ -89,6 +125,7 @@ async function handleSaved(profile: { data: ProfileUser }) {
     :click-outside="false"
     :aria-describedby="steps > 1 ? `${stepId} ${descriptionId}` : descriptionId"
     @close="handleClose"
+    @submit="errorData = undefined"
   >
     <template #header>
       <OnboardingStep v-if="steps > 1" :id="stepId" :step :steps />
@@ -108,7 +145,14 @@ async function handleSaved(profile: { data: ProfileUser }) {
           : $t('onboarding.user-save')
       "
       @saved="handleSaved"
-    />
+    >
+      <template #after>
+        <ErrorMessage
+          :data="errorData"
+          :text="errorData && $t('onboarding.user-complete-failed')"
+        />
+      </template>
+    </ProfileForm>
   </Dialog>
 </template>
 

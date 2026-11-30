@@ -89,21 +89,27 @@ export function useOnboarding() {
     );
   }
 
-  async function complete(endpoint: string | false) {
-    if (!endpoint) return;
+  async function complete(endpoint: string | false, apply: boolean) {
+    if (!endpoint) return undefined;
     const answer = await client<ProfileAnswer>(endpoint, { method: 'POST' });
-    if (answer?.data) user.value = answer as never;
+    if (apply && answer?.data) user.value = answer as never;
+    return answer;
   }
 
-  /** Marks the profile step done; the answer becomes the user */
-  async function completeUserOnboarding() {
-    if (needsUserOnboarding.value) await complete(endpoints.onboardingUser);
+  /**
+   * Marks the profile step done and answers the user, who becomes the user
+   * at once; with `apply: false` the caller does that, once its dialog has
+   * closed (the user's language applies on the spot)
+   */
+  async function completeUserOnboarding({ apply = true } = {}) {
+    if (!needsUserOnboarding.value) return undefined;
+    return complete(endpoints.onboardingUser, apply);
   }
 
   /** Marks the organisation step done; the answer becomes the user */
   async function completeOrganizationOnboarding() {
     if (needsOrganizationOnboarding.value) {
-      await complete(endpoints.onboardingOrganization);
+      await complete(endpoints.onboardingOrganization, true);
     }
   }
 

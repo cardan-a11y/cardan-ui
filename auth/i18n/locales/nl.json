@@ -171,6 +171,7 @@
     "user-save": "Opslaan en beginnen",
     "user-save-continue": "Opslaan en verder",
     "user-completed": "Je account is ingesteld.",
+    "user-complete-failed": "Je profiel is opgeslagen, maar de stap kon niet worden afgerond. Probeer het opnieuw.",
     "organization-title": "Stel je organisatie in",
     "organization-description": "Als beheerder van {name} controleer je de instellingen die voor iedereen in je organisatie gelden. Je kunt ze later wijzigen bij de instellingen van de organisatie.",
     "organization-description-without-name": "Als beheerder controleer je de instellingen die voor iedereen in je organisatie gelden. Je kunt ze later wijzigen bij de instellingen van de organisatie.",

@@ -171,6 +171,7 @@
     "user-save": "Save and get started",
     "user-save-continue": "Save and continue",
     "user-completed": "Your account is set up.",
+    "user-complete-failed": "Your profile is saved, but the step could not be finished. Try again.",
     "organization-title": "Set up your organization",
     "organization-description": "As a manager of {name}, check the settings that apply to everyone in your organization. You can change them later in the organization's settings.",
     "organization-description-without-name": "As a manager, check the settings that apply to everyone in your organization. You can change them later in the organization's settings.",
