@@ -129,7 +129,7 @@ const tintedPosts = [
       <h2 id="cards-line">Block with a line</h2>
       <p class="demo-hint">
         For steps in a fixed order. No surface, no frame: a 1px line in
-        <code>--color-grey-light</code> at the start of the text.
+        <code>--color-grey-text</code> at the start of the text.
       </p>
 
       <ol role="list" class="demo-grid cards-steps">
@@ -282,7 +282,7 @@ const tintedPosts = [
       align-content: start;
       gap: 0.75rem;
       padding-inline: 2rem 1.5rem;
-      border-inline-start: 1px solid var(--color-grey-light);
+      border-inline-start: 1px solid var(--color-grey-text);
     }
 
     h3,
