@@ -73,14 +73,17 @@ function focusButton() {
   button.value?.focusElement();
 }
 
+// A function: TS keeps the narrowing of `state.value` across the await below
+const stillStands = () => state.value !== 'active';
+
 // A close while the warning or the end still stands is one the browser forced
 // past disable-escape: the dialog comes back, and its autofocus takes focus
 async function handleClose() {
   errorData.value = undefined;
-  if (state.value === 'active') return;
+  if (!stillStands()) return;
 
   await nextTick();
-  if (state.value === 'active' || dialogRef.value?.isVisible) return;
+  if (!stillStands() || dialogRef.value?.isVisible) return;
 
   dialogRef.value?.openDialog();
 }
