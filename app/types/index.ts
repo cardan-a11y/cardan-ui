@@ -18,6 +18,8 @@ declare global {
     color?: ToastColor;
     icon?: string;
     label?: string;
+    /** The language of the label, when it is not the page's */
+    lang?: string;
     id?: string;
     timeout?: number;
   };
@@ -45,6 +47,31 @@ declare global {
     language?: string;
     /** The browser was offline when the request failed */
     offline?: boolean;
+  };
+
+  /** The options of `useApiAction().run()` */
+  type ApiActionOptions<T> = {
+    /** A green toast after a success: its text, or a function of the answer that gives it */
+    success?: string | ((data: T) => string);
+    /** A red toast after a failure, with the API's first message. Never from an open modal Dialog or MobileMenu */
+    errorToast?: boolean;
+    /** Runs after a failure, such as a rollback of a change shown before the answer */
+    onError?: (error: unknown) => void;
+  };
+
+  /** What `useApiAction().run()` answers; a refused run has no `error` */
+  type ApiActionResult<T> = { ok: true; data: T } | { ok: false; error?: unknown };
+
+  /** The `meta` of a page of a Laravel API's paged list; `from` and `to` are `null` on an empty page */
+  type PaginationMeta = {
+    current_page: number;
+    from: number | null;
+    last_page: number;
+    links: { url: string | null; label: string; active: boolean }[];
+    path: string;
+    per_page: number;
+    to: number | null;
+    total: number;
   };
 
   /**
@@ -123,7 +150,7 @@ declare global {
   /** What `useDialog()` needs of a dialog: Dialog and MobileMenu expose it. */
   type OpenableDialog = {
     openDialog: () => void;
-    closeDialog: () => Promise<void> | void;
+    closeDialog: () => Promise<void>;
     isVisible: boolean;
   };
 

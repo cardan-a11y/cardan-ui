@@ -3,7 +3,7 @@ import { expect, test } from './test';
 import { gotoHydrated } from './helpers';
 
 /**
- * VideoPlayer and YouTube ask no other origin before the click (the guard in
+ * VideoPlayer asks no other origin before the click (the guard in
  * ./network.ts fails the test on any such request); then only the player's frame.
  */
 
@@ -58,7 +58,7 @@ test('a bare video link in MarkdownPreview asks no other origin before the click
   await expectOwnThumbnails(page, player);
 });
 
-test("YouTube's server render links nothing on YouTube's image host, also above the fold", async ({
+test("/video's server render links nothing on YouTube's image host", async ({
   request,
 }) => {
   const html = await (await request.get('/video')).text();

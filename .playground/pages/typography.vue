@@ -10,27 +10,33 @@ const weights = [
 ];
 
 const scale = [
-  { size: 'xxxxl', px: 64, use: 'Display', sample: 'Impact', weight: 'bold' },
   {
-    size: 'xxxl',
+    size: 'xxxxl',
     px: 48,
-    use: 'Heading 1',
+    use: 'Heading 1, display',
     sample: 'Our method',
     weight: 'bold',
   },
   {
-    size: 'xxl',
+    size: 'xxxl',
     px: 32,
     use: 'Heading 2',
     sample: 'Accessibility as a service',
     weight: 'bold',
   },
   {
-    size: 'xl',
+    size: 'xxl',
     px: 24,
     use: 'Heading 3',
     sample: 'Continuous WCAG monitoring',
     weight: 'bold',
+  },
+  {
+    size: 'xl',
+    px: 20,
+    use: 'Small heading, lead',
+    sample: 'Every audit ends in a clear report',
+    weight: 'semibold',
   },
   {
     size: 'lg',
@@ -78,6 +84,33 @@ const rules = [
     title: 'Headings by level',
     text: 'Pick h1 to h6 for the outline, never for the size. h-tag sets the level on a component.',
   },
+  {
+    title: 'About 75 characters a line',
+    text: 'Space is accessibility too. Running text stops at about 75 characters: max-inline-size: 75ch.',
+  },
+];
+
+const weightUses = [
+  {
+    name: 'Regular 400',
+    token: '--font-weight-regular',
+    use: 'Body text and intro. Anything lighter is harder to read on a screen that is not retina.',
+  },
+  {
+    name: 'Medium 500',
+    token: '--font-weight-medium',
+    use: 'Labels, buttons and the smallest size, xxs. A little extra weight keeps small text legible.',
+  },
+  {
+    name: 'SemiBold 600',
+    token: '--font-weight-semibold',
+    use: 'To vary. It gives a busy layout room to breathe where Bold would weigh too much.',
+  },
+  {
+    name: 'Bold 700',
+    token: '--font-weight-bold',
+    use: 'Headings, from display to h3.',
+  },
 ];
 
 const { formatNumber: number } = useNumber();
@@ -117,18 +150,10 @@ const text = ref(
             <code>{{ weight.token }}</code>
           </li>
         </ul>
-
-        <p class="typography-grade">
-          <span>
-            Exam result
-            <Chip :label="grade" variant="solid" color="green" radius="full" />
-          </span>
-          ExtraBold has one use: a figure in a chip, such as an exam grade.
-        </p>
       </div>
     </div>
 
-    <ul role="list" class="demo-grid typography-rules">
+    <ul role="list" class="demo-grid demo-tips typography-rules">
       <li v-for="rule in rules" :key="rule.title" class="demo-tile">
         <strong>{{ rule.title }}</strong>
         <span>{{ rule.text }}</span>
@@ -139,8 +164,8 @@ const text = ref(
       <h2 id="typography-scale">Scale</h2>
       <p class="demo-hint">
         Nine sizes. <code>h1</code> grows from 32 to 48px with the window,
-        <code>h2</code> is <code>xxl</code> and <code>h3</code> is
-        <code>xl</code> by default.
+        <code>h2</code> is <code>xxxl</code> and <code>h3</code> is
+        <code>xxl</code> by default.
       </p>
 
       <ul role="list" class="typography-scale">
@@ -160,6 +185,37 @@ const text = ref(
           </p>
         </li>
       </ul>
+    </section>
+
+    <section class="demo-section" aria-labelledby="typography-weight">
+      <h2 id="typography-weight">Weight</h2>
+      <p class="demo-hint">
+        Each weight has its own job. Body text is Regular and headings are Bold,
+        as the brand book sets them; the steps in between add legibility or
+        variation.
+      </p>
+
+      <ul role="list" class="demo-grid demo-tips typography-weight-uses">
+        <li
+          v-for="weight in weightUses"
+          :key="weight.token"
+          class="demo-tile"
+          :style="{ '--weight': `var(${weight.token})` }"
+        >
+          <strong>{{ weight.name }}</strong>
+          <code>{{ weight.token }}</code>
+          <span>{{ weight.use }}</span>
+        </li>
+      </ul>
+
+      <h3>ExtraBold</h3>
+      <Card class="typography-grade">
+        <span>
+          Exam result
+          <Chip :label="grade" variant="solid" color="green" radius="full" />
+        </span>
+        <p>ExtraBold has one use: a figure in a chip, such as an exam grade.</p>
+      </Card>
     </section>
 
     <section class="demo-section" aria-labelledby="typography-line-height">
@@ -286,14 +342,19 @@ const text = ref(
     }
   }
 
-  .typography-specimen .typography-grade {
+  .typography-weight-uses > li > strong {
+    font-weight: var(--weight);
+  }
+
+  .typography-grade {
     display: grid;
     gap: 0.5rem;
-    margin-block: 1.5rem 0;
-    padding-block-start: 1.5rem;
-    border-block-start: 1px solid var(--color-grey-light);
     color: var(--color-grey-text);
     font-size: var(--font-size-sm);
+
+    p {
+      margin-block: 0;
+    }
 
     > span {
       display: flex;

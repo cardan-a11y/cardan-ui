@@ -12,5 +12,7 @@ export default defineEventHandler(async (event) => {
     };
   }
 
+  // The API forgets the steps once the password is accepted
+  forgetSignIn(event);
   return { two_factor: true };
 });

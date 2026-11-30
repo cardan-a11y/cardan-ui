@@ -18,5 +18,7 @@ export default defineEventHandler(async (event) => {
     sameSite: 'lax',
   });
 
+  deleteCookie(event, DEMO_SESSION_ENDS_COOKIE, { path: '/' });
+
   return {};
 });

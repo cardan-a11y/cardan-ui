@@ -41,7 +41,7 @@
 }
 
 .fs-xl {
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-xxl);
 }
 .fs-lg {
   font-size: var(--font-size-lg);
@@ -179,6 +179,19 @@ s {
     minmax(min(100%, var(--demo-column, 14rem)), 1fr)
   );
   gap: 1rem;
+}
+
+/* The four tips under a page's lead: one column, two by two, then one row */
+:where(.demo-grid.demo-tips) {
+  grid-template-columns: 1fr;
+
+  @container (min-width: 30rem) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @container (min-width: 52rem) {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 :where(.demo-tile) {

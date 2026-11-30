@@ -27,6 +27,7 @@ const {
   closeButtonIconSize = undefined,
   hideCloseButton = false,
   closeOnDesktop = true,
+  closeOnNavigate = true,
 } = defineProps<{
   width?: number;
   position?: MobileMenuPosition;
@@ -51,6 +52,8 @@ const {
   closeButtonIconSize?: FontSize;
   hideCloseButton?: boolean;
   closeOnDesktop?: boolean;
+  /** Close when the route's path changes, such as after a link in the menu */
+  closeOnNavigate?: boolean;
 }>();
 
 const dialogTriggerRef = useTemplateRef<ButtonComponent>('dialogTrigger');
@@ -61,25 +64,41 @@ const backdrop = useBackdropClick(() => {
   if (clickOutside) closeDialog();
 });
 
-function closeDialog() {
-  const dialog = dialogElementRef.value;
+let closing: Promise<void> | undefined;
+let openAfterClose = false;
 
-  // Not `animationend`, as in Dialog: it never fires for a cancelled animation
-  if (!dialog?.open || dialog.hasAttribute('closing')) return;
+/** Closes after the exit animation; resolves once the menu has closed */
+function closeDialog(): Promise<void> {
+  openAfterClose = false;
+  if (closing) return closing;
+
+  const dialog = dialogElementRef.value;
+  if (!dialog?.open) return Promise.resolve();
 
   dialog.setAttribute('closing', '');
 
-  Promise.allSettled(dialog.getAnimations().map((a) => a.finished)).then(
-    async () => {
-      dialog.removeAttribute('closing');
-      isVisible.value = false;
-      await nextTick();
-      dialog.close();
-    },
-  );
+  // Not `animationend`, as in Dialog: it never fires for a cancelled animation
+  closing = Promise.allSettled(
+    dialog.getAnimations().map((a) => a.finished),
+  ).then(async () => {
+    dialog.removeAttribute('closing');
+    isVisible.value = false;
+    await nextTick();
+    dialog.close();
+    closing = undefined;
+    if (openAfterClose) openDialog();
+  });
+
+  return closing;
 }
 
+/** Opens the menu; during its exit animation, once that has played */
 function openDialog() {
+  if (closing) {
+    openAfterClose = true;
+    return;
+  }
+  openAfterClose = false;
   if (isVisible.value) return;
 
   dialogElementRef.value?.showModal();
@@ -98,7 +117,16 @@ async function focusDialogTrigger() {
 function handleCancel(event: Event) {
   if (event.target !== event.currentTarget) return;
 
+  openAfterClose = false;
   isVisible.value = false;
+}
+
+function handleClose() {
+  const reopened = dialogElementRef.value?.open;
+  if (reopened) return;
+
+  isVisible.value = false;
+  focusDialogTrigger();
 }
 
 defineExpose({
@@ -106,6 +134,14 @@ defineExpose({
   closeDialog,
   isVisible,
 });
+
+const route = useRoute();
+watch(
+  () => route.path,
+  () => {
+    if (closeOnNavigate) closeDialog();
+  },
+);
 
 watch(
   () => isLargeScreen.value,
@@ -157,12 +193,7 @@ const emit = defineEmits<{
         @pointerdown="backdrop.onPointerdown"
         @click="backdrop.onClick"
         @cancel="handleCancel"
-        @close="
-          () => {
-            isVisible = false;
-            focusDialogTrigger();
-          }
-        "
+        @close="handleClose"
       >
         <FocusLoop :is-visible="isVisible">
           <div class="dialog-content">

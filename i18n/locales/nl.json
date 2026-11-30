@@ -76,8 +76,7 @@
     "general": "Er is iets misgegaan. Probeer het later opnieuw.",
     "heading": "Foutmelding",
     "offline": "Je bent offline. Controleer je verbinding en probeer het opnieuw.",
-    "page-not-found": "Pagina niet gevonden",
-    "youtube": "YouTube player is niet geladen"
+    "page-not-found": "Pagina niet gevonden"
   },
   "error-page": {
     "back": "Terug naar de vorige pagina",
@@ -236,9 +235,6 @@
   },
   "meter": {
     "value-of-max": "{value} van {max}"
-  },
-  "multiselect": {
-    "items-selected": "{count} items geselecteerd"
   },
   "pagination": {
     "page-x-of-total": "pagina {page} van {total}",

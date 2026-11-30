@@ -15,7 +15,7 @@ const { t } = useI18n();
 
 useHead({ title: computed(() => t('mfa.setup-title')) });
 
-const { refreshIdentity, logout, loginRedirectTarget } = useAuth();
+const { refreshIdentity, signOut: endSession, loginRedirectTarget } = useAuth();
 const { mfaRequired, isMfaSetupRequired, dismissMfaSetup } =
   useMfaSetupReminder();
 const { mfaStep } = useMfa();
@@ -59,7 +59,7 @@ async function signOut() {
   signingOut.value = true;
 
   try {
-    await logout();
+    await endSession();
   } catch (error) {
     pageError.value = extractApiError(error);
   } finally {

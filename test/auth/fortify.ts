@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, vi } from 'vitest';
+import { afterEach, beforeEach, onTestFinished, vi } from 'vitest';
 import {
   clearNuxtState,
   useAppConfig,
@@ -113,6 +113,13 @@ export function pending(value: unknown = {}) {
   };
 }
 
+/** Records each `sanctum:login` the layer fires during this test */
+export function onSignIn() {
+  const fired = vi.fn();
+  onTestFinished(useNuxtApp().hook('sanctum:login', fired));
+  return fired;
+}
+
 /** Signs a user in as the API's identity endpoint would describe them */
 export function signIn(data: Record<string, unknown>) {
   const { user } = useSanctumAuth<{ data: Record<string, unknown> }>();
@@ -174,6 +181,7 @@ export function useScenario(scenario: AuthScenario) {
       cardanAuth: {
         endpoints: { ...cardanAuth.endpoints },
         updatePasswordMethod: cardanAuth.updatePasswordMethod,
+        profileMethod: cardanAuth.profileMethod,
         passwordPolicy: { ...cardanAuth.passwordPolicy },
         localeFields: [...cardanAuth.localeFields],
         themeField: cardanAuth.themeField,
@@ -189,6 +197,7 @@ export function useScenario(scenario: AuthScenario) {
       scenario.cardanAuth.passwordPolicy,
     );
     cardanAuth.updatePasswordMethod = scenario.cardanAuth.updatePasswordMethod;
+    cardanAuth.profileMethod = scenario.cardanAuth.profileMethod;
     cardanAuth.localeFields = [...scenario.cardanAuth.localeFields];
     cardanAuth.themeField = scenario.cardanAuth.themeField;
     cardanAuth.authPages = [...scenario.cardanAuth.authPages];
@@ -199,6 +208,7 @@ export function useScenario(scenario: AuthScenario) {
       Object.assign(cardanAuth.endpoints, saved.cardanAuth.endpoints);
       Object.assign(cardanAuth.passwordPolicy, saved.cardanAuth.passwordPolicy);
       cardanAuth.updatePasswordMethod = saved.cardanAuth.updatePasswordMethod;
+      cardanAuth.profileMethod = saved.cardanAuth.profileMethod;
       cardanAuth.localeFields = saved.cardanAuth.localeFields;
       cardanAuth.themeField = saved.cardanAuth.themeField;
       cardanAuth.authPages = saved.cardanAuth.authPages;

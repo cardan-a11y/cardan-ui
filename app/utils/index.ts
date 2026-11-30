@@ -109,6 +109,10 @@ export function firstFocusable(container?: HTMLElement | null) {
   return checked ?? first;
 }
 
-/** Provided by MenuList to the lists in it, which are then no landmarks of their own */
+/** Provided by AppMain: how many elements in it claim the skip link's target (`useSkipTarget()`) */
+export const skipTargetClaimsKey: InjectionKey<Ref<number>> =
+  Symbol('skipTargetClaims');
+
+/** Provided by MenuList (and AccountMenu) to the lists in it, which are then no landmarks of their own */
 export const menuListNestedKey: InjectionKey<boolean> =
   Symbol('menuListNested');

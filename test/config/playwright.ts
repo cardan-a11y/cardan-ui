@@ -20,7 +20,8 @@ import { join, resolve } from 'node:path';
  * });
  * ```
  *
- * Ports in use: layer 3013, Auditor 3014, support 3015, Academy 3016, cms 3017.
+ * Ports in use: layer 3013, Auditor 3014, support 3015, Academy 3016, cms 3017,
+ * the layer's static fixture 3018 (`STATIC_PORT`).
  * `PORT` in the environment wins; `REUSE_SERVER` uses a server you started
  * yourself on the port (`node test/browser/serve.mjs`).
  */

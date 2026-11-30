@@ -21,14 +21,20 @@ describe('isAuthPage() (Auditor)', () => {
     expect(isAuthPage(`${path}#main`)).toBe(true);
   });
 
-  it("lists the layer's five sign-in pages", () => {
+  it("lists the layer's sign-in pages, the password link's both shapes", () => {
     expect(AUTH_PAGES).toEqual([
       '/login',
       '/forgot-password',
       '/reset-password',
+      '/reset-password/',
       '/two-factor-authentication',
       '/mfa-setup',
     ]);
+  });
+
+  it('knows the password link with its token in the path', () => {
+    expect(isAuthPage('/reset-password/abc123?first_password=1')).toBe(true);
+    expect(isAuthPage('/reset-passwords')).toBe(false);
   });
 
   it('ignores a trailing slash, as nuxt-auth-sanctum does', () => {

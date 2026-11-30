@@ -59,7 +59,7 @@ export function useDialog<T extends OpenableDialog = DialogComponent>(
     dialogRef.value.openDialog();
   }
 
-  /** Resolves once the dialog has closed (MobileMenu: right away). */
+  /** Resolves once the dialog has closed */
   async function close() {
     await dialogRef.value?.closeDialog();
   }

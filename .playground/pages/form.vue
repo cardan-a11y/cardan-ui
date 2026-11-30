@@ -22,6 +22,11 @@ const avatar = ref<File>();
 
 const serverError = ref<string>();
 
+// The values a profile form would post; the language field leaves the interface's language alone
+const profileLocale = ref('en');
+const profileTheme = ref('system');
+const refusedLocale = ref('nl');
+
 // A ConfirmDialog inside the Form, whose action leaves the form as it is
 const draftDialog = useTemplateRef<ConfirmDialogComponent>('draftDialog');
 const draftStatus = ref('');
@@ -30,13 +35,6 @@ async function deleteDraft() {
   await draftDialog.value?.closeDialog();
   draftStatus.value = 'The saved draft was deleted.';
 }
-
-const wcagLevel = ref<string[]>([]);
-const wcagLevels = [
-  { value: 'A', label: 'Level A' },
-  { value: 'AA', label: 'Level AA' },
-  { value: 'AAA', label: 'Level AAA' },
-];
 
 const rules = [
   {
@@ -218,7 +216,7 @@ async function handleSubmit(formData: FormData) {
       the props of the RangeInput.
     </p>
 
-    <ul role="list" class="demo-grid">
+    <ul role="list" class="demo-grid demo-tips">
       <li v-for="rule in rules" :key="rule.title" class="demo-tile">
         <strong>{{ rule.title }}</strong>
         <span>{{ rule.text }}</span>
@@ -539,6 +537,85 @@ async function handleSubmit(formData: FormData) {
       </Card>
     </div>
 
+    <section
+      class="demo-section"
+      aria-labelledby="form-language-theme-heading"
+    >
+      <h2 id="form-language-theme-heading">LanguageSelect and ThemeSelect</h2>
+      <p class="demo-hint">
+        The default <code>variant="menu"</code> is the compact group of a user
+        menu: LanguageSelect switches the interface at once, ThemeSelect the
+        color mode. <code>variant="field"</code> is a form field on RadioGroup's
+        <code>tile</code> variant, with a legend (<code>label</code>), <code>name</code>,
+        <code>required</code> and <code>custom-error</code>: it writes
+        <code>v-model</code> for the form to save. The language field shows a
+        flag before each name and leaves the interface's language alone until
+        the profile holds the new one; the theme field applies the color mode
+        at once. Both variants emit <code>change</code> with the choice.
+      </p>
+
+      <div class="card-cols">
+        <Card>
+          <h3>In a menu</h3>
+          <ThemeSelect />
+          <hr class="demo-divider" />
+          <LanguageSelect />
+        </Card>
+
+        <Card>
+          <h3>In a form</h3>
+          <div class="form-language-theme">
+            <LanguageSelect
+              v-model="profileLocale"
+              variant="field"
+              name="preferred_locale"
+              required
+            />
+            <ThemeSelect
+              v-model="profileTheme"
+              variant="field"
+              name="settings[theme]"
+            />
+            <p class="form-language-theme-values">
+              Posts <code>preferred_locale={{ profileLocale }}</code> and
+              <code>settings[theme]={{ profileTheme }}</code>
+            </p>
+          </div>
+        </Card>
+
+        <Card>
+          <h3>With an error from the server</h3>
+          <LanguageSelect
+            v-model="refusedLocale"
+            variant="field"
+            name="refused_locale"
+            label="Preferred language"
+            custom-error="This language is not available for your organisation."
+          />
+        </Card>
+      </div>
+    </section>
+
+    <section class="demo-section" aria-labelledby="form-save-heading">
+      <h2 id="form-save-heading">Saving with useApiAction()</h2>
+      <p class="demo-hint">
+        <code>useApiAction()</code> takes the steps around a save:
+        <code>loading</code> while it runs, <code>errorData</code> for the
+        form's ErrorMessage, cleared when the next run starts, and a toast
+        after a success. <code>run()</code> answers <code>{ ok, data }</code>,
+        so a page that navigates after a save checks <code>ok</code>. A second
+        run of the same action while the first runs is refused, so a double
+        submit sends one request; each action has its own
+        <code>useApiAction()</code>. With <code>errorToast</code> a failure
+        shows in a red toast too, never from an open modal dialog, and
+        <code>onError</code> rolls back a change shown before the answer.
+      </p>
+
+      <Card>
+        <DemoApiActionForm />
+      </Card>
+    </section>
+
     <section class="demo-section" aria-labelledby="form-error-heading">
       <h2 id="form-error-heading">ErrorMessage</h2>
       <p class="demo-hint">
@@ -581,26 +658,6 @@ async function handleSubmit(formData: FormData) {
       </Card>
     </section>
 
-    <section class="demo-section" aria-labelledby="form-multiselect">
-      <h2 id="form-multiselect">MultiSelect</h2>
-      <p class="demo-hint">
-        Deprecated: it goes in the next minor. New work uses ComboBox, with
-        <code>multiple</code> for several values.
-      </p>
-
-      <Card>
-        <div class="demo-multiselect">
-          <MultiSelect
-            v-model="wcagLevel"
-            :options="wcagLevels"
-            label="WCAG level filter"
-            mode="tags"
-            placeholder="All levels"
-            show-option-icons
-          />
-        </div>
-      </Card>
-    </section>
   </div>
 </template>
 
@@ -636,14 +693,20 @@ async function handleSubmit(formData: FormData) {
     margin-block-start: 1.5rem;
   }
 
+  .form-language-theme {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .form-language-theme-values {
+    margin: 0;
+    color: var(--color-grey-text);
+  }
+
   .form-bottom-row {
     display: flex;
     justify-content: space-between;
   }
-}
-
-.demo-multiselect {
-  max-inline-size: 24rem;
 }
 
 .demo-avatar-input {

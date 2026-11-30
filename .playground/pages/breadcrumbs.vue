@@ -17,6 +17,17 @@ const longTrail: BreadcrumbItem[] = [
     lang: 'nl',
   },
 ];
+
+// Not in the template, where Prettier would format it as HTML
+const skipExample = [
+  '```html',
+  `<Breadcrumbs :items="trail" />
+
+<SkipTarget>
+  <h1>…</h1>
+</SkipTarget>`,
+  '```',
+].join('\n');
 </script>
 
 <template>
@@ -43,7 +54,7 @@ const longTrail: BreadcrumbItem[] = [
       </p>
 
       <Card>
-        <Breadcrumbs :items="trail" />
+        <Breadcrumbs :items="trail" in-content />
 
         <code
           >{{ `<Breadcrumbs
@@ -66,7 +77,44 @@ const longTrail: BreadcrumbItem[] = [
       </p>
 
       <Card>
-        <Breadcrumbs :items="longTrail" label="Breadcrumb, long trail" />
+        <Breadcrumbs
+          :items="longTrail"
+          label="Breadcrumb, long trail"
+          in-content
+        />
+      </Card>
+    </section>
+
+    <section class="demo-section" aria-labelledby="breadcrumbs-skip">
+      <h2 id="breadcrumbs-skip">The skip link passes the trail</h2>
+      <p class="demo-hint">
+        A trail repeats at the top of the pages, so "Skip to main content" has
+        to land past it. Inside <code>AppMain</code>, the page's content after
+        the trail goes in a <code>SkipTarget</code>, which takes the skip link's
+        target over from <code>&lt;main&gt;</code>.
+      </p>
+
+      <Card>
+        <MarkdownPreview :content="skipExample" class="breadcrumbs-skip-code" />
+
+        <ul class="a11y-list">
+          <li>
+            In development and in tests the trail warns in the console when it
+            is inside the skip link's target; a test's console guard fails on
+            that warning.
+          </li>
+          <li>
+            A trail that is part of the content, such as a folder's path or the
+            examples on this page, takes <code>in-content</code> and is not
+            checked.
+          </li>
+          <li>
+            A project's own navigation of this kind joins the check with
+            <code>useSkipPast()</code>, and <code>skipLinkLanding()</code> in
+            <code>test/browser/helpers.ts</code> follows the skip link on a page
+            and lists what it did not pass.
+          </li>
+        </ul>
       </Card>
     </section>
 
@@ -93,9 +141,9 @@ const longTrail: BreadcrumbItem[] = [
 
           <li>
             The slash between the items is decoration. It is CSS generated
-            content with an empty alternative text
-            (<code>content: '/' / ''</code>), so a screen reader does not read
-            it.
+            content with an empty alternative text (<code
+              >content: '/' / ''</code
+            >), so a screen reader does not read it.
           </li>
 
           <li>
@@ -118,6 +166,14 @@ const longTrail: BreadcrumbItem[] = [
     display: block;
     margin-block-start: 1rem;
     overflow-wrap: anywhere;
+  }
+
+  .breadcrumbs-skip-code {
+    margin-block-end: 1rem;
+
+    pre {
+      word-break: normal;
+    }
   }
 
   .a11y-list {

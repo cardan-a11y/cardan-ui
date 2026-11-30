@@ -123,7 +123,7 @@ const tones = [
       task, use <code>role="progressbar"</code>.
     </p>
 
-    <ul role="list" class="demo-grid">
+    <ul role="list" class="demo-grid demo-tips">
       <li v-for="rule in rules" :key="rule.title" class="demo-tile">
         <strong>{{ rule.title }}</strong>
         <span>{{ rule.text }}</span>
@@ -371,7 +371,7 @@ const tones = [
             :role="role"
             :color="color"
             size="xl"
-            font-size="xl"
+            font-size="xxl"
           />
           <ProgressCircle
             label="Progress"
@@ -561,7 +561,7 @@ const tones = [
     }
 
     dd {
-      font-size: var(--font-size-xxl);
+      font-size: var(--font-size-xxxl);
       font-weight: var(--font-weight-bold);
       line-height: 1;
 

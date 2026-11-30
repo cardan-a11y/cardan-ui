@@ -44,23 +44,23 @@ const tabsFontSizes: { value: TabsSize; label: string }[] = [
 const tabsIconSizes: { value: FontSize; label: string }[] = [
   {
     value: 'xl',
-    label: 'xl',
+    label: 'xl (20px)',
   },
   {
     value: 'lg',
-    label: 'lg',
+    label: 'lg (18px)',
   },
   {
     value: 'md',
-    label: 'md',
+    label: 'md (16px)',
   },
   {
     value: 'sm',
-    label: 'sm',
+    label: 'sm (14px)',
   },
   {
     value: 'xs',
-    label: 'xs',
+    label: 'xs (12px)',
   },
 ];
 

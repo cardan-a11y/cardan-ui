@@ -1,0 +1,17 @@
+{
+  "from": "cardan-all-access: the eleventh POST /api/v1/auth/login/email in a minute from one IP address (throttle:sign-in-email), as JsonApiDocument::error renders the ThrottleRequestsException with its headers; the same for every address",
+  "status": 429,
+  "headers": {
+    "Content-Type": "application/vnd.api+json",
+    "Retry-After": "60"
+  },
+  "body": {
+    "errors": [
+      {
+        "status": "429",
+        "title": "Too Many Requests",
+        "detail": "Too Many Attempts."
+      }
+    ]
+  }
+}

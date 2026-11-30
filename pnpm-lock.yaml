@@ -230,9 +230,6 @@ importers:
       '@vue/test-utils':
         specifier: ^2.6.0
         version: 2.6.0(@vue/compiler-dom@3.5.46)(@vue/server-renderer@3.5.46)(vue@3.5.46(typescript@6.0.3))
-      '@vueform/multiselect':
-        specifier: ^2.6.11
-        version: 2.6.11
       '@vuepic/vue-datepicker':
         specifier: ^14.1.0
         version: 14.1.0(vue@3.5.46(typescript@6.0.3))
@@ -2943,9 +2940,6 @@ packages:
     peerDependenciesMeta:
       '@vue/server-renderer':
         optional: true
-
-  '@vueform/multiselect@2.6.11':
-    resolution: {integrity: sha512-iG4TGfqE3baftbSGF0PhoS+xZOCnV0ChkDo9rwhJ/Qi2YlCdb6tyQCjvyug3jnzncga8+d85kx0WvG7rDYFqiA==}
 
   '@vuepic/vue-datepicker@14.1.0':
     resolution: {integrity: sha512-7IdBAQAEi4/J1sE27+y3/78jq/uBSVkaf9hDca1ZzsTsx3YXej4UPDuFUT03+M5Ql6Gg7iM+ZurOtx6Avd6yiQ==}
@@ -9198,8 +9192,6 @@ snapshots:
       vue-component-type-helpers: 3.3.14
     optionalDependencies:
       '@vue/server-renderer': 3.5.46
-
-  '@vueform/multiselect@2.6.11': {}
 
   '@vuepic/vue-datepicker@14.1.0(vue@3.5.46(typescript@6.0.3))':
     dependencies:

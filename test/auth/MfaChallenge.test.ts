@@ -2,16 +2,25 @@ import { describe, it, expect } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime';
 import { MfaChallenge } from '#components';
-import { useMfa, useToast } from '#imports';
+import {
+  useLoginEmail,
+  useMfa,
+  useNuxtApp,
+  useMfaSetupReminder,
+  useToast,
+} from '#imports';
 import { accessibleName, expectFocused, expectNoViolations } from '../a11y';
 import {
   fortify,
   navigate,
+  onSignIn,
   refuse,
   refuseWith,
   requests,
   useScenario,
 } from './fortify';
+import academyExpired from '../fixtures/api-errors/academy-mfa-challenge-expired.json';
+import allAccessExpired from '../fixtures/api-errors/all-access-mfa-challenge-expired.json';
 import { scenarios } from './scenarios';
 
 mockNuxtImport(
@@ -24,10 +33,10 @@ mockNuxtImport(
 const challenge = 'POST /api/two-factor-challenge';
 
 /** The challenge page, reached from the login page with a `?redirect=` */
-async function mountChallenge() {
+async function mountChallenge(redirect = '%2Fcourses%2F1') {
   const wrapper = await mountSuspended(MfaChallenge, {
     props: { card: false },
-    route: '/two-factor-authentication?redirect=%2Fcourses%2F1',
+    route: `/two-factor-authentication?redirect=${redirect}`,
     attachTo: document.body,
   });
 
@@ -102,11 +111,16 @@ describe.each(scenarios)('MfaChallenge ($name)', (scenario) => {
     expectFocused(wrapper.get('input[name="code"]'));
   });
 
-  it('posts the code, reads the identity and goes where the sign-in was headed', async () => {
+  it('posts the code, completes the sign-in without a setup detour and goes where it was headed', async () => {
+    const userWithoutMfaFlag = scenario.user(
+      scenario.mfaFlags ? { mfa_enabled: false } : {},
+    );
     fortify({
       [challenge]: () => ({}),
-      [identity]: () => ({ data: scenario.user() }),
+      [identity]: () => ({ data: userWithoutMfaFlag }),
     });
+    const signedIn = onSignIn();
+    useLoginEmail().value = 'ada@example.com';
     const { wrapper, submit } = await mountChallenge();
 
     await wrapper.get('input[name="code"]').setValue('123456');
@@ -117,7 +131,14 @@ describe.each(scenarios)('MfaChallenge ($name)', (scenario) => {
       { code: '123456', recovery_code: '' },
     ]);
     expect(requests(identity)).toHaveLength(1);
+    expect(signedIn).toHaveBeenCalledOnce();
+    expect(signedIn.mock.invocationCallOrder[0]).toBeLessThan(
+      navigate.mock.invocationCallOrder[0]!,
+    );
     expect(navigate).toHaveBeenCalledExactlyOnceWith('/courses/1');
+    expect(useMfaSetupReminder().isReminderPending.value).toBe(false);
+    await useNuxtApp().callHook('page:finish');
+    expect(useLoginEmail().value).toBe('');
     expect(useMfa().mfaCredentials.value).toEqual({
       code: '',
       recovery_code: '',
@@ -144,6 +165,7 @@ describe.each(scenarios)('MfaChallenge ($name)', (scenario) => {
 
   it('continues when the code was accepted but the identity could not be read', async () => {
     fortify({ [challenge]: () => ({}), [identity]: refuse(500) });
+    const signedIn = onSignIn();
     const { wrapper, submit } = await mountChallenge();
 
     await wrapper.get('input[name="code"]').setValue('123456');
@@ -151,8 +173,49 @@ describe.each(scenarios)('MfaChallenge ($name)', (scenario) => {
     await flushPromises();
 
     expect(navigate).toHaveBeenCalledExactlyOnceWith('/courses/1');
+    expect(signedIn).not.toHaveBeenCalled();
     expect(wrapper.get('[role="alert"]').text()).toBe('');
   });
+
+  it('falls back to onLogin for a redirect to another site', async () => {
+    fortify({
+      [challenge]: () => ({}),
+      [identity]: () => ({ data: scenario.user() }),
+    });
+    const { wrapper, submit } = await mountChallenge('https%3A%2F%2Fevil.com');
+
+    await wrapper.get('input[name="code"]').setValue('123456');
+    await submit().trigger('click');
+    await flushPromises();
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      scenario.sanctum.redirect.onLogin,
+    );
+  });
+
+  it.each([
+    ['the Academy', academyExpired],
+    ['All-Access', allAccessExpired],
+  ])(
+    'sends an expired challenge of %s back to the login page, not as a wrong code',
+    async (_, fixture) => {
+      fortify({ [challenge]: refuseWith(fixture) });
+      const { wrapper, submit } = await mountChallenge();
+
+      await wrapper.get('input[name="code"]').setValue('123456');
+      await submit().trigger('click');
+      await flushPromises();
+
+      expect(navigate).toHaveBeenCalledExactlyOnceWith({
+        path: '/login',
+        query: { redirect: '/courses/1' },
+      });
+      expect(wrapper.get('[role="alert"]').text()).toBe('');
+      expect(useToast().toasts.value.map((toast) => toast.label)).toEqual([
+        'Your session has expired. Sign in again to continue.',
+      ]);
+    },
+  );
 
   it('shows a refused code in the alert and keeps focus', async () => {
     const message = 'The provided two factor authentication code was invalid.';

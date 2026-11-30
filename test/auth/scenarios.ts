@@ -1,4 +1,5 @@
 import academyFortifyLogin from '../fixtures/api-errors/academy-fortify-login.json';
+import allAccessLoginRefused from '../fixtures/api-errors/all-access-login-refused-suspended.json';
 import type { ErrorFixture } from './fortify';
 
 /**
@@ -34,7 +35,7 @@ export type AuthScenario = {
 };
 
 /** The layer's own defaults, auth/app/app.config.ts: the Academy API's */
-const layerDefaults: CardanAuthConfig = {
+export const layerDefaults: CardanAuthConfig = {
   endpoints: {
     forgotPassword: '/api/v1/auth/forgot-password',
     resetPassword: '/api/v1/auth/reset-password',
@@ -47,8 +48,20 @@ const layerDefaults: CardanAuthConfig = {
     twoFactorRecoveryCodes: '/api/user/two-factor-recovery-codes',
     confirmPassword: '/api/user/confirm-password',
     confirmedPasswordStatus: '/api/user/confirmed-password-status',
+    signInState: false,
+    signInEmail: false,
+    signInFirstTime: false,
+    signInPasswordStep: false,
+    signInRestart: false,
+    session: '/api/v1/session',
+    sessionExtend: '/api/v1/session/extend',
+    profile: '/api/v1/profile',
+    onboardingUser: '/api/v1/onboarding/user/complete',
+    onboardingOrganization: '/api/v1/onboarding/organization/complete',
+    organization: '/api/v1/organizations/{organization}',
   },
   updatePasswordMethod: 'PATCH',
+  profileMethod: 'PUT',
   passwordPolicy: { minLength: 14, maxLength: 128, serverChecks: true },
   localeFields: [],
   themeField: false,
@@ -146,8 +159,13 @@ export const auditor: AuthScenario = {
       resetPassword: '/api/reset-password',
       updatePassword: '/api/user/password',
       passwordPolicy: false,
+      profile: '/api/profile',
+      onboardingUser: false,
+      onboardingOrganization: false,
+      organization: false,
     },
     updatePasswordMethod: 'PUT',
+    profileMethod: 'PATCH',
     passwordPolicy: { minLength: 8, maxLength: null, serverChecks: false },
     localeFields: ['language', 'team.language'],
     themeField: false,
@@ -181,6 +199,34 @@ export const auditor: AuthScenario = {
     body: { message, errors: { [field]: [message] } },
   }),
   errorLanguage: 'en',
+};
+
+/**
+ * The All-Access SPA: the Academy's API (its decision 0031) with the sign-in
+ * in steps on, the address first. Not in `scenarios`: the one-step suites
+ * run under the Academy's and the Auditor's settings.
+ */
+export const allAccess: AuthScenario = {
+  ...academy,
+  name: 'All-Access',
+  sanctum: {
+    ...academy.sanctum,
+    redirect: { ...academy.sanctum.redirect, onLogin: '/' },
+  },
+  cardanAuth: {
+    ...academy.cardanAuth,
+    endpoints: {
+      ...layerDefaults.endpoints,
+      signInState: '/api/v1/auth/login/state',
+      signInEmail: '/api/v1/auth/login/email',
+      signInFirstTime: '/api/v1/auth/login/first-time',
+      signInPasswordStep: '/api/v1/auth/login/password-step',
+      signInRestart: '/api/v1/auth/login/restart',
+    },
+    profileMethod: 'PATCH',
+    authPages: [],
+  },
+  loginRefused: allAccessLoginRefused,
 };
 
 export const scenarios = [academy, auditor];

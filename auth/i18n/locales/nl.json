@@ -94,5 +94,94 @@
       "context": "Mag niet je naam, e-mailadres of de platformnaam bevatten",
       "checked-on-save": "wordt gecontroleerd bij opslaan"
     }
+  },
+  "sign-in": {
+    "email-instructions": "Log je voor het eerst in? Ook dan vul je hier je e-mailadres in: in de volgende stap kun je een wachtwoord instellen.",
+    "password-heading": "Wachtwoord invullen",
+    "other-address": "Ander e-mailadres gebruiken",
+    "first-time-heading": "Voor de eerste keer inloggen",
+    "first-time-body": "Er is al een account voor {email} aangemaakt. Je hoeft alleen nog een wachtwoord te kiezen: we sturen je een link om dat in te stellen.",
+    "send-link": "Stuur mij de link",
+    "send-link-again": "Stuur de link opnieuw",
+    "link-sent": "We hebben een e-mail gestuurd naar {email}. Klik op de link in die e-mail om je wachtwoord in te stellen. Zie je hem niet? Kijk dan ook in je map met spam.",
+    "have-password": "Ik heb al een wachtwoord"
+  },
+  "first-password": {
+    "title": "Wachtwoord instellen",
+    "description": "Kies een wachtwoord. Daarmee log je voortaan in.",
+    "saved": "Je wachtwoord is ingesteld."
+  },
+  "session": {
+    "minutes": "{n} minuut | {n} minuten",
+    "seconds": "{n} seconde | {n} seconden",
+    "minutes-and-seconds": "{minutes} en {seconds}",
+    "extended": "Je sessie is verlengd. Je blijft ingelogd.",
+    "warning": {
+      "title": "Je sessie verloopt bijna",
+      "text": "Je hebt een tijd niets gedaan. Kies ‘Sessie verlengen’ om ingelogd te blijven. Anders loggen we je voor je veiligheid uit over {time}.",
+      "extend": "Sessie verlengen",
+      "time-left": "Nog {time} tot je wordt uitgelogd."
+    },
+    "expired": {
+      "title": "Je bent uitgelogd",
+      "text": "Je sessie is afgelopen. Log opnieuw in om verder te gaan waar je was.",
+      "sign-in": "Opnieuw inloggen"
+    },
+    "ended": "Je bent uitgelogd: je sessie is afgelopen. Log opnieuw in om verder te gaan waar je was."
+  },
+  "profile": {
+    "job-function": "Functie",
+    "job-function-placeholder": "Kies je functie",
+    "job-functions": {
+      "accessibility_specialist": "Toegankelijkheidsspecialist",
+      "communications_specialist": "Communicatiespecialist",
+      "content_creator": "Contentmaker",
+      "copywriter": "Copywriter",
+      "developer": "Ontwikkelaar",
+      "digital_strategist": "Digitaal strateeg",
+      "document_creator": "Documentmaker",
+      "graphic_designer": "Grafisch ontwerper",
+      "marketing_manager": "Marketingmanager",
+      "product_owner": "Product owner",
+      "seo_specialist": "SEO-specialist",
+      "ux_or_ui_designer": "UX/UI-ontwerper",
+      "video_producer": "Videoproducent",
+      "other": "Anders",
+      "director_or_executive": "Directeur of bestuurder"
+    },
+    "bio": "Korte biografie",
+    "linkedin": "LinkedIn-profiel",
+    "working-days": "Werkdagen",
+    "weekdays": {
+      "monday": "maandag",
+      "tuesday": "dinsdag",
+      "wednesday": "woensdag",
+      "thursday": "donderdag",
+      "friday": "vrijdag",
+      "saturday": "zaterdag",
+      "sunday": "zondag"
+    },
+    "working-hours-start": "Werktijden van",
+    "working-hours-end": "Werktijden tot"
+  },
+  "onboarding": {
+    "step": "Stap {step} van {steps}",
+    "user-title": "Je account instellen",
+    "user-description": "Vertel iets over jezelf, zodat we de app op je werk afstemmen. Je kunt dit later altijd aanpassen in je profiel.",
+    "user-save": "Opslaan en beginnen",
+    "user-save-continue": "Opslaan en verder",
+    "user-completed": "Je account is ingesteld.",
+    "user-complete-failed": "Je profiel is opgeslagen, maar de stap kon niet worden afgerond. Probeer het opnieuw.",
+    "organization-title": "Stel je organisatie in",
+    "organization-description": "Als beheerder van {name} controleer je de instellingen die voor iedereen in je organisatie gelden. Je kunt ze later wijzigen bij de instellingen van de organisatie.",
+    "organization-description-without-name": "Als beheerder controleer je de instellingen die voor iedereen in je organisatie gelden. Je kunt ze later wijzigen bij de instellingen van de organisatie.",
+    "organization-later": "Weet je het nog niet? Sla deze stap over: hij blijft openstaan bij de instellingen van je organisatie tot je hem opslaat.",
+    "organization-loading": "De instellingen van je organisatie worden geladen…",
+    "organization-save": "Opslaan en afronden",
+    "organization-skip": "Nu overslaan",
+    "organization-completed": "Je organisatie is ingesteld.",
+    "default-locale": "Standaardtaal",
+    "default-locale-description": "Uitnodigingen en nieuwe accounts beginnen in deze taal. Wie uitnodigt kan een andere taal kiezen, en leden passen hun eigen taal aan in hun profiel.",
+    "default-locale-none": "Geen standaardtaal (de taal die de meeste leden gebruiken)"
   }
 }

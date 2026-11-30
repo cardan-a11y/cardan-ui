@@ -2,7 +2,7 @@ import type { RouteLocationNormalized } from 'vue-router';
 import { describe, it, expect } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime';
-import { useMfaSetupReminder, useRouter } from '#imports';
+import { useMfaSetupReminder, useRouter, useSanctumAuth } from '#imports';
 import MfaSetupPage from '../../auth/app/pages/mfa-setup.vue';
 import mfaSetupMiddleware from '../../auth/app/middleware/mfa-setup.global';
 import { addRoutes } from '../dom';
@@ -197,5 +197,27 @@ describe('/mfa-setup page, MFA a reminder (Academy)', () => {
 
     await middlewareFor('/dashboard');
     expect(navigate).toHaveBeenCalledOnce();
+  });
+});
+
+describe('/mfa-setup page, signing out of an ended session (Academy)', () => {
+  useScenario(academy);
+
+  it('signs out all the same and goes to the sign-out page, without an error', async () => {
+    signIn(academy.user({ mfa_enabled: false, mfa_required: true }));
+    fortify({
+      'POST /api/logout': refuse(401, { message: 'Unauthenticated.' }),
+    });
+    const wrapper = await mountSuspended(MfaSetupPage, {
+      route: '/mfa-setup',
+      attachTo: document.body,
+    });
+
+    await buttonNamed(wrapper, 'Sign out').trigger('click');
+    await flushPromises();
+
+    expect(useSanctumAuth().user.value).toBeNull();
+    expect(navigate).toHaveBeenLastCalledWith('/login');
+    expect(wrapper.find('[role="alert"]').text()).toBe('');
   });
 });

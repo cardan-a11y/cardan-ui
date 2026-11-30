@@ -13,7 +13,7 @@ const isAuthSubpage = computed(() => isAuthPage(route.path));
         <PlaygroundNav />
       </AppSidebar>
 
-      <main id="main" tabindex="-1">
+      <AppMain>
         <Button
           v-if="isAuthSubpage"
           variant="link"
@@ -24,11 +24,10 @@ const isAuthSubpage = computed(() => isAuthPage(route.path));
         />
 
         <slot />
-      </main>
+      </AppMain>
     </div>
 
-    <ConfirmDialogHost />
-    <LogoutDialog />
+    <AuthHosts />
   </AppShell>
 </template>
 
@@ -51,7 +50,7 @@ main {
 }
 
 h2 {
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-xxl);
 }
 
 h3 {
@@ -93,7 +92,7 @@ h3 {
 
   /* The page's title, not a Dialog's: Dialog is not teleported */
   h1:not(:where(dialog h1)) {
-    font-size: var(--font-size-xxl);
+    font-size: var(--font-size-xxxl);
   }
 
   .section-topbar {

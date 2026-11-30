@@ -83,7 +83,7 @@ const rules = [
       three functions.
     </p>
 
-    <ul role="list" class="demo-grid numbers-rules">
+    <ul role="list" class="demo-grid demo-tips">
       <li v-for="rule in rules" :key="rule.title" class="demo-tile">
         <strong>{{ rule.title }}</strong>
         <span>{{ rule.text }}</span>
@@ -211,10 +211,6 @@ const rules = [
 
 <style>
 .demo-page.numbers-page {
-  .numbers-rules {
-    --demo-column: 16rem;
-  }
-
   .card {
     margin-block-end: 0;
 

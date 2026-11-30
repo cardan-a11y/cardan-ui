@@ -1,4 +1,10 @@
 <script setup lang="ts">
+/**
+ * A radio with its label. `variant="outline"` puts both in a pill;
+ * `variant="tile"` is the label alone as a bordered tile, the radio hidden
+ * (focus shows on the tile), for a choice with an icon or a flag before its
+ * text, such as the Academy's language and theme fields.
+ */
 const model = defineModel<boolean | string | number>();
 
 const {
@@ -21,7 +27,7 @@ const {
   tabindex?: string;
   lang?: string;
   id?: string;
-  variant?: 'default' | 'outline' | '3d';
+  variant?: 'default' | 'outline' | '3d' | 'tile';
 }>();
 </script>
 
@@ -154,6 +160,66 @@ const {
 
   &:not(:disabled, :focus-visible):hover {
     border-color: var(--focus-color);
+  }
+}
+
+.radio-variant--tile {
+  position: relative;
+
+  input[type='radio'] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    z-index: -1;
+
+    &::before,
+    &::after {
+      content: none;
+    }
+
+    &:focus-visible + label {
+      outline: 2px solid var(--focus-color);
+      outline-offset: 2px;
+    }
+
+    &:checked + label {
+      color: var(--color-accent-text);
+      border-color: var(--color-accent-graphic);
+
+      .iconify {
+        color: var(--color-accent-graphic);
+      }
+
+      @media (forced-colors: active) {
+        color: Highlight;
+        border-color: Highlight;
+      }
+    }
+  }
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.5rem;
+    padding-inline: 1rem;
+    border: 2px solid var(--color-grey-light);
+    border-radius: var(--radius-md);
+    background-color: var(--color-card-bg);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+    transition-property: background-color, border-color, opacity;
+    transition-duration: var(--duration-sm);
+
+    .iconify {
+      color: var(--color-grey-text);
+    }
+
+    &:not(.disabled):hover {
+      background-color: var(--color-grey-bg);
+    }
   }
 }
 

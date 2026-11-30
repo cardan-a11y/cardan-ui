@@ -22,7 +22,7 @@ import {
 import localeMiddleware from '../../auth/app/middleware/01.locale.global';
 import { expectConsole } from '../console';
 import { navigate, signIn, useScenario } from './fortify';
-import { academy, auditor } from './scenarios';
+import { academy, auditor, layerDefaults } from './scenarios';
 
 mockNuxtImport(
   'navigateTo',
@@ -347,7 +347,14 @@ describe('useProfileLocale().apply()', () => {
 });
 
 describe('the profile language without config', () => {
+  // The playground's own app config names the Academy's fields
+  useScenario({ ...academy, cardanAuth: layerDefaults });
+
   it("reads no field of the layer's own", async () => {
+    const { default: layerConfig } = await import(
+      '../../auth/app/app.config'
+    );
+    expect(layerConfig.cardanAuth).toEqual(layerDefaults);
     expect(
       (useAppConfig().cardanAuth as CardanAuthConfig).localeFields,
     ).toEqual([]);

@@ -66,6 +66,15 @@ describe('Toast', () => {
     expect(playState(wrapper)).toBe('running');
   });
 
+  it('marks a label in another language than the page, and only the label', async () => {
+    const wrapper = await mountSuspended(Toast, {
+      props: { label: 'De offerte is niet meer geldig.', lang: 'nl' },
+    });
+
+    expect(wrapper.get('[lang]').text()).toBe('De offerte is niet meer geldig.');
+    expect(wrapper.findAll('[lang]')).toHaveLength(1);
+  });
+
   it('hides when its timer runs out, and never without a timeout', async () => {
     const timed = await mountSuspended(Toast, {
       props: { label: 'Saved', timeout: 5000, id: 'timed' },

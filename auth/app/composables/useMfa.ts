@@ -1,6 +1,7 @@
 /** Drives Fortify's two-factor endpoints; holds the MFA flow's state, shared by its components. */
 export function useMfa() {
-  const { client, refreshIdentity, loginRedirectTarget } = useAuth();
+  const { client, refreshIdentity, loginRedirectTarget, completeSignIn } =
+    useAuth();
   const { withPasswordConfirmation } = usePasswordConfirmation();
   const { endpoints } = useCardanAuthConfig();
   const { createToast } = useToast();
@@ -258,7 +259,11 @@ export function useMfa() {
     }
 
     try {
-      await refreshIdentityAfterChange();
+      try {
+        await completeSignIn(route, { secondFactor: true });
+      } catch {
+        // Signed in all the same; the next read of the identity catches up
+      }
       if (redirect !== false) await navigateTo(redirect);
       resetMfa();
     } finally {

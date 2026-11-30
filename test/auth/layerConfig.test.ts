@@ -1,7 +1,9 @@
 // @vitest-environment node
+import { readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { buildNuxt, loadNuxt } from 'nuxt/kit';
+import { compileScript, parse } from 'vue/compiler-sfc';
 import type { NuxtApp, NuxtOptions } from 'nuxt/schema';
 import { bundledIcons } from '../../app/utils/icons';
 import { expectConsole } from '../console';
@@ -13,6 +15,8 @@ type Resolved = {
   options: NuxtOptions;
   app: NuxtApp;
   modules: string[];
+  /** Injects the auto-imports into a file's code, as the build does */
+  injectImports: (code: string, id: string) => Promise<string>;
 };
 
 /**
@@ -33,6 +37,14 @@ async function resolveFixture(
   setApiUrl(apiUrl);
 
   try {
+    let imports:
+      | {
+          injectImports: (
+            code: string,
+            id: string,
+          ) => Promise<{ code: string }>;
+        }
+      | undefined;
     const nuxt = await loadNuxt({
       cwd: resolve(root, 'test/fixtures', fixture),
       dev: false,
@@ -43,6 +55,11 @@ async function resolveFixture(
           'node_modules/.cache/cardan-ui-auth-app',
           fixture,
         ),
+        hooks: {
+          'imports:context': (context) => {
+            imports = context;
+          },
+        },
       },
     });
     await buildNuxt(nuxt);
@@ -52,6 +69,8 @@ async function resolveFixture(
       modules: nuxt.options._installedModules.map(
         (module) => module.meta?.name ?? '',
       ),
+      injectImports: async (code: string, id: string) =>
+        (await imports!.injectImports(code, id)).code,
     };
     await nuxt.close();
     return resolved;
@@ -178,5 +197,44 @@ describe('auth layer configuration', { timeout: 60_000 }, () => {
     const lastOfLayer = order.findLastIndex(inAuthLayer);
     expect(lastOfLayer).toBeGreaterThan(-1);
     expect(order.indexOf(own)).toBeGreaterThan(lastOfLayer);
+  });
+
+  it("calls its own code, never an app's file of the same name", async () => {
+    const fixture = 'auth-app-own-composables';
+    const { injectImports } = await resolveFixture(fixture);
+    const appDir = resolve(root, 'test/fixtures', fixture, 'app');
+    const files = (
+      await Promise.all(
+        ['app', 'auth/app'].map(async (dir) =>
+          (await readdir(resolve(root, dir), { recursive: true }))
+            .filter((file) => /\.(ts|vue)$/.test(file))
+            .map((file) => resolve(root, dir, file)),
+        ),
+      )
+    ).flat();
+
+    // A component as the build hands it on: its script with the template compiled in
+    const scriptOf = (file: string, source: string) =>
+      file.endsWith('.vue')
+        ? compileScript(parse(source, { filename: file }).descriptor, {
+            id: file,
+            inlineTemplate: true,
+          }).content
+        : source;
+
+    const fromTheApp: string[] = [];
+    for (const file of files) {
+      const source = scriptOf(file, await readFile(file, 'utf8'));
+      // The compiled script is TypeScript: unimport passes a `.vue` id over
+      const code = await injectImports(source, `${file}.ts`);
+      if (code.includes(appDir)) fromTheApp.push(file.slice(root.length + 1));
+    }
+
+    expect(
+      await injectImports('useSessionTimeout()', resolve(root, 'probe.ts')),
+      'the fixture shadows the name',
+    ).toContain(appDir);
+    expect(files.length).toBeGreaterThan(50);
+    expect(fromTheApp).toEqual([]);
   });
 });

@@ -48,7 +48,7 @@ const { mfaCredentials, mfaError, codeInputRef } = useMfa();
     letter-spacing: 1rem;
     padding-inline: 1rem;
     padding-block: 0.5rem;
-    font-size: var(--font-size-xxxl);
+    font-size: var(--font-size-xxxxl);
     background-color: var(--color-card-bg);
     font-variant-numeric: tabular-nums;
   }

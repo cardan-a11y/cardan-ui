@@ -136,7 +136,7 @@ const formattedPrice = computed(() =>
   .price {
     display: grid;
     font-weight: var(--font-weight-medium);
-    font-size: var(--font-size-xxl);
+    font-size: var(--font-size-xxxl);
 
     .per {
       font-weight: var(--font-weight-regular);

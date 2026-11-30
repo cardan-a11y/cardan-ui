@@ -66,7 +66,7 @@ const rules = [
       />.
     </p>
 
-    <ul role="list" class="demo-grid">
+    <ul role="list" class="demo-grid demo-tips">
       <li v-for="rule in rules" :key="rule.title" class="demo-tile">
         <strong>{{ rule.title }}</strong>
         <span>{{ rule.text }}</span>
@@ -105,7 +105,7 @@ const rules = [
 
       <Card>
         <div class="flex-wrapper">
-          <Tooltip label="Live regions" :max-width="480" icon-size="xxl">
+          <Tooltip label="Live regions" :max-width="480" icon-size="xxxl">
             Live regions are used to present changes in web content that occur
             after a web page has loaded.
           </Tooltip>

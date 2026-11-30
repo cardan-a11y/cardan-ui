@@ -80,7 +80,7 @@ const services = [
       />. The same set as the website.
     </p>
 
-    <ul role="list" class="demo-grid">
+    <ul role="list" class="demo-grid demo-tips">
       <li v-for="rule in rules" :key="rule.title" class="demo-tile">
         <strong>{{ rule.title }}</strong>
         <span>{{ rule.text }}</span>
@@ -200,7 +200,7 @@ const services = [
 
     .iconify {
       margin-block-end: 0.5rem;
-      font-size: var(--font-size-xxl);
+      font-size: var(--font-size-xxxl);
     }
 
     .icons-name {
@@ -237,7 +237,7 @@ const services = [
 
       > .iconify {
         flex: none;
-        font-size: var(--font-size-xl);
+        font-size: var(--font-size-xxl);
       }
     }
 
@@ -266,7 +266,7 @@ const services = [
     border-radius: var(--radius-full);
     background-color: var(--icons-shape-bg);
     color: var(--icons-shape-color);
-    font-size: var(--font-size-xl);
+    font-size: var(--font-size-xxl);
 
     &.icons-shape--square {
       border-radius: var(--radius-md);

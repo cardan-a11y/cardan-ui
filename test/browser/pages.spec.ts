@@ -1,7 +1,13 @@
 import { readdirSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './test';
-import { type AxeViolation, gotoHydrated, runAxe, settled } from './helpers';
+import {
+  type AxeViolation,
+  gotoHydrated,
+  runAxe,
+  settled,
+  skipLinkLanding,
+} from './helpers';
 import { DEMO_SESSION_COOKIE } from '../../.playground/server/utils/demoSession';
 
 /** The routes of a Nuxt pages folder, from its file names */
@@ -62,21 +68,24 @@ const KNOWN_THIRD_PARTIES: { route: string; url: string; cause: string }[] = [];
 const AUTH_PAGES: Record<
   string,
   {
-    /** The address, with the query a real visit carries */
-    path: string;
+    /** The addresses, with the query a real visit carries */
+    paths: string[];
     state: 'visitor' | 'signed-in';
   }
 > = {
-  '/forgot-password': { path: '/forgot-password', state: 'visitor' },
-  '/login': { path: '/login', state: 'visitor' },
-  '/mfa-setup': { path: '/mfa-setup', state: 'signed-in' },
-  // The reset email's link
-  '/reset-password': {
-    path: '/reset-password?token=demo&email=demo%40example.com',
+  '/forgot-password': { paths: ['/forgot-password'], state: 'visitor' },
+  '/login': { paths: ['/login'], state: 'visitor' },
+  '/mfa-setup': { paths: ['/mfa-setup'], state: 'signed-in' },
+  // The password email's link, in both shapes
+  '/reset-password/[[token]]': {
+    paths: [
+      '/reset-password?token=demo&email=demo%40example.com',
+      '/reset-password/demo?first_password=1',
+    ],
     state: 'visitor',
   },
   '/two-factor-authentication': {
-    path: '/two-factor-authentication',
+    paths: ['/two-factor-authentication'],
     state: 'visitor',
   },
 };
@@ -262,6 +271,10 @@ for (const mode of modes) {
           await page.keyboard.press('Escape');
           await expect(openOnLoad).toBeHidden();
         }
+        // The skip link lands on the one target, past what repeats (WCAG 2.4.1)
+        expect
+          .soft(await skipLinkLanding(page), 'the skip link')
+          .toEqual({ landed: true, notSkipped: [] });
         await switchToDutch(page);
         if (reopen) {
           await page.getByRole('button', { name: /^Cookies/ }).click();
@@ -274,46 +287,49 @@ for (const mode of modes) {
     }
 
     for (const route of authRoutes) {
-      test(`auth ${route}`, async ({ page, context }) => {
-        const { path, state } = AUTH_PAGES[route] ?? {};
-        test.skip(!path, 'not in AUTH_PAGES: the test above fails');
+      for (const path of AUTH_PAGES[route]?.paths ?? [undefined]) {
+        test(`auth ${path ?? route}`, async ({ page, context }) => {
+          const { state } = AUTH_PAGES[route] ?? {};
+          test.skip(!path, 'not in AUTH_PAGES: the test above fails');
+          const pathname = new URL(path!, 'http://localhost').pathname;
 
-        if (state === 'signed-in') {
-          await context.addCookies([
-            {
-              name: DEMO_SESSION_COOKIE,
-              value: '1',
-              url: test.info().project.use.baseURL!,
-            },
-          ]);
-        }
-        await gotoHydrated(page, path!);
-        await expect(page).toHaveURL((url) => url.pathname === route);
-        await expect(page.locator('html')).toHaveClass(
-          new RegExp(mode.className),
-        );
+          if (state === 'signed-in') {
+            await context.addCookies([
+              {
+                name: DEMO_SESSION_COOKIE,
+                value: '1',
+                url: test.info().project.use.baseURL!,
+              },
+            ]);
+          }
+          await gotoHydrated(page, path!);
+          await expect(page).toHaveURL((url) => url.pathname === pathname);
+          await expect(page.locator('html')).toHaveClass(
+            new RegExp(mode.className),
+          );
 
-        await expectAxe(page, route, mode.name, 'desktop');
-        await expectNoSideScroll(page);
-        if (mode.name === 'dark') return;
+          await expectAxe(page, route, mode.name, 'desktop');
+          await expectNoSideScroll(page);
+          if (mode.name === 'dark') return;
 
-        await expectAxe(page, route, mode.name, '320px');
+          await expectAxe(page, route, mode.name, '320px');
 
-        if (state === 'signed-in') {
-          // `?locale=` is for a visitor: a user switches on the way here
-          await gotoHydrated(page, '/auth');
-          await switchToDutch(page);
-          await page.getByRole('link', { name: 'MFA setup' }).click();
-          await expect(page).toHaveURL((url) => url.pathname === route);
-        } else {
-          const dutch = new URL(path!, 'http://localhost');
-          dutch.searchParams.set('locale', 'nl');
-          await gotoHydrated(page, dutch.pathname + dutch.search);
-        }
-        await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
-        await expectNoSideScroll(page);
-        await expectAxe(page, route, mode.name, '320px, Dutch');
-      });
+          if (state === 'signed-in') {
+            // `?locale=` is for a visitor: a user switches on the way here
+            await gotoHydrated(page, '/auth');
+            await switchToDutch(page);
+            await page.getByRole('link', { name: 'MFA setup' }).click();
+            await expect(page).toHaveURL((url) => url.pathname === pathname);
+          } else {
+            const dutch = new URL(path!, 'http://localhost');
+            dutch.searchParams.set('locale', 'nl');
+            await gotoHydrated(page, dutch.pathname + dutch.search);
+          }
+          await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
+          await expectNoSideScroll(page);
+          await expectAxe(page, route, mode.name, '320px, Dutch');
+        });
+      }
     }
   });
 }
@@ -331,4 +347,24 @@ test.describe('open', () => {
       await expectAxe(page, route, 'light', `${name} open`, name);
     });
   }
+});
+
+test('the playground nav: an exact item is not current on the pages below it', async ({
+  page,
+}) => {
+  const nav = page.getByRole('navigation', { name: 'Components' });
+
+  await gotoHydrated(page, '/auth/account');
+  await expect(
+    nav.getByRole('link', { name: 'Account and session' }),
+  ).toHaveAttribute('aria-current', 'page');
+  await expect(
+    nav.getByRole('link', { name: 'Sign-in and MFA' }),
+  ).not.toHaveAttribute('aria-current');
+
+  await gotoHydrated(page, '/dialog/results');
+  await expect(nav.getByRole('link', { name: 'Modal Dialog' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
 });

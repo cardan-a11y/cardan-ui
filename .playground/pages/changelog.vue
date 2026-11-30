@@ -7,9 +7,158 @@ useHead({ title: 'Changelog' });
     <p class="demo-eyebrow">Start</p>
     <h1>Changelog</h1>
     <p class="demo-lead">
-      Release notes for new features and bug fixes. What a project must do for
-      a release is in <code>MIGRATION.md</code>.
+      Release notes for new features and bug fixes. What a project must do for a
+      release is in <code>MIGRATION.md</code>.
     </p>
+
+    <ChangelogEntry v="2.7.0" date="2026-11-30">
+      <ul>
+        <li>
+          The font size scale has a 20px step: <code>--font-size-xl</code> is
+          1.25rem, and every size above it moves up one name (<code>xxl</code>
+          24px, <code>xxxl</code> 32px, <code>xxxxl</code>
+          48px); 64px is gone. The components and the headings read the new
+          names, so nothing changes size. Breaking for a project's
+          <code>main.css</code> and its own uses: see <code>MIGRATION.md</code>.
+        </li>
+        <li>
+          Shared utilities: the global type <code>PaginationMeta</code>,
+          <code>responseStatus()</code> (from the auth layer),
+          <code>isNetworkError()</code>, <code>isRetryableError()</code> and
+          <code>saveBlob()</code>. A project that declares its own
+          <code>PaginationMeta</code> removes it when it upgrades.
+        </li>
+        <li>
+          MobileMenu closes when the route's path changes
+          (<code>close-on-navigate</code>, on by default), and its
+          <code>closeDialog()</code> resolves once it has closed, as Dialog's
+          does. An <code>openDialog()</code> during the exit animation of either
+          opens once that has played.
+        </li>
+        <li>
+          Auth layer: every sign-in ends in <code>completeSignIn()</code>, which
+          fires the <code>sanctum:login</code> hook for an app's own step.
+          LoginForm's unused <code>fields</code> slot is gone.
+        </li>
+        <li>
+          The skip link's target, the page's <code>id="main"</code>, takes focus
+          without a ring, as AppShell does after a navigation; forced colors
+          show an outline.
+        </li>
+        <li>
+          AppMain is the layout's named <code>&lt;main&gt;</code> and the skip
+          link's target, which a <code>SkipTarget</code> (or
+          <code>useSkipTarget()</code>) hands to a page's own content after
+          breadcrumbs or tabs. Breadcrumbs, and Tabs with
+          <code>page-navigation</code>, warn in development when the skip link
+          does not pass them (<code>useSkipPast()</code>), and
+          <code>skipLinkLanding()</code> checks a page in the browser. The auth
+          layer adds AuthHosts, the dialogs and toasts a layout mounts once, and
+          AccountMenu, the signed-in user's menu.
+        </li>
+        <li>
+          Dates are day first in English (<code>10/11/2026</code>, "10 November
+          2026") and always in Amsterdam time: <code>formatDateTime()</code> and
+          <code>useDate()</code> map the locale as numbers do and take the zone
+          Europe/Amsterdam, whatever runs the code.
+        </li>
+        <li>
+          <code>useApiAction()</code> takes the steps around a save: loading,
+          the error for ErrorMessage, a toast after a success (and, with
+          <code>errorToast</code>, after a failure) and a rollback with
+          <code>onError</code>. <code>run()</code> answers
+          <code>{ ok, data }</code>, and a second run of the same action while
+          one runs sends nothing. The form page shows it. Toast takes
+          <code>lang</code> for a label in another language than the page, which
+          the error toast sets from the API's answer.
+        </li>
+        <li>
+          Auth layer: the sign-in in steps, the address first, behind five
+          <code>cardanAuth</code> endpoints (off by default), and the password
+          link <code>/reset-password/{token}</code> next to the one with a
+          query, with <code>?first_password=1</code> for a first password.
+        </li>
+        <li>
+          A static SPA sets the icon provider <code>'none'</code>: the browser
+          asks no one for an icon, and one outside the client bundle stays empty
+          with a console warning. The browser suite pins this on a static build,
+          which <code>serve()</code> now makes with <code>static: true</code>.
+        </li>
+        <li>
+          Auth layer: SessionTimeoutDialog and
+          <code>useSessionTimeout()</code> warn before the API ends the session,
+          extend it on request and say when it has ended (WCAG 2.2.1); AuthHosts
+          mounts the dialog. Its endpoints are
+          <code>cardanAuth.endpoints.session</code> and
+          <code>sessionExtend</code>, <code>false</code> for an API without
+          them. The playground's Account and session page shows it.
+        </li>
+        <li>
+          The README says what a static SPA's build inlines under a strict
+          Content Security Policy, and how its build hashes the two scripts that
+          run; the browser suite starts a static build under that policy.
+        </li>
+        <li>
+          Auth layer: signing out of a session the API has already ended signs
+          out all the same, with <code>sanctum:logout</code> and the redirect,
+          where LogoutDialog showed "Unauthenticated."; through the new
+          <code>useAuth().signOut()</code>.
+        </li>
+        <li>
+          Auth layer: a 401 during use ends the session with a message: the
+          login page loads afresh with the way back and says the session has
+          ended, unless SessionTimeoutDialog is open and says it. A dialog of an
+          app's own hooks <code>cardan-auth:session-ended</code>.
+        </li>
+        <li>
+          LanguageSelect and ThemeSelect take <code>variant="field"</code>: a
+          form field on RadioGroup's new <code>tile</code> variant, as the
+          Academy's profile form, with a flag before each language and an icon
+          before each theme. RadioGroup has an <code>option</code> slot for an
+          option's label.
+        </li>
+        <li>
+          Auth layer: ProfileForm saves the signed-in user's profile, with the
+          fields a page picks, each API's shape (one name or two, an editable
+          address, a separate picture upload) and a refused field's message on
+          that field; a save with a picture goes as <code>POST</code> with
+          <code>_method</code>. UserOnboardingDialog and
+          OrganizationOnboardingDialog, with <code>useOnboarding()</code>, ask a
+          new user for their profile and a manager for the organization's
+          settings. A theme or language picked in AccountMenu is saved to the
+          profile. New config: <code>endpoints.profile</code>,
+          <code>onboardingUser</code>, <code>onboardingOrganization</code>,
+          <code>organization</code> and <code>profileMethod</code>. The
+          playground's Account and session page shows them.
+        </li>
+        <li>
+          Auth layer: SessionTimeoutDialog's buttons are its only ways out:
+          Escape does not close it, it has no Close button, a close the browser
+          forces past that opens it again, and an extend whose answer still
+          warns leaves it open with the new time. A 404 from the status route
+          during the warning closes it. Dialog has a
+          <code>hide-close-button</code> prop for such a dialog.
+        </li>
+        <li>
+          Auth layer: UserOnboardingDialog marks the step done while it is open,
+          so a failure shows in the dialog, where its toast sat under the next
+          step's dialog, and the form submits again.
+          <code>completeUserOnboarding()</code> takes
+          <code>apply: false</code> and returns the answer. ProfileForm is 600px
+          wide at most, which <code>--profile-form-max-width</code> changes.
+        </li>
+        <li>
+          Playground: <code>/auth</code> has the visitor's pages and the MFA
+          dialogs, <code>/auth/account</code> the signed-in user's: the password
+          form, the profile forms, onboarding, the sign-out and the session
+          timeout.
+        </li>
+        <li>
+          CardanLogo fits the All-Access lockup to its name with the hyphen,
+          <code>product="All-Access"</code>, as the product is written.
+        </li>
+      </ul>
+    </ChangelogEntry>
 
     <ChangelogEntry v="2.6.3" date="2026-11-29">
       <ul>
@@ -26,14 +175,13 @@ useHead({ title: 'Changelog' });
           cached a day), where the browser asked YouTube or Vimeo on every page
           with a video. A URL that is no video is a plain link, and a
           <code>title</code> prop skips the request. YouTube is deprecated for
-          VideoPlayer, and its thumbnail now comes through
-          <code>/_ipx</code>.
+          VideoPlayer, and its thumbnail now comes through <code>/_ipx</code>.
         </li>
         <li>
           <code>useCookiesDialog().pushDataLayer()</code> sends a project's own
-          event to Google Tag Manager once the visitor has accepted cookies,
-          and drops it before. An Accept after a Deny in the same visit now
-          loads Tag Manager.
+          event to Google Tag Manager once the visitor has accepted cookies, and
+          drops it before. An Accept after a Deny in the same visit now loads
+          Tag Manager.
         </li>
         <li>
           FileInput's form post carries the compressed image, and FileInput
@@ -43,16 +191,16 @@ useHead({ title: 'Changelog' });
           <code>reset()</code> empties the value, the input and the preview.
           compressorjs loads on the first image. Its file-type icons are in the
           client bundle, where the browser fetched them at run time, and so is
-          AvatarButton's person icon; the README has a new section, "Icons in
-          an SPA".
+          AvatarButton's person icon; the README has a new section, "Icons in an
+          SPA".
         </li>
         <li>
-          The auth layer refreshes the identity after the MFA code is
-          confirmed, so an account that must set up MFA is no longer sent back
-          to <code>/mfa-setup</code> after its recovery codes. MfaSetup has a
+          The auth layer refreshes the identity after the MFA code is confirmed,
+          so an account that must set up MFA is no longer sent back to
+          <code>/mfa-setup</code> after its recovery codes. MfaSetup has a
           <code>finishing</code> prop, and the page's error box is
-          <code>.mfa-setup-page-error</code>, for a failed finish too. A sign-out
-          forgets the address typed on the login page and the MFA setup
+          <code>.mfa-setup-page-error</code>, for a failed finish too. A
+          sign-out forgets the address typed on the login page and the MFA setup
           reminder.
         </li>
         <li>
@@ -73,9 +221,9 @@ useHead({ title: 'Changelog' });
           CheckboxGroup's model is always an array.
         </li>
         <li>
-          Tabs' <code>aria-controls</code> and <code>aria-labelledby</code>
-          hold for any value, and the <code>tabpanel</code> slot is one real
-          tab panel that every tab controls.
+          Tabs' <code>aria-controls</code> and <code>aria-labelledby</code> hold
+          for any value, and the <code>tabpanel</code> slot is one real tab
+          panel that every tab controls.
         </li>
         <li>
           Dialog's and MobileMenu's styles stop at their own parts: a Dialog in
@@ -102,11 +250,10 @@ useHead({ title: 'Changelog' });
           <code>serve()</code> reuses a build while nothing it is built from
           changed; <code>test/setup.ts</code> puts back the app's default
           language and the real clock after every test, and
-          <code>layerSetup: true</code> lists it for every file of a shared
-          app, where an import from a project's setup reached only the first
-          files; the projects' CI job
-          caches pnpm's store. The page sweep
-          covers the auth pages, Dutch, 320px and open states.
+          <code>layerSetup: true</code> lists it for every file of a shared app,
+          where an import from a project's setup reached only the first files;
+          the projects' CI job caches pnpm's store. The page sweep covers the
+          auth pages, Dutch, 320px and open states.
         </li>
         <li>
           The cardan Claude Code plugin: a Notion issue is written to last,

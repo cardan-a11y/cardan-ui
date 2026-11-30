@@ -8,6 +8,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -17,7 +18,7 @@ import { defineComponent } from 'vue';
 import { mountSuspended } from '@nuxt/test-utils/runtime';
 import { api, client, requests, resetApi } from './api';
 import { cardanPlaywrightConfig } from './config/playwright';
-import { nuxtOptions } from './config/serve.mjs';
+import { nuxtOptions, staticFile } from './config/serve.mjs';
 import { cardanVitestConfig, cardanVitestProjects } from './config/vitest';
 import { expectConsole, installConsoleGuard, resetConsole } from './console';
 import { fetchError } from './fetch';
@@ -144,11 +145,7 @@ describe('the config functions', () => {
 
     const inline = (options = {}) =>
       cardanVitestConfig({ root: dir, ...options }).test.server.deps.inline;
-    const wrapped = [
-      '@vueform/multiselect',
-      '@vuepic/vue-datepicker',
-      'md-editor-v3',
-    ];
+    const wrapped = ['@vuepic/vue-datepicker', 'md-editor-v3'];
 
     for (const id of wrapped) {
       expect(inline().some((pattern) => new RegExp(pattern).test(id))).toBe(
@@ -349,6 +346,8 @@ describe('serve', { timeout: 30_000 }, () => {
     /** Sends the signal once the log's last line starts with `after` */
     stop?: { after: string; signal: NodeJS.Signals };
     env?: Record<string, string>;
+    /** Builds and serves as a static host; runs this, then sends SIGTERM */
+    static?: (origin: string) => Promise<void>;
   };
 
   /** Runs serve() in a process of its own, with stand-ins for nuxt/kit and
@@ -356,9 +355,10 @@ describe('serve', { timeout: 30_000 }, () => {
   async function runServe(options: Run = {}) {
     const log = join(dir, 'log');
     rmSync(log, { force: true });
+    const output = join(dir, 'node_modules/.cache/site-browser/.output');
     const entry = join(
-      dir,
-      'node_modules/.cache/site-browser/.output/server/index.mjs',
+      output,
+      options.static ? 'public/index.html' : 'server/index.mjs',
     );
     const server = [
       "import { appendFileSync } from 'node:fs';",
@@ -398,12 +398,19 @@ describe('serve', { timeout: 30_000 }, () => {
             buildNuxt: async () => {
               mkdirSync(dirname(entry), { recursive: true });
               writeFileSync(entry, ${JSON.stringify(server)});
+              if (${!!options.static}) {
+                const pub = ${JSON.stringify(join(output, 'public'))};
+                writeFileSync(pub + '/200.html', 'Shell');
+                mkdirSync(pub + '/about', { recursive: true });
+                writeFileSync(pub + '/about/index.html', 'About');
+              }
             },
             writeTypes: async () => {},
           };
         },
         env: ({ origin }) => ({ SITE_URL: origin, SITE_NOTHING: undefined }),
         serverEnv: { SERVER_ONLY: 'yes' },
+        static: ${!!options.static},
         onExit: () => log('onExit'),
       });
       `,
@@ -429,6 +436,10 @@ describe('serve', { timeout: 30_000 }, () => {
 
     try {
       const { stop } = options;
+      if (options.static) {
+        await options.static('http://localhost:4999');
+        child.kill('SIGTERM');
+      }
       if (stop) {
         await vi.waitFor(
           () => expect(lines().at(-1)).toMatch(new RegExp(`^${stop.after}`)),
@@ -545,6 +556,77 @@ describe('serve', { timeout: 30_000 }, () => {
       'onExit',
     ]);
     expect(status).toBe(143);
+  });
+
+  it('with `static`, serves the public folder without starting the server, until a signal', async () => {
+    const answers: string[] = [];
+    const { status, log } = await runServe({
+      static: async (origin) => {
+        const get = async (path: string) => {
+          const response = await fetch(origin + path);
+          return `${path} ${response.status} ${response.headers.get('content-type')} ${(await response.text()).slice(0, 5)}`;
+        };
+        await vi.waitFor(() => fetch(origin), { timeout: 10_000 });
+        for (const path of ['/about', '/reset-password/abc'])
+          answers.push(await get(path));
+      },
+    });
+
+    expect(answers).toEqual([
+      '/about 200 text/html; charset=utf-8 About',
+      '/reset-password/abc 200 text/html; charset=utf-8 Shell',
+    ]);
+    expect(log).toEqual([...start, 'onExit']);
+    expect(status).toBe(143);
+  });
+
+  it('with `static`, calls onExit and exits 1 when the port is taken', async () => {
+    const taken = createServer().listen(4999);
+    try {
+      const { status, log } = await runServe({
+        static: () =>
+          vi.waitFor(
+            () =>
+              expect(readFileSync(join(dir, 'log'), 'utf8')).toMatch(/onExit/),
+            { timeout: 10_000 },
+          ),
+      });
+
+      expect(log).toEqual([...start, 'onExit']);
+      expect(status).toBe(1);
+    } finally {
+      taken.close();
+    }
+  });
+});
+
+describe('serve with `static`', () => {
+  it('builds as nuxt generate does', () => {
+    const cache = join(dir, 'node_modules/.cache/site-browser');
+    expect(
+      nuxtOptions({ root: dir, static: true }, cache).overrides.nitro,
+    ).toEqual({ static: true, output: { dir: join(cache, '.output') } });
+  });
+
+  it('answers a path with its file, its index.html, else 200.html, and nothing outside the folder', () => {
+    const pub = join(dir, 'public');
+    mkdirSync(join(pub, '_nuxt'), { recursive: true });
+    mkdirSync(join(pub, 'about'));
+    for (const file of [
+      '200.html',
+      'index.html',
+      'about/index.html',
+      '_nuxt/a.js',
+    ])
+      writeFileSync(join(pub, file), '');
+
+    expect(staticFile(pub, '/')).toBe(join(pub, 'index.html'));
+    expect(staticFile(pub, '/_nuxt/a.js')).toBe(join(pub, '_nuxt/a.js'));
+    expect(staticFile(pub, '/about')).toBe(join(pub, 'about/index.html'));
+    expect(staticFile(pub, '/reset-password/abc')).toBe(join(pub, '200.html'));
+    expect(staticFile(pub, '/../package.json')).toBeUndefined();
+    expect(staticFile(pub, '/%2e%2e/package.json')).toBeUndefined();
+    expect(staticFile(pub, '/%E0%A4%A')).toBeUndefined();
   });
 });
 

@@ -94,5 +94,94 @@
       "context": "Must not contain your name, email or the platform name",
       "checked-on-save": "checked when you save"
     }
+  },
+  "sign-in": {
+    "email-instructions": "Signing in for the first time? Enter your email address here too: in the next step you can set a password.",
+    "password-heading": "Enter your password",
+    "other-address": "Use a different email address",
+    "first-time-heading": "Signing in for the first time",
+    "first-time-body": "An account has already been created for {email}. You only need to choose a password: we will send you a link to set it.",
+    "send-link": "Send me the link",
+    "send-link-again": "Send the link again",
+    "link-sent": "We have sent an email to {email}. Click the link in it to set your password. Not there yet? Check your spam folder too.",
+    "have-password": "I already have a password"
+  },
+  "first-password": {
+    "title": "Set your password",
+    "description": "Choose a password. You will use it to sign in from now on.",
+    "saved": "Your password has been set."
+  },
+  "session": {
+    "minutes": "{n} minute | {n} minutes",
+    "seconds": "{n} second | {n} seconds",
+    "minutes-and-seconds": "{minutes} and {seconds}",
+    "extended": "Your session was extended. You stay signed in.",
+    "warning": {
+      "title": "Your session is about to end",
+      "text": "You have not done anything for a while. Choose ‘Extend session’ to stay signed in. Otherwise we will sign you out for your security in {time}.",
+      "extend": "Extend session",
+      "time-left": "{time} left until you are signed out."
+    },
+    "expired": {
+      "title": "You have been signed out",
+      "text": "Your session has ended. Sign in again to continue where you were.",
+      "sign-in": "Sign in again"
+    },
+    "ended": "You have been signed out: your session has ended. Sign in again to continue where you were."
+  },
+  "profile": {
+    "job-function": "Job function",
+    "job-function-placeholder": "Choose your job function",
+    "job-functions": {
+      "accessibility_specialist": "Accessibility specialist",
+      "communications_specialist": "Communications specialist",
+      "content_creator": "Content creator",
+      "copywriter": "Copywriter",
+      "developer": "Developer",
+      "digital_strategist": "Digital strategist",
+      "document_creator": "Document creator",
+      "graphic_designer": "Graphic designer",
+      "marketing_manager": "Marketing manager",
+      "product_owner": "Product owner",
+      "seo_specialist": "SEO specialist",
+      "ux_or_ui_designer": "UX/UI designer",
+      "video_producer": "Video producer",
+      "other": "Other",
+      "director_or_executive": "Director or executive"
+    },
+    "bio": "Short biography",
+    "linkedin": "LinkedIn profile",
+    "working-days": "Working days",
+    "weekdays": {
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday",
+      "sunday": "Sunday"
+    },
+    "working-hours-start": "Working hours from",
+    "working-hours-end": "Working hours until"
+  },
+  "onboarding": {
+    "step": "Step {step} of {steps}",
+    "user-title": "Set up your account",
+    "user-description": "Tell us a bit about yourself, so we can tailor the app to your work. You can always change this later in your profile.",
+    "user-save": "Save and get started",
+    "user-save-continue": "Save and continue",
+    "user-completed": "Your account is set up.",
+    "user-complete-failed": "Your profile is saved, but the step could not be finished. Try again.",
+    "organization-title": "Set up your organization",
+    "organization-description": "As a manager of {name}, check the settings that apply to everyone in your organization. You can change them later in the organization's settings.",
+    "organization-description-without-name": "As a manager, check the settings that apply to everyone in your organization. You can change them later in the organization's settings.",
+    "organization-later": "Not sure yet? Skip this step: it stays open in your organization's settings until you save it.",
+    "organization-loading": "Loading your organization's settings…",
+    "organization-save": "Save and finish",
+    "organization-skip": "Skip for now",
+    "organization-completed": "Your organization is set up.",
+    "default-locale": "Default language",
+    "default-locale-description": "Invitations and new accounts start in this language. Whoever invites can choose another language, and members can change their own language in their profile.",
+    "default-locale-none": "No default (the language most members use)"
   }
 }

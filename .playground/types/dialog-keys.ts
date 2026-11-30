@@ -2,6 +2,7 @@
 declare global {
   interface DialogKeys {
     'demo-shortcuts': true;
+    'demo-menu': true;
   }
 }
 

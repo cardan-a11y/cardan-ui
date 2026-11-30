@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, onTestFinished } from 'vitest';
 import { nextTick, ref } from 'vue';
 import { mockNuxtImport } from '@nuxt/test-utils/runtime';
 import { useLogoutDialog, useNuxtApp } from '#imports';
@@ -106,13 +106,16 @@ describe('useLogoutDialog', () => {
     expect(closeDialog).not.toHaveBeenCalled();
   });
 
-  it('only closes the dialog when there is no session to end', async () => {
+  it('signs out a guest without a request, and closes the dialog', async () => {
     const closeDialog = dialog();
     isAuthenticated.value = false;
+    const fired = vi.fn();
+    onTestFinished(useNuxtApp().hook('sanctum:logout', fired));
 
     await useLogoutDialog().handleLogout();
 
     expect(logout).not.toHaveBeenCalled();
-    expect(closeDialog).toHaveBeenCalledOnce();
+    expect(fired).toHaveBeenCalledOnce();
+    expect(closeDialog).toHaveBeenCalled();
   });
 });

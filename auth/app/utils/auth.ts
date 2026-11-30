@@ -1,20 +1,4 @@
 /**
- * The HTTP status a failed request was answered with: on `response` for an
- * `ofetch` error, or on the error itself once unwrapped.
- */
-export function responseStatus(error: unknown): number | undefined {
-  const candidate = error as {
-    status?: number;
-    statusCode?: number;
-    response?: { status?: number };
-  } | null;
-
-  return (
-    candidate?.response?.status ?? candidate?.statusCode ?? candidate?.status
-  );
-}
-
-/**
  * Whether a request was refused for want of a fresh password confirmation:
  * Laravel's `password.confirm` middleware answers 423 to a JSON request.
  */
@@ -25,4 +9,25 @@ export function isPasswordConfirmationRequired(error: unknown): boolean {
 /** Whether the session a request relied on is gone: Laravel answers 401. */
 export function isUnauthenticated(error: unknown): boolean {
   return responseStatus(error) === 401;
+}
+
+/** The sessionStorage key that carries "your session ended" over the full page load */
+export const SESSION_ENDED_STORAGE = 'cardan-auth:session-ended';
+
+/**
+ * The login page after an ended session, in the interface's language
+ * (`?locale=`), and back to `from` (`?redirect=`) when the app keeps the route.
+ */
+export function signInAgainLocation(
+  path: string,
+  {
+    from,
+    keepRoute,
+    locale,
+  }: { from: string; keepRoute?: boolean; locale: string },
+) {
+  return {
+    path,
+    query: keepRoute ? { redirect: from, locale } : { locale },
+  };
 }

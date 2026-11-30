@@ -6,7 +6,12 @@ import {
   PasswordResetForm,
   PasswordUpdateForm,
 } from '#components';
-import { useLoginEmail, useMfaSetupReminder, useToast } from '#imports';
+import {
+  useLoginEmail,
+  useMfaSetupReminder,
+  useNuxtApp,
+  useToast,
+} from '#imports';
 import {
   accessibleName,
   description,
@@ -17,6 +22,7 @@ import {
   buttonNamed,
   fortify,
   navigate,
+  onSignIn,
   refuse,
   refuseWith,
   requests,
@@ -189,8 +195,10 @@ describe.each(scenarios)('PasswordResetForm ($name)', (scenario) => {
     expect(email.attributes('required')).toBeDefined();
   });
 
-  it('sets the password, signs in and goes on', async () => {
+  it('sets the password, completes the sign-in and goes on', async () => {
     const user = scenario.user(scenario.mfaFlags ? { mfa_enabled: false } : {});
+    const signedIn = onSignIn();
+    useLoginEmail().value = 'ada@example.com';
     const { save } = await mountReset(undefined, {
       [reset]: () => ({}),
       [login]: () => ({}),
@@ -216,9 +224,16 @@ describe.each(scenarios)('PasswordResetForm ($name)', (scenario) => {
     expect(useMfaSetupReminder().isReminderPending.value).toBe(
       scenario.mfaFlags,
     );
+    expect(signedIn).toHaveBeenCalledOnce();
+    expect(signedIn.mock.invocationCallOrder[0]).toBeLessThan(
+      navigate.mock.invocationCallOrder[0]!,
+    );
+    await useNuxtApp().callHook('page:finish');
+    expect(useLoginEmail().value).toBe('');
   });
 
   it('goes through the challenge when the account has MFA', async () => {
+    const signedIn = onSignIn();
     const { save } = await mountReset(
       '?token=abc123&email=ada%40example.com&redirect=%2Fcourses%2F1',
       { [reset]: () => ({}), [login]: () => ({ two_factor: true }) },
@@ -231,6 +246,7 @@ describe.each(scenarios)('PasswordResetForm ($name)', (scenario) => {
       query: { redirect: '/courses/1' },
     });
     expect(requests(identity)).toEqual([]);
+    expect(signedIn).not.toHaveBeenCalled();
   });
 
   it('hands over to the login page when the sign-in fails, saying the password was saved', async () => {
@@ -248,6 +264,62 @@ describe.each(scenarios)('PasswordResetForm ($name)', (scenario) => {
     expect(useLoginEmail().value).toBe('ada@example.com');
     expect(toasts()).toEqual(['Your new password has been saved.']);
     expect(wrapper.get('[role="alert"]').text()).toBe('');
+  });
+
+  it('takes the token from the link’s path, as All-Access sends it, and asks for the address', async () => {
+    const { wrapper, save } = await mountReset('/abc123?first_password=1', {
+      [reset]: () => ({}),
+      [login]: () => ({}),
+      [identity]: () => ({ data: scenario.user() }),
+    });
+
+    const email = wrapper.get('input[name="email"]');
+    expect(email.attributes('hidden')).toBeUndefined();
+    await email.setValue('ada@example.com');
+    await save();
+
+    expect(requests(reset)).toEqual([
+      {
+        token: 'abc123',
+        email: 'ada@example.com',
+        password: strong,
+        password_confirmation: strong,
+      },
+    ]);
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      scenario.sanctum.redirect.onLogin,
+    );
+  });
+
+  it('says a first password was set when the sign-in after it fails', async () => {
+    const { save } = await mountReset(
+      '/abc123?first_password=1&email=ada%40example.com',
+      {
+        [reset]: () => ({}),
+        [login]: refuse(429, { message: 'Too Many Attempts.' }),
+      },
+    );
+
+    await save();
+
+    expect(toasts()).toEqual(['Your password has been set.']);
+  });
+
+  it('falls back to onLogin for a redirect to another site', async () => {
+    const { save } = await mountReset(
+      '?token=abc123&email=ada%40example.com&redirect=https%3A%2F%2Fevil.com',
+      {
+        [reset]: () => ({}),
+        [login]: () => ({}),
+        [identity]: () => ({ data: scenario.user() }),
+      },
+    );
+
+    await save();
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      scenario.sanctum.redirect.onLogin,
+    );
   });
 
   it('shows an expired link in the alert and stays', async () => {

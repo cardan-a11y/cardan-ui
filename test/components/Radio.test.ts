@@ -27,6 +27,20 @@ describe('Radio', () => {
     expect(accessibleName(radio)).toBe('Yes');
     await expectNoViolations();
   });
+
+  it('as a tile, is still a radio named by its label, not by its decoration', async () => {
+    const wrapper = await mountSuspended(Radio, {
+      props: { label: 'Dark', value: 'dark', name: 'theme', variant: 'tile' },
+      slots: { label: '<span class="iconify" aria-hidden="true"></span>' },
+      attachTo: document.body,
+    });
+
+    const radio = wrapper.get('input');
+    expect(roleOf(radio)).toBe('radio');
+    expect(accessibleName(radio)).toBe('Dark');
+    expect(radio.attributes('tabindex')).toBeUndefined();
+    await expectNoViolations();
+  });
 });
 
 describe('RadioGroup', () => {

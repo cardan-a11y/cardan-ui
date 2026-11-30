@@ -245,7 +245,7 @@ const modes = ['light', 'dark'] as const;
         carries the text, purple the action, green confirms.
       </p>
 
-      <ul role="list" class="demo-grid">
+      <ul role="list" class="demo-grid demo-tips">
         <li v-for="rule in rules" :key="rule.title" class="demo-tile">
           <strong>{{ rule.title }}</strong>
           <span>{{ rule.text }}</span>
@@ -491,7 +491,7 @@ const modes = ['light', 'dark'] as const;
       }
 
       .iconify {
-        font-size: var(--font-size-xl);
+        font-size: var(--font-size-xxl);
       }
     }
 
@@ -529,7 +529,6 @@ const modes = ['light', 'dark'] as const;
       background-color: var(--dot-color);
       box-shadow: inset 0 0 0 1px var(--card-border-color);
     }
-
   }
 
   .colors-shares {
@@ -609,6 +608,11 @@ const modes = ['light', 'dark'] as const;
 
     @media (min-width: 480px) {
       padding: 3rem;
+    }
+
+    .colors-mode-card {
+      align-content: start;
+      min-height: 240px;
     }
   }
 }

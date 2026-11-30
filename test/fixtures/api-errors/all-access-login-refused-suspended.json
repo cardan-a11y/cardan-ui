@@ -1,0 +1,16 @@
+{
+  "from": "cardan-all-access: POST /api/login with the right password of a suspended account (auth.refused.suspended, decision 0030 point 4), Laravel's validation shape outside /api/v1, Accept-Language nl",
+  "status": 422,
+  "headers": {
+    "Content-Type": "application/json",
+    "Content-Language": "nl"
+  },
+  "body": {
+    "message": "Dit account staat op dit moment op inactief. Daardoor is inloggen niet mogelijk. Mail naar support@cardan.com, dan activeren we het account.",
+    "errors": {
+      "email": [
+        "Dit account staat op dit moment op inactief. Daardoor is inloggen niet mogelijk. Mail naar support@cardan.com, dan activeren we het account."
+      ]
+    }
+  }
+}

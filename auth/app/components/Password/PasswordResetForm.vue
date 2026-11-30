@@ -1,20 +1,22 @@
 <script setup lang="ts">
 /**
- * Sets a new password from the reset link's `token` and `email`, then signs
- * the user in. Without `email` in the link it shows an email field.
+ * Sets a new password from the link's token (`/reset-password/{token}`, or
+ * `?token=`) and `?email=`, then signs the user in. Without `email` in the
+ * link it shows an email field; `?first_password=1` speaks of setting one.
  */
 const route = useRoute();
-const { client, loginWithoutRedirect, refreshIdentity, loginRedirectTarget } =
-  useAuth();
+const { client, loginWithoutRedirect, completeSignIn } = useAuth();
 const { endpoints } = useCardanAuthConfig();
 const { minLength, maxLength } = usePasswordPolicy();
 const loginEmail = useLoginEmail();
-const { remindMfaSetup } = useMfaSetupReminder();
 const { createToast } = useToast();
 const { t } = useI18n();
 
 const linkEmail = computed(() => String(route.query.email ?? ''));
-const token = computed(() => String(route.query.token ?? ''));
+const token = computed(() =>
+  String(route.params.token || route.query.token || ''),
+);
+const firstPassword = computed(() => route.query.first_password === '1');
 
 const email = ref(linkEmail.value);
 const password = ref('');
@@ -56,15 +58,17 @@ async function resetPassword() {
         query: { redirect: route.query.redirect },
       });
     } else {
-      await refreshIdentity();
-      // Signed in like on the login page: without MFA, past the setup page
-      remindMfaSetup();
-      const target = loginRedirectTarget();
+      const target = await completeSignIn(route);
       if (target !== false) await navigateTo(target);
     }
   } catch {
     loginEmail.value = email.value;
-    createToast({ label: t('password.saved'), color: 'green' });
+    createToast({
+      label: firstPassword.value
+        ? t('first-password.saved')
+        : t('password.saved'),
+      color: 'green',
+    });
     await navigateTo({
       path: '/login',
       query: { redirect: route.query.redirect },

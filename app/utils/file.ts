@@ -18,3 +18,16 @@ export function getFileExtension(filename?: string) {
   const dot = filename?.lastIndexOf('.') ?? -1;
   return filename && dot > 0 ? filename.slice(dot + 1) : undefined;
 }
+
+/** Saves `blob` as `fileName` in the browser's downloads. */
+export function saveBlob(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.hidden = true;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url));
+}

@@ -48,11 +48,11 @@ describe('useDate', () => {
     expect(formatDate(from(2 * 3600))).toBe('in 2 hours');
   });
 
-  it('gives the date in full from a day away', async () => {
+  it('gives the date and Amsterdam time in full from a day away, day first in English', async () => {
     const formatDate = await useFormatDate();
 
-    expect(formatDate(from(-86400))).toMatch(/November 11, 2026/);
-    expect(formatDate(from(3 * 86400))).toMatch(/November 15, 2026/);
+    expect(formatDate(from(-86400))).toBe('11 November 2026 at 13:00');
+    expect(formatDate(from(3 * 86400))).toBe('15 November 2026 at 13:00');
   });
 
   it('speaks Dutch in the Dutch locale', async () => {
@@ -62,7 +62,7 @@ describe('useDate', () => {
     expect(formatDate(from(-10))).toBe('zojuist');
     expect(formatDate(from(-3 * 60))).toBe('3 minuten geleden');
     expect(formatDate(from(3600))).toBe('over 1 uur');
-    expect(formatDate(from(-2 * 86400))).toMatch(/10 november 2026/);
+    expect(formatDate(from(-2 * 86400))).toBe('10 november 2026 om 13:00');
   });
 
   it('is undefined for a string that is not a date', async () => {

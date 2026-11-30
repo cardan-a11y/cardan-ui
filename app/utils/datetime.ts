@@ -1,7 +1,14 @@
+import { numberLocale } from './number';
+
+/** The zone of every date the layer formats: the Cardan apps show Dutch time */
+const timeZone = 'Europe/Amsterdam';
+
 /**
- * A date in a named format ('long': "9 november 2026"; 'short', 'numeric',
+ * A date in a named format ('long': "9 November 2026"; 'short', 'numeric',
  * 'datetime' and 'datetimeLong') or in the given Intl options, in the given
- * locale; undefined for no date or one that is not a date.
+ * locale; undefined for no date or one that is not a date. The locale maps as
+ * numbers do (`en` is British: "09/11/2026"), and the zone is always
+ * Europe/Amsterdam, whatever runs the code; a `timeZone` option is ignored.
  */
 export function formatDateTime(
   date: number | string | Date,
@@ -13,10 +20,10 @@ export function formatDateTime(
   const value = new Date(date);
   if (Number.isNaN(value.getTime())) return;
 
-  return value.toLocaleDateString(
-    locale,
-    typeof format === 'string' ? formats[format] : format,
-  );
+  return value.toLocaleDateString(numberLocale(locale), {
+    ...(typeof format === 'string' ? formats[format] : format),
+    timeZone,
+  });
 }
 
 const formats: { [key: string]: Intl.DateTimeFormatOptions } = {

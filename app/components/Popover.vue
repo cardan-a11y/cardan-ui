@@ -532,7 +532,7 @@ const emit = defineEmits<{
   }
 
   .iconify {
-    font-size: var(--popover-icon-size, var(--font-size-xl));
+    font-size: var(--popover-icon-size, var(--font-size-xxl));
   }
 }
 </style>

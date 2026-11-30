@@ -87,7 +87,7 @@ async function onSend() {
       />.
     </p>
 
-    <ul role="list" class="demo-grid">
+    <ul role="list" class="demo-grid demo-tips">
       <li v-for="rule in rules" :key="rule.title" class="demo-tile">
         <strong>{{ rule.title }}</strong>
         <span>{{ rule.text }}</span>
@@ -183,7 +183,7 @@ async function onSend() {
         <div class="flex-wrapper">
           <Button
             icon="material-symbols:download-rounded"
-            icon-size="xl"
+            icon-size="xxl"
             label="Download"
             variant="primary"
             hide-label
@@ -221,7 +221,7 @@ async function onSend() {
         <Button
           radius="full"
           size="xl"
-          icon-size="xl"
+          icon-size="xxl"
           icon="material-symbols:download-rounded"
           hide-label
           label="Download"
@@ -229,7 +229,7 @@ async function onSend() {
         <Button
           radius="md"
           size="xl"
-          icon-size="xxl"
+          icon-size="xxxl"
           icon="material-symbols:download-rounded"
           hide-label
           label="Download"
@@ -237,7 +237,7 @@ async function onSend() {
         <Button
           radius="sm"
           size="lg"
-          icon-size="xl"
+          icon-size="xxl"
           icon="material-symbols:download-rounded"
           hide-label
           label="Download"

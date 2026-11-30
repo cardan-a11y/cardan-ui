@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { nextTick } from 'vue';
 import { mountSuspended } from '@nuxt/test-utils/runtime';
 import { MobileMenu } from '#components';
+import { useRouter } from '#imports';
 import {
   accessibleName,
   expectFocused,
@@ -56,7 +57,27 @@ async function mountMenu(props: Record<string, unknown> = {}) {
     await nextTick();
   }
 
-  return { wrapper, trigger, dialog, button, open };
+  const exposed = wrapper.vm as unknown as MobileMenuComponent;
+
+  return { wrapper, exposed, trigger, dialog, button, open };
+}
+
+/** A navigation to another path; `back()` returns to where the app was */
+async function navigate() {
+  const router = useRouter();
+  const from = router.currentRoute.value.fullPath;
+  await router.push(from.startsWith('/colors') ? '/buttons' : '/colors');
+  return { back: () => router.push(from) };
+}
+
+/** An exit animation that ends when `end()` is called */
+function holdExitAnimation(dialog: HTMLDialogElement) {
+  let end!: () => void;
+  const finished = new Promise<void>((resolve) => (end = resolve));
+  vi.spyOn(dialog, 'getAnimations').mockReturnValue([
+    { finished } as unknown as Animation,
+  ]);
+  return { end };
 }
 
 afterEach(() => {
@@ -205,5 +226,66 @@ describe('MobileMenu', () => {
 
     await vi.waitFor(() => expect(closing.dialog.open).toBe(false));
     expect(staying.dialog.open).toBe(true);
+  });
+
+  it('closes when the path of the route changes, unless close-on-navigate is off', async () => {
+    const closing = await mountMenu({ id: 'closing' });
+    const staying = await mountMenu({ id: 'staying', closeOnNavigate: false });
+    await closing.open();
+    await staying.open();
+
+    const { back } = await navigate();
+
+    try {
+      await vi.waitFor(() => expect(closing.dialog.open).toBe(false));
+      expect(closing.trigger.attributes('aria-expanded')).toBe('false');
+      expect(staying.dialog.open).toBe(true);
+    } finally {
+      await back();
+    }
+  });
+
+  it('resolves closeDialog() once the menu has closed, the same promise for a second call', async () => {
+    const { exposed, dialog, open } = await mountMenu();
+    await open();
+    const animation = holdExitAnimation(dialog);
+
+    const first = exposed.closeDialog();
+    expect(exposed.closeDialog()).toBe(first);
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(dialog.open).toBe(true);
+
+    animation.end();
+    await first;
+    expect(dialog.open).toBe(false);
+    await expect(exposed.closeDialog()).resolves.toBeUndefined();
+  });
+
+  it('opens again after the exit animation when opened during it, and a close after that wins', async () => {
+    const { exposed, trigger, dialog, open } = await mountMenu();
+    await open();
+    let animation = holdExitAnimation(dialog);
+
+    const closed = exposed.closeDialog();
+    exposed.openDialog();
+    animation.end();
+    await closed;
+    // The close event of the first close arrives after the menu reopened
+    dialog.dispatchEvent(new Event('close'));
+    await nextTick();
+
+    expect(dialog.open).toBe(true);
+    expect(exposed.isVisible).toBe(true);
+    expect(trigger.attributes('aria-expanded')).toBe('true');
+
+    animation = holdExitAnimation(dialog);
+    const closedAgain = exposed.closeDialog();
+    exposed.openDialog();
+    exposed.closeDialog();
+    animation.end();
+    await closedAgain;
+
+    expect(dialog.open).toBe(false);
+    expect(document.querySelectorAll('[inert]')).toHaveLength(0);
   });
 });

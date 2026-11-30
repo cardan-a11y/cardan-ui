@@ -31,6 +31,91 @@ declare global {
 
   type UpdatePasswordMethod = 'PATCH' | 'PUT' | 'POST';
 
+  type ProfileMethod = 'PUT' | 'PATCH';
+
+  /** The 15 values the Cardan APIs know; the Academy's API takes the first 14, All-Access all. */
+  type JobFunction =
+    | 'accessibility_specialist'
+    | 'communications_specialist'
+    | 'content_creator'
+    | 'copywriter'
+    | 'developer'
+    | 'digital_strategist'
+    | 'document_creator'
+    | 'graphic_designer'
+    | 'marketing_manager'
+    | 'product_owner'
+    | 'seo_specialist'
+    | 'ux_or_ui_designer'
+    | 'video_producer'
+    | 'other'
+    | 'director_or_executive';
+
+  /** An option of ProfileForm's job function; `description` shows as the field's instruction once chosen. */
+  type JobFunctionOption = {
+    value: JobFunction | string;
+    label: string;
+    description?: string;
+  };
+
+  /** A field ProfileForm can show, see its `fields` prop. */
+  type ProfileField =
+    | 'avatar'
+    | 'name'
+    | 'email'
+    | 'language'
+    | 'jobFunction'
+    | 'description'
+    | 'theme'
+    | 'phone'
+    | 'linkedin'
+    | 'availability';
+
+  type Weekday =
+    | 'monday'
+    | 'tuesday'
+    | 'wednesday'
+    | 'thursday'
+    | 'friday'
+    | 'saturday'
+    | 'sunday';
+
+  /**
+   * The fields of the user payload ProfileForm reads; every one optional,
+   * since each API has its own set. The language and theme fields are read
+   * through `localeFields` and `themeField`.
+   */
+  type ProfileUser = {
+    name?: string | null;
+    first_name?: string | null;
+    last_name?: string | null;
+    email?: string;
+    avatar_url?: string | null;
+    description?: string | null;
+    job_function?: string | null;
+    phone_number?: string | null;
+    linkedin_url?: string | null;
+    working_days?: Weekday[] | null;
+    working_hours_start?: string | null;
+    working_hours_end?: string | null;
+    organization_uid?: string | null;
+    onboarding?: {
+      needs_user_onboarding?: boolean;
+      organization_onboarding_applicable?: boolean;
+      needs_organization_onboarding?: boolean;
+      user_completed_at?: string | null;
+      organization_manager_completed_at?: string | null;
+    };
+  };
+
+  /** What `endpoints.organization` answers under `data`: the two fields the manager's onboarding sets. */
+  type OnboardingOrganization = {
+    uid: string;
+    name?: string;
+    default_locale?: string | null;
+    mfa_required?: boolean;
+  };
+
   /**
    * The settings of Cardan Auth UI, under `cardanAuth` in the app config. The
    * defaults in the layer's `app/app.config.ts` are the Cardan Academy API's;
@@ -54,9 +139,39 @@ declare global {
       twoFactorRecoveryCodes: string;
       confirmPassword: string;
       confirmedPasswordStatus: string;
+      /**
+       * The sign-in in steps, the address first: all five set, or `false`
+       * for the one-step sign-in. See `SignInState`.
+       */
+      signInState: string | false;
+      signInEmail: string | false;
+      signInFirstTime: string | false;
+      signInPasswordStep: string | false;
+      signInRestart: string | false;
+      /**
+       * The session's status and its extension, for `SessionTimeoutDialog`;
+       * the warning is off unless both are set (`false` for an API without them).
+       */
+      session: string | false;
+      sessionExtend: string | false;
+      /**
+       * The profile, read with `GET` and saved with `profileMethod`; `false`
+       * turns ProfileForm's save and the menu's save off.
+       */
+      profile: string | false;
+      /** The onboarding completions; `false` for an API without them: the dialogs are then never asked for. */
+      onboardingUser: string | false;
+      onboardingOrganization: string | false;
+      /**
+       * The organisation the manager's onboarding reads (`GET`) and saves
+       * (`PATCH`); `{organization}` is the user's `organization_uid`.
+       */
+      organization: string | false;
     };
     /** `PATCH` on the Cardan APIs, `PUT` on Fortify's own route. */
     updatePasswordMethod: UpdatePasswordMethod;
+    /** `PUT` on the Academy's API, `PATCH` on the Auditor's; All-Access takes both. */
+    profileMethod: ProfileMethod;
     passwordPolicy: {
       /** Shown until the policy endpoint answers, or as the policy without one. */
       minLength: number;
@@ -84,6 +199,42 @@ declare global {
     authPages: string[];
   };
 
+  /**
+   * Where a sign-in in steps stands, as each of its endpoints answers it under
+   * `data`: `email` the typed address (not on the `email` step), `sent_to` the
+   * masked address a first-time link went to.
+   */
+  type SignInState = {
+    step: 'email' | 'password' | 'first_time';
+    email: string | null;
+    sent_to: string | null;
+  };
+
+  /**
+   * What `cardanAuth.endpoints.session` and `sessionExtend` answer under
+   * `data`; no times once signed out.
+   */
+  type AuthSessionStatus =
+    | {
+        signed_in: true;
+        kind: 'backoffice' | 'customer';
+        /** Seconds without activity until the session ends */
+        timeout_seconds: number;
+        remaining_seconds: number;
+        /** How long before the end the warning opens */
+        warning_seconds: number;
+        /** False while "remember me" would sign the user straight back in */
+        ends_at_limit: boolean;
+      }
+    | {
+        signed_in: false;
+        kind: null;
+        timeout_seconds: null;
+        remaining_seconds: number;
+        warning_seconds: null;
+        ends_at_limit: null;
+      };
+
   /** Where `LoginForm` renders its error relative to the submit button. */
   type LoginErrorPosition = 'above-submit' | 'below-submit';
 
@@ -108,6 +259,8 @@ declare global {
     'auth:mfa': true;
     'auth:mfa-recovery-codes': true;
     'auth:password-confirmation': true;
+    'auth:user-onboarding': true;
+    'auth:organization-onboarding': true;
   }
 }
 
@@ -127,6 +280,17 @@ declare module 'nuxt/schema' {
 }
 
 declare module '#app' {
+  interface RuntimeNuxtHooks {
+    /**
+     * The session ended without a sign-out (a 401). A handler that tells the
+     * user so itself sets `announced`: the layer then shows no message and
+     * stays on the page.
+     */
+    'cardan-auth:session-ended': (ended: {
+      announced: boolean;
+    }) => void | Promise<void>;
+  }
+
   interface NuxtApp {
     /**
      * Resolves once the identity request has answered, failed or timed out;

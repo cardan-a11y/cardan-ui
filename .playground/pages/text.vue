@@ -52,23 +52,23 @@ const calloutVariantOptions = [
 const sizeOptions: { value: FontSize; label: string }[] = [
   {
     value: 'xl',
-    label: 'xl',
+    label: 'xl (20px)',
   },
   {
     value: 'lg',
-    label: 'lg',
+    label: 'lg (18px)',
   },
   {
     value: 'md',
-    label: 'md',
+    label: 'md (16px)',
   },
   {
     value: 'sm',
-    label: 'sm',
+    label: 'sm (14px)',
   },
   {
     value: 'xs',
-    label: 'xs',
+    label: 'xs (12px)',
   },
 ];
 
@@ -76,13 +76,14 @@ function capitalize(text: string) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-function makeToast(timeout?: number) {
+/** Hides after 5 seconds, unless it stays until it is closed */
+function makeToast({ stays = false } = {}) {
   const { createToast } = useToast();
 
   createToast({
     color: 'green',
     label: 'Lorem ipsum dolor sit amet consectetur adipisicing elit',
-    timeout,
+    timeout: stays ? undefined : 5000,
   });
 }
 </script>
@@ -98,7 +99,7 @@ function makeToast(timeout?: number) {
       <Button to="/colors" label="Colors" variant="link" />.
     </p>
 
-    <ul role="list" class="demo-grid">
+    <ul role="list" class="demo-grid demo-tips">
       <li v-for="meaning in meanings" :key="meaning.title" class="demo-tile">
         <strong>{{ meaning.title }}</strong>
         <span>{{ meaning.text }}</span>
@@ -324,16 +325,16 @@ function makeToast(timeout?: number) {
 
         <div class="flex-wrapper text-toast-actions" style="--flex-grow: 0">
           <Button
-            icon="material-symbols:add-circle-rounded"
-            variant="outline"
-            label="Add Toast"
-            @click="makeToast()"
-          />
-          <Button
             icon="material-symbols:timer-outline-rounded"
             variant="outline"
             label="Add Toast with a 5s timeout"
-            @click="makeToast(5000)"
+            @click="makeToast()"
+          />
+          <Button
+            icon="material-symbols:add-circle-rounded"
+            variant="outline"
+            label="Add Toast that stays"
+            @click="makeToast({ stays: true })"
           />
         </div>
 

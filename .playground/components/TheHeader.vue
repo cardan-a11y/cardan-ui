@@ -1,21 +1,7 @@
-<script setup lang="ts">
-const route = useRoute();
-const mobileMenuRef = useTemplateRef<DialogComponent>('mobileMenu');
-
-watch(
-  () => route.path,
-  () => {
-    if (mobileMenuRef.value?.isVisible) {
-      mobileMenuRef.value?.closeDialog();
-    }
-  },
-);
-</script>
-
 <template>
   <AppHeader class="the-header">
     <template #start>
-      <MobileMenu ref="mobileMenu" class="left-menu" position="inline-start">
+      <MobileMenu class="left-menu" position="inline-start">
         <PlaygroundNav label="Menu" />
       </MobileMenu>
 
@@ -26,7 +12,12 @@ watch(
 
     <template #end>
       <ThemeSwitch />
-      <AppUserMenu />
+      <AccountMenu
+        name="Cardan UI Demo"
+        email="contact@cardan.com"
+        initials="C"
+        language
+      />
     </template>
   </AppHeader>
 </template>

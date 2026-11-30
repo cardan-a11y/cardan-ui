@@ -22,8 +22,9 @@ const formattingLocales: Record<string, string> = {
 };
 
 /**
- * The locale numbers are formatted in for an i18n locale: `en` is British
- * English ("€1,234.50"), `nl` Dutch ("€ 1.234,50"); any other passes as it is.
+ * The locale numbers and dates are formatted in for an i18n locale: `en` is
+ * British English ("€1,234.50", "10/11/2026"), `nl` Dutch ("€ 1.234,50");
+ * any other passes as it is.
  */
 export function numberLocale(locale: string) {
   return formattingLocales[locale] ?? locale;

@@ -8,12 +8,15 @@ const {
   timeout = undefined,
   icon = undefined,
   label = undefined,
+  lang = undefined,
   id = undefined,
 } = defineProps<{
   color?: ToastColor;
   timeout?: number;
   icon?: string;
   label?: string;
+  /** The language of the label, when it is not the page's */
+  lang?: string;
   id?: string;
 }>();
 
@@ -79,7 +82,7 @@ const emit = defineEmits<{
     <div class="toast__content">
       <Icon v-if="computedIcon" :name="computedIcon" class="toast__icon" />
 
-      <div v-if="label" class="toast__label">
+      <div v-if="label" class="toast__label" :lang="lang">
         {{ label }}
       </div>
 

@@ -21,8 +21,6 @@ export const LAYER_DEPENDENCIES = [
   '@vuepic/vue-datepicker',
   'date-fns',
   'date-fns/locale',
-  // MultiSelect
-  '@vueform/multiselect',
   // FileInput
   'compressorjs',
   // MarkdownEditor

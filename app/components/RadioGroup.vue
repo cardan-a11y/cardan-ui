@@ -40,7 +40,13 @@ const {
   errorMessage?: string;
   /** An error the browser cannot find, such as the server's: shown until the choice changes */
   customError?: string;
-  variant?: 'default' | '3d' | 'outline';
+  /** `tile`: each option a bordered tile, the radio hidden (Radio) */
+  variant?: 'default' | '3d' | 'outline' | 'tile';
+}>();
+
+defineSlots<{
+  /** Inside each option's label, before its text: decoration such as an icon or a flag, hidden from assistive technology */
+  option?: (props: { option: T; label?: string }) => unknown;
 }>();
 
 const { t } = useI18n();
@@ -131,7 +137,15 @@ const { customErrorActive, clearCustomError, errorShown } = useCustomError(
             :required="required"
             :variant="variant"
             type="radio"
-          />
+          >
+            <template v-if="$slots.option" #label>
+              <slot
+                name="option"
+                :option="option"
+                :label="optionText(option, labelKey)"
+              />
+            </template>
+          </Radio>
         </li>
       </ul>
     </fieldset>

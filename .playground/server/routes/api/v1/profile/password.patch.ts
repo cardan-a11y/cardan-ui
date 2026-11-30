@@ -1,4 +1,9 @@
 export default defineEventHandler(async (event) => {
+  if (!demoSessionStatus(event).data.signed_in) {
+    setResponseStatus(event, 401);
+    return { message: 'Unauthenticated.' };
+  }
+
   const { current_password } = await readBody<{ current_password?: string }>(
     event,
   );

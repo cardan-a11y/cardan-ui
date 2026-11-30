@@ -4,7 +4,8 @@
  * page, puts the skip link first and takes focus after a navigation
  * (`useRouteFocus()`). A page has exactly one focusable `id="main"`
  * (`tabindex="-1"`) past all repeated content (WCAG 2.4.1), unless
- * `skip-links` name another. It has no layout of its own.
+ * `skip-links` name another. The shell and `id="main"` take focus without a
+ * ring (an outline in forced colors). It has no layout of its own.
  */
 const { skipLinks = undefined } = defineProps<{
   skipLinks?: SkipLinkItem[];
@@ -26,8 +27,12 @@ useRouteFocus(shellRef);
 </template>
 
 <style>
-/* No focus ring for focus a navigation put here; an outline in forced colors */
+/* No focus ring for focus a navigation or the skip link put here; an outline in forced colors */
 .app-shell {
   outline: 1px solid transparent;
+
+  [id='main']:focus {
+    outline: 1px solid transparent;
+  }
 }
 </style>
