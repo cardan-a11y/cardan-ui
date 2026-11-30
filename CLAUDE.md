@@ -47,7 +47,7 @@ One file per component in [app/components/](app/components/), auto-imported by f
 
 ## Cardan Auth UI layer
 
-The [auth/](auth/) directory is a separate, opt-in Nuxt layer (`@cardan/auth-ui`) with the sign-in and MFA forms for Nuxt SPAs backed by Laravel Fortify, the profile form and the onboarding dialogs, and the Sanctum setup the apps share (the module and its defaults, the identity load with `$identityReady`, the language from the address and the profile), demoed in the playground at `/auth` with mock endpoints in `.playground/server/routes`; the playground turns the module's global middleware off. Its conventions are in [auth/CLAUDE.md](auth/CLAUDE.md), its documentation in [auth/README.md](auth/README.md).
+The [auth/](auth/) directory is a separate, opt-in Nuxt layer (`@cardan/auth-ui`) with the sign-in and MFA forms for Nuxt SPAs backed by Laravel Fortify, the profile form and the onboarding dialogs, and the Sanctum setup the apps share (the module and its defaults, the identity load with `$identityReady`, the language from the address and the profile), demoed in the playground at `/auth` (the visitor's pages) and `/auth/account` (the signed-in user's) with mock endpoints in `.playground/server/routes`; the playground turns the module's global middleware off. Its conventions are in [auth/CLAUDE.md](auth/CLAUDE.md), its documentation in [auth/README.md](auth/README.md).
 
 ## CSS variables
 

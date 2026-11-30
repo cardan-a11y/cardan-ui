@@ -11,7 +11,7 @@ useHead({ title: 'Changelog' });
       release is in <code>MIGRATION.md</code>.
     </p>
 
-    <ChangelogEntry v="2.7.0" date="2026-11-29">
+    <ChangelogEntry v="2.7.0" date="2026-11-30">
       <ul>
         <li>
           The font size scale has a 20px step: <code>--font-size-xl</code> is
@@ -130,6 +130,28 @@ useHead({ title: 'Changelog' });
           <code>onboardingUser</code>, <code>onboardingOrganization</code>,
           <code>organization</code> and <code>profileMethod</code>. The Auth UI
           page shows them.
+        </li>
+        <li>
+          Auth layer: SessionTimeoutDialog's buttons are its only ways out:
+          Escape does not close it, it has no Close button, a close the browser
+          forces past that opens it again, and an extend whose answer still
+          warns leaves it open with the new time. A 404 from the status route
+          during the warning closes it. Dialog has a
+          <code>hide-close-button</code> prop for such a dialog.
+        </li>
+        <li>
+          Auth layer: UserOnboardingDialog marks the step done while it is
+          open, so a failure shows in the dialog, where its toast sat under the
+          next step's dialog, and the form submits again.
+          <code>completeUserOnboarding()</code> takes
+          <code>apply: false</code> and returns the answer. ProfileForm is 600px
+          wide at most, which <code>--profile-form-max-width</code> changes.
+        </li>
+        <li>
+          Playground: <code>/auth</code> has the visitor's pages and the MFA
+          dialogs, <code>/auth/account</code> the signed-in user's: the
+          password form, the profile forms, onboarding, the sign-out and the
+          session timeout.
         </li>
       </ul>
     </ChangelogEntry>
