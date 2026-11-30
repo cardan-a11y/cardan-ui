@@ -12,6 +12,7 @@ const {
   role = undefined,
   headerIcon = undefined,
   focusCancel = false,
+  hideCloseButton = false,
 } = defineProps<{
   label?: string;
   ariaLabel?: string;
@@ -30,6 +31,8 @@ const {
   headerIcon?: string;
   /** Focus starts on Cancel, the least destructive action of an alertdialog */
   focusCancel?: boolean;
+  /** No Close button: for a dialog whose own buttons are the only ways out, with `disable-escape` */
+  hideCloseButton?: boolean;
 }>();
 
 const dialogTemplateRef = useTemplateRef<HTMLDialogElement>('dialog');
@@ -128,6 +131,7 @@ defineExpose({
           </h1>
 
           <Button
+            v-if="!hideCloseButton"
             icon="material-symbols:close-rounded"
             :variant="closeButtonVariant"
             :radius="closeButtonRadius"

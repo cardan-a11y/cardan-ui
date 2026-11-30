@@ -219,33 +219,31 @@ test('another refusal of the extend shows the error, and the warning stays', asy
   expect(api.bodies(EXTEND)).toHaveLength(1);
 });
 
-test('signing out after closing the warning shows no end and asks no more', async ({
+test('Escape, also twice, leaves the warning and the end open with focus on their button', async ({
   page,
   api,
 }) => {
-  await signIn(page, api, () => status(90));
+  // Nine seconds of warning: the end comes with the next status, a few clock steps on
+  await signIn(page, api, inTurn(status(9), SIGNED_OUT));
   await expect(warning(page)).toBeVisible();
+
+  // Chrome closes a native dialog on the second Escape without a click or key between
   await page.keyboard.press('Escape');
-  await expect(warning(page)).toBeHidden();
-  api.answer({ 'POST /api/logout': () => ({ status: 204 }) });
+  await page.keyboard.press('Escape');
 
-  await page
-    .getByRole('banner')
-    .getByRole('button', { name: 'User menu C', exact: true })
-    .click();
-  await page
-    .locator('.user-menu-popover')
-    .getByRole('button', { name: 'Sign out' })
-    .click();
-  await page
-    .getByRole('alertdialog', { name: 'Sign out' })
-    .getByRole('button', { name: 'Sign out' })
-    .click();
-  await page.waitForURL((url) => url.pathname === '/');
-  await page.clock.fastForward(60_000);
+  await expect(warning(page)).toBeVisible();
+  await expect(extendButton(page)).toBeFocused();
+  await expect(warning(page).getByRole('button')).toHaveCount(1);
+  expect(api.bodies(EXTEND)).toEqual([]);
 
-  await expect(page.getByRole('alertdialog')).toHaveCount(0);
-  expect(api.requestsTo('/api/v1/session')).toHaveLength(1);
+  await forwardUntilVisible(page, ended(page));
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+
+  await expect(ended(page)).toBeVisible();
+  await expect(
+    ended(page).getByRole('button', { name: 'Sign in again' }),
+  ).toBeFocused();
 });
 
 test('no warning while "remember me" signs the user straight back in', async ({

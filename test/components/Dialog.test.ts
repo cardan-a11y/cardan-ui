@@ -232,6 +232,18 @@ describe('Dialog', () => {
     expect(kept.exposed.isVisible).toBe(true);
   });
 
+  it('leaves its Close button out with hide-close-button', async () => {
+    const { dialog, button } = await mountDialog({
+      hideCloseButton: true,
+      disableEscape: true,
+    });
+
+    expect(() => button('Close')).toThrow();
+    expect(dialog.querySelector('.dialog-title')?.textContent).toBe(
+      'Settings',
+    );
+  });
+
   it('keeps its content when a file picker in it is dismissed', async () => {
     const { exposed, dialog, button } = await mountDialog(
       { disableEscape: true },

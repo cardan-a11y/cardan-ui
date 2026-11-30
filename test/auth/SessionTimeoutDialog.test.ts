@@ -104,6 +104,60 @@ describe('SessionTimeoutDialog', () => {
     expect(requests(EXTEND)).toEqual([]);
   });
 
+  it('has no Close button and holds Escape: the warning is the one chance to extend', async () => {
+    fortify({ [SESSION]: endingIn(90).handler });
+    const wrapper = await mountDialog();
+    expect(() => buttonNamed(wrapper, 'Close')).toThrow();
+
+    // Escape fires a cancel on the dialog, and the browser closes it after
+    const cancel = new Event('cancel', { cancelable: true });
+    dialog().dispatchEvent(cancel);
+    await flushPromises();
+
+    expect(cancel.defaultPrevented).toBe(true);
+    expect(dialog().open).toBe(true);
+    expectFocused(buttonNamed(wrapper, 'Extend session').element);
+  });
+
+  it('stays open after an extend that still ends within the warning', async () => {
+    fortify({
+      [SESSION]: endingIn(90).handler,
+      [EXTEND]: endingIn(100).handler,
+    });
+    const wrapper = await mountDialog();
+
+    await buttonNamed(wrapper, 'Extend session').trigger('click');
+    await flushPromises();
+
+    expect(dialog().open).toBe(true);
+    expect(description(dialog())).toContain('in 1 minute and 40 seconds.');
+    expect(useToast().toasts.value).toEqual([]);
+  });
+
+  it('opens again when the browser closes it past Escape, the warning and the end alike', async () => {
+    const session = endingIn(90);
+    fortify({ [SESSION]: session.handler });
+    const wrapper = await mountDialog();
+
+    // Chrome closes a native dialog on a second Escape without a cancel it can prevent
+    dialog().close();
+    await flushPromises();
+
+    expect(dialog().open).toBe(true);
+    expect(accessibleName(dialog())).toBe('Your session is about to end');
+    expectFocused(buttonNamed(wrapper, 'Extend session').element);
+
+    session.end();
+    await vi.advanceTimersByTimeAsync(15_000);
+    dialog().close();
+    await flushPromises();
+
+    expect(dialog().open).toBe(true);
+    expect(accessibleName(dialog())).toBe('You have been signed out');
+    expect(() => buttonNamed(wrapper, 'Close')).toThrow();
+    expectFocused(buttonNamed(wrapper, 'Sign in again').element);
+  });
+
   it('reads the time out at a minute and at 30 seconds, not every second', async () => {
     fortify({ [SESSION]: endingIn(90).handler });
     await mountDialog();

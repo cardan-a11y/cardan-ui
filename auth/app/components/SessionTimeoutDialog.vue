@@ -5,8 +5,10 @@ import { useSessionTimeout } from '../composables/useSessionTimeout';
 /**
  * The session's warning and its end (WCAG 2.2.1), from `useSessionTimeout()`:
  * an alertdialog with the time left and one button to stay signed in, then,
- * once the session has ended, one to sign in again, back to this page.
- * `AuthHosts` mounts it; mount it yourself only without that.
+ * once the session has ended, one to sign in again, back to this page. Those
+ * buttons are the only ways out: no Close button, Escape is held, and a close
+ * the browser forces past that (Chrome, on a second Escape) opens it again at
+ * once. `AuthHosts` mounts it; mount it yourself only without that.
  */
 
 const ANNOUNCE_TIME_LEFT_AT_SECONDS = [60, 30];
@@ -61,12 +63,27 @@ watch(
         : '';
 
     dialog.openDialog();
-
-    const button = current === 'expired' ? signInButtonRef : extendButtonRef;
-    button.value?.focusElement();
+    focusButton();
   },
   { flush: 'post' },
 );
+
+function focusButton() {
+  const button = expired.value ? signInButtonRef : extendButtonRef;
+  button.value?.focusElement();
+}
+
+// A close while the warning or the end still stands is one the browser forced
+// past disable-escape: the dialog comes back, and its autofocus takes focus
+async function handleClose() {
+  errorData.value = undefined;
+  if (state.value === 'active') return;
+
+  await nextTick();
+  if (state.value === 'active' || dialogRef.value?.isVisible) return;
+
+  dialogRef.value?.openDialog();
+}
 
 watch(secondsLeft, (left, before) => {
   if (state.value !== 'warning') return;
@@ -90,6 +107,9 @@ onBeforeUnmount(unhookEnded);
 
 async function staySignedIn() {
   if (!(await extend())) return;
+  // Extended, yet still within the warning (an API that caps the session): the
+  // dialog stays, with the new time left
+  if (state.value !== 'active') return;
 
   await dialogRef.value?.closeDialog();
   createToast({ label: t('session.extended'), color: 'green' });
@@ -120,7 +140,9 @@ function signInAgain() {
     "
     :aria-describedby="descriptionId"
     :click-outside="false"
-    @close="errorData = undefined"
+    disable-escape
+    hide-close-button
+    @close="handleClose"
   >
     <div class="session-timeout-content">
       <p v-if="expired" :id="descriptionId">
