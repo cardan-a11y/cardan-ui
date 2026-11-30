@@ -16,7 +16,7 @@ async function signIn(page: Page) {
   await page.waitForURL('**/two-factor-authentication');
   await page.locator('input[autocomplete="one-time-code"]').fill('123456');
   await page.locator('input[autocomplete="one-time-code"]').press('Enter');
-  await page.waitForURL('**/auth');
+  await page.waitForURL('**/auth/account');
 }
 
 test('a 401 during use: the login page says the session ended, and leads back after signing in', async ({
@@ -37,7 +37,7 @@ test('a 401 during use: the login page says the session ended, and leads back af
     .fill('a new password 5678');
   await form.getByRole('button', { name: 'Save password' }).click();
 
-  await page.waitForURL(/\/login\?redirect=%2Fauth&locale=en$/);
+  await page.waitForURL(/\/login\?redirect=%2Fauth%2Faccount&locale=en$/);
   await expect(page.getByText(ENDED)).toBeVisible();
   expect(
     await page.evaluate(() =>
@@ -51,7 +51,7 @@ test('a 401 during use: the login page says the session ended, and leads back af
   await page.waitForURL('**/two-factor-authentication**');
   await page.locator('input[autocomplete="one-time-code"]').fill('123456');
   await page.locator('input[autocomplete="one-time-code"]').press('Enter');
-  await page.waitForURL((url) => url.pathname === '/auth');
+  await page.waitForURL((url) => url.pathname === '/auth/account');
 });
 
 test('a 401 during use keeps the language: Dutch before the end, Dutch on the login page', async ({
@@ -79,7 +79,7 @@ test('a 401 during use keeps the language: Dutch before the end, Dutch on the lo
     .fill('a new password 5678');
   await form.locator('button[type="submit"]').click();
 
-  await page.waitForURL(/\/login\?redirect=%2Fauth&locale=nl$/);
+  await page.waitForURL(/\/login\?redirect=%2Fauth%2Faccount&locale=nl$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
   await expect(page.getByText(ENDED_NL)).toBeVisible();
 });

@@ -3,7 +3,7 @@ import { expect, test } from './test';
 import { gotoHydrated } from './helpers';
 
 /**
- * The auth layer's onboarding dialogs on the playground's /auth page, signed
+ * The auth layer's onboarding dialogs on the playground's /auth/account page, signed
  * in to its mock API: where focus goes in one step and in two.
  */
 
@@ -12,7 +12,7 @@ test.beforeEach(async ({ page, baseURL }) => {
   await page
     .context()
     .addCookies([{ name: 'demo-session', value: '1', url: baseURL! }]);
-  await gotoHydrated(page, '/auth');
+  await gotoHydrated(page, '/auth/account');
 });
 
 const userStep = (page: Page) =>
@@ -51,7 +51,7 @@ test('one step: the profile saved by keyboard, focus on the heading and the conf
   await expect(page.getByText('Your account is set up.')).toBeVisible();
 });
 
-test('two steps: step 2 opens with focus in it, and Escape brings the reader to the heading', async ({
+test('two steps: step 2 opens with focus in it, and Escape gives focus back to the button', async ({
   page,
 }) => {
   await open(page, 'Both steps');
@@ -82,7 +82,7 @@ test('two steps: step 2 opens with focus in it, and Escape brings the reader to 
   await page.keyboard.press('Escape');
 
   await expect(organizationStep(page)).toBeHidden();
-  await expect(heading(page)).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Both steps' })).toBeFocused();
   // The skipped step confirms the saved profile
   await expect(page.getByText('Your account is set up.')).toBeVisible();
 });
@@ -103,7 +103,7 @@ test('the organisation step completed by keyboard: focus on the heading, then th
   await expect(page.getByText('Your organization is set up.')).toBeVisible();
 });
 
-test('"Skip for now" closes the organisation step and brings the reader to the heading', async ({
+test('"Skip for now" closes the organisation step and gives focus back to the button', async ({
   page,
 }) => {
   await open(page, 'Organization step');
@@ -113,6 +113,8 @@ test('"Skip for now" closes the organisation step and brings the reader to the h
   await page.keyboard.press('Enter');
 
   await expect(organizationStep(page)).toBeHidden();
-  await expect(heading(page)).toBeFocused();
+  await expect(
+    page.getByRole('button', { name: 'Organization step' }),
+  ).toBeFocused();
   await expect(page.getByText('Your organization is set up.')).toBeHidden();
 });

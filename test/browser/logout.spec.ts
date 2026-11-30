@@ -11,7 +11,7 @@ test('LogoutDialog: closes on its own page before the sign-out leaves it', async
   await page.waitForURL('**/two-factor-authentication');
   await page.locator('input[autocomplete="one-time-code"]').fill('123456');
   await page.locator('input[autocomplete="one-time-code"]').press('Enter');
-  await page.waitForURL('**/auth');
+  await page.waitForURL('**/auth/account');
 
   await page.evaluate(() => {
     const frames: { path: string; open: boolean; closing: boolean }[] = [];
@@ -44,12 +44,12 @@ test('LogoutDialog: closes on its own page before the sign-out leaves it', async
         }
       ).frames_,
   );
-  const onAuth = frames.filter((frame) => frame.path === '/auth');
+  const onAuth = frames.filter((frame) => frame.path === '/auth/account');
 
   expect(onAuth.some((frame) => frame.closing)).toBe(true);
   expect(onAuth.at(-1)).toMatchObject({ open: false });
   expect(
-    frames.filter((frame) => frame.path !== '/auth' && frame.open),
+    frames.filter((frame) => frame.path !== '/auth/account' && frame.open),
   ).toEqual([]);
 });
 
@@ -63,7 +63,7 @@ test('Sign-out: the next person finds the login form empty', async ({
   await page.waitForURL('**/two-factor-authentication');
   await page.locator('input[autocomplete="one-time-code"]').fill('123456');
   await page.locator('input[autocomplete="one-time-code"]').press('Enter');
-  await page.waitForURL('**/auth');
+  await page.waitForURL('**/auth/account');
   // As a sign-in without MFA leaves it
   await page.evaluate(() =>
     sessionStorage.setItem('mfa-setup-reminder', 'demo@example.com'),
@@ -74,7 +74,7 @@ test('Sign-out: the next person finds the login form empty', async ({
   await dialog.getByRole('button', { name: 'Sign out' }).click();
   await page.waitForURL((url) => url.pathname === '/');
   // Through links, not a reload, which would forget the address anyway
-  await page.getByRole('link', { name: 'Auth UI' }).click();
+  await page.getByRole('link', { name: 'Auth UI', exact: true }).click();
   await page.waitForURL('**/auth');
   await page.getByRole('link', { name: 'Login', exact: true }).click();
   await page.waitForURL('**/login');
@@ -97,7 +97,7 @@ test('Sign-out of a session the API has already ended: out all the same, and the
   await page.waitForURL('**/two-factor-authentication');
   await page.locator('input[autocomplete="one-time-code"]').fill('123456');
   await page.locator('input[autocomplete="one-time-code"]').press('Enter');
-  await page.waitForURL('**/auth');
+  await page.waitForURL('**/auth/account');
   await page.evaluate(() =>
     sessionStorage.setItem('mfa-setup-reminder', 'demo@example.com'),
   );
@@ -113,7 +113,7 @@ test('Sign-out of a session the API has already ended: out all the same, and the
   expect(
     await page.evaluate(() => sessionStorage.getItem('mfa-setup-reminder')),
   ).toBeNull();
-  await page.getByRole('link', { name: 'Auth UI' }).click();
+  await page.getByRole('link', { name: 'Auth UI', exact: true }).click();
   await page.waitForURL('**/auth');
   await page.getByRole('link', { name: 'Login', exact: true }).click();
   await page.waitForURL('**/login');

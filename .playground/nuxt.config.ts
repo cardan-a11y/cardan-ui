@@ -44,9 +44,9 @@ export default defineNuxtConfig({
       enabled: false,
     },
     redirect: {
-      onLogin: '/auth',
+      onLogin: '/auth/account',
       onAuthOnly: '/login',
-      onGuestOnly: '/auth',
+      onGuestOnly: '/auth/account',
       onLogout: '/',
     },
   },

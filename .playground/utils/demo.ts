@@ -82,6 +82,7 @@ export const navGroups: { id: string; label: string; items: NavItem[] }[] = [
     label: 'Auth',
     items: [
       { id: 'auth', to: '/auth', label: 'Auth UI' },
+      { id: 'auth-account', to: '/auth/account', label: 'Auth UI: signed in' },
     ],
   },
 ];

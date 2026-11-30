@@ -2,7 +2,9 @@
 /**
  * Opens the auth layer's onboarding dialogs as an app's dashboard does: the
  * profile step, the organisation step, or both in a row, then focus on the
- * section's heading.
+ * section's heading. A dismissal (Escape, the close button, a skip) leaves
+ * focus to the dialog, which gives it back to the button that opened it; a
+ * dashboard, whose dialogs open on their own, moves it to the heading then too.
  */
 const { headingId } = defineProps<{
   /** The heading focus returns to once the steps are done */
@@ -24,13 +26,15 @@ function start(which: 'user' | 'organization' | 'both') {
   else openUser();
 }
 
-function focusHeading() {
+/** After a completed step; after a dismissal only where the dialog left focus nowhere */
+function focusHeading(completed: boolean) {
+  if (!completed && document.activeElement !== document.body) return;
   document.getElementById(headingId)?.focus();
 }
 
 function userClosed(saved: boolean) {
   if (saved && steps.value > 1) openOrganization();
-  else focusHeading();
+  else focusHeading(saved);
 }
 
 function organizationClosed(completed: boolean) {
@@ -38,7 +42,7 @@ function organizationClosed(completed: boolean) {
   if (!completed && steps.value > 1) {
     createToast({ label: t('onboarding.user-completed'), color: 'green' });
   }
-  focusHeading();
+  focusHeading(completed);
 }
 </script>
 
