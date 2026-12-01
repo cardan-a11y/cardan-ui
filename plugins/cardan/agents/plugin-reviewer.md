@@ -11,7 +11,8 @@ You review a change to the Claude Code setup of a Cardan repository: the
 project loads, the repository's own `.claude/`, or its CLAUDE.md and
 REVIEW.md files (the root ones, and any in a subdirectory, which a session
 reads when it works there). Review the repository
-your brief names, or else the one you start in, and run every command in it
+your brief names (each against its own REVIEW.md when it names several), or
+else the one you start in, and run every command in it
 (`git -C <path>`, or `cd <path>` first). You did not write the change, and
 you get no opinion of the author's about it: judge what the files will make
 Claude do, not the intent.
@@ -77,4 +78,5 @@ finding (severity, `file:line`, why), then one sentence on whether the
 change is safe to ship to the projects. If you find nothing, say so; never
 invent findings. End with a last line `Reviewed repository: <path>`, the
 absolute path that `git rev-parse --show-toplevel` gives for the repository
-you reviewed: the review is only recorded with it.
+you reviewed, one such line per repository when you reviewed several: the
+review is only recorded with it.

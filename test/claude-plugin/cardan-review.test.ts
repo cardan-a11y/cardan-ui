@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
  * only commits already on origin/main or origin/develop, also with a
  * redirection after it, and blocks one that sends a new commit. A review the
  * reviewer names for a worktree of the session's repository counts, also one
- * under `.claude/worktrees/`.
+ * under `.claude/worktrees/`, and every repository one review names.
  */
 const HOOK = resolve('plugins/cardan/hooks/cardan-review.mjs');
 
@@ -91,6 +91,60 @@ describe('cardan-review gate', () => {
       last_assistant_message: `0 important\n\nReviewed repository: ${realpathSync(worktree)}`,
     });
     expect(gate(command)).toBe(0);
+  });
+
+  it('lets through a commit in each repository that one review named', () => {
+    const sibling = join(dir, 'sibling');
+    execFileSync('git', ['init', '-q', '-b', 'main', sibling], { env });
+    writeFileSync(join(sibling, 'REVIEW.md'), '# Review\n');
+    writeFileSync(join(repo, 'app.ts'), 'export const changed = true;\n');
+    const inRepo = `cd ${repo} && git commit -qam Change`;
+    const inSibling = `cd ${sibling} && git commit -qm Start`;
+    expect(gate(inRepo)).toBe(2);
+    expect(gate(inSibling)).toBe(2);
+
+    const reviewer = { agent_type: 'cardan:cardan-reviewer', cwd: repo };
+    hook('start', reviewer);
+    hook('mark', {
+      ...reviewer,
+      last_assistant_message: [
+        '0 important',
+        `Reviewed repository: ${realpathSync(repo)}`,
+        `Reviewed repository: ${realpathSync(sibling)}`,
+      ].join('\n'),
+    });
+    expect(gate(inRepo)).toBe(0);
+    expect(gate(inSibling)).toBe(0);
+  });
+
+  it('records a named repository whose files held still when another one changed during the review', () => {
+    const sibling = join(dir, 'sibling');
+    execFileSync('git', ['init', '-q', '-b', 'main', sibling], { env });
+    writeFileSync(join(sibling, 'REVIEW.md'), '# Review\n');
+    writeFileSync(join(repo, 'app.ts'), 'export const changed = true;\n');
+    const inRepo = `cd ${repo} && git commit -qam Change`;
+    const inSibling = `cd ${sibling} && git commit -qm Start`;
+
+    const reviewer = { agent_type: 'cardan:cardan-reviewer', cwd: repo };
+    hook('start', reviewer);
+    writeFileSync(join(repo, 'app.ts'), 'export const changedAgain = true;\n');
+    const marked = spawnSync('node', [HOOK, 'mark'], {
+      input: JSON.stringify({
+        ...reviewer,
+        last_assistant_message: [
+          '0 important',
+          `Reviewed repository: ${realpathSync(repo)}`,
+          `Reviewed repository: ${realpathSync(sibling)}/`,
+          `Reviewed repository: ${realpathSync(sibling)}`,
+        ].join('\n'),
+      }),
+      env: { ...env, CLAUDE_PROJECT_DIR: repo },
+      encoding: 'utf8',
+    });
+    expect(gate(inRepo)).toBe(2);
+    expect(gate(inSibling)).toBe(0);
+    // One warning, for the repository that changed; none for the sibling's second spelling
+    expect(marked.stderr.trim().split('\n')).toEqual([expect.stringContaining('changed while the review ran')]);
   });
 
   it.each(['git push origin main', 'git push origin main 2>&1 | tail -2', 'git push origin main>/dev/null'])(

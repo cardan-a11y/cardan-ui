@@ -4,7 +4,7 @@
  *
  *   gate        PreToolUse on Bash: blocks commit, push and PR until a reviewer recorded the current files
  *   start       SubagentStart of a reviewer: notes the state of each candidate repository
- *   mark        SubagentStop of a reviewer: records the repository it names as reviewed
+ *   mark        SubagentStop of a reviewer: records each repository it names as reviewed
  *   guidelines  SessionStart: prints the guidelines into the session's context
  */
 
@@ -246,7 +246,7 @@ function sessionRoot(input) {
 
 // The session's repository and the Cardan ones (with a REVIEW.md) next to it, with their worktrees:
 // SubagentStart does not say which the reviewer reviews, so `start` notes each and `mark` records
-// the one it names.
+// the ones it names.
 function candidateRoots(input) {
   const session = sessionRoot(input);
   const roots = new Set(session ? [session] : []);
@@ -343,14 +343,25 @@ function mark() {
   if (!REVIEWER.test(input.agent_type ?? '')) return;
 
   const candidates = candidateRoots(input);
-  const named = /^Reviewed repository: (.+)$/m.exec(report(input))?.[1].trim();
-  let root;
-  try {
-    root = named && git(shellPath(named), 'rev-parse', '--show-toplevel');
-  } catch {
-    root = undefined;
-  }
+  const names = [...report(input).matchAll(/^Reviewed repository: (.+)$/gm)].map((match) => match[1].trim());
+  if (!names.length) names.push(undefined);
 
+  // Each repository once, however the reviewer spelled its path
+  const roots = new Map();
+  for (const named of names) {
+    let root;
+    try {
+      root = named && git(shellPath(named), 'rev-parse', '--show-toplevel');
+    } catch {
+      root = undefined;
+    }
+    if (!roots.has(root ?? named)) roots.set(root ?? named, { named, root });
+  }
+  for (const { named, root } of roots.values()) record(input, candidates, named, root);
+}
+
+// Records one repository the reviewer named, if its files are as they were when the review started
+function record(input, candidates, named, root) {
   // Only the named repository's start state is used up: concurrent reviewers of others need theirs.
   const startFile = root && candidates.includes(root) ? markerPath(root) + '-start' : undefined;
   const started = startFile && read(startFile)?.toString().trim();
@@ -367,7 +378,7 @@ function mark() {
 
   if (PLUGIN_REVIEWER.test(input.agent_type ?? '') && !setupOnly(root)) {
     process.stderr.write(
-      'cardan-review: the uncommitted change is empty or touches more than plugins/, .claude-plugin/, ' +
+      `cardan-review: the uncommitted change in ${root} is empty or touches more than plugins/, .claude-plugin/, ` +
         '.claude/, CLAUDE.md, REVIEW.md and other documentation, which the cardan:plugin-reviewer does not cover, so the review was not ' +
         'recorded; run the cardan:cardan-reviewer.\n',
     );
@@ -379,7 +390,7 @@ function mark() {
     writeFileSync(markerPath(root), tree + '\n');
   } else {
     process.stderr.write(
-      'cardan-review: files changed while the review ran, so it was not recorded; review again.\n',
+      `cardan-review: files in ${root} changed while the review ran, so it was not recorded; review again.\n`,
     );
   }
 }
