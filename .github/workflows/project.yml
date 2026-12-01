@@ -1,13 +1,14 @@
 # The check of a project that extends the layer: lint, types and tests
-# against this repository's checkout beside it. A project's ci.yml keeps its
-# own triggers and calls it:
+# against this repository's checkout beside it, and a scan for secrets. A
+# project's ci.yml keeps its own triggers and calls it:
 #
 #   jobs:
 #     check:
 #       uses: cardan-a11y/cardan-ui/.github/workflows/project.yml@main
 #
 # A change here reaches every project's next run, as a layer release does.
-# Branch protection names the job "check / check" (caller job / this job).
+# Branch protection names the jobs "check / check" and "check / secrets"
+# (caller job / this job).
 # The layer's own ci.yml is a different job: it also builds the playground.
 name: Project check
 
@@ -83,3 +84,23 @@ jobs:
 
       - name: Run tests
         run: pnpm test
+
+  # The scan step of cardan-all-access's ci.yml (not its guard against a new
+  # .gitleaksignore or .gitleaks.toml)
+  secrets:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: cardan-ui-project-secrets-${{ github.repository }}-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Scan the history and the tree for secrets
+        run: |
+          docker run --rm --volume "${{ github.workspace }}:/repo" \
+            --entrypoint sh \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            -c 'git config --global --add safe.directory /repo \
+                && gitleaks git /repo --redact --verbose --ignore-gitleaks-allow \
+                && gitleaks dir /repo --redact --verbose --ignore-gitleaks-allow'
