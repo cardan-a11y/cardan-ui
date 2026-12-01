@@ -69,6 +69,11 @@ useHead({ title: 'Changelog' });
           gave "G(".
         </li>
         <li>
+          Textarea: with <code>autoresize</code> it has no resize handle, as its
+          height follows the text: every <code>autoresize</code> Textarea, such
+          as ProfileForm's bio, can no longer be resized by hand.
+        </li>
+        <li>
           The cardan Claude Code plugin: the cross-browser check refuses an
           argument it does not know, so an option and its value passed as one
           argument stop it, where <code>--login</code> was dropped and every
