@@ -14,6 +14,13 @@ useHead({ title: 'Changelog' });
     <ChangelogEntry v="2.7.1" date="2026-12-01">
       <ul>
         <li>
+          The <code>main.css</code> template has a default for
+          <code>&lt;hr&gt;</code>: one thin line in
+          <code>--color-grey-light</code>. The dividers of AccountMenu and
+          MenuList and ProfileForm's rule showed the browser's inset border in
+          a project without a rule of its own (MIGRATION.md, 2.7.1).
+        </li>
+        <li>
           Button: with <code>:exact="false"</code> a link is also the current
           one on the pages under it (<code>/account</code> on
           <code>/account/password</code>), for a navigation link to a section:
