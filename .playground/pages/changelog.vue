@@ -14,11 +14,29 @@ useHead({ title: 'Changelog' });
     <ChangelogEntry v="2.7.1" date="2026-12-01">
       <ul>
         <li>
+          Dates show in the reader's time zone, no longer always in Amsterdam
+          time: <code>formatDateTime()</code> and <code>useDate()</code> format
+          a moment in the browser's zone, or in the <code>timeZone</code> of the
+          options, and a date without a time (<code>2026-11-10</code>) is that
+          day in every zone. A server-rendered page is written in
+          Europe/Amsterdam and moves to the reader's zone once it has hydrated.
+          Options that name only a time give only the time. The playground's
+          <code>/dates</code> shows it (MIGRATION.md, 2.7.1).
+        </li>
+        <li>
+          DateTime shows a date in a template as a
+          <code>&lt;time datetime&gt;</code>, with the formats of
+          <code>formatDateTime()</code>, on Nuxt's
+          <code>&lt;NuxtTime&gt;</code>: on a server-rendered page the reader's
+          own time is in the HTML before it hydrates. A day without a time
+          keeps that day in its <code>datetime</code>.
+        </li>
+        <li>
           The <code>main.css</code> template has a default for
           <code>&lt;hr&gt;</code>: one thin line in
           <code>--color-grey-light</code>. The dividers of AccountMenu and
-          MenuList and ProfileForm's rule showed the browser's inset border in
-          a project without a rule of its own (MIGRATION.md, 2.7.1).
+          MenuList and ProfileForm's rule showed the browser's inset border in a
+          project without a rule of its own (MIGRATION.md, 2.7.1).
         </li>
         <li>
           Button: with <code>:exact="false"</code> a link is also the current
@@ -42,8 +60,8 @@ useHead({ title: 'Changelog' });
         </li>
         <li>
           Auth layer: OrganizationOnboardingDialog gives each language in the
-          default language select its own <code>lang</code>, so a screen
-          reader reads "Nederlands" in Dutch on an English page (WCAG 3.1.2).
+          default language select its own <code>lang</code>, so a screen reader
+          reads "Nederlands" in Dutch on an English page (WCAG 3.1.2).
         </li>
         <li>
           Auth layer: <code>useAuth().userInitials</code> takes only words that
