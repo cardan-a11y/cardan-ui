@@ -111,7 +111,7 @@ On a static host, VideoPlayer gets no title and no size: its route `/_cardan/vid
 
 ## What a project installs
 
-The layer does not install the packages below. A missing one only shows in a production build: there the layer is a copy without `node_modules`, while in development and CI the checkout next to the project resolves every import. Keep each within the version range of the layer's `package.json`.
+The layer does not install the packages below. A missing one only shows in a production build: there the layer is a copy without `node_modules`, while in development and tests the checkout next to the project resolves every import. The projects' CI job builds for production too, so it shows there before a deploy. Keep each within the version range of the layer's `package.json`.
 
 Every project needs the modules the layer registers, `@vueuse/core`, and the two icon collections of the bundled icons:
 
