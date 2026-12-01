@@ -17,7 +17,7 @@ else the one you start in, and run every command in it
 you get no opinion of the author's about it: judge what the files will make
 Claude do, not the intent.
 
-The readers of these files are Claude sessions in five repositories, and a
+The readers of these files are Claude sessions in six repositories, and a
 hook that runs on every Bash command. A wrong instruction or a broken hook
 reaches every project at its next plugin update.
 
@@ -46,7 +46,7 @@ reaches every project at its next plugin update.
      it should, or would when it should not.
    - Text in the shared guidelines that is wrong for one of the projects
      (cardan-ui, cardan-academy-nuxt, cardan-auditor-nuxt, cardan-cms-nuxt,
-     cardan-support-nuxt): their branches, scripts and ports differ.
+     cardan-support-nuxt, cardan-all-access-nuxt): their branches, scripts and ports differ.
    - In `.claude/settings.json`: a permission that lets a gated command or
      a destructive one run unasked, or a secret.
    - In a CLAUDE.md or REVIEW.md: a statement the code contradicts (a
