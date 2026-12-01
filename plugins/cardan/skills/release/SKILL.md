@@ -12,9 +12,10 @@ and needs no skill.
 ## Release Cardan UI
 
 Release the changes on the current branch of cardan-ui as a new version.
-Work starts on `release/<version>`, so the branch names the version; ask
-the user when it does not. A patch release (2.3.x) is the norm, a minor
-one (2.x.0) for a breaking change.
+The branch names what it holds, not a version, so pick the version here:
+the next patch after `version` in `package.json` on `main` (2.3.x) is the
+norm, a minor one (2.x.0) for a breaking change; ask the user before
+making a minor one.
 
 1. **Version**: set `version` in `package.json`.
 2. **Changelog**: add a `<ChangelogEntry v="<version>" date="<today>">`
@@ -72,8 +73,8 @@ projects. See changelog for details.`, without details: the changelog says what 
    user to commit or stash them. Then the review as the Cardan guidelines describe.
 7. **Pull request**: commit, push and open the PR against `main` with the
    `cardan:pr-body` skill. Merge only when the user says so. After the
-   merge, the next work starts on `release/<next patch version>`, cut from
-   `main`.
+   merge, the next work starts on a new branch named for what it holds,
+   cut from `main`.
 8. **Notion**: after the merge, the issues on the release PR's `Notion:`
    line go live as the guidelines' "The Notion issue follows the work"
    describes. A commit without a `Notion:` line leaves its issue off that

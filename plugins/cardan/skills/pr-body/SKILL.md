@@ -15,7 +15,9 @@ One short bullet per change, the component or area in bold first
 users of the code, not how the work went. Name the `MIGRATION.md` section or
 version when there is one. In a project whose change needs a Cardan UI
 release not yet on `main`, the first line above the summary is
-`Merge after Cardan UI <version> is on main.`; in a Cardan UI release, a
+`Merge after Cardan UI <version> is on main.` (the next patch after
+`version` in cardan-ui's `package.json` on `main`, unless that release is a
+minor); in a Cardan UI release, a
 bullet lists the project PRs that wait for it. The summary's last line,
 `Notion: <links>`, names the Notion issues the PR closes or advances, from
 this session and from the `Notion:` lines of its commits
