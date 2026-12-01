@@ -34,6 +34,11 @@ useHead({ title: 'Changelog' });
           to ProfileForm, for an API with its own list.
         </li>
         <li>
+          Auth layer: OrganizationOnboardingDialog gives each language in the
+          default language select its own <code>lang</code>, so a screen
+          reader reads "Nederlands" in Dutch on an English page (WCAG 3.1.2).
+        </li>
+        <li>
           Auth layer: <code>useAuth().userInitials</code> takes only words that
           start with a letter: "Gemeente Duinhaven (demo)" is "GD", where it
           gave "G(".
