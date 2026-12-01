@@ -12,5 +12,6 @@ export default defineEventHandler(async (event) => {
     };
   }
 
+  setDemoMfa(event, true);
   return {};
 });

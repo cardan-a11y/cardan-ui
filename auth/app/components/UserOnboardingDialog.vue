@@ -17,11 +17,14 @@ const {
   step = 1,
   steps = 1,
   fields = undefined,
+  jobFunctions = undefined,
 } = defineProps<{
   step?: number;
   steps?: number;
   /** ProfileForm's fields; avatar, name, job function, bio, language and theme by default, as config allows */
   fields?: ProfileField[];
+  /** ProfileForm's `jobFunctions`, such as an API's own list; the Academy's by default */
+  jobFunctions?: JobFunctionOption[];
 }>();
 
 const emit = defineEmits<{
@@ -137,6 +140,7 @@ async function handleSaved(profile: { data: ProfileUser }) {
 
     <ProfileForm
       :fields="shownFields"
+      :job-functions="jobFunctions"
       defer-identity
       hide-success-toast
       :submit-label="

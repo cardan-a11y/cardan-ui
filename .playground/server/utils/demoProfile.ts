@@ -86,6 +86,15 @@ export function writeDemoOrganization(
   return { data: organization };
 }
 
+/** MFA switched on or off for a signed-in user; the dialogs on /auth also work for a visitor */
+export function setDemoMfa(event: H3Event, enabled: boolean) {
+  if (!demoSessionStatus(event).data.signed_in) return;
+  writeDemoProfile(event, {
+    ...read(event, PROFILE_COOKIE, DEMO_PROFILE),
+    mfa_enabled: enabled,
+  });
+}
+
 /** Forgets the profile's changes, at sign-out */
 export function forgetDemoProfile(event: H3Event) {
   deleteCookie(event, PROFILE_COOKIE, { path: '/' });

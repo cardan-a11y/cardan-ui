@@ -19,14 +19,18 @@ export function useAuth() {
     () => (user.value?.data as { name?: string } | undefined)?.name,
   );
 
-  /** The first letters of the first and the last name: "Jan van Dam" is "JD". */
+  /**
+   * The first letters of the first and the last word that start with a
+   * letter: "Jan van Dam" is "JD", "Gemeente Duinhaven (demo)" is "GD".
+   */
   const userInitials = computed(() => {
-    const parts = userName.value?.trim().split(/\s+/).filter(Boolean);
-    if (!parts?.length) return undefined;
+    const letters = (userName.value ?? '')
+      .split(/\s+/)
+      .map((word) => word.match(/^\p{L}/u)?.[0])
+      .filter((letter): letter is string => letter !== undefined);
+    if (!letters.length) return undefined;
 
-    const first = parts[0]!;
-    const last = parts.length > 1 ? parts[parts.length - 1]! : '';
-    return (first[0] ?? '') + (last[0] ?? '');
+    return letters.length > 1 ? letters[0]! + letters.at(-1)! : letters[0]!;
   });
 
   /**

@@ -55,8 +55,8 @@ async function endSessionIn(seconds: number) {
     <h1>Account and session</h1>
     <p class="demo-lead">
       The parts of Cardan Auth UI for a signed-in user: the profile and password
-      forms, the onboarding dialogs, signing out and the session timeout. For a
-      visitor the mock API answers 401.
+      forms, the MFA settings, the onboarding dialogs, signing out and the
+      session timeout. For a visitor the mock API answers 401.
     </p>
 
     <Callout
@@ -78,6 +78,23 @@ async function endSessionIn(seconds: number) {
 
       <Card class="auth-demo-form">
         <PasswordUpdateForm />
+      </Card>
+    </section>
+
+    <section class="demo-section" aria-labelledby="auth-mfa-settings">
+      <h2 id="auth-mfa-settings">MFA settings</h2>
+      <p class="demo-hint">
+        <code>MfaSettings</code> shows whether MFA is on, from the user
+        payload's <code>mfa_enabled</code>, and offers to enable it, regenerate
+        the recovery codes or disable it. The mock API turns
+        <code>mfa_enabled</code> on when the code is confirmed and off when MFA
+        is disabled. When a dialog closes and the button that opened it is gone
+        (Enable MFA becomes Disable MFA), focus moves to the status line, which
+        names the new state.
+      </p>
+
+      <Card class="auth-demo-form">
+        <MfaSettings />
       </Card>
     </section>
 

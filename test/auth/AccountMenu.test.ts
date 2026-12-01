@@ -168,6 +168,24 @@ describe('AccountMenu', () => {
     expect(panel.textContent).toContain('ada@example.com');
   });
 
+  it('shows the `after-name` slot under the name, before the address', async () => {
+    const { panel } = await mountMenu(
+      {},
+      { 'after-name': () => 'Administrator, Auditor' },
+    );
+
+    const text = panel.textContent!;
+    const [name, roles, email] = [
+      'Ada Lovelace',
+      'Administrator, Auditor',
+      'ada@example.com',
+    ].map((part) => text.indexOf(part));
+    expect(name).toBeGreaterThanOrEqual(0);
+    expect(roles).toBeGreaterThan(name!);
+    expect(email).toBeGreaterThan(roles!);
+    await expectNoViolations();
+  });
+
   it('shows `icon` on the trigger in place of the initials, keeping its name', async () => {
     const { trigger } = await mountMenu({
       icon: 'material-symbols:signal-disconnected',
