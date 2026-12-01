@@ -82,6 +82,7 @@ const localeOptions = computed(() => [
   ...locales.value.map((option) => ({
     value: option.code,
     label: option.name ?? option.code,
+    lang: option.language ?? option.code,
   })),
 ]);
 

@@ -112,7 +112,18 @@ New in the auth layer: **ProfileForm, the onboarding dialogs and the menu's save
 
 ### 2.7.1
 
-2.7.1 needs nothing from projects. See changelog for details.
+The `main.css` template has a default for `<hr>`: one thin line in `--color-grey-light`, which a component may recolour. AccountMenu's and MenuList's dividers and ProfileForm's rule are an `<hr>` without styles of their own, so without it they show the browser's inset border. A project whose `main.css` has no rule for `hr` copies this one. The four projects each have their own and need nothing; cardan-academy-nuxt's sets no `background-color` and colours the account menu's dividers in a stopgap on `.user-menu-popover`, which can go once its `hr` rule has the colour.
+
+```css
+:where(hr) {
+  width: 100%;
+  height: 1px;
+  border: 0;
+  background-color: var(--color-grey-light);
+}
+```
+
+The rest of 2.7.1 needs nothing from projects. See changelog for details.
 
 ## Upgrading to 2.6
 

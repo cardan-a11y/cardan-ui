@@ -21,6 +21,7 @@ const {
   ariaDisabled = false,
   external = false,
   iconPos = 'start',
+  exact = true,
   variant = 'secondary',
   size = 'md',
   type = 'button',
@@ -53,6 +54,14 @@ const {
   loading?: boolean;
   download?: boolean;
   external?: boolean;
+  /**
+   * A link is the current one only on its own page. With `:exact="false"` it
+   * is also current on every page whose path starts with its own (`/account`
+   * on `/account/password`), for a navigation link to a section: styled as
+   * current, with `aria-current="true"` where its own page has
+   * `aria-current="page"`
+   */
+  exact?: boolean;
   hideExternalIcon?: boolean;
   type?: 'button' | 'submit' | 'reset';
 }>();
@@ -90,6 +99,21 @@ const isDisabledActive = computed(
 const isDisabledCurrent = computed(
   () => disabled && !!linkState?.isExactActive.value,
 );
+
+const route = useRoute();
+
+// By path, since Vue Router's `isActive` only knows a page under a parent route
+const isCurrentSection = computed(() => {
+  if (exact || !linkState || linkState.isExactActive.value) return false;
+  const section = linkState.route.value.path.replace(/\/$/, '');
+  return route.path.startsWith(`${section}/`);
+});
+
+const ariaCurrent = computed(() => {
+  if (isDisabledCurrent.value) return { 'aria-current': 'page' as const };
+  if (isCurrentSection.value) return { 'aria-current': 'true' as const };
+  return {};
+});
 
 const showExternalIcon = computed(() => {
   return !hideExternalIcon && target === '_blank';
@@ -135,7 +159,7 @@ const emit = defineEmits<{
     :prefetch="disabled ? false : undefined"
     :role="disabled ? 'link' : undefined"
     :aria-disabled="disabled || loading || ariaDisabled || undefined"
-    v-bind="isDisabledCurrent ? { 'aria-current': 'page' } : {}"
+    v-bind="ariaCurrent"
     :aria-busy="loading || undefined"
     :target="target"
     :external="external"
@@ -151,7 +175,7 @@ const emit = defineEmits<{
       (loading || disabled || ariaDisabled) && 'disabled',
       ariaDisabled && !loading && !disabled && 'button--unavailable',
       isDisabledActive && 'router-link-active',
-      isDisabledCurrent && 'router-link-exact-active',
+      (isDisabledCurrent || isCurrentSection) && 'router-link-exact-active',
     ]"
     :style="computedStyle"
     @click.capture="handleClick"

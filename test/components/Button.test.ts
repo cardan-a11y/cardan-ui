@@ -9,6 +9,9 @@ import {
   roleOf,
 } from '../a11y';
 import { mountInForm } from '../form';
+import { addRoutes } from '../dom';
+
+addRoutes('/section', '/section/page', '/sect');
 
 describe('Button', () => {
   afterEach(() => {
@@ -234,6 +237,23 @@ describe('Button', () => {
     });
     link.element.dispatchEvent(middle);
     expect(middle.defaultPrevented).toBe(true);
+  });
+
+  it('is the current link on the pages under its path only with exact off', async () => {
+    const wrapper = await mountSuspended(Button, {
+      props: { label: 'Section', to: '/section' },
+      route: '/section/page',
+      attachTo: document.body,
+    });
+    expect(wrapper.get('a').attributes('aria-current')).toBeUndefined();
+
+    await wrapper.setProps({ exact: false });
+    expect(wrapper.get('a').attributes('aria-current')).toBe('true');
+    await expectNoViolations();
+
+    // Not a path that only starts with the same letters
+    await wrapper.setProps({ to: '/sect' });
+    expect(wrapper.get('a').attributes('aria-current')).toBeUndefined();
   });
 
   it('keeps the current page on a disabled link, which has no href', async () => {

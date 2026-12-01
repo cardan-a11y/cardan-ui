@@ -14,6 +14,19 @@ useHead({ title: 'Changelog' });
     <ChangelogEntry v="2.7.1" date="2026-12-01">
       <ul>
         <li>
+          The <code>main.css</code> template has a default for
+          <code>&lt;hr&gt;</code>: one thin line in
+          <code>--color-grey-light</code>. The dividers of AccountMenu and
+          MenuList and ProfileForm's rule showed the browser's inset border in
+          a project without a rule of its own (MIGRATION.md, 2.7.1).
+        </li>
+        <li>
+          Button: with <code>:exact="false"</code> a link is also the current
+          one on the pages under it (<code>/account</code> on
+          <code>/account/password</code>), for a navigation link to a section:
+          the look of the current page and <code>aria-current="true"</code>.
+        </li>
+        <li>
           Auth layer: MfaSettings moves focus to its status line when a dialog
           closes and its button is gone, because MFA was turned on or off: focus
           fell to the page's <code>&lt;body&gt;</code>. The playground's
@@ -26,6 +39,11 @@ useHead({ title: 'Changelog' });
         <li>
           Auth layer: UserOnboardingDialog passes <code>jobFunctions</code> on
           to ProfileForm, for an API with its own list.
+        </li>
+        <li>
+          Auth layer: OrganizationOnboardingDialog gives each language in the
+          default language select its own <code>lang</code>, so a screen
+          reader reads "Nederlands" in Dutch on an English page (WCAG 3.1.2).
         </li>
         <li>
           Auth layer: <code>useAuth().userInitials</code> takes only words that

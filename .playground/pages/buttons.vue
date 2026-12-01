@@ -325,7 +325,10 @@ async function onSend() {
       <p class="demo-hint">
         A disabled link has no href: it cannot be followed or reached with Tab.
         One to the current page keeps that look and
-        <code>aria-current="page"</code>.
+        <code>aria-current="page"</code>. With <code>:exact="false"</code> a
+        link is also the current one on the pages under it, with
+        <code>aria-current="true"</code>: the third link, to
+        <code>/</code>, is current here.
       </p>
 
       <Card>
@@ -342,6 +345,13 @@ async function onSend() {
           icon="material-symbols:smart-button-rounded"
           label="Buttons & Links"
           disabled
+        />
+        <Button
+          variant="sidebar"
+          to="/"
+          icon="material-symbols:home-outline-rounded"
+          label="Cardan UI"
+          :exact="false"
         />
         </div>
       </Card>
