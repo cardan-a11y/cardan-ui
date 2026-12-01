@@ -56,9 +56,9 @@ for (const [timezoneId, english, dutch] of [
         'datetime',
         '2026-11-10T23:30:00.000Z',
       );
-      await expect(
-        page.getByRole('row', { name: dayElementRow }).locator('time'),
-      ).toHaveText('10 November 2026');
+      const day = page.getByRole('row', { name: dayElementRow }).locator('time');
+      await expect(day).toHaveText('10 November 2026');
+      await expect(day).toHaveAttribute('datetime', '2026-11-10');
     });
 
     test('is shown that time in a DateTime before the page hydrates', async ({

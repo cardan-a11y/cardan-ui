@@ -18,8 +18,23 @@ export const dateTimeZone = shallowRef<string | undefined>(
   import.meta.server ? serverTimeZone : undefined,
 );
 
-/** A calendar day without a time, as a Laravel `date` column is sent */
 const dateOnly = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * The value itself when it is a calendar day without a time ("2026-11-09",
+ * as a Laravel `date` column is sent), else undefined
+ */
+export function dateWithoutTime(date: unknown) {
+  if (typeof date !== 'string') return;
+
+  const day = date.trim();
+  if (!dateOnly.test(day)) return;
+
+  const parsed = new Date(day);
+  const exists =
+    !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(day);
+  return exists ? day : undefined;
+}
 
 /**
  * The Intl options of a named format or of the given options, for
@@ -35,7 +50,7 @@ export function dateTimeOptions(
 
   const options = typeof format === 'string' ? formats[format] : format;
 
-  return typeof date === 'string' && dateOnly.test(date.trim())
+  return dateWithoutTime(date)
     ? { ...options, timeZone: 'UTC' }
     : { ...options };
 }
@@ -61,7 +76,7 @@ export function formatDateTime(
   return new Intl.DateTimeFormat(numberLocale(locale), {
     ...options,
     timeZone: options.timeZone ?? dateTimeZone.value,
-  }).format(new Date(date));
+  }).format(new Date(dateWithoutTime(date) ?? date));
 }
 
 const formats: { [key: string]: Intl.DateTimeFormatOptions } = {

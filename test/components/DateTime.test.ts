@@ -57,6 +57,17 @@ describe('DateTime', () => {
     expect(wrapper.text()).toBe('10 November 2026');
   });
 
+  it('names a day without a time as that day in its attribute, not as a moment', async () => {
+    process.env.TZ = 'Asia/Tokyo';
+    const wrapper = await mountSuspended(DateTime, {
+      props: { datetime: ' 2026-11-10 ' },
+    });
+
+    expect(wrapper.element.tagName).toBe('TIME');
+    expect(wrapper.attributes('datetime')).toBe('2026-11-10');
+    expect(wrapper.text()).toBe('10 November 2026');
+  });
+
   it('takes Intl options, with their time zone', async () => {
     process.env.TZ = 'Asia/Tokyo';
     const wrapper = await mountSuspended(DateTime, {
@@ -76,7 +87,7 @@ describe('DateTime', () => {
   });
 
   it('renders nothing for no date or one that is not a date', async () => {
-    for (const datetime of [undefined, null, '', 'not a date']) {
+    for (const datetime of [undefined, null, '', 'not a date', '2026-13-45']) {
       const wrapper = await mountSuspended(DateTime, { props: { datetime } });
 
       expect(wrapper.find('time').exists()).toBe(false);

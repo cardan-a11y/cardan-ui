@@ -205,7 +205,8 @@ const rules = [
           </li>
           <li>
             The <code>datetime</code> attribute holds the moment for a machine,
-            whatever the text says.
+            whatever the text says. For a day without a time it holds that day,
+            as it was given, and the page needs no script for it.
           </li>
           <li>
             A project with a Content Security Policy lets that inline script run

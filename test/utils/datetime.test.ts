@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import {
   dateTimeZone,
+  dateWithoutTime,
   formatDateTime,
   serverTimeZone,
 } from '../../app/utils/datetime';
@@ -65,6 +66,12 @@ describe('formatDateTime', () => {
       '10/11/2026, 15:30',
       '11/11/2026, 08:30',
     ]);
+  });
+
+  it('gives a day with spaces around it as that day in every zone', () => {
+    expect(
+      underEveryZone(() => formatDateTime(' 2026-11-10 ', 'long', 'en')),
+    ).toBe('10 November 2026');
   });
 
   it('gives a day without a time as that day in every zone', () => {
@@ -147,5 +154,21 @@ describe('formatDateTime', () => {
   it('is undefined for no date or one that is not a date', () => {
     expect(formatDateTime('', 'long', 'en')).toBeUndefined();
     expect(formatDateTime('not a date', 'long', 'en')).toBeUndefined();
+  });
+});
+
+describe('dateWithoutTime', () => {
+  it('gives a day without a time, without the spaces around it', () => {
+    expect(dateWithoutTime('2026-11-10')).toBe('2026-11-10');
+    expect(dateWithoutTime(' 2026-11-10 ')).toBe('2026-11-10');
+  });
+
+  it('gives nothing for a moment, a day that does not exist or no string', () => {
+    expect(dateWithoutTime('2026-11-10T23:30:00Z')).toBeUndefined();
+    expect(dateWithoutTime('2026-11-10 23:30:00')).toBeUndefined();
+    expect(dateWithoutTime('2026-02-30')).toBeUndefined();
+    expect(dateWithoutTime('2026-13-45')).toBeUndefined();
+    expect(dateWithoutTime(new Date())).toBeUndefined();
+    expect(dateWithoutTime(null)).toBeUndefined();
   });
 });

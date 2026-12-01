@@ -28,7 +28,8 @@ useHead({ title: 'Changelog' });
           <code>&lt;time datetime&gt;</code>, with the formats of
           <code>formatDateTime()</code>, on Nuxt's
           <code>&lt;NuxtTime&gt;</code>: on a server-rendered page the reader's
-          own time is in the HTML before it hydrates.
+          own time is in the HTML before it hydrates. A day without a time
+          keeps that day in its <code>datetime</code>.
         </li>
         <li>
           The <code>main.css</code> template has a default for
