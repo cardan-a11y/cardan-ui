@@ -39,6 +39,7 @@ const {
   disabled?: boolean;
   readonly?: boolean;
   autofocus?: boolean;
+  /** Grows with its text; no manual resize handle */
   autoresize?: boolean;
   variant?: InputVariant;
 }>();
@@ -231,6 +232,7 @@ const emit = defineEmits<{
       height: auto;
       overflow: auto;
       min-height: 2.5rem;
+      resize: none;
     }
   }
 }
