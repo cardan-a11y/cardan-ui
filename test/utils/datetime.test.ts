@@ -97,6 +97,18 @@ describe('formatDateTime', () => {
     ).toBe('10 November');
   });
 
+  it('gives only the time for options that name only a time', () => {
+    expect(
+      underEveryZone(() =>
+        formatDateTime(
+          lateEvening,
+          { hour: '2-digit', minute: '2-digit', timeZone: 'America/New_York' },
+          'nl',
+        ),
+      ),
+    ).toBe('18:30');
+  });
+
   it('keeps summer time in a named zone', () => {
     expect(
       underEveryZone(() =>
@@ -106,7 +118,7 @@ describe('formatDateTime', () => {
           'en',
         ),
       ),
-    ).toBe('01/07/2026, 14:00');
+    ).toBe('14:00');
   });
 
   it('formats in the server’s zone while `dateTimeZone` holds it', () => {

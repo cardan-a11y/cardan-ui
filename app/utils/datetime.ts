@@ -22,33 +22,46 @@ export const dateTimeZone = shallowRef<string | undefined>(
 const dateOnly = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
+ * The Intl options of a named format or of the given options, for
+ * `formatDateTime()` and DateTime; undefined for no date or one that is not a
+ * date. A day without a time is read as midnight UTC, so its `timeZone` is
+ * UTC whatever the options say.
+ */
+export function dateTimeOptions(
+  date: number | string | Date | null | undefined,
+  format: string | Intl.DateTimeFormatOptions,
+): Intl.DateTimeFormatOptions | undefined {
+  if (!date || Number.isNaN(new Date(date).getTime())) return;
+
+  const options = typeof format === 'string' ? formats[format] : format;
+
+  return typeof date === 'string' && dateOnly.test(date.trim())
+    ? { ...options, timeZone: 'UTC' }
+    : { ...options };
+}
+
+/**
  * A date in a named format ('long': "9 November 2026"; 'short', 'numeric',
  * 'datetime' and 'datetimeLong') or in the given Intl options, in the given
  * locale; undefined for no date or one that is not a date. The locale maps as
  * numbers do (`en` is British: "09/11/2026"). A moment in time shows in the
  * reader's zone (`dateTimeZone`), or in the `timeZone` of the options; a day
- * without a time ("2026-11-09") is that day in every zone.
+ * without a time ("2026-11-09") is that day in every zone. Options that name
+ * only a time give only the time ("18:30"). In a template,
+ * DateTime shows the same text in a `<time>`.
  */
 export function formatDateTime(
   date: number | string | Date,
   format: string | Intl.DateTimeFormatOptions,
   locale: string,
 ) {
-  if (!date) return;
+  const options = dateTimeOptions(date, format);
+  if (!options) return;
 
-  const value = new Date(date);
-  if (Number.isNaN(value.getTime())) return;
-
-  const options = typeof format === 'string' ? formats[format] : format;
-
-  return value.toLocaleDateString(numberLocale(locale), {
+  return new Intl.DateTimeFormat(numberLocale(locale), {
     ...options,
-    // A day without a time is read as midnight UTC, so it is written there too
-    timeZone:
-      typeof date === 'string' && dateOnly.test(date.trim())
-        ? 'UTC'
-        : (options?.timeZone ?? dateTimeZone.value),
-  });
+    timeZone: options.timeZone ?? dateTimeZone.value,
+  }).format(new Date(date));
 }
 
 const formats: { [key: string]: Intl.DateTimeFormatOptions } = {

@@ -2,6 +2,9 @@ import { expect, test } from './test';
 
 // 23:30 UTC on 10 November 2026, on the playground's /dates
 const row = /formatDateTime\('2026-11-10T23:30:00Z', 'datetime', locale\)/;
+const elementRow =
+  /<DateTime datetime="2026-11-10T23:30:00Z" format="datetime" \/>/;
+const dayElementRow = /<DateTime datetime="2026-11-10" \/>/;
 const dayRow = /formatDateTime\('2026-11-10', 'long', locale\)/;
 
 test('the server writes a moment in Amsterdam time', async ({ request }) => {
@@ -40,6 +43,36 @@ for (const [timezoneId, english, dutch] of [
       ).toHaveText(english);
       await expect(cells.nth(0)).toHaveText('10 November 2026');
       await expect(cells.nth(1)).toHaveText('10 november 2026');
+    });
+
+    test('reads their own time in a DateTime, with the moment in its attribute', async ({
+      page,
+    }) => {
+      await page.goto('/dates');
+
+      const time = page.getByRole('row', { name: elementRow }).locator('time');
+      await expect(time).toHaveText(english);
+      await expect(time).toHaveAttribute(
+        'datetime',
+        '2026-11-10T23:30:00.000Z',
+      );
+      await expect(
+        page.getByRole('row', { name: dayElementRow }).locator('time'),
+      ).toHaveText('10 November 2026');
+    });
+
+    test('is shown that time in a DateTime before the page hydrates', async ({
+      page,
+      pageErrors,
+    }) => {
+      // The app's scripts never arrive: only the HTML and its inline scripts
+      await page.route(/\/_nuxt\/.*\.js/, (route) => route.abort());
+      pageErrors.expect(/Failed to load resource: net::ERR_FAILED/);
+      await page.goto('/dates');
+
+      await expect(
+        page.getByRole('row', { name: elementRow }).locator('time'),
+      ).toHaveText(english);
     });
 
     test('reads their own time at once on a page the browser renders', async ({

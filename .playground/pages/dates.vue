@@ -49,6 +49,37 @@ const examples: {
   },
 ];
 
+const elements: {
+  tag: string;
+  datetime: string;
+  format: string | Intl.DateTimeFormatOptions;
+}[] = [
+  {
+    tag: `<DateTime datetime="${moment}" />`,
+    datetime: moment,
+    format: 'long',
+  },
+  {
+    tag: `<DateTime datetime="${moment}" format="datetime" />`,
+    datetime: moment,
+    format: 'datetime',
+  },
+  {
+    tag: `<DateTime datetime="${day}" />`,
+    datetime: day,
+    format: 'long',
+  },
+  {
+    tag: `<DateTime datetime="${moment}" :format="{ hour: '2-digit', minute: '2-digit', timeZone: 'America/New_York' }" />`,
+    datetime: moment,
+    format: {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'America/New_York',
+    },
+  },
+];
+
 const rules = [
   {
     title: 'The reader’s time zone',
@@ -97,13 +128,14 @@ const rules = [
           </li>
           <li>
             A server cannot know where the reader is, so a server-rendered page
-            is written in <code>Europe/Amsterdam</code>
-            (<code>serverTimeZone</code>). The browser hydrates that HTML in the
-            same zone, so the two agree, and the layer's plugin then lets go of
-            it: a reader outside Amsterdam sees the times move to their own
-            zone once the page has hydrated. A page the browser renders itself,
-            such as an <code>ssr: false</code> route or any page after a
-            navigation, is in the reader's zone from its first paint.
+            is written in
+            <code>Europe/Amsterdam</code> (<code>serverTimeZone</code>). The
+            browser hydrates that HTML in the same zone, so the two agree, and
+            the layer's plugin then lets go of it: a reader outside Amsterdam
+            sees the times move to their own zone once the page has hydrated. A
+            page the browser renders itself, such as an
+            <code>ssr: false</code> route or any page after a navigation, is in
+            the reader's zone from its first paint.
           </li>
           <li>
             <code>dateTimeZone</code> is the ref that holds this:
@@ -111,11 +143,11 @@ const rules = [
             formats a date renders again when it changes.
           </li>
           <li>
-            A date-time string without an offset
-            (<code>2026-11-10 23:30:00</code>) is read in the zone of whatever
-            runs the code, so the reader's own time zone decides which moment
-            it is. An API sends a moment with its offset, or with
-            <code>Z</code>.
+            A date-time string without an offset (<code
+              >2026-11-10 23:30:00</code
+            >) is read in the zone of whatever runs the code, so the reader's
+            own time zone decides which moment it is. An API sends a moment with
+            its offset, or with <code>Z</code>.
           </li>
         </ul>
       </Card>
@@ -127,8 +159,7 @@ const rules = [
         Each row is a call and what it returns in English and in Dutch, in your
         browser's time zone. The moment is 23:30 UTC on 10 November 2026; the
         last two rows are the same for every reader. The playground is now in
-        <code>{{ locale }}</code
-        >.
+        <code>{{ locale }}</code>.
       </p>
 
       <Card>
@@ -147,6 +178,66 @@ const rules = [
               </th>
               <td lang="en">{{ example.format('en') }}</td>
               <td lang="nl">{{ example.format('nl') }}</td>
+            </tr>
+          </tbody>
+        </Table>
+      </Card>
+    </section>
+
+    <section class="demo-section" aria-labelledby="dates-element">
+      <h2 id="dates-element">In a template: DateTime</h2>
+      <p class="demo-hint">
+        <code>&lt;DateTime&gt;</code> shows the same text in a
+        <code>&lt;time&gt;</code> element, in the language the playground is in,
+        now <code>{{ locale }}</code>. It takes the same named formats, or Intl
+        options.
+      </p>
+
+      <Card>
+        <ul>
+          <li>
+            It is Nuxt's <code>&lt;NuxtTime&gt;</code> with the layer's formats,
+            the layer's locales and the rule for a day without a time. On a
+            server-rendered page a small inline script writes the reader's own
+            time into the HTML before the page shows, so a reader outside
+            Amsterdam never sees the time change, as they do with
+            <code>formatDateTime()</code> in a template.
+          </li>
+          <li>
+            The <code>datetime</code> attribute holds the moment for a machine,
+            whatever the text says.
+          </li>
+          <li>
+            A project with a Content Security Policy lets that inline script run
+            with a nonce or a hash, as nuxt-security adds to every script of a
+            page. Without JavaScript the text is in the time zone of the server.
+          </li>
+          <li>
+            A text that is built in script, goes into an attribute or is a
+            parameter of a translation stays with
+            <code>formatDateTime()</code>: a component cannot be part of a
+            string. It renders nothing for no date.
+          </li>
+        </ul>
+
+        <Table aria-label="DateTime elements" class="mbs-1">
+          <thead>
+            <tr>
+              <th scope="col">Template</th>
+              <th scope="col">Shows</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="element in elements" :key="element.tag">
+              <th scope="row">
+                <code>{{ element.tag }}</code>
+              </th>
+              <td>
+                <DateTime
+                  :datetime="element.datetime"
+                  :format="element.format"
+                />
+              </td>
             </tr>
           </tbody>
         </Table>
