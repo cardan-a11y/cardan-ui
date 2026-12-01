@@ -65,7 +65,9 @@ const steps = (option('--steps') ?? option('--keys') ?? Array(10).fill('Tab').jo
   .map((step) => step.trim())
   .filter(Boolean);
 const url = args[0];
-if (!url) {
+const unknown = args.slice(1);
+if (!url || unknown.length) {
+  if (unknown.length) console.error(`Unknown argument: ${unknown.join(' ')} (each option and its value is an argument of its own)`);
   console.error(
     'Usage: node cross-browser.mjs <url> [--focus <css>] [--steps <step,step,…>] [--snapshot <css>] [--login <email>:<password>] [--login-url <url>] [--browsers <list>] [--headed]',
   );
