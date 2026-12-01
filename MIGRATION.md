@@ -110,6 +110,10 @@ New in the auth layer: **ProfileForm, the onboarding dialogs and the menu's save
 - **cardan-auditor-nuxt** sets `endpoints: { profile: '/api/profile', onboardingUser: false, onboardingOrganization: false, organization: false }` and `profileMethod: 'PATCH'` in `app.config.ts`, renders `<ProfileForm name-fields="single" email-editable avatar-endpoint="/api/profile/profile-picture" avatar-field="profile_picture" :avatar-max-kb="2000" :avatar-url="user?.data.image" />` on its profile pages, and removes `UserProfileForm.vue`, `useAvatar.ts` and the pages' own save code. Its menu's language is saved to `language` from now on.
 - **Nothing to do for any other project**: the menu saves only a field `localeFields` or `themeField` names, and the form and dialogs only render where a page puts them. An API without a profile route sets `endpoints.profile: false`.
 
+### 2.7.1
+
+2.7.1 needs nothing from projects. See changelog for details.
+
 ## Upgrading to 2.6
 
 Everything in 2.6 is additive, except the identity load of the auth layer (Cardan Auth UI 2.0.0): an app that extends the auth layer adopts it in the same release, in the order below. cardan-support-nuxt and cardan-cms-nuxt extend only the base layer, so neither has to change its app for 2.6, but both notice the config the layer now sets itself: cms no longer lets the browser fetch an icon from Iconify's API and loads its video thumbnails through `/_ipx` in development too, and support, which already carries the layer's Dutch, gets its locales in the order `nl`, `en` (nothing shows it there) and can leave the Dutch out with `i18n.bundle.onlyLocales: 'en'`.

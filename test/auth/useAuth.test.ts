@@ -79,13 +79,19 @@ describe('useAuth: userInitials', () => {
     ['Maria de la Cruz', 'MC'],
     ['Ada', 'A'],
     ['  Ada   Lovelace ', 'AL'],
+    ['Member van Gemeente Duinhaven (demo)', 'MD'],
+    ['(demo) Ada', 'A'],
+    ['Ada - Lovelace', 'AL'],
+    ['Øyvind Ølsen', 'ØØ'],
+    ['Елена Петрова', 'ЕП'],
+    ['李 小龙', '李小'],
   ])('reads %j as %j', (name, initials) => {
     signIn({ name });
     expect(useAuth().userInitials.value).toBe(initials);
   });
 
-  it('has none without a name', () => {
-    signIn({ name: '  ' });
+  it.each(['  ', '(demo) 123 -'])('has none for %j', (name) => {
+    signIn({ name });
     expect(useAuth().userInitials.value).toBeUndefined();
   });
 });

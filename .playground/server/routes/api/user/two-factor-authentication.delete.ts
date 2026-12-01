@@ -1,1 +1,4 @@
-export default defineEventHandler(() => ({}));
+export default defineEventHandler((event) => {
+  setDemoMfa(event, false);
+  return {};
+});

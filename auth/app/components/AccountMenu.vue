@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
- * The signed-in user's menu in the header, on UserMenu: the name (the `name`
- * slot replaces its line, to add roles) and e-mail address, ThemeSelect,
+ * The signed-in user's menu in the header, on UserMenu: the name, a line under
+ * it from the `after-name` slot (such as the roles, in the e-mail line's look),
+ * the e-mail address (the `name` slot replaces the name line), ThemeSelect,
  * LanguageSelect with `language`, the app's own links in `items` (a MenuList;
  * `hideMenu` closes the menu) and signing out through LogoutDialog, which the
  * layout mounts (AuthHosts). The name, the address and the initials come from
@@ -26,6 +27,7 @@ const {
 
 defineSlots<{
   name?: (props: { userName?: string }) => unknown;
+  'after-name'?: () => unknown;
   items?: (props: { hideMenu: () => void }) => unknown;
 }>();
 
@@ -101,6 +103,9 @@ defineExpose({ hideMenu, focusMenu });
           <slot name="name" :user-name="shownName">
             <span v-if="shownName" class="user-name">{{ shownName }}</span>
           </slot>
+          <span v-if="$slots['after-name']" class="account-menu-after-name">
+            <slot name="after-name" />
+          </span>
           <span v-if="shownEmail" class="user-email">{{ shownEmail }}</span>
         </div>
         <hr />
@@ -137,6 +142,12 @@ defineExpose({ hideMenu, focusMenu });
     display: grid;
     max-inline-size: min(20rem, 100vw - 2rem);
     overflow-wrap: anywhere;
+
+    .account-menu-after-name {
+      color: var(--color-grey-text);
+      font-size: var(--font-size-sm);
+      margin-block-end: 0.25rem;
+    }
   }
 }
 </style>

@@ -288,6 +288,46 @@ describe('onboarding (Academy)', () => {
     ).toBe(false);
   });
 
+  it("offers the app's own job functions when it passes them, the Academy's without", async () => {
+    signIn(profile(onboarding(true, false), { job_function: 'tester' }).data);
+    fortify(IDENTITY);
+    const jobFunctions = () =>
+      document.querySelector<HTMLSelectElement>(
+        'dialog[open] select[name="job_function"]',
+      )!;
+
+    const own = await mountSuspended(UserOnboardingDialog, {
+      props: {
+        jobFunctions: [
+          { value: 'tester', label: 'Tester', description: 'Tests websites.' },
+          { value: 'other', label: 'Other' },
+        ],
+      },
+      attachTo: document.body,
+    });
+    mounted.push(own);
+    useDialog('auth:user-onboarding').open();
+    await flushPromises();
+
+    const select = jobFunctions();
+    expect(Array.from(select.options, (option) => option.text)).toEqual([
+      expect.any(String),
+      'Tester',
+      'Other',
+    ]);
+    expect(description(select)).toBe('Tests websites.');
+
+    own.unmount();
+    mounted.pop();
+    const academyList = await mountSuspended(UserOnboardingDialog, {
+      attachTo: document.body,
+    });
+    mounted.push(academyList);
+    useDialog('auth:user-onboarding').open();
+    await flushPromises();
+    expect(jobFunctions().options).toHaveLength(15);
+  });
+
   it.each([
     ['a save', 'save'],
     ['the close button', 'close'],
@@ -454,9 +494,7 @@ describe('onboarding (Academy)', () => {
     expect(useSanctumAuth().user.value).toMatchObject({
       data: { first_name: 'Grace', onboarding: onboarding(true, true) },
     });
-    await vi.waitFor(() =>
-      expect(useNuxtApp().$i18n.locale.value).toBe('nl'),
-    );
+    await vi.waitFor(() => expect(useNuxtApp().$i18n.locale.value).toBe('nl'));
     expect(shown).toEqual([]);
   });
 

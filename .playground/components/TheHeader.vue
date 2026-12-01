@@ -17,7 +17,9 @@
         email="contact@cardan.com"
         initials="C"
         language
-      />
+      >
+        <template #after-name>Administrator</template>
+      </AccountMenu>
     </template>
   </AppHeader>
 </template>

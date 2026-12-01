@@ -2,7 +2,8 @@
 /**
  * MFA on or off and new recovery codes, for an account settings page, by the
  * payload's `mfa_enabled`. A user required to have MFA who switches it off goes
- * straight on to the setup page.
+ * straight on to the setup page. When a dialog closes with its button gone
+ * (Enable became Disable), focus goes to the status line.
  */
 const route = useRoute();
 const { loadingDisableMfa } = useMfa();
@@ -19,10 +20,32 @@ const {
 
 const resetsMfa = computed(() => mfaRequired.value && !mfaExempt.value);
 
+const settingsRef = useTemplateRef<HTMLElement>('settings');
+const statusRef = useTemplateRef<HTMLElement>('status');
+let leaving = false;
+
+function focusStatusIfLost() {
+  const active = document.activeElement;
+  const lost =
+    !active ||
+    active === document.body ||
+    !!active.closest('dialog:not([open])');
+  if (lost && !leaving) statusRef.value?.focus();
+}
+
+// `close` does not bubble: caught on its way down to any of the dialogs
+onMounted(() =>
+  settingsRef.value?.addEventListener('close', focusStatusIfLost, true),
+);
+onBeforeUnmount(() =>
+  settingsRef.value?.removeEventListener('close', focusStatusIfLost, true),
+);
+
 async function handleRefresh() {
   emit('refresh');
 
   if (resetsMfa.value && loadingDisableMfa.value) {
+    leaving = true;
     closeMfaDialog();
     await navigateTo({
       path: '/mfa-setup',
@@ -38,8 +61,13 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="mfa-settings">
-    <p class="mfa-settings-status" :class="{ 'is-enabled': mfaEnabled }">
+  <div ref="settings" class="mfa-settings">
+    <p
+      ref="status"
+      class="mfa-settings-status"
+      :class="{ 'is-enabled': mfaEnabled }"
+      tabindex="-1"
+    >
       <Icon
         :name="
           mfaEnabled
@@ -109,6 +137,8 @@ const emit = defineEmits<{
     gap: 0.5rem;
     font-weight: var(--font-weight-medium);
     color: var(--color-text);
+    /* Focused by script only; a ring in forced-colors mode still, as on AuthPage */
+    outline: 1px solid transparent;
 
     .iconify {
       flex-shrink: 0;

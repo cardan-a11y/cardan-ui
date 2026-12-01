@@ -11,6 +11,36 @@ useHead({ title: 'Changelog' });
       release is in <code>MIGRATION.md</code>.
     </p>
 
+    <ChangelogEntry v="2.7.1" date="2026-12-01">
+      <ul>
+        <li>
+          Auth layer: MfaSettings moves focus to its status line when a dialog
+          closes and its button is gone, because MFA was turned on or off: focus
+          fell to the page's <code>&lt;body&gt;</code>. The playground's
+          <code>/auth/account</code> shows MfaSettings.
+        </li>
+        <li>
+          Auth layer: AccountMenu has an <code>after-name</code> slot for a line
+          under the name, such as the user's roles, in the e-mail line's look.
+        </li>
+        <li>
+          Auth layer: UserOnboardingDialog passes <code>jobFunctions</code> on
+          to ProfileForm, for an API with its own list.
+        </li>
+        <li>
+          Auth layer: <code>useAuth().userInitials</code> takes only words that
+          start with a letter: "Gemeente Duinhaven (demo)" is "GD", where it
+          gave "G(".
+        </li>
+        <li>
+          The cardan Claude Code plugin: the cross-browser check refuses an
+          argument it does not know, so an option and its value passed as one
+          argument stop it, where <code>--login</code> was dropped and every
+          browser showed the login page.
+        </li>
+      </ul>
+    </ChangelogEntry>
+
     <ChangelogEntry v="2.7.0" date="2026-11-30">
       <ul>
         <li>
