@@ -70,6 +70,7 @@ export const navGroups: { id: string; label: string; items: NavItem[] }[] = [
       { id: 'table', to: '/table', label: 'Table, Pagination & Filter' },
       { id: 'meter', to: '/meter', label: 'Meter & data colors' },
       { id: 'numbers', to: '/numbers', label: 'Numbers & Prices' },
+      { id: 'dates', to: '/dates', label: 'Dates & Times' },
       { id: 'pricing', to: '/pricing', label: 'Pricing Card' },
     ],
   },
