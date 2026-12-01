@@ -17,7 +17,7 @@ on:
       layer-ref:
         description: >-
           The branch of cardan-ui to test against: `main`, or, to try a project
-          branch that waits for a release, that release branch; removed again
+          branch that waits for a release, the branch that holds it; removed again
           before the project branch merges, so CI checks against main
         type: string
         default: main
@@ -38,7 +38,7 @@ jobs:
       # development: its main, which production builds against too. A change
       # that needs a newer layer (a component, a test helper such as
       # #layer-test, a renamed property) merges only once that layer release
-      # is on main. `layer-ref` lets such a branch try the release branch
+      # is on main. `layer-ref` lets such a branch try the layer's branch
       # meanwhile; it drops the input before it merges. The browser tests
       # run locally only
       - uses: actions/checkout@v6
