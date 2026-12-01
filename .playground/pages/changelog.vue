@@ -14,6 +14,12 @@ useHead({ title: 'Changelog' });
     <ChangelogEntry v="2.7.1" date="2026-12-01">
       <ul>
         <li>
+          Button: with <code>:exact="false"</code> a link is also the current
+          one on the pages under it (<code>/account</code> on
+          <code>/account/password</code>), for a navigation link to a section:
+          the look of the current page and <code>aria-current="true"</code>.
+        </li>
+        <li>
           Auth layer: MfaSettings moves focus to its status line when a dialog
           closes and its button is gone, because MFA was turned on or off: focus
           fell to the page's <code>&lt;body&gt;</code>. The playground's
