@@ -527,6 +527,7 @@ async function handleSubmit(data: FormData) {
         name="working_days[]"
         :custom-error="errorFor('working_days')"
         class="profile-form-days"
+        inline
       />
 
       <Input

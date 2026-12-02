@@ -30,6 +30,8 @@ const {
   titleKey?: keyof T & string;
   hideLegend?: boolean;
   disabled?: boolean;
+  /** The boxes in a row that wraps, as RadioGroup's `inline` */
+  inline?: boolean;
   /** At least one box must be ticked */
   required?: boolean;
   showInvalid?: boolean;
@@ -115,7 +117,11 @@ watch([hasSelection, message, () => required, () => options], applyValidity, {
           <RequiredChip v-if="required" />
         </legend>
 
-        <ul ref="list" role="list" class="checkbox-list">
+        <ul
+          ref="list"
+          role="list"
+          :class="['checkbox-list', inline && 'inline']"
+        >
           <li
             v-for="option in options"
             :key="`checkbox-${String(option[valueKey])}`"
@@ -177,6 +183,12 @@ watch([hasSelection, message, () => required, () => options], applyValidity, {
   .checkbox-list {
     display: grid;
     gap: 0.5rem;
+
+    &.inline {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: 1.5rem;
+    }
   }
 }
 
