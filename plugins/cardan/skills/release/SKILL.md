@@ -58,8 +58,8 @@ projects. See changelog for details.`, without details: the changelog says what 
    up, and a `## Upgrading to` section itself when nothing is left in it.
    The projects are kept up to date, and older notes stay in the history of
    the file (`git log -p MIGRATION.md`).
-4. **CLAUDE.md**: update the component list or the sections that describe
-   what changed, so it stays true.
+4. **CLAUDE.md**: update the sections, or the component family's file in
+   `.claude/rules/`, that describe what changed, so they stay true.
 5. **Plugin**: if anything under `plugins/cardan` changed, say so in the PR
    description. The projects receive it by themselves after the merge: the
    `cardan-ui` marketplace auto-updates (`autoUpdate` in their

@@ -18,7 +18,7 @@ import { addToPage } from '../dom';
 import { mountInForm } from '../form';
 
 /**
- * The contract every field component keeps (CLAUDE.md, FormField): named by
+ * The contract every field component keeps (.claude/rules/fields.md): named by
  * its label, described by its error only while the error shows, after a
  * failed submit or with `show-invalid`, never while disabled or read-only;
  * `custom-error` until the value changes. A new field joins the table; its

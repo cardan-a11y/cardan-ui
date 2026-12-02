@@ -8,7 +8,8 @@ my.cardan.com) extend it, so a change here reaches all of them at once.
 cardan-shop-nuxt extends it too, but is being phased out soon: leave it out
 of the review. Cardan is an accessibility-first company: an accessibility
 regression in this library is a production bug in every project, not polish.
-CLAUDE.md holds the conventions;
+CLAUDE.md holds the conventions, `.claude/rules/` what it says per
+component family;
 MIGRATION.md tells projects how to upgrade. The `auth/` directory is a
 separate layer, Cardan Auth UI, used by cardan-academy-nuxt,
 cardan-auditor-nuxt and cardan-all-access-nuxt; its documentation is `auth/README.md`.

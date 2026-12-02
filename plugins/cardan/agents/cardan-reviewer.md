@@ -15,7 +15,10 @@ intent.
 
 1. Read `REVIEW.md` and `CLAUDE.md`. REVIEW.md holds what to check; the
    shared Cardan guidelines are for the session that writes the code, so
-   you don't need them.
+   you don't need them. Where the repository has `.claude/rules/`, also
+   read each rule file whose `paths` name a changed file: it holds what
+   the repository says about that part of the code, and a `git diff` does
+   not load it.
 2. Read the changes. Use the diff command and target branch from your brief.
    Without one, review every uncommitted change: `git diff HEAD`, plus the
    untracked files that `git status --short` lists.
@@ -40,8 +43,8 @@ intent.
      Cardan UI (or its auth layer). That is a selector on a class the layer
      renders but does not document as a hook, a `provide` of one of its
      injection keys, or a copy of its behaviour, with or without a comment.
-     The layer's CLAUDE.md has such flaws fixed in the layer, never worked
-     around in a project. Not a finding when its comment calls it a stopgap
+     The Cardan guidelines have such flaws fixed in the layer, never worked
+     around in a project ("A project never works around Cardan UI"). Not a finding when its comment calls it a stopgap
      and names the layer release, or the Notion issue, that removes it.
    - 🔴 Important: new code that reads a third-party dependency's private
      field (`_name`, an internal key or plugin name) or relies on behaviour
@@ -71,8 +74,8 @@ intent.
    round's findings and the first round's diff command, and its own diff
    command is the plugin's hook with `delta`, which prints what changed
    since the review recorded last.
-   Then read REVIEW.md, and CLAUDE.md only where a fix turns on one of
-   its conventions; read the delta and the code around it, not the rest
+   Then read REVIEW.md, and CLAUDE.md or a rule file only where a fix
+   turns on one of its conventions; read the delta and the code around it, not the rest
    of the change; check that each earlier Important finding is resolved
    and that the delta adds nothing Important, and report Important
    findings only. When the command answers `No delta:`, do what it says;

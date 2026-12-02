@@ -54,7 +54,8 @@ reaches every project at its next plugin update.
      cardan-support-nuxt, cardan-all-access-nuxt): their branches, scripts and ports differ.
    - In `.claude/settings.json`: a permission that lets a gated command or
      a destructive one run unasked, or a secret.
-   - In a CLAUDE.md or REVIEW.md: a statement the code contradicts (a
+   - In a CLAUDE.md, a REVIEW.md or a `.claude/rules/` file: a `paths`
+     pattern that matches no file, a statement the code contradicts (a
      script, port, branch, path, setting or component behaviour; check it
      in the code), or a rule, gotcha or prohibition that the change removes
      or moves to where a session doing that work would not read it, and that
