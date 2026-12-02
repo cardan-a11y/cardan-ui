@@ -158,6 +158,58 @@ describe('cardan-review gate', () => {
   );
 });
 
+describe('cardan-review delta', () => {
+  /** What a re-review's diff command prints for the repository */
+  function delta() {
+    return spawnSync('node', [HOOK, 'delta', repo], { env, encoding: 'utf8' }).stdout;
+  }
+
+  /** A reviewer's round on the files as they are */
+  function review() {
+    const reviewer = { agent_type: 'cardan:cardan-reviewer', cwd: repo };
+    hook('start', reviewer);
+    hook('mark', {
+      ...reviewer,
+      last_assistant_message: `1 important\nReviewed repository: ${realpathSync(repo)}`,
+    });
+  }
+
+  it('prints only what changed since the recorded review, a new file included', () => {
+    writeFileSync(join(repo, 'app.ts'), 'export const changed = true;\n');
+    review();
+    writeFileSync(join(repo, 'fix.ts'), 'export const fixed = true;\n');
+
+    expect(delta()).toContain('fix.ts');
+    expect(delta()).not.toContain('app.ts');
+  });
+
+  it('sends the reviewer to a first review when no review is recorded', () => {
+    writeFileSync(join(repo, 'app.ts'), 'export const changed = true;\n');
+    expect(delta()).toMatch(/^No delta: no review is recorded/);
+  });
+
+  it('sends the reviewer to a first review of work added after a reviewed commit', () => {
+    writeFileSync(join(repo, 'app.ts'), 'export const changed = true;\n');
+    review();
+    git('commit', '-qam', 'Change');
+    writeFileSync(join(repo, 'next.ts'), 'export const next = true;\n');
+
+    expect(delta()).toMatch(/^No delta: the last reviewed state of .+ is committed/);
+  });
+
+  it('prints the fixes after a review of a branch with nothing uncommitted', () => {
+    review();
+    writeFileSync(join(repo, 'fix.ts'), 'export const fixed = true;\n');
+    expect(delta()).toContain('fix.ts');
+  });
+
+  it('says so when nothing changed since the review', () => {
+    writeFileSync(join(repo, 'app.ts'), 'export const changed = true;\n');
+    review();
+    expect(delta()).toMatch(/^No delta: nothing in .+ changed/);
+  });
+});
+
 describe('cardan-review guidelines', () => {
   /** What the hook prints into a session that starts in the repository */
   function guidelines() {

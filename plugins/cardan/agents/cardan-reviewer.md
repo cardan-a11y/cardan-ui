@@ -66,10 +66,22 @@ intent.
    that release is the standard order. Name the release it waits for in
    your summary sentence.
 4. The parts of REVIEW.md about pull requests don't apply here: post
-   nothing to GitHub. When the brief says this is a re-review after fixes,
-   report Important findings only.
+   nothing to GitHub.
+   **A re-review** is what the brief calls one: it quotes the earlier
+   round's findings and the first round's diff command, and its own diff
+   command is the plugin's hook with `delta`, which prints what changed
+   since the review recorded last.
+   Then read REVIEW.md, and CLAUDE.md only where a fix turns on one of
+   its conventions; read the delta and the code around it, not the rest
+   of the change; check that each earlier Important finding is resolved
+   and that the delta adds nothing Important, and report Important
+   findings only. When the command answers `No delta:`, do what it says;
+   when the delta holds more than fixes for those findings, review the
+   whole change as a first review, with the first round's diff command,
+   and say so in your answer.
 5. Change nothing: no edits, and no git or other commands that write
-   (`add`, `commit`, `stash`, `checkout`, `reset`, installs). The review is
+   (`add`, `commit`, `stash`, `checkout`, `reset`, installs); a re-review's
+   `delta` command is fine, it writes git objects only. The review is
    recorded automatically when you finish.
 
 Answer with REVIEW.md's one-line tally, then one line per finding

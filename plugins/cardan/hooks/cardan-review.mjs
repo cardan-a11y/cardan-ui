@@ -6,6 +6,7 @@
  *   start       SubagentStart of a reviewer: notes the state of each candidate repository
  *   mark        SubagentStop of a reviewer: records each repository it names as reviewed
  *   guidelines  SessionStart: prints the guidelines into the session's context
+ *   delta       for a re-review: prints what changed in a repository since its last recorded review
  */
 
 import { execFileSync } from 'node:child_process';
@@ -388,6 +389,7 @@ function record(input, candidates, named, root) {
   const tree = workingTree(root);
   if (started === tree) {
     writeFileSync(markerPath(root), tree + '\n');
+    writeFileSync(markerPath(root) + '-head', head(root) + '\n');
   } else {
     process.stderr.write(
       `cardan-review: files in ${root} changed while the review ran, so it was not recorded; review again.\n`,
@@ -404,6 +406,36 @@ function guidelines() {
   process.stdout.write(text.trim() + '\n');
 }
 
+function head(root) {
+  try {
+    return git(root, 'rev-parse', 'HEAD');
+  } catch {
+    return '';
+  }
+}
+
+// What a re-review reads: the fixes since the last recorded review, untracked files included
+function delta() {
+  const root = git(resolve(process.argv[3] ?? '.'), 'rev-parse', '--show-toplevel');
+  const reviewed = read(markerPath(root))?.toString().trim();
+  const first =
+    "review the whole change as a first review, with the first round's diff command from your brief " +
+    '(without one: git diff HEAD, plus the untracked files).';
+
+  if (!reviewed) return process.stdout.write(`No delta: no review is recorded for ${root}; ${first}\n`);
+  // Reviewed and then committed: not a review of a clean tree, whose fixes are still a delta
+  const reviewedAt = read(markerPath(root) + '-head')?.toString().trim();
+  if (reviewed === git(root, 'rev-parse', 'HEAD^{tree}') && reviewedAt !== head(root)) {
+    return process.stdout.write(`No delta: the last reviewed state of ${root} is committed, so what changed since is new work; ${first}\n`);
+  }
+  const tree = workingTree(root);
+  if (reviewed === tree) return process.stdout.write(`No delta: nothing in ${root} changed since the last review, so there is nothing to re-review and the earlier findings stand.\n`);
+
+  process.stdout.write(
+    execFileSync('git', ['diff', reviewed, tree], { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }),
+  );
+}
+
 const command = process.argv[2];
 
 try {
@@ -411,8 +443,9 @@ try {
   else if (command === 'start') start();
   else if (command === 'mark') mark();
   else if (command === 'guidelines') guidelines();
+  else if (command === 'delta') delta();
   else {
-    console.error('Usage: cardan-review.mjs gate | start | mark | guidelines');
+    console.error('Usage: cardan-review.mjs gate | start | mark | guidelines | delta [repository]');
     process.exit(1);
   }
 } catch (error) {

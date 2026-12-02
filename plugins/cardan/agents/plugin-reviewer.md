@@ -70,10 +70,19 @@ reaches every project at its next plugin update.
 5. Do not report rewordings of taste, Markdown formatting, or anything in
    files the change does not touch unless the change makes it wrong. Cite
    `file:line` for every finding; for a hook, the input that goes wrong.
-   When the brief says this is a re-review after fixes, report Important
-   findings only.
+   **A re-review** is what the brief calls one: it quotes the earlier
+   round's findings and the first round's diff command, and its own diff
+   command is the hook with `delta`, which
+   prints what changed since the review recorded last. Read that delta
+   and the files it touches or that refer to them, not the rest of the
+   change; check that each earlier Important finding is resolved and that
+   the delta adds nothing Important, and report Important findings only.
+   When the command answers `No delta:`, do what it says; when the delta
+   holds more than fixes for those findings, review the whole change with
+   the first round's diff command and say so in your answer.
 6. Change nothing: no edits, and no git or other commands that write
-   (`add`, `commit`, `stash`, `checkout`, `reset`, installs). The review is
+   (`add`, `commit`, `stash`, `checkout`, `reset`, installs); a re-review's
+   `delta` command is fine, it writes git objects only. The review is
    recorded automatically when you finish, and only when the change touches
    nothing outside `plugins/`, `.claude-plugin/`, `.claude/`, CLAUDE.md and
    REVIEW.md besides documentation.
