@@ -218,14 +218,12 @@ defineExpose({
     display: flex;
     align-items: center;
     gap: 0.35rem;
-    margin-block-end: 0.25rem;
   }
 
   .user-name {
     font-size: var(--font-size-md);
     font-weight: var(--font-weight-semibold);
     line-height: var(--line-height-heading);
-    margin-block-end: 0.25rem;
   }
 
   .user-email {

@@ -137,6 +137,7 @@ defineExpose({ hideMenu, focusMenu });
 .user-menu-popover {
   .account-menu-user {
     display: grid;
+    row-gap: 0.25rem;
     max-inline-size: min(20rem, 100vw - 2rem);
     overflow-wrap: anywhere;
 
