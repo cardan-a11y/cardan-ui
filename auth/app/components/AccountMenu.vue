@@ -149,8 +149,8 @@ defineExpose({ hideMenu, focusMenu });
     .account-menu-name-row {
       display: flex;
       flex-wrap: wrap;
-      align-items: baseline;
-      column-gap: 0.35rem;
+      align-items: center;
+      column-gap: 0.5rem;
     }
 
     .account-menu-after-name {

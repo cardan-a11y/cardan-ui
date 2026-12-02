@@ -19,7 +19,7 @@
         language
       >
         <template #after-name>
-          <Chip label="Administrator" size="xs" variant="outline" lang="en" />
+          <Chip label="Administrator" size="xs" lang="en" />
         </template>
       </AccountMenu>
     </template>
