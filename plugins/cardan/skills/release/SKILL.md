@@ -17,6 +17,19 @@ the next patch after `version` in `package.json` on `main` (2.3.x) is the
 norm, a minor one (2.x.0) for a breaking change; ask the user before
 making a minor one.
 
+**Same day, same version**: when the newest `ChangelogEntry` on `main` (`git
+show origin/main:.playground/pages/changelog.vue`) has today as its `date`,
+small fixes that ask nothing of the projects fold into that version instead
+of a new one: `package.json` keeps it, the `<li>`s join that entry, its
+MIGRATION.md subsection stays as it is, and the Notion issues get that
+version's `Release`. A fix that asks something of the projects still gets a
+new version, as does a breaking change or one the user wants to tell apart:
+a project that already took the version has nothing that sends it back to
+MIGRATION.md. So does a fix a project's branch or pull request waits for
+("Merge after Cardan UI <version> is on `main`", the `cardan:pr-body`
+skill): the version it names has to ship. Ask when in doubt. The steps below
+then add to the existing version rather than make one.
+
 1. **Version**: set `version` in `package.json`.
 2. **Changelog**: add a `<ChangelogEntry v="<version>" date="<today>">`
    above the previous one in `.playground/pages/changelog.vue`, one `<li>`
