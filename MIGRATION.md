@@ -116,6 +116,8 @@ The layer's components with an `<hr>` (AccountMenu, MenuList, ProfileForm, Login
 
 The template's `:where(h1)` has a fixed `font-size: var(--font-size-xxxl)` (2rem, as `h2`) instead of `clamp(2rem, 3.4vw, 3rem)`, which grew with the window to 48px. A project that copied the template changes the line; cardan-all-access-nuxt's first build already has the fixed size, and the other projects never used the clamp.
 
+Button's `sidebar` variant underlines its label as the `topbar` variant does, and no longer the icon: with a mouse the line slides in on hover and stays under the current page, on a touch screen every label is underlined and the current page's line is thicker, and in forced colors hover and the current page are underlined. The line is on `.button-text`, so a project that turns it off with `text-decoration: none` on the button sets `text-decoration: none; background-image: none` on its `.button-text` instead. cardan-academy-nuxt's CourseNavLink does this for its lessons, which the accent border marks; the other projects need nothing.
+
 ### 2.7.1
 
 The `main.css` template has a default for `<hr>`: one thin line in `--color-grey-light`, which a component may recolour. AccountMenu's and MenuList's dividers and ProfileForm's rule are an `<hr>` without styles of their own, so without it they show the browser's inset border. A project whose `main.css` has no rule for `hr` copies this one. The four projects each have their own and need nothing; cardan-academy-nuxt's sets no `background-color` and colours the account menu's dividers in a stopgap on `.user-menu-popover`, which can go once its `hr` rule has the colour.
