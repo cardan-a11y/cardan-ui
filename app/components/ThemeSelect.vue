@@ -210,10 +210,12 @@ const fieldValue = computed<string | number | boolean | undefined>({
       border: 1px solid var(--color-grey-light);
       border-radius: var(--radius-md);
       color: var(--color-grey-text);
+      background-color: var(--color-card-bg);
 
       &:hover {
         color: var(--color-text);
         border-color: var(--color-grey-graphic);
+        background-color: var(--color-white);
       }
     }
 

@@ -421,7 +421,7 @@
 
 :where(h1) {
   margin-block-start: 0;
-  font-size: clamp(2rem, 3.4vw, 3rem);
+  font-size: var(--font-size-xxxl);
 }
 
 :where(h2) {

@@ -218,7 +218,7 @@ const {
     }
 
     &:not(.disabled):hover {
-      background-color: var(--color-grey-bg);
+      background-color: var(--color-white);
     }
   }
 }
