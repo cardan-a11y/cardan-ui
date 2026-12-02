@@ -188,6 +188,10 @@ const emit = defineEmits<{
   }
 }
 
+.menu-list-item hr {
+  margin-block: 0;
+}
+
 .menu-list-nav:has(.button-variant--sidebar) {
   .menu-list-item {
     margin-block-end: 0.5rem;

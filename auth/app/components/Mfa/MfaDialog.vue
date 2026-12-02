@@ -175,7 +175,7 @@ const emit = defineEmits<{
   .mfa-dialog-divider {
     block-size: 1px;
     background-color: var(--color-grey-light);
-    margin-block-start: 1.5rem;
+    margin-block: 1.5rem 0;
   }
 
   .mfa-code-confirmation {

@@ -408,6 +408,7 @@ defineExpose({ submitting, error });
   > hr {
     block-size: 1px;
     background-color: var(--color-grey-light);
+    margin-block: 0;
   }
 
   .login-form-heading {

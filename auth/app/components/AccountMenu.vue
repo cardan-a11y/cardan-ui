@@ -140,6 +140,11 @@ defineExpose({ hideMenu, focusMenu });
 
 <style>
 .user-menu-popover {
+  .user-menu-content > hr,
+  .account-menu-nav > hr {
+    margin-block: 0;
+  }
+
   .account-menu-user {
     display: grid;
     row-gap: 0.25rem;

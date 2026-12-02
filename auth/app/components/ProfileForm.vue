@@ -611,6 +611,7 @@ async function handleSubmit(data: FormData) {
 
   hr {
     background-color: var(--color-grey-light);
+    margin-block: 0;
   }
 }
 </style>
