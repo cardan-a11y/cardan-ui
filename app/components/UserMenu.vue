@@ -218,6 +218,7 @@ defineExpose({
     display: flex;
     align-items: center;
     gap: 0.35rem;
+    margin-block-end: 0.25rem;
   }
 
   .user-name {

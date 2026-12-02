@@ -52,10 +52,7 @@ function saveChoice(kind: 'locale' | 'theme', value: string) {
   if (!field || !user.value) return;
 
   // While a save runs the profile is not yet the last choice
-  const saved = profileField(
-    user.value.data as Record<string, unknown>,
-    field,
-  );
+  const saved = profileField(user.value.data as Record<string, unknown>, field);
   if (!pending.value && saved === value) return;
 
   void saveField(field, value, { errorToast: true });
@@ -146,7 +143,6 @@ defineExpose({ hideMenu, focusMenu });
     .account-menu-after-name {
       color: var(--color-grey-text);
       font-size: var(--font-size-sm);
-      margin-block-end: 0.25rem;
     }
   }
 }
