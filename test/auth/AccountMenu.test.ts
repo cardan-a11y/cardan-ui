@@ -168,7 +168,7 @@ describe('AccountMenu', () => {
     expect(panel.textContent).toContain('ada@example.com');
   });
 
-  it('shows the `after-name` slot under the name, before the address', async () => {
+  it('shows the `after-name` slot after the name, before the address', async () => {
     const { panel } = await mountMenu(
       {},
       { 'after-name': () => 'Administrator, Auditor' },

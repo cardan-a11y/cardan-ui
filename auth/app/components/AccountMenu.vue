@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
- * The signed-in user's menu in the header, on UserMenu: the name, a line under
- * it from the `after-name` slot (such as the roles, in the e-mail line's look),
- * the e-mail address (the `name` slot replaces the name line), ThemeSelect,
- * LanguageSelect with `language`, the app's own links in `items` (a MenuList;
+ * The signed-in user's menu in the header, on UserMenu: the name, beside it
+ * the `after-name` slot (such as the roles, in the e-mail line's look; it
+ * wraps under the name when the row is full), the e-mail address (the `name`
+ * slot replaces the name), ThemeSelect, LanguageSelect with `language`, the app's own links in `items` (a MenuList;
  * `hideMenu` closes the menu) and signing out through LogoutDialog, which the
  * layout mounts (AuthHosts). The name, the address and the initials come from
  * `useAuth()` unless given; `icon` replaces the initials on the trigger.
@@ -97,12 +97,17 @@ defineExpose({ hideMenu, focusMenu });
     <template #default>
       <template v-if="shownName || shownEmail">
         <div class="user-info-wrapper account-menu-user">
-          <slot name="name" :user-name="shownName">
-            <span v-if="shownName" class="user-name">{{ shownName }}</span>
-          </slot>
-          <span v-if="$slots['after-name']" class="account-menu-after-name">
-            <slot name="after-name" />
-          </span>
+          <div
+            v-if="shownName || $slots.name || $slots['after-name']"
+            class="account-menu-name-row"
+          >
+            <slot name="name" :user-name="shownName">
+              <span v-if="shownName" class="user-name">{{ shownName }}</span>
+            </slot>
+            <span v-if="$slots['after-name']" class="account-menu-after-name">
+              <slot name="after-name" />
+            </span>
+          </div>
           <span v-if="shownEmail" class="user-email">{{ shownEmail }}</span>
         </div>
         <hr />
@@ -140,6 +145,13 @@ defineExpose({ hideMenu, focusMenu });
     row-gap: 0.25rem;
     max-inline-size: min(20rem, 100vw - 2rem);
     overflow-wrap: anywhere;
+
+    .account-menu-name-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: 0.35rem;
+    }
 
     .account-menu-after-name {
       color: var(--color-grey-text);
