@@ -18,7 +18,9 @@
         initials="C"
         language
       >
-        <template #after-name>Administrator</template>
+        <template #after-name>
+          <Chip label="Administrator" size="xs" variant="outline" lang="en" />
+        </template>
       </AccountMenu>
     </template>
   </AppHeader>
