@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The cross-browser check of the review round (guidelines skill, "Review Before Commit, Push and PR").
+ * The cross-browser check of the review round (review skill, "Review Before Commit, Push and PR").
  *
  *   node cross-browser.mjs <url> [--focus <css>] [--steps <key|click:<css>|hover:<css>,…>] [--snapshot <css>]
  *                          [--login <email>:<password>] [--login-url <url>] [--browsers <list>] [--headed]

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The review gate of the guidelines skill ("Review Before Commit, Push and PR").
+ * The review gate of the review skill ("Review Before Commit, Push and PR").
  *
  *   gate        PreToolUse on Bash: blocks commit, push and PR until a reviewer recorded the current files
  *   start       SubagentStart of a reviewer: notes the state of each candidate repository
@@ -223,8 +223,8 @@ function gate() {
   if (marker !== workingTree(root)) {
     block(
       'Blocked: the files as they are now have not been reviewed. Run the ' +
-        'cardan:cardan-reviewer agent as described in the Cardan guidelines ("Review Before ' +
-        'Commit, Push and PR"), or the cardan:plugin-reviewer agent for a change to plugins/, ' +
+        'cardan:cardan-reviewer agent as the cardan:review skill describes (load it with the Skill ' +
+        'tool when it is not in this session yet), or the cardan:plugin-reviewer agent for a change to plugins/, ' +
         '.claude-plugin/, .claude/, CLAUDE.md or REVIEW.md alone; it records the reviewed state when it ' +
         'finishes, and any change after that needs a new review. Only a change to documentation alone ' +
         '(Markdown outside plugins/ and .claude/, other than CLAUDE.md and REVIEW.md), a PR from a branch with nothing uncommitted or unpushed, and a ' +

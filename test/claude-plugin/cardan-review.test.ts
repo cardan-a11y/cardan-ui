@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -13,7 +13,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
  * reviewer names for a worktree of the session's repository counts, also one
  * under `.claude/worktrees/`, and every repository one review names.
  */
-const HOOK = resolve('plugins/cardan/hooks/cardan-review.mjs');
+const PLUGIN = resolve('plugins/cardan');
+const HOOK = join(PLUGIN, 'hooks/cardan-review.mjs');
 
 // Without the developer's git config (signing, hooks), for git and the hook
 const env = {
@@ -155,4 +156,32 @@ describe('cardan-review gate', () => {
       expect(gate(command)).toBe(2);
     },
   );
+});
+
+describe('cardan-review guidelines', () => {
+  /** What the hook prints into a session that starts in the repository */
+  function guidelines() {
+    return spawnSync('node', [HOOK, 'guidelines'], {
+      input: JSON.stringify({ cwd: repo }),
+      env: { ...env, CLAUDE_PROJECT_DIR: repo },
+      encoding: 'utf8',
+    }).stdout;
+  }
+
+  // Claude Code 2.1: a session gets a hook's output of 10,000 characters or more as a file and
+  // its first 2 KB. Goes when the hook's output reaches a session whole at any length.
+  it('prints guidelines short enough to reach a session whole', () => {
+    const text = guidelines();
+    expect(text).toMatch(/^# Cardan frontend guidelines/);
+    expect(text.length).toBeLessThan(9000);
+  });
+
+  it('names only skills and agents the plugin has', () => {
+    const names = [...guidelines().matchAll(/`cardan:([a-z-]+)`/g)].map(([, name]) => name!);
+    expect(names).toContain('review');
+    for (const name of new Set(names)) {
+      const paths = [join(PLUGIN, 'skills', name, 'SKILL.md'), join(PLUGIN, 'agents', `${name}.md`)];
+      expect(paths.some((path) => existsSync(path)), name).toBe(true);
+    }
+  });
 });

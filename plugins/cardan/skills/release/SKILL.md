@@ -70,21 +70,21 @@ projects. See changelog for details.`, without details: the changelog says what 
    a branch it could not switch to, stops the release. It lists the unmerged local branches it did not
    test; one that waits for this release is tested with `--branch` before
    going on. A checkout with uncommitted changes is not switched: ask the
-   user to commit or stash them. Then the review as the Cardan guidelines describe.
+   user to commit or stash them. Then the review of the `cardan:review` skill.
 7. **Pull request**: commit, push and open the PR against `main` with the
    `cardan:pr-body` skill. Merge only when the user says so. After the
    merge, the next work starts on a new branch named for what it holds,
    cut from `main`.
 8. **Notion**: after the merge, the issues on the release PR's `Notion:`
-   line go live as the guidelines' "The Notion issue follows the work"
-   describes. A commit without a `Notion:` line leaves its issue off that
+   line go live as the `cardan:notion-issue` skill's "The Notion issue
+   follows the work" describes. A commit without a `Notion:` line leaves its issue off that
    line, so also query the Cardan UI Issues database
    (`collection://251012ed-b3a1-41c1-8fb2-a93c9f62fbef`) for the issues
    whose `Release` is `Cardan UI <version>` and whose `Status` is not
    `Done`, and treat each the same way. Its work is in the release when its
    commits are on `origin/main` or the changelog entry names it; an issue
    whose work is not gets no Live line, keeps its status and is named to
-   the user. The guidelines' sweep runs the same query for a release
+   the user. That skill's sweep runs the same query for a release
    merged in GitHub.
 
 ## Release a project
@@ -151,8 +151,8 @@ origin/main..origin/develop` lists one line per pull request merged into
    are removed from the file over time; find them with
    `git log -p MIGRATION.md` in cardan-ui.
 6. **Notion**: after the merge, the issues on the `Notion:` lines of the
-   merged PRs go live as the guidelines' "The Notion issue follows the
-   work" describes.
+   merged PRs go live as the `cardan:notion-issue` skill's "The Notion
+   issue follows the work" describes.
 
 ### Work for the release
 
@@ -165,13 +165,13 @@ questions step 1 and the review round may raise.
    `git rebase origin/develop`
    (a fast-forward for a branch without commits of its own), then
    `git stash pop`, and resolve a conflict before going on.
-2. **Checks, review and browser check** as the Cardan guidelines describe
-   ("Review Before Commit, Push and PR"), against `origin/develop`, with
+2. **Checks, review and browser check** as the `cardan:review` skill
+   describes, against `origin/develop`, with
    the fixes and the re-review they lead to. A finding outside the
    change, such as one in Cardan UI or a third-party component, is
    reported to the user, who decides whether and where it is fixed.
 3. **Commit, push and open the PR** into `develop` with the
-   `cardan:pr-body` skill, after the report of step 6 of those guidelines.
+   `cardan:pr-body` skill, after the report of that skill's step 6.
    When `develop` moves on during the review, leave the branch as it is: a
    rebase now changes the reviewed tree and needs another review round.
 4. **The release's own pull requests**: the ones the project's CLAUDE.md

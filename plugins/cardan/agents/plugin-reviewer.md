@@ -25,7 +25,7 @@ reaches every project at its next plugin update.
    HEAD` plus the untracked files that `git status --short` lists. Read
    each changed file in full, and the files it refers to or that refer to
    it: the guidelines (`plugins/cardan/skills/guidelines/SKILL.md`), the
-   other skills and agents, `hooks/`, `scripts/`, `.mcp.json`, CLAUDE.md and
+   skills they point to and the other skills and agents, `hooks/`, `scripts/`, `.mcp.json`, CLAUDE.md and
    REVIEW.md. In a project other than cardan-ui, the plugin is in the
    sibling checkout `../cardan-ui/plugins/cardan`; a CLAUDE.md may also point
    into another sibling checkout, so follow those references too.
@@ -44,6 +44,11 @@ reaches every project at its next plugin update.
      server or tool name, file path, command, flag or package script.
    - A skill or agent description that would not make Claude use it when
      it should, or would when it should not.
+   - The guidelines at 9,000 characters or more
+     (`wc -m plugins/cardan/skills/guidelines/SKILL.md`): a session start
+     hook's output of 10,000 or more reaches the session as its first 2 KB
+     and a file, so most of the text is never read. What only some work
+     needs goes in a skill the guidelines name.
    - Text in the shared guidelines that is wrong for one of the projects
      (cardan-ui, cardan-academy-nuxt, cardan-auditor-nuxt, cardan-cms-nuxt,
      cardan-support-nuxt, cardan-all-access-nuxt): their branches, scripts and ports differ.
