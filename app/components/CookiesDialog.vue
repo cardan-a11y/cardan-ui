@@ -189,6 +189,8 @@ onUnmounted(() => {
 
 <style>
 .cookies-dialog {
+  --dialog-padding-block-end: 0;
+
   .dialog-header-wrapper {
     padding-inline-end: calc(var(--dialog-padding-inline) + 1.5rem);
   }
