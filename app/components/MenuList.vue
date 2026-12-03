@@ -80,6 +80,7 @@ const emit = defineEmits<{
           button-variant="ghost"
           placement="bottom"
           span="right"
+          @click="emit('click', $event)"
         >
           <template #menu-list-item="{ item: subItem }">
             <MenuListTooltip :item="subItem">

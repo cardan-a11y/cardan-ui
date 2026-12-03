@@ -1,8 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
+import { nextTick } from 'vue';
 import { mountSuspended } from '@nuxt/test-utils/runtime';
 import { MenuList } from '#components';
 import { accessibleName, expectNoViolations, roleOf } from '../a11y';
-import { addRoutes, addToPage } from '../dom';
+import { addRoutes, addToPage, fakePopover } from '../dom';
 
 /**
  * A navigation landmark with a list of links and buttons: not the ARIA
@@ -123,6 +124,37 @@ describe('MenuList', () => {
     expect(onBilling).toHaveBeenCalledOnce();
 
     expect(wrapper.emitted('click')).toEqual([[signOut], [billing]]);
+  });
+
+  it('emits the sub-item clicked in the topbar variant, runs its onClick once and closes the popover', async () => {
+    const onBilling = vi.fn();
+    const billing: MenuItem = { id: 3, label: 'Billing', onClick: onBilling };
+
+    const wrapper = await mountSuspended(MenuList, {
+      props: {
+        list: [{ id: 2, label: 'Settings', items: [billing] }],
+        ariaLabel: 'Account',
+        buttonVariant: 'topbar',
+      },
+      attachTo: document.body,
+    });
+
+    const trigger = wrapper.get('button[popovertarget]');
+    expect(accessibleName(trigger)).toBe('Settings');
+    const content = document.getElementById(
+      trigger.attributes('popovertarget')!,
+    )!;
+    const popover = fakePopover(content);
+    await popover.show();
+
+    Array.from(content.querySelectorAll('button'))
+      .find((b) => accessibleName(b) === 'Billing')!
+      .click();
+    await nextTick();
+
+    expect(onBilling).toHaveBeenCalledOnce();
+    expect(wrapper.emitted('click')).toEqual([[billing]]);
+    expect(popover.isOpen()).toBe(false);
   });
 
   it('gives a disabled item in a list in a list its tooltip, named after the item', async () => {
