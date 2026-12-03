@@ -74,13 +74,15 @@ projects. See changelog for details.`, without details: the changelog says what 
    `pnpm test`, and `pnpm test:browser` where `package.json` has that
    script. Then `pnpm test:projects`, which runs the suites of each sibling
    project against this checkout, one project at a time, each on the branch
-   it is on; `--branch <name>` checks out the project branch that waits for
+   it is on after a `git fetch` (a failed fetch is reported, not fatal; the
+   summary says how far each tested branch is behind); `--branch <name>` checks out the project branch that waits for
    this release where it exists, and switches back afterwards: its `test:layer`
    and, once that passes, its `test:browser` (Playwright, on the project's
    own port), unless `--skip-browser` is given, which leaves the browser
-   suites out for a quick run. A project it reports as "not checked out",
-   or a suite as "no suite", is skipped, not a failure; a failed suite, or
-   a branch it could not switch to, stops the release. It lists the unmerged local branches it did not
+   suites out for a quick run. A project that is not checked out or has no
+   `test:layer`, a failed suite, or a branch it could not switch to, stops
+   the release; `--skip <name>` leaves a project out on purpose, only when
+   the user says so, and the PR description names it. It lists the unmerged local branches it did not
    test; one that waits for this release is tested with `--branch` before
    going on. A checkout with uncommitted changes is not switched: ask the
    user to commit or stash them. Then the review of the `cardan:review` skill.
