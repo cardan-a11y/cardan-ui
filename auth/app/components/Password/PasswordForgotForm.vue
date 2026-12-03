@@ -78,7 +78,6 @@ async function requestResetLink() {
     margin-block: 0;
     font-weight: var(--font-weight-medium);
     font-size: var(--font-size-sm);
-    color: var(--color-grey-text);
   }
 
   .message-wrapper {

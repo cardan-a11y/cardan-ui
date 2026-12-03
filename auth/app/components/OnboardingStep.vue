@@ -37,7 +37,6 @@ defineProps<{
     > p {
       margin-block: 0 1.5rem;
       max-width: 60ch;
-      color: var(--color-grey-text);
     }
 
     > hr {

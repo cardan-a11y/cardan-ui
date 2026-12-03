@@ -15,6 +15,7 @@
   --cardan-black: #141413;
   --cardan-body: #28242d;
   --cardan-body-grey: #3d3644;
+  --cardan-body-77: #59565d;
   --cardan-body-60: #7e7c81;
   --cardan-white: #ffffff;
   --cardan-beige: #f7f5f2;
@@ -32,7 +33,7 @@
   --cardan-dark-block: #1e1e1f;
   --cardan-dark-border: #282829;
   --cardan-dark-text: #fafaf9;
-  --cardan-dark-text-secondary: #e8e8e3;
+  --cardan-dark-text-65: #aaaaa9;
   --cardan-purple-on-dark: #984abf;
   --cardan-purple-text-on-dark: #b768de;
   --cardan-green-on-dark: #00a351;
@@ -68,7 +69,7 @@
 
   --color-black: white;
   --color-text: var(--cardan-dark-text);
-  --color-grey-text: var(--cardan-dark-text-secondary);
+  --color-grey-text: var(--cardan-dark-text-65);
   --color-grey-graphic: var(--cardan-body-60);
   --color-grey-light: var(--cardan-dark-border);
   --color-grey-bg: var(--cardan-dark-block);
@@ -186,7 +187,7 @@
 
   --color-black: black;
   --color-text: var(--cardan-body);
-  --color-grey-text: var(--cardan-body-grey);
+  --color-grey-text: var(--cardan-body-77);
   --color-grey-graphic: var(--cardan-body-60);
   --color-grey-light: var(--cardan-beige-sand);
   --color-grey-bg: var(--cardan-beige-mid);

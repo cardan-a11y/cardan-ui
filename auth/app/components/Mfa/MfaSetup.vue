@@ -208,9 +208,8 @@ onUnmounted(resetMfa);
   width: 100%;
   margin-inline: auto;
 
-  /* The setup's own text; ErrorMessage keeps its error colour and size */
+  /* The setup's own text; ErrorMessage keeps its size */
   p:not(.error-message p) {
-    color: var(--color-grey-text);
     font-size: var(--font-size-md);
   }
 

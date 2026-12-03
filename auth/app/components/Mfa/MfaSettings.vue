@@ -152,7 +152,6 @@ const emit = defineEmits<{
 
   .mfa-settings-description {
     max-width: 67ch;
-    color: var(--color-grey-text);
   }
 
   .button-group {

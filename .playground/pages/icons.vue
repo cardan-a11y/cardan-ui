@@ -163,9 +163,7 @@ const services = [
             </li>
           </ul>
 
-          <p class="icons-note">
-            No colored icon and no tint on a tint here.
-          </p>
+          <p class="icons-note">No colored icon and no tint on a tint here.</p>
         </Card>
       </div>
     </section>
@@ -199,6 +197,7 @@ const services = [
     --demo-column: 9.5rem;
 
     .iconify {
+      color: var(--color-text);
       margin-block-end: 0.5rem;
       font-size: var(--font-size-xxxl);
     }

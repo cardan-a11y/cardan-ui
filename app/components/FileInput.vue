@@ -625,7 +625,7 @@ function removeFile() {
     margin-inline: auto;
     border: 1px solid var(--color-grey-bg);
     border-radius: var(--radius-md);
-    color: var(--color-grey-graphic);
+    color: var(--color-grey-text);
     background-color: var(--color-bg);
 
     .iconify {

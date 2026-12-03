@@ -112,16 +112,10 @@ const requirements = computed<Requirement[]>(() => [
 
     .requirement-text {
       font-size: var(--font-size-xs);
-      color: var(--color-grey-text);
     }
 
     .valid {
       color: var(--color-green-text);
-    }
-
-    .invalid,
-    .on-save {
-      color: var(--color-grey-text);
     }
   }
 }

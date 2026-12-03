@@ -179,7 +179,6 @@ const fieldValue = computed<string | number | boolean | undefined>({
   legend {
     width: 100%;
     font-size: var(--font-size-xs);
-    color: var(--color-grey-text);
     margin-block-end: 0.5rem;
   }
 }
@@ -209,10 +208,9 @@ const fieldValue = computed<string | number | boolean | undefined>({
       justify-content: center;
       border: 1px solid var(--color-grey-light);
       border-radius: var(--radius-md);
-      color: var(--color-grey-text);
+      color: var(--color-text);
 
       &:hover {
-        color: var(--color-text);
         border-color: var(--color-grey-graphic);
       }
     }

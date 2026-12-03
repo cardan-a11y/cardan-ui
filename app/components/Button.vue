@@ -418,7 +418,11 @@ const emit = defineEmits<{
   --button-bg-color: var(--color-text);
 
   &:not(:disabled, .disabled):hover {
-    background-color: var(--color-grey-text);
+    background-color: color-mix(
+      in srgb,
+      var(--color-text) 90%,
+      var(--color-bg)
+    );
   }
 }
 

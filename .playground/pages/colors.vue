@@ -202,6 +202,8 @@ const textPairs = [
   { fg: '--color-text', bg: '--color-bg' },
   { fg: '--color-text', bg: '--color-card-bg' },
   { fg: '--color-grey-text', bg: '--color-bg' },
+  { fg: '--color-grey-text', bg: '--color-grey-light' },
+  { fg: '--color-grey-text', bg: '--color-secondary-hover' },
   { fg: '--color-text', bg: '--color-grey-bg' },
   { fg: '--color-accent-text', bg: '--color-bg' },
   { fg: '--color-accent-text', bg: '--color-accent-bg' },
