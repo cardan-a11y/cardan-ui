@@ -87,12 +87,13 @@ const STACKS = {
     api: {
       dir: 'cardan-academy-api',
       port: 8005,
-      php: '8.5',
       env: apiEnv(3005, 8005, { SESSION_XSRF_COOKIE: 'XSRF-TOKEN-ACADEMY' }),
     },
   },
 };
 
+/** Every API runs on this PHP unless its entry names an older one; delete that `php` once it moves up. */
+const DEFAULT_PHP = '8.5';
 const MAX_RUNNING = 2;
 const STATE_DIR = join(tmpdir(), 'cardan-dev-stack');
 const STATE_FILE = join(STATE_DIR, 'state.json');
@@ -301,15 +302,11 @@ async function start(name, root) {
 
   if (stack.api && parts[1].state === 'down') {
     const dir = join(root, stack.api.dir);
-    // all-access's bin/artisan picks its own PHP.
-    const artisan = existsSync(join(dir, 'bin/artisan'))
-      ? ['bin/artisan', []]
-      : [phpBinary(stack.api.php), ['artisan']];
     const log = join(STATE_DIR, `${name}-api.log`);
     track(
       launch(
-        artisan[0],
-        [...artisan[1], 'serve', `--port=${stack.api.port}`, '--no-reload'],
+        phpBinary(stack.api.php ?? DEFAULT_PHP),
+        ['artisan', 'serve', `--port=${stack.api.port}`, '--no-reload'],
         dir,
         stack.api.env,
         log,
