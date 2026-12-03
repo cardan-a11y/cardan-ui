@@ -10,10 +10,10 @@ useHead({ title: 'Sign-in and MFA' });
       Cardan Auth UI is a separate layer in the <code>auth/</code> directory,
       with the sign-in and MFA forms for apps backed by Laravel Fortify.
       Projects extend it next to Cardan UI; see <code>auth/README.md</code>.
-      This page has what a visitor sees, the sign-in pages, and the MFA dialogs;
-      what needs a signed-in user, the profile and password forms, onboarding,
-      signing out and the session timeout, is on
-      <NuxtLink to="/auth/account">Account and session</NuxtLink>.
+      This page shows what a visitor sees: the sign-in pages and the MFA
+      dialogs. Everything that needs a signed-in user is on
+      <NuxtLink to="/auth/account">Account and session</NuxtLink>: the profile
+      and password forms, onboarding, signing out and the session timeout.
     </p>
 
     <section class="demo-section" aria-labelledby="auth-pages">
