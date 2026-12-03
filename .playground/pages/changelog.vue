@@ -109,6 +109,14 @@ useHead({ title: 'Changelog' });
           cardan-all-access-nuxt joins the list.
         </li>
         <li>
+          Auth layer, tests only: the <code>/mfa-setup</code> page's own guard
+          on arrival, the <code>X-XSRF-TOKEN</code> header on a write and a 419
+          on a save (shown as the API's message, without a retry) are pinned,
+          with the Academy API's 419 answers as fixtures in
+          <code>test/fixtures/api-errors/</code>. The playground's mock API
+          refuses a write without the header that matches its cookie.
+        </li>
+        <li>
           The cardan Claude Code plugin: the guidelines a session gets are short
           enough to arrive whole, with the review round, Notion issues, the
           projects' tests and workarounds as skills of their own; a re-review
