@@ -560,6 +560,16 @@
   }
 }
 
+:where(.button-group) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  > .button {
+    flex-grow: 1;
+  }
+}
+
 .visuallyhidden {
   position: fixed;
   z-index: -1;

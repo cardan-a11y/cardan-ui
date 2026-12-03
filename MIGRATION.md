@@ -116,6 +116,20 @@ The layer's components with an `<hr>` (AccountMenu, MenuList, ProfileForm, Login
 
 The template's `:where(h1)` has a fixed `font-size: var(--font-size-xxxl)` (2rem, as `h2`) instead of `clamp(2rem, 3.4vw, 3rem)`, which grew with the window to 48px. A project that copied the template changes the line; cardan-all-access-nuxt's first build already has the fixed size, and the other projects never used the clamp.
 
+The `main.css` template has `:where(.button-group)` again, a row of buttons that wraps, which 1.5.10 moved into the playground by mistake. The auth layer's MfaSettings needs it to lay out its buttons in a row. cardan-all-access-nuxt copies it into its `main.css`; cardan-academy-nuxt and cardan-auditor-nuxt have a `.button-group` rule of their own, and the other projects do not render MfaSettings.
+
+```css
+:where(.button-group) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  > .button {
+    flex-grow: 1;
+  }
+}
+```
+
 Button's `sidebar` variant underlines its label as the `topbar` variant does, and no longer the icon: with a mouse the line slides in on hover and stays under the current page, on a touch screen every label is underlined and the current page's line is thicker, and in forced colors hover and the current page are underlined. The line is on `.button-text`, so a project that turns it off with `text-decoration: none` on the button sets `text-decoration: none; background-image: none` on its `.button-text` instead. cardan-academy-nuxt's CourseNavLink does this for its lessons, which the accent border marks; the other projects need nothing.
 
 The account pages' labels are the layer's in every project: `user.profile` is "Profiel" ("Profile"), no longer "Gebruikersprofiel" ("User profile"); with `password.heading` ("Wachtwoord") for the link, `password.reset` ("Wachtwoord wijzigen") for the page's heading and title, and `mfa.heading`, a project names its account pages as the Academy does. cardan-all-access-nuxt drops its own `account.profile`, `account.password` and `account.mfa` for them; cardan-auditor-nuxt's profile pages show the new label in their title and heading, and it and the Academy need nothing.
