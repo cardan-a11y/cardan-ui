@@ -16,6 +16,7 @@ with the Skill tool when that work starts:
 - `cardan:notion-issue` when the work is for a Notion issue, when you write or update one, and once before the first task of a session that has the Notion connector on.
 - `cardan:project-tests` before you add or change a test, or the test setup, in a project that extends Cardan UI.
 - `cardan:workaround` before code reads a third-party dependency's private field or relies on behaviour it does not document.
+- `cardan:dev-stack` before you start a dev server or an API, or open a project on localhost.
 
 ## Branches and releases
 
