@@ -1,5 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
-import { defineComponent, h, nextTick, type Component } from 'vue';
+import {
+  defineComponent,
+  h,
+  nextTick,
+  ref,
+  type Component,
+  type Ref,
+  type VNode,
+} from 'vue';
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils';
 import { mountSuspended } from '@nuxt/test-utils/runtime';
 import {
@@ -21,8 +29,9 @@ import { mountInForm } from '../form';
  * The contract every field component keeps (.claude/rules/fields.md): named by
  * its label, described by its error only while the error shows, after a
  * failed submit or with `show-invalid`, never while disabled or read-only;
- * `custom-error` until the value changes. A new field joins the table; its
- * own file tests what only that field does.
+ * `custom-error` until the value changes, and again at its Form's valid
+ * submit. A new field joins the table; its own file tests what only that
+ * field does.
  */
 
 const options = [
@@ -295,6 +304,90 @@ describe.each(Object.entries(fields))('%s, as a field', (_, field) => {
       await wrapper.setProps({ customError: undefined } as never);
       await nextTick();
       expect(description(control)).not.toContain('Sold out again');
+    },
+  );
+
+  async function mountWithCustomError(
+    onSubmit: (error: Ref<string | undefined>) => void,
+    others: VNode[] = [],
+  ) {
+    const customError = ref<string | undefined>('Sold out');
+    const value = ref(field.filled);
+    const wrapper = await mountInForm(
+      () => [
+        h(field.component, {
+          label: 'Colour',
+          ...field.props,
+          modelValue: value.value,
+          'onUpdate:modelValue': (next: unknown) => (value.value = next),
+          customError: customError.value,
+        } as never),
+        ...others,
+      ],
+      { onSubmit: () => onSubmit(customError) },
+    );
+    await nextTick();
+    const control = field.control(wrapper.findComponent(field.component));
+    expect(description(control)).toContain('Sold out');
+
+    await field.change!(wrapper.findComponent(field.component) as Wrapper);
+    await nextTick();
+    expect(description(control)).not.toContain('Sold out');
+    return { wrapper, control };
+  }
+
+  it.runIf(field.change)(
+    'shows a custom error left from the attempt before again at the next submit of its form',
+    async () => {
+      const { wrapper, control } = await mountWithCustomError(() => {});
+
+      await wrapper.get('form').trigger('submit');
+      await nextTick();
+      expect(description(control)).toContain('Sold out');
+      expect(control.attributes('aria-invalid')).toBe(
+        field.group ? undefined : 'true',
+      );
+    },
+  );
+
+  it.runIf(field.change)(
+    'keeps a custom error the user hid hidden at a submit the browser holds back',
+    async () => {
+      const { wrapper, control } = await mountWithCustomError(() => {}, [
+        h('input', { required: true, 'aria-label': 'Other' }),
+      ]);
+
+      await wrapper.get('form').trigger('submit');
+      await nextTick();
+      expect(description(control)).not.toContain('Sold out');
+      expect(control.attributes('aria-invalid')).toBeUndefined();
+    },
+  );
+
+  it.runIf(field.change)(
+    'does not flash a custom error that the submit handler cleared',
+    async () => {
+      const { wrapper, control } = await mountWithCustomError(
+        (error) => (error.value = undefined),
+      );
+      const changes: string[] = [];
+      const observer = new MutationObserver((records) =>
+        changes.push(...records.map((record) => record.attributeName!)),
+      );
+      observer.observe(control.element, {
+        attributeFilter: ['aria-describedby', 'aria-invalid'],
+      });
+
+      await wrapper.get('form').trigger('submit');
+      await nextTick();
+      await nextTick();
+      changes.push(
+        ...observer.takeRecords().map((record) => record.attributeName!),
+      );
+      observer.disconnect();
+
+      expect(changes).toEqual([]);
+      expect(description(control)).not.toContain('Sold out');
     },
   );
 

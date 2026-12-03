@@ -47,7 +47,7 @@ const rules = [
   },
   {
     title: 'custom-error',
-    text: 'An error the browser cannot find, such as one from the server. It describes the field until its value changes and does not hold the form back.',
+    text: 'An error the browser cannot find, such as one from the server. It describes the field until its value changes and does not hold the form back. At the next valid submit of its Form it shows again while the prop still holds a text, so a page sets or clears the error in its submit handler.',
   },
   {
     title: 'A whole number',
@@ -147,9 +147,6 @@ async function handleSubmit(formData: FormData) {
   console.log(formData);
   raw.value = Object.fromEntries(formData);
 
-  // Cleared first, so the same answer shows again after the user typed
-  serverError.value = undefined;
-  await nextTick();
   serverError.value =
     formData.get('input') === 'Ada'
       ? 'This name is taken. Choose another one.'

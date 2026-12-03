@@ -46,7 +46,7 @@ const {
   disabled?: boolean;
   errorMessage?: string;
   instruction?: string;
-  /** An error the browser cannot find, such as the server's: shown until the value changes */
+  /** An error the browser cannot find, such as the server's: shown until the value changes, again at its Form's next valid submit */
   customError?: string;
 }>();
 

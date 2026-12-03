@@ -28,7 +28,7 @@ const {
   showInvalid?: boolean;
   /** Under the box when it is required and not ticked; "Tick this box to continue" by default */
   errorMessage?: string;
-  /** An error the browser cannot find, such as the server's: shown until the box changes */
+  /** An error the browser cannot find, such as the server's: shown until the box changes, again at its Form's next valid submit */
   customError?: string;
   tabindex?: string;
   id?: string;

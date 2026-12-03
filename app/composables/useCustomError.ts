@@ -2,9 +2,13 @@
  * The `custom-error` of a field component: an error the browser cannot find,
  * such as one from the server. It shows and describes the field like its own
  * error, without holding the form back, until `clearCustomError()` on a new
- * value. `invalid`: whether the field's own error applies; `exempt`: the browser
- * does not check the control (disabled or read-only), so its own error never
- * applies; `errorShown`: while either error shows.
+ * value; when the prop changes and at each valid submit of the field's Form it
+ * shows again while the prop holds text. So a page sets or clears the error in
+ * its submit handler, or clears it before the request: an error left in the
+ * prop from the attempt before shows again at the valid submit. `invalid`: whether the
+ * field's own error applies; `exempt`: the browser does not check the control
+ * (disabled or read-only), so its own error never applies; `errorShown`: while
+ * either error shows.
  */
 export function useCustomError(
   customError: () => string | undefined,
@@ -19,6 +23,7 @@ export function useCustomError(
   },
 ) {
   const formShowInvalid = inject(formShowInvalidKey, ref(false));
+  const formSubmitCount = inject(formSubmitCountKey, ref(0));
   const customErrorActive = ref(false);
 
   function applyCustomError() {
@@ -30,7 +35,7 @@ export function useCustomError(
   }
 
   onMounted(applyCustomError);
-  watch(customError, applyCustomError, { flush: 'post' });
+  watch([customError, formSubmitCount], applyCustomError, { flush: 'post' });
 
   const errorShown = computed(
     () =>

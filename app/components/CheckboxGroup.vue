@@ -37,7 +37,7 @@ const {
   showInvalid?: boolean;
   /** Under the group when it is required and no box is ticked; "Tick at least one option" by default */
   errorMessage?: string;
-  /** An error the browser cannot find, such as the server's: shown until a box changes */
+  /** An error the browser cannot find, such as the server's: shown until a box changes, again at its Form's next valid submit */
   customError?: string;
   id?: string;
   variant?: 'default' | '3d';
