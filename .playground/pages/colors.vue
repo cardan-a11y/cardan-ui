@@ -583,7 +583,6 @@ const modes = ['light', 'dark'] as const;
     justify-items: start;
     gap: 0.5rem;
     padding: 1.5rem;
-    border: 1px solid var(--card-border-color);
     border-radius: var(--radius-lg);
     background-color: var(--color-card-bg);
 
