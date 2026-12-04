@@ -62,9 +62,9 @@ async function requestResetLink() {
     <ErrorMessage :data="error" />
 
     <div aria-live="polite" class="message-wrapper">
-      <Callout v-if="sent" color="blue" class="password-forgot-sent">
+      <p v-if="sent" class="password-forgot-sent">
         {{ $t('password.email-sent') }}
-      </Callout>
+      </p>
     </div>
   </Form>
 </template>
@@ -76,9 +76,7 @@ async function requestResetLink() {
 
   .password-forgot-sent {
     margin-block: 0;
-    font-weight: var(--font-weight-medium);
-    font-size: var(--font-size-sm);
-    color: var(--color-grey-text);
+    font-size: var(--font-size-md);
   }
 
   .message-wrapper {

@@ -38,7 +38,7 @@ const {
   showInvalid?: boolean;
   /** Under the group when it is required and no option is chosen; "<label> is missing" by default */
   errorMessage?: string;
-  /** An error the browser cannot find, such as the server's: shown until the choice changes */
+  /** An error the browser cannot find, such as the server's: shown until the choice changes, again at its Form's next valid submit */
   customError?: string;
   /** `tile`: each option a bordered tile, the radio hidden (Radio) */
   variant?: 'default' | '3d' | 'outline' | 'tile';

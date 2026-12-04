@@ -191,7 +191,7 @@ const {
   instruction?: string;
   /** Shows the error now; a Form shows it after a failed submit */
   showInvalid?: boolean;
-  /** An error the browser cannot find, such as the server's: shown until the value changes */
+  /** An error the browser cannot find, such as the server's: shown until the value changes, again at its Form's next valid submit */
   customError?: string;
   size?: InputSize;
 }>();

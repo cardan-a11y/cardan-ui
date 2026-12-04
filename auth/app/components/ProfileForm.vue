@@ -287,14 +287,18 @@ const formError = computed<ApiErrorData | null>(() => {
 
 const formRef = useTemplateRef<{ $el: HTMLFormElement }>('form');
 
+const daysId = useId();
+
 /** The first field with an error from the server, as the browser does for its own */
 async function focusFieldError() {
-  const names = Object.keys(fieldErrors.value).map(
-    (key) => `[name="${CSS.escape(fieldKeys.value[key]!)}"]`,
+  const fields = Object.keys(fieldErrors.value).map((key) =>
+    key === 'working_days'
+      ? `#${CSS.escape(daysId)}`
+      : `[name="${CSS.escape(fieldKeys.value[key]!)}"]`,
   );
-  if (!names.length) return;
+  if (!fields.length) return;
   await nextTick();
-  formRef.value?.$el.querySelector<HTMLElement>(names.join(', '))?.focus();
+  formRef.value?.$el.querySelector<HTMLElement>(fields.join(', '))?.focus();
 }
 
 type ProfileAnswer = { data: ProfileUser };
@@ -520,13 +524,15 @@ async function handleSubmit(data: FormData) {
     />
 
     <template v-if="shows('availability')">
-      <CheckboxGroup
+      <ComboBox
+        :id="daysId"
         v-model="values.workingDays"
         :options="weekdayOptions"
         :label="$t('profile.working-days')"
         name="working_days[]"
+        size="lg"
         :custom-error="errorFor('working_days')"
-        class="profile-form-days"
+        multiple
       />
 
       <Input
@@ -611,6 +617,7 @@ async function handleSubmit(data: FormData) {
 
   hr {
     background-color: var(--color-grey-light);
+    margin-block: 0;
   }
 }
 </style>

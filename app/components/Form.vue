@@ -21,6 +21,9 @@ provide(
   computed(() => !!showInvalid || !validity.value),
 );
 
+const submitCount = ref(0);
+provide(formSubmitCountKey, readonly(submitCount));
+
 const syncs = new Set<() => boolean>();
 provide(formSyncKey, (sync) => {
   syncs.add(sync);
@@ -58,6 +61,7 @@ async function handleSubmit(event: Event) {
 
   if (validity.value) {
     const data = new FormData(target);
+    submitCount.value++;
     emit('submit', data, event);
   } else {
     emit('invalid', event);

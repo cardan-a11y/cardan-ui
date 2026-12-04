@@ -669,13 +669,63 @@ const emit = defineEmits<{
   }
 
   &:not(:disabled, .disabled):hover {
-    text-decoration: underline;
     color: var(--color-accent-text-hover);
   }
 
   &.router-link-exact-active {
-    text-decoration: underline;
     color: var(--color-accent-text);
+  }
+
+  .button-text {
+    --button-underline-thickness: 1.5px;
+    text-underline-offset: 0.25em;
+  }
+
+  @media not (pointer: fine) {
+    .button-text {
+      text-decoration: underline;
+    }
+
+    &.router-link-exact-active .button-text {
+      --button-underline-thickness: 3px;
+      text-decoration-thickness: var(--button-underline-thickness);
+    }
+  }
+
+  /* Forced colors drop the gradient: the underline marks hover and the current page */
+  @media (forced-colors: active) {
+    &:not(:disabled, .disabled):hover .button-text,
+    &.router-link-exact-active .button-text {
+      text-decoration: underline;
+    }
+
+    &.router-link-exact-active .button-text {
+      text-decoration-thickness: 3px;
+    }
+  }
+
+  @media (pointer: fine) {
+    .button-text {
+      background-image: linear-gradient(currentColor);
+      background-repeat: no-repeat;
+      background-size: 0% var(--button-underline-thickness);
+      background-position: right bottom;
+    }
+
+    &:not(:disabled, .disabled):hover .button-text {
+      background-position: left bottom;
+      background-size: 100% var(--button-underline-thickness);
+    }
+
+    &.router-link-exact-active .button-text {
+      background-size: 100% var(--button-underline-thickness);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .button-text {
+        transition: background-size var(--duration-sm) ease-in-out;
+      }
+    }
   }
 }
 

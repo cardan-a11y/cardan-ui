@@ -80,6 +80,7 @@ const emit = defineEmits<{
           button-variant="ghost"
           placement="bottom"
           span="right"
+          @click="emit('click', $event)"
         >
           <template #menu-list-item="{ item: subItem }">
             <MenuListTooltip :item="subItem">
@@ -186,6 +187,10 @@ const emit = defineEmits<{
       border-bottom-right-radius: var(--radius-sm);
     }
   }
+}
+
+.menu-list-item hr {
+  margin-block: 0;
 }
 
 .menu-list-nav:has(.button-variant--sidebar) {

@@ -1,10 +1,34 @@
 <script setup lang="ts">
-/** The six-digit code from the authenticator app, which the phone or a password manager can fill in. */
+/**
+ * The six-digit code from the authenticator app, which the phone or a password manager can fill in.
+ * A typed or pasted `123 456` or `123-456` becomes `123456` (WCAG 3.3.8): the field keeps the first six
+ * digits, with no `maxlength` to cut a pasted code short.
+ */
 const { mfaCredentials, mfaError, codeInputRef } = useMfa();
+
+const CODE_LENGTH = 6;
+
+// Capture runs before Input's own handlers, so the model only ever gets the digits
+function keepDigits(event: Event) {
+  const field = event.target as HTMLInputElement;
+  const digits = field.value.replace(/\D/g, '').slice(0, CODE_LENGTH);
+  if (digits === field.value) return;
+
+  const caret = field.value
+    .slice(0, field.selectionStart ?? field.value.length)
+    .replace(/\D/g, '').length;
+  field.value = digits;
+  const position = Math.min(caret, digits.length);
+  field.setSelectionRange(position, position);
+}
 </script>
 
 <template>
-  <div class="mfa-code-confirmation">
+  <div
+    class="mfa-code-confirmation"
+    @input.capture="keepDigits"
+    @change.capture="keepDigits"
+  >
     <Input
       ref="codeInputRef"
       v-model="mfaCredentials.code"
@@ -15,7 +39,6 @@ const { mfaCredentials, mfaError, codeInputRef } = useMfa();
       name="code"
       :label="$t('mfa.challenge')"
       :minlength="6"
-      :maxlength="6"
       :error-message="$t('mfa.challenge-invalid')"
       class="mfa-code-input"
     />

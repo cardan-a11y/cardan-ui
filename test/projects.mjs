@@ -2,18 +2,21 @@
  * `pnpm test:projects`: the suites of the projects that extend the layer,
  * each against this checkout, before a release. Per project it tests the
  * checkout on the branch it is on, and each worktree beside it whose branch
- * is not yet in the project's `develop` (or `main`). One at a time, it runs
+ * is not yet in the project's `develop` (or `main`), after a `git fetch` of
+ * its origin (a failed fetch is reported, not fatal). One at a time, it runs
  * `test:layer` and, once that passes, `test:browser` (Playwright, on the
- * project's own port), prints each result per suite with its branch, names
- * the unmerged local branches it did not test, and exits non-zero when a
- * suite failed.
+ * project's own port), prints each result per suite with its branch and how
+ * far that branch is behind its upstream, names the unmerged local branches
+ * it did not test, and exits non-zero when a suite failed, or a project is
+ * not checked out or has no `test:layer`.
  *
- *   node test/projects.mjs [--skip-browser] [--branch <name>] [folder, default ..]
+ *   node test/projects.mjs [--skip-browser] [--branch <name>] [--skip <project>]… [folder, default ..]
  *
- * --skip-browser   runs only the `test:layer` suites, for a quick run
- * --branch <name>  tests that branch in each project that has it: in its
- *                  worktree, or checked out in the checkout and switched back
- *                  afterwards; a checkout with uncommitted changes is left
+ * --skip-browser     runs only the `test:layer` suites, for a quick run
+ * --branch <name>    tests that branch in each project that has it: in its
+ *                    worktree, or checked out in the checkout and switched
+ *                    back afterwards; a checkout with uncommitted changes is left
+ * --skip <project>   leaves out a project of test/projects.json on purpose
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -26,23 +29,45 @@ const PROJECTS = JSON.parse(
 
 const SKIP_BROWSER = '--skip-browser';
 const BRANCH = '--branch';
+const SKIP = '--skip';
 
 const args = process.argv.slice(2);
-const branchAt = args.indexOf(BRANCH);
-const wanted = branchAt === -1 ? undefined : args[branchAt + 1];
-if (branchAt !== -1) {
-  if (!wanted || wanted.startsWith('--')) {
-    console.error(`${BRANCH} needs a branch name`);
-    process.exit(2);
+
+/** The values of every `option <value>`, taken out of `args` */
+function valuesOf(option, what) {
+  const values = [];
+  for (let at; (at = args.indexOf(option)) !== -1;) {
+    const value = args[at + 1];
+    if (!value || value.startsWith('--')) {
+      console.error(`${option} needs ${what}`);
+      process.exit(2);
+    }
+    values.push(value);
+    args.splice(at, 2);
   }
-  args.splice(branchAt, 2);
+  return values;
+}
+
+const branches = valuesOf(BRANCH, 'a branch name');
+if (branches.length > 1) {
+  console.error(`${BRANCH} takes one branch name`);
+  process.exit(2);
+}
+const [wanted] = branches;
+const skipped = valuesOf(SKIP, 'a project folder');
+const strange = skipped.filter((project) => !PROJECTS.includes(project));
+if (strange.length) {
+  console.error(
+    `${SKIP} ${strange.join(', ')}: not in test/projects.json (${PROJECTS.join(', ')})`,
+  );
+  process.exit(2);
 }
 const unknown = args.filter(
   (arg) => arg.startsWith('--') && arg !== SKIP_BROWSER,
 );
 if (unknown.length) {
   console.error(
-    `Unknown option ${unknown.join(', ')}; the options are ${SKIP_BROWSER} and ${BRANCH} <name>`,
+    `Unknown option ${unknown.join(', ')}; the options are ${SKIP_BROWSER}, ${BRANCH} <name> and ${SKIP} <project>`,
   );
   process.exit(2);
 }
@@ -118,6 +143,25 @@ const hasBranch = (dir, branch) =>
     `refs/remotes/origin/${branch}`,
   ) !== undefined;
 
+function fetchOrigin(dir) {
+  console.log(`\n⇣ ${dir}: git fetch origin\n`);
+  const { status, stderr } = spawnSync('git', ['-C', dir, 'fetch', 'origin'], {
+    encoding: 'utf8',
+    env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+  });
+  if (status === 0) return true;
+  console.log(`⚠ ${dir}: git fetch failed, testing what was last fetched`);
+  console.log(stderr.trim());
+  return false;
+}
+
+function upstreamOf(dir, fetched) {
+  const upstream = git(dir, 'rev-parse', '--abbrev-ref', 'HEAD@{upstream}');
+  if (!upstream) return 'no upstream';
+  const behind = git(dir, 'rev-list', '--count', 'HEAD..HEAD@{upstream}');
+  return `${behind} behind ${upstream}${fetched ? '' : ' (fetch failed)'}`;
+}
+
 const hasTrackedChanges = (dir) =>
   Boolean(git(dir, 'status', '--porcelain', '--untracked-files=no'));
 
@@ -140,12 +184,13 @@ function switchBack() {
 }
 
 /** Checks out `branch` in the checkout and tests it, then switches back */
-function testSwitched(project, dir, from, branch) {
+function testSwitched(project, dir, from, branch, fetched) {
   if (hasTrackedChanges(dir)) {
     return {
       name: `${project} (${branch})`,
       layer: `not tested: uncommitted changes on ${from}`,
       browser: '-',
+      upstream: '-',
     };
   }
   console.log(`\n↪ ${dir}: ${from} → ${branch}\n`);
@@ -154,6 +199,7 @@ function testSwitched(project, dir, from, branch) {
       name: `${project} (${branch})`,
       layer: 'switch failed',
       browser: '-',
+      upstream: '-',
     };
   }
   const install =
@@ -166,7 +212,7 @@ function testSwitched(project, dir, from, branch) {
       stdio: 'inherit',
     });
   try {
-    return test(`${project} (${branch})`, dir);
+    return test(`${project} (${branch})`, dir, fetched);
   } finally {
     switchBack();
   }
@@ -185,7 +231,7 @@ function run(name, dir, script) {
   return status === 0 ? 'passed' : 'failed';
 }
 
-function test(name, dir) {
+function test(name, dir, fetched) {
   const scripts = scriptsOf(dir);
   const has = (script) => typeof scripts[script] === 'string';
 
@@ -197,17 +243,27 @@ function test(name, dir) {
   else if (layer === 'failed') browser = 'skipped (test:layer failed)';
   else browser = run(name, dir, 'test:browser');
 
-  return { name, layer, browser };
+  return { name, layer, browser, upstream: upstreamOf(dir, fetched) };
 }
 
 const untested = [];
 const results = PROJECTS.flatMap((project) => {
   const dir = join(folder, project);
+  if (skipped.includes(project)) {
+    const skip = `skipped (${SKIP})`;
+    return [{ name: project, layer: skip, browser: skip, upstream: '-' }];
+  }
   if (!existsSync(dir)) {
     return [
-      { name: project, layer: 'not checked out', browser: 'not checked out' },
+      {
+        name: project,
+        layer: 'not checked out',
+        browser: 'not checked out',
+        upstream: '-',
+      },
     ];
   }
+  const fetched = fetchOrigin(dir);
   const base = baseOf(dir);
   const [checkout, ...others] = worktreesOf(dir);
 
@@ -235,20 +291,30 @@ const results = PROJECTS.flatMap((project) => {
 
   return [
     switchTo
-      ? testSwitched(project, dir, checkout.branch, switchTo)
-      : test(`${project} (${checkout.branch ?? 'detached'})`, dir),
+      ? testSwitched(project, dir, checkout.branch, switchTo, fetched)
+      : test(`${project} (${checkout.branch ?? 'detached'})`, dir, fetched),
     ...waiting.map((worktree) =>
-      test(`${project} (${worktree.branch}, worktree)`, worktree.dir),
+      test(`${project} (${worktree.branch}, worktree)`, worktree.dir, fetched),
     ),
   ];
 });
 
 const width = Math.max(...results.map(({ name }) => name.length));
 console.log('');
-for (const { name, layer, browser } of results) {
+for (const { name, layer, browser, upstream } of results) {
   console.log(
-    `${name.padEnd(width)}  test:layer: ${layer.padEnd(15)}  test:browser: ${browser}`,
+    `${name.padEnd(width)}  test:layer: ${layer.padEnd(15)}  test:browser: ${browser.padEnd(15)}  ${upstream}`,
   );
+}
+
+const missing = results.filter(
+  (r) => r.layer === 'not checked out' || r.layer === 'no suite',
+);
+if (missing.length) {
+  console.log(
+    '\nNot tested, so the run fails (leave one out with --skip <project>):',
+  );
+  for (const { name, layer } of missing) console.log(`  ${name}: ${layer}`);
 }
 
 if (untested.length) {
@@ -263,6 +329,7 @@ const failed = results.some(
     r.layer === 'failed' ||
     r.browser === 'failed' ||
     r.layer.startsWith('not tested') ||
-    r.layer === 'switch failed',
+    r.layer === 'switch failed' ||
+    missing.includes(r),
 );
 process.exit(failed ? 1 : 0);

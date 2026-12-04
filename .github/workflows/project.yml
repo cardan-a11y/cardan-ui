@@ -1,12 +1,16 @@
 # The check of a project that extends the layer: lint, types and tests
-# against this repository's checkout beside it, and a scan for secrets. A
-# project's ci.yml keeps its own triggers and calls it:
+# against this repository's checkout beside it, a production build, and a
+# scan for secrets. A project's ci.yml keeps its own triggers and calls it:
 #
 #   jobs:
 #     check:
 #       uses: cardan-a11y/cardan-ui/.github/workflows/project.yml@main
+#       with:
+#         build-script: generate   # only where the deploy runs another script
 #
-# A change here reaches every project's next run, as a layer release does.
+# It runs on the project's own pushes and pull requests only: a merge into
+# the layer's main shows in a project at its next run. A change here
+# reaches every project's next run, as a layer release does.
 # Branch protection names the jobs "check / check" and "check / secrets"
 # (caller job / this job).
 # The layer's own ci.yml is a different job: it also builds the playground.
@@ -22,6 +26,13 @@ on:
           before the project branch merges, so CI checks against main
         type: string
         default: main
+      build-script:
+        description: >-
+          The package script of the production build, as the deploy runs it
+          (`generate` for a static site); empty skips the build, for a project
+          with a build job of its own
+        type: string
+        default: build
 
 jobs:
   check:
@@ -84,6 +95,14 @@ jobs:
 
       - name: Run tests
         run: pnpm test
+
+      # $production extends the layer's main from GitHub, not the checkout:
+      # skipped with another layer-ref, which a branch drops before it merges
+      - name: Build for production
+        if: inputs.build-script != '' && inputs.layer-ref == 'main'
+        run: pnpm run "$BUILD_SCRIPT"
+        env:
+          BUILD_SCRIPT: ${{ inputs.build-script }}
 
   # The scan step of cardan-all-access's ci.yml (not its guard against a new
   # .gitleaksignore or .gitleaks.toml)

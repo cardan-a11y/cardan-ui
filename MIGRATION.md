@@ -110,6 +110,34 @@ New in the auth layer: **ProfileForm, the onboarding dialogs and the menu's save
 - **cardan-auditor-nuxt** sets `endpoints: { profile: '/api/profile', onboardingUser: false, onboardingOrganization: false, organization: false }` and `profileMethod: 'PATCH'` in `app.config.ts`, renders `<ProfileForm name-fields="single" email-editable avatar-endpoint="/api/profile/profile-picture" avatar-field="profile_picture" :avatar-max-kb="2000" :avatar-url="user?.data.image" />` on its profile pages, and removes `UserProfileForm.vue`, `useAvatar.ts` and the pages' own save code. Its menu's language is saved to `language` from now on.
 - **Nothing to do for any other project**: the menu saves only a field `localeFields` or `themeField` names, and the form and dialogs only render where a page puts them. An API without a profile route sets `endpoints.profile: false`.
 
+### 2.7.2
+
+The layer's components with an `<hr>` (AccountMenu, MenuList, ProfileForm, LoginForm and the MFA and password dialogs) set its `margin-block` themselves, so a divider no longer takes the browser's 0.5em in a project without a margin reset: AccountMenu's dividers touch the lines around them in every project, as they already did in the Academy and the Auditor. The `main.css` template's `:where(hr)` gets `margin-block: 0` as well; a project that copied the 2.7.1 rule adds the line. Nothing else to do; cardan-academy-nuxt can drop the `hr` rule of its stopgap on `.user-menu-popover` once its own `hr` rule has `background-color: var(--color-grey-light)`; the stopgap's width stays.
+
+The template's `:where(h1)` has a fixed `font-size: var(--font-size-xxxl)` (2rem, as `h2`) instead of `clamp(2rem, 3.4vw, 3rem)`, which grew with the window to 48px. A project that copied the template changes the line; cardan-all-access-nuxt's first build already has the fixed size, and the other projects never used the clamp.
+
+The `main.css` template has `:where(.button-group)` again, a row of buttons that wraps, which 1.5.10 moved into the playground by mistake. The auth layer's MfaSettings needs it to lay out its buttons in a row. cardan-all-access-nuxt copies it into its `main.css`; cardan-academy-nuxt and cardan-auditor-nuxt have a `.button-group` rule of their own, and the other projects do not render MfaSettings.
+
+```css
+:where(.button-group) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  > .button {
+    flex-grow: 1;
+  }
+}
+```
+
+Button's `sidebar` variant underlines its label as the `topbar` variant does, and no longer the icon: with a mouse the line slides in on hover and stays under the current page, on a touch screen every label is underlined and the current page's line is thicker, and in forced colors hover and the current page are underlined. The line is on `.button-text`, so a project that turns it off with `text-decoration: none` on the button sets `text-decoration: none; background-image: none` on its `.button-text` instead. cardan-academy-nuxt's CourseNavLink does this for its lessons, which the accent border marks; the other projects need nothing.
+
+The account pages' labels are the layer's in every project: `user.profile` is "Profiel" ("Profile"), no longer "Gebruikersprofiel" ("User profile"); with `password.heading` ("Wachtwoord") for the link, `password.reset` ("Wachtwoord wijzigen") for the page's heading and title, and `mfa.heading`, a project names its account pages as the Academy does. cardan-all-access-nuxt already uses them; cardan-auditor-nuxt's profile pages show the new label in their title and heading, and it and the Academy need nothing.
+
+The projects' CI job ([`.github/workflows/project.yml`](.github/workflows/project.yml)) builds for production after the tests: `pnpm run build`, or the script a project passes as `build-script`, so a missing package or an icon of a collection the project does not install shows before a deploy. The projects call `project.yml@main`, so this reaches each project's next run when the release merges, not at its next layer build. Once it is on `main`, and not before (a caller that passes an input `main` does not know fails its run): cardan-support-nuxt passes `build-script: generate`, as its deploy runs `pnpm generate`, and cardan-all-access-nuxt passes `build-script: ''`, as its own `build` job builds already. The other projects need nothing. The job builds Nitro's default preset, not Netlify's, so a failure only that preset shows still waits for the deploy, and a run with a `layer-ref` other than `main` skips the build.
+
+An error left in a field's `custom-error` from the attempt before shows again at the next submit of its Form that passes the browser's check, also after the user changed the value: a page that leaves the prop as it is no longer needs to switch it off and on. A page sets or clears the error in its submit handler, or clears it before the request, as `useApiAction()` and a page that empties its `errorData` already do. cardan-academy-nuxt removes `showAgain()` around `duplicatesShown` from `app/pages/checkout/participants.vue`. cardan-auditor-nuxt clears `createClientError` in `app/components/project/ProjectForm.vue` when the chosen client changes, or a failed create would show on the ComboBox again at the next valid submit of the project form. cardan-all-access-nuxt, cardan-cms-nuxt and cardan-support-nuxt use no `custom-error` and need nothing.
+
 ### 2.7.1
 
 The `main.css` template has a default for `<hr>`: one thin line in `--color-grey-light`, which a component may recolour. AccountMenu's and MenuList's dividers and ProfileForm's rule are an `<hr>` without styles of their own, so without it they show the browser's inset border. A project whose `main.css` has no rule for `hr` copies this one. The four projects each have their own and need nothing; cardan-academy-nuxt's sets no `background-color` and colours the account menu's dividers in a stopgap on `.user-menu-popover`, which can go once its `hr` rule has the colour.

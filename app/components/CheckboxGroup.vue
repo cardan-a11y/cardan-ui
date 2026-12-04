@@ -30,12 +30,14 @@ const {
   titleKey?: keyof T & string;
   hideLegend?: boolean;
   disabled?: boolean;
+  /** The boxes in a row that wraps, as RadioGroup's `inline` */
+  inline?: boolean;
   /** At least one box must be ticked */
   required?: boolean;
   showInvalid?: boolean;
   /** Under the group when it is required and no box is ticked; "Tick at least one option" by default */
   errorMessage?: string;
-  /** An error the browser cannot find, such as the server's: shown until a box changes */
+  /** An error the browser cannot find, such as the server's: shown until a box changes, again at its Form's next valid submit */
   customError?: string;
   id?: string;
   variant?: 'default' | '3d';
@@ -115,7 +117,11 @@ watch([hasSelection, message, () => required, () => options], applyValidity, {
           <RequiredChip v-if="required" />
         </legend>
 
-        <ul ref="list" role="list" class="checkbox-list">
+        <ul
+          ref="list"
+          role="list"
+          :class="['checkbox-list', inline && 'inline']"
+        >
           <li
             v-for="option in options"
             :key="`checkbox-${String(option[valueKey])}`"
@@ -177,6 +183,12 @@ watch([hasSelection, message, () => required, () => options], applyValidity, {
   .checkbox-list {
     display: grid;
     gap: 0.5rem;
+
+    &.inline {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: 1.5rem;
+    }
   }
 }
 

@@ -172,8 +172,9 @@ async function handleSaved(profile: { data: ProfileUser }) {
     .file-input-label,
     .radios-wrapper legend,
     .checkboxes-wrapper legend {
+      font-size: var(--font-size-sm);
       font-weight: var(--font-weight-medium);
-      color: var(--color-grey-text);
+      color: var(--color-text);
     }
 
     button[type='submit'] {

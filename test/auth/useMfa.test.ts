@@ -34,6 +34,7 @@ describe('useMfa', () => {
       mfaStep,
       mfaError,
       qrCode,
+      qrCodeUrl,
       recoveryCodes,
       mfaCredentials,
       resetMfa,
@@ -42,6 +43,8 @@ describe('useMfa', () => {
     mfaStep.value = 4;
     mfaError.value = { message: 'Something went wrong.' };
     qrCode.value = '<svg></svg>';
+    qrCodeUrl.value =
+      'otpauth://totp/Cardan:user@example.com?secret=JBSWY3DPEHPK3PXP';
     recoveryCodes.value = ['abcdefghij-abcdefghij'];
     mfaCredentials.value = { code: '123456', recovery_code: 'abc' };
 
@@ -50,6 +53,7 @@ describe('useMfa', () => {
     expect(mfaStep.value).toBe(1);
     expect(mfaError.value).toBeNull();
     expect(qrCode.value).toBe('');
+    expect(qrCodeUrl.value).toBe('');
     expect(recoveryCodes.value).toEqual([]);
     expect(mfaCredentials.value).toEqual({ code: '', recovery_code: '' });
   });
