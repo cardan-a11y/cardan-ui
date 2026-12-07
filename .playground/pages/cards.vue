@@ -76,7 +76,8 @@ const tintedPosts = [
         the few words or icons whose color is the message: a status or a
         message whose color says what kind it is (Callout, ErrorMessage, a
         chip), or a link or accent on the tint. Never another color's
-        <code>-text</code> on a tint.
+        <code>-text</code> on a tint; only EmptyMessage keeps its
+        <code>--color-grey-text</code> there.
       </p>
 
       <div class="demo-grid">
