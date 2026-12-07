@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { h, nextTick } from 'vue';
 import { mountSuspended } from '@nuxt/test-utils/runtime';
 import { UserMenu } from '#components';
@@ -13,18 +13,17 @@ import { addToPage, fakePopover, leave, press } from '../dom';
 
 /**
  * A non-modal disclosure (see its docblock): a button that shows the links
- * and buttons of the slot in a native popover, and the sign-out dialog.
+ * and buttons of the slot in a native popover.
  * happy-dom has no Popover API, so the browser opening and light-dismissing
  * the panel, its place in the top layer and Tab past the last item are for
  * the browser suite (usermenu.spec.ts); this pins what the component does on
  * the browser's events.
  */
 
-async function mountUserMenu(logout = vi.fn()) {
+async function mountUserMenu() {
   const wrapper = await mountSuspended(UserMenu, {
     props: {
       initials: 'MH',
-      logout,
       'onUpdate:modelValue': (value: boolean) =>
         wrapper.setProps({ modelValue: value }),
     },
@@ -37,10 +36,6 @@ async function mountUserMenu(logout = vi.fn()) {
     attachTo: document.body,
   });
 
-  const exposed = wrapper.vm as unknown as {
-    openLogoutDialog: () => Promise<void>;
-  };
-  const dialog = wrapper.get('dialog').element as HTMLDialogElement;
   const trigger = wrapper.get('button[popovertarget]').element as HTMLElement;
   const panel = document.getElementById(
     trigger.getAttribute('popovertarget')!,
@@ -56,12 +51,9 @@ async function mountUserMenu(logout = vi.fn()) {
 
   return {
     wrapper,
-    exposed,
-    dialog,
     trigger,
     panel,
     item,
-    logout,
     popover: fakePopover(panel),
   };
 }
@@ -182,43 +174,5 @@ describe('UserMenu', () => {
     await nextTick();
 
     expect(popover.isOpen()).toBe(false);
-  });
-
-  it('opens the sign-out dialog only after the menu has closed', async () => {
-    const { exposed, dialog, trigger, popover } = await mountUserMenu();
-    await popover.show();
-
-    let atOpen: { menuOpen: boolean; expanded: string | null } | undefined;
-    const showModal = dialog.showModal.bind(dialog);
-    vi.spyOn(dialog, 'showModal').mockImplementation(() => {
-      atOpen = {
-        menuOpen: popover.isOpen(),
-        expanded: trigger.getAttribute('aria-expanded'),
-      };
-      showModal();
-    });
-
-    await exposed.openLogoutDialog();
-
-    expect(atOpen).toEqual({ menuOpen: false, expanded: 'false' });
-    expect(dialog.open).toBe(true);
-    expect(accessibleName(dialog)).toBe('Sign out');
-    expect(inert()).toBe(0);
-    await expectNoViolations();
-  });
-
-  it('signs out from the dialog, which closes and gives focus back to the trigger', async () => {
-    const { exposed, dialog, trigger, logout } = await mountUserMenu();
-    await exposed.openLogoutDialog();
-    await nextTick();
-
-    const signOut = Array.from(dialog.querySelectorAll('button')).find(
-      (button) => accessibleName(button) === 'Sign out',
-    )!;
-    signOut.click();
-
-    expect(logout).toHaveBeenCalledTimes(1);
-    await vi.waitFor(() => expect(dialog.open).toBe(false));
-    await vi.waitFor(() => expectFocused(trigger));
   });
 });
