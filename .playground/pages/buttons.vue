@@ -50,6 +50,7 @@ const sizes: { size: ButtonSize; label: string }[] = [
 ];
 
 const fontSizes: FontSize[] = ['lg', 'md', 'sm', 'xs', 'xxs'];
+const fontWeights: FontWeight[] = ['regular', 'medium', 'semibold', 'bold'];
 
 const agreed = ref(false);
 const message = ref('');
@@ -76,14 +77,12 @@ async function onSend() {
         label="button"
         to="https://www.w3.org/WAI/ARIA/apg/patterns/button"
         variant="link"
-        target="_blank"
       />
       and
       <Button
         label="link"
         to="https://www.w3.org/WAI/ARIA/apg/patterns/link"
         variant="link"
-        target="_blank"
       />.
     </p>
 
@@ -129,8 +128,10 @@ async function onSend() {
     <section class="demo-section" aria-labelledby="buttons-sizes">
       <h2 id="buttons-sizes">Sizes</h2>
       <p class="demo-hint">
-        <code>size</code> sets the height and padding, <code>font-size</code>
-        and <code>icon-size</code> only the text and the icon.
+        <code>size</code> sets the height and padding, <code>font-size</code>,
+        <code>font-weight</code> and <code>icon-size</code> only the text and
+        the icon. A link in running text reads best at
+        <code>font-weight="regular"</code>.
       </p>
 
       <Card>
@@ -156,6 +157,17 @@ async function onSend() {
           />
         </div>
 
+        <h3>font-weight</h3>
+        <div class="flex-wrapper" style="--gap: 1rem">
+          <Button
+            v-for="weight in fontWeights"
+            :key="weight"
+            variant="link"
+            :font-weight="weight"
+            :label="`${weight} link`"
+          />
+        </div>
+
         <h3>icon-size</h3>
         <div class="flex-wrapper" style="--gap: 1rem">
           <Button
@@ -175,7 +187,9 @@ async function onSend() {
       <p class="demo-hint">
         An icon supports the label, never replaces it: with
         <code>hide-label</code> the label stays the accessible name. A link to
-        another site gets its icon by itself.
+        another origin opens in a new window by itself, with its icon and the
+        words "open in new window" in its name; <code>target="_self"</code>
+        keeps it in this window.
       </p>
 
       <Card>
@@ -205,7 +219,6 @@ async function onSend() {
           <Button
             variant="link"
             to="https://www.cardan.com"
-            target="_blank"
             label="Cardan.com"
           />
         </div>
@@ -277,6 +290,38 @@ async function onSend() {
           icon="material-symbols:open-in-new-rounded"
         />
         <CopyButton size="lg" text="Demo Text" />
+        </div>
+      </Card>
+    </section>
+
+    <section class="demo-section" aria-labelledby="buttons-tooltip">
+      <h2 id="buttons-tooltip">Unavailable, with the reason in a tooltip</h2>
+      <p class="demo-hint">
+        <code>disabled-tooltip-text</code> says why a button with
+        <code>disabled</code> or <code>aria-disabled</code> is unavailable. The
+        tooltip shows on hover, on focus and on a press, and closes on Escape;
+        a screen reader reads the text as the button's description. The button
+        stays in the Tab order with either prop, since a natively disabled
+        button takes no focus and no hover, so nobody could reach its tooltip.
+        With <code>disabled</code> a press emits no <code>click</code>, with
+        <code>aria-disabled</code> it does. Use text next to the button instead
+        when everyone must see the reason without asking for it.
+      </p>
+
+      <Card>
+        <div class="flex-wrapper">
+          <Button
+            variant="primary"
+            label="Check now"
+            disabled
+            disabled-tooltip-text="You already started a check this month. You can start one a month."
+          />
+          <Button
+            label="See the results"
+            to="/"
+            disabled
+            disabled-tooltip-text="No check has finished yet."
+          />
         </div>
       </Card>
     </section>

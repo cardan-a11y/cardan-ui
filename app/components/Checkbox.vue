@@ -8,6 +8,7 @@ const {
   title = undefined,
   name = undefined,
   value = undefined,
+  instruction = undefined,
   tabindex = undefined,
   errorMessage = undefined,
   customError = undefined,
@@ -25,6 +26,8 @@ const {
   /** Read and shown as unavailable, but focusable: a click or Space does not tick it */
   ariaDisabled?: boolean;
   hideLabel?: boolean;
+  /** Under the label, and the box's description */
+  instruction?: string;
   showInvalid?: boolean;
   /** Under the box when it is required and not ticked; "Tick this box to continue" by default */
   errorMessage?: string;
@@ -59,6 +62,13 @@ const { customErrorActive, clearCustomError, errorShown } = useCustomError(
     exempt: () => disabled,
   },
 );
+
+const describedBy = computed(
+  () =>
+    [instruction && `instruction-${id}`, errorShown.value && `error-${id}`]
+      .filter(Boolean)
+      .join(' ') || undefined,
+);
 </script>
 
 <template>
@@ -80,7 +90,7 @@ const { customErrorActive, clearCustomError, errorShown } = useCustomError(
       :required="required"
       :tabindex="tabindex"
       :aria-disabled="ariaDisabled || undefined"
-      :aria-describedby="errorShown ? `error-${id}` : undefined"
+      :aria-describedby="describedBy"
       :aria-invalid="errorShown || undefined"
       type="checkbox"
       @click="onClick"
@@ -98,6 +108,10 @@ const { customErrorActive, clearCustomError, errorShown } = useCustomError(
 
       <RequiredChip v-if="required" />
     </label>
+
+    <p v-if="instruction" :id="`instruction-${id}`" class="instruction">
+      {{ instruction }}
+    </p>
 
     <slot name="default" />
 
@@ -123,6 +137,7 @@ const { customErrorActive, clearCustomError, errorShown } = useCustomError(
 }
 
 .checkbox-wrapper {
+  --checkbox-size: 1.25rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -141,11 +156,19 @@ const { customErrorActive, clearCustomError, errorShown } = useCustomError(
     padding-inline-start: 0.5rem;
   }
 
+  .instruction {
+    flex-basis: 100%;
+    margin-block: 0.25rem 0;
+    padding-inline-start: calc(var(--checkbox-size) + 0.5rem);
+    font-size: var(--font-size-xs);
+    color: var(--color-grey-text);
+  }
+
   input[type='checkbox'] {
     appearance: none;
     margin: 0;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: var(--checkbox-size);
+    height: var(--checkbox-size);
     position: relative;
     border-radius: var(--radius-sm);
 
@@ -154,7 +177,7 @@ const { customErrorActive, clearCustomError, errorShown } = useCustomError(
       content: '';
       width: 100%;
       height: 100%;
-      border: 1px solid var(--color-grey-text);
+      border: 1.5px solid var(--color-grey-text);
       border-radius: inherit;
       background-color: var(--color-card-bg);
     }
@@ -195,10 +218,9 @@ const { customErrorActive, clearCustomError, errorShown } = useCustomError(
 }
 
 .checkbox-variant--3d {
-  input[type='checkbox'] {
-    width: 1.5rem;
-    height: 1.5rem;
+  --checkbox-size: 1.5rem;
 
+  input[type='checkbox'] {
     &::before {
       border-width: 1.5px;
       box-shadow: 1.5px 1.5px 0 0 var(--color-grey-text);

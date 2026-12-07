@@ -75,7 +75,7 @@ describe('MfaDialog: enabling', () => {
     await button('Enable MFA').trigger('click');
     await flushPromises();
 
-    expect(requests(enable)).toHaveLength(1);
+    expect(requests(enable)).toEqual([undefined]);
     expect(accessibleName(dialog)).toBe('Set up authentication app');
     const qr = dialog.get('[role="img"]');
     expect(accessibleName(qr)).toBe(

@@ -1,4 +1,5 @@
 import type { MarkdownIt } from 'markdown-it';
+import { isExternalUrl } from '../../utils/url';
 import { parseVideoUrl } from '../../utils/video';
 
 const COLOR_COMPONENT = String.raw`[\d.+-]+(%|deg|turn|rad|grad)?`;
@@ -40,18 +41,6 @@ function siteOrigin(env: unknown) {
   return typeof window === 'undefined' ? undefined : window.location.origin;
 }
 
-/** An `http(s)` address, protocol-relative too, on another origin than the site */
-function isExternal(href: string, site?: string) {
-  if (!/^(https?:)?\/\//i.test(href)) return false;
-  if (!site) return true;
-
-  try {
-    return new URL(href, site).origin !== site;
-  } catch {
-    return true;
-  }
-}
-
 /**
  * A link to another site opens in a new window, without access to this one,
  * with hidden text that says so from `env.newWindowLabel`, else the `label`
@@ -88,7 +77,7 @@ export function targetBlankExtension(
     if (
       token &&
       typeof href === 'string' &&
-      isExternal(href, siteOrigin(env))
+      isExternalUrl(href, siteOrigin(env))
     ) {
       token.attrSet('target', '_blank');
       token.attrSet('rel', 'noopener');

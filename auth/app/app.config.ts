@@ -54,6 +54,7 @@ const cardanAuth: CardanAuthConfig = {
   // would end up in every app's list
   localeFields: [],
   themeField: false,
+  mfaReplace: false,
   authPages: [],
 };
 

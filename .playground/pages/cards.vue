@@ -65,7 +65,19 @@ const tintedPosts = [
       <p class="demo-hint">
         A block has <code>--radius-xl</code>, a card inside it
         <code>--radius-lg</code>. A card on the page gets a 1px border, a tinted
-        block none. On a tint, text and icons are <code>--color-text</code>.
+        block none.
+      </p>
+      <p class="demo-hint">
+        On a tint, text and icons are <code>--color-text</code>: the tint
+        groups or highlights what is on it, such as a tinted card, a section
+        or a selected option, and the text stays as it is anywhere else. The
+        tint's own <code>-text</code> color, such as
+        <code>--color-green-text</code> on <code>--color-green-bg</code>, is for
+        the few words or icons whose color is the message: a status or a
+        message whose color says what kind it is (Callout, ErrorMessage, a
+        chip), or a link or accent on the tint. Never another color's
+        <code>-text</code> on a tint; only EmptyMessage keeps its
+        <code>--color-grey-text</code> there.
       </p>
 
       <div class="demo-grid">

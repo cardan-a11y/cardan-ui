@@ -1,6 +1,6 @@
 /** Opens the two MFA dialogs in the right flow. */
 export function useMfaDialog() {
-  const { mfaStep, mfaError, recoveryCodes, resetMfa } = useMfa();
+  const { mfaStep, mfaError, mfaReplacing, recoveryCodes, resetMfa } = useMfa();
   const { isPasswordConfirmed, requestPasswordConfirmation } =
     usePasswordConfirmation();
 
@@ -29,6 +29,16 @@ export function useMfaDialog() {
   /** Opens the dialog on the intro of turning MFA on. */
   function openMfaEnableDialog() {
     resetMfa();
+    openMfaDialog();
+  }
+
+  /**
+   * Opens the dialog on moving to another app, for an API whose `force` keeps
+   * the current app until the new one is confirmed (`cardanAuth.mfaReplace`).
+   */
+  function openMfaReplaceDialog() {
+    resetMfa();
+    mfaReplacing.value = true;
     openMfaDialog();
   }
 
@@ -65,6 +75,7 @@ export function useMfaDialog() {
     loadingMfaRecoveryCodesDialog,
     loadingMfaDisableDialog,
     openMfaEnableDialog,
+    openMfaReplaceDialog,
     openMfaDisableDialog,
     closeMfaDialog,
     openMfaRecoveryCodesDialog,

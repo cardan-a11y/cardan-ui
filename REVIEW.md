@@ -90,8 +90,11 @@ following `auth/README.md` (Usage and Accessibility):
   `useState`, storage, the URL or logs.
 - **Disable MFA, regenerate recovery codes**: behind the password
   confirmation; an account that requires MFA is sent to `/mfa-setup`
-  instead. Changing the authenticator app is disable and set up again,
-  never Fortify's `force` re-enable.
+  instead. Changing the authenticator app is disable and set up again;
+  Fortify's `force` re-enable only behind `cardanAuth.mfaReplace` (off by
+  default), for an API that keeps the current app until the new one is
+  confirmed: MfaSettings then offers such an account another app in place
+  of disable and `/mfa-setup`.
 - **Password confirmation**: a `423` opens `PasswordConfirmationDialog`,
   then the call is retried once; cancelling leaves the user where they
   were.
@@ -121,10 +124,18 @@ happens.
   `var(--button-radius, var(--radius-md))`, is not a finding.
 - Components never use the `--cardan-*` primitives; only the semantic
   `--color-*` tokens in `main.css` do.
-- Text and icons on tinted (`-bg`) surfaces use the matching
-  `--color-*-text` token.
+- Text and icons on tinted (`-bg`) surfaces are `--color-text`, or the
+  matching `--color-*-text` token where the color is the message (a status,
+  a link); never another color's `-text` token. EmptyMessage keeps its
+  `--color-grey-text` on a tint.
 - Custom CSS: nested classes, logical properties
   (`margin-inline`, `padding-block`, …), mobile-first.
+- A styled element has a class of its own. A tag selector under a parent
+  class (`.products-page ul`, `.product-monitor p`) is a finding: it reaches
+  the same tag in every component rendered inside, such as a ComboBox's list
+  or a Dialog's text. Not a finding: markup the file does not render itself
+  and that cannot carry a class, such as rendered Markdown or the content of
+  a slot (Table's `th`, Card's headings).
 - A new `useState` key starts with `cardan-ui:` (`cardan-auth:` in the auth
   layer), and a new `@keyframes` name with `cardan-` (`cardan-auth-`): both
   are global, so a plain name collides with a project's. A keyframe two

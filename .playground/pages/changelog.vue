@@ -11,6 +11,98 @@ useHead({ title: 'Changelog' });
       release is in <code>MIGRATION.md</code>.
     </p>
 
+    <ChangelogEntry v="2.7.3" date="2026-12-07">
+      <ul>
+        <li>
+          Button: a link to another origin opens in a new window by itself, with
+          the icon and "(open in new window)" in its name, as a link in Markdown
+          already did; an explicit <code>target</code> wins, and
+          <code>target="_self"</code> keeps the window (MIGRATION.md, 2.7.3).
+        </li>
+        <li>
+          Button: <code>disabled-tooltip-text</code>, the reason a button with
+          <code>disabled</code> or <code>aria-disabled</code> is unavailable, in
+          a tooltip on hover, on focus and on a press, and as the button's
+          description; the button stays focusable. <code>aria-describedby</code>
+          is a prop, which the tooltip joins.
+        </li>
+        <li>
+          Button: <code>font-weight</code>, <code>regular</code> to
+          <code>extrabold</code>, medium by default.
+        </li>
+        <li>
+          The <code>main.css</code> template: helper classes for a card that is
+          one link, <code>clickable-card</code>,
+          <code>clickable-card-link</code> on the link in its heading, whose
+          area covers the card with Card's radius, and
+          <code>clickable-card-control</code> on any other control in it
+          (MIGRATION.md, 2.7.3).
+        </li>
+        <li>
+          Toast: a navigation to another path closes the toasts the user has
+          seen; one created since the user's last click or key press stays on
+          the next page, and a change of only the query or hash closes nothing.
+        </li>
+        <li>
+          Checkbox: <code>instruction</code>, text under the label that
+          describes the box, as the other fields have;
+          <code>--checkbox-size</code> sets the box and the instruction's
+          indent. The box has a 1.5px border.
+        </li>
+        <li>
+          RadioGroup: a <code>card</code> variant, a bordered card per option
+          with a bold label and a description (Radio's
+          <code>description</code>, RadioGroup's
+          <code>description-key</code>), clickable as a whole, in a grid of
+          cards at least 14rem wide.
+        </li>
+        <li>
+          LanguageSelect and ThemeSelect: the options wrap and keep their own
+          width.
+        </li>
+        <li>
+          UserMenu: the panel is at most 18rem wide, and its sign-out dialog,
+          deprecated since 2.6.0, is gone with <code>logout</code>,
+          <code>openLogoutDialog()</code>, <code>closeLogoutDialog()</code> and
+          <code>general.sign-out-confirm</code> (MIGRATION.md, 2.7.3).
+        </li>
+        <li>
+          Auth layer: AccountMenu's <code>under-name</code> slot, a line under
+          the name, such as the organisation; the <code>after-name</code> text
+          follows the name's last word and wraps with it.
+        </li>
+        <li>
+          Auth layer: <code>cardanAuth.mfaReplace</code>, off by default: an
+          account that must keep MFA sets up another app without switching MFA
+          off first, through "Use another app" in MfaSettings or
+          <code>useMfaDialog().openMfaReplaceDialog()</code> (MIGRATION.md,
+          2.7.3).
+        </li>
+        <li>
+          Auth layer: MfaSettings' buttons keep their own width in the button
+          group.
+        </li>
+        <li>Table: the header cells are semibold.</li>
+        <li>
+          Colors: on a tinted (<code>-bg</code>) surface, text and icons are
+          <code>--color-text</code>, the tint's own <code>-text</code> token
+          only where the color is the message; EmptyMessage keeps
+          <code>--color-grey-text</code>. The contrast helper checks both on
+          every <code>-bg</code> surface.
+        </li>
+        <li>
+          Playground: color pairs show foreground and background on lines of
+          their own, and paragraphs have no maximum width.
+        </li>
+        <li>
+          The cardan Claude Code plugin: the guidelines ask for a class of its
+          own for every styled element, never a tag under a parent class, and
+          <code>dev-stack</code> refuses a start below 20% free memory in place
+          of a limit of two stacks.
+        </li>
+      </ul>
+    </ChangelogEntry>
+
     <ChangelogEntry v="2.7.2" date="2026-12-03">
       <ul>
         <li>

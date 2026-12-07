@@ -2,11 +2,13 @@
 import type { ComponentPublicInstance } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 import { NuxtLink } from '#components';
+import { isExternalUrl } from '../utils/url';
 
 const {
   label = undefined,
   ariaLabel = undefined,
   fontSize = undefined,
+  fontWeight = undefined,
   iconSize = undefined,
   radius = undefined,
   href = undefined,
@@ -19,6 +21,8 @@ const {
   loading = false,
   disabled = false,
   ariaDisabled = false,
+  ariaDescribedby = undefined,
+  disabledTooltipText = undefined,
   external = false,
   iconPos = 'start',
   exact = true,
@@ -32,11 +36,14 @@ const {
   iconPos?: 'start' | 'end';
   to?: RouteLocationRaw;
   href?: string;
+  /** `_blank` by default for an address on another origin; `_self` keeps such a link in this window */
   target?: string;
   title?: string;
   variant?: ButtonVariant;
   size?: ButtonSize;
   fontSize?: FontSize;
+  /** The text's weight, medium by default; a current tab or menu item stays semibold */
+  fontWeight?: FontWeight;
   iconSize?: FontSize;
   radius?: BorderRadius;
   hideLabel?: boolean;
@@ -51,6 +58,15 @@ const {
    * goes in its description (`aria-describedby`) or text next to it
    */
   ariaDisabled?: boolean;
+  ariaDescribedby?: string;
+  /**
+   * Why the button is unavailable, in a tooltip that shows on hover, on focus
+   * and on a press, and is the button's description for a screen reader. Only
+   * with `disabled` or `aria-disabled`. The button stays focusable with either,
+   * since a natively disabled button takes no focus and no hover; with
+   * `disabled` a press emits no `click`
+   */
+  disabledTooltipText?: string;
   loading?: boolean;
   download?: boolean;
   external?: boolean;
@@ -69,12 +85,24 @@ const {
 const computedStyle = computed(() => ({
   '--button-radius': radius && `var(--radius-${radius})`,
   '--button-font-size': fontSize && `var(--font-size-${fontSize})`,
+  '--button-font-weight': fontWeight && `var(--font-weight-${fontWeight})`,
   '--button-icon-size': iconSize && `var(--font-size-${iconSize})`,
 }));
 
 const { t } = useI18n();
 
-const opensNewWindow = computed(() => !download && target === '_blank');
+const { origin } = useRequestURL();
+const windowTarget = computed(() => {
+  if (target || download) return target;
+  const address = to || href;
+  return typeof address === 'string' && isExternalUrl(address, origin)
+    ? '_blank'
+    : undefined;
+});
+
+const opensNewWindow = computed(
+  () => !download && windowTarget.value === '_blank',
+);
 
 const computedAriaLabel = computed(() =>
   ariaLabel && opensNewWindow.value
@@ -116,8 +144,65 @@ const ariaCurrent = computed(() => {
 });
 
 const showExternalIcon = computed(() => {
-  return !hideExternalIcon && target === '_blank';
+  return !hideExternalIcon && windowTarget.value === '_blank';
 });
+
+const tooltipId = useId();
+const tooltipRef = useTemplateRef<HTMLElement>('tooltip');
+
+const hasTooltip = computed(
+  () => !!disabledTooltipText && !loading && (disabled || ariaDisabled),
+);
+const isUnavailable = computed(
+  () => !loading && (hasTooltip.value || (ariaDisabled && !disabled)),
+);
+const describedBy = computed(
+  () =>
+    [ariaDescribedby, hasTooltip.value && tooltipId]
+      .filter(Boolean)
+      .join(' ') || undefined,
+);
+
+function isTooltipOpen() {
+  return !!tooltipRef.value?.matches(':popover-open');
+}
+
+function showTooltip() {
+  if (!tooltipRef.value || isTooltipOpen()) return;
+  tooltipRef.value.showPopover?.();
+  document.addEventListener('pointerdown', onOutsidePress);
+  // On the document: a tooltip opened by hover closes on Escape too (WCAG 1.4.13)
+  document.addEventListener('keydown', onKeydown, true);
+}
+
+function hideTooltip() {
+  document.removeEventListener('pointerdown', onOutsidePress);
+  document.removeEventListener('keydown', onKeydown, true);
+  if (isTooltipOpen()) tooltipRef.value?.hidePopover();
+}
+
+// A touch screen has no hover to end, and Safari does not focus a pressed button
+function onOutsidePress(event: Event) {
+  if (!buttonElement()?.contains(event.target as Node)) hideTooltip();
+}
+
+// The tooltip stays for a keyboard user while the focus is on the button
+function onMouseLeave() {
+  if (!buttonElement()?.matches(':focus-visible')) hideTooltip();
+}
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || !isTooltipOpen()) return;
+  hideTooltip();
+  // Closes the tooltip only, not the dialog around the button
+  event.preventDefault();
+  event.stopPropagation();
+}
+
+watch(hasTooltip, (has) => {
+  if (!has) hideTooltip();
+});
+onBeforeUnmount(hideTooltip);
 
 function handleClick(event: Event) {
   if (loading) {
@@ -125,7 +210,10 @@ function handleClick(event: Event) {
     return;
   }
   // No submit or navigation, but the press is still the parent's to answer
-  if (ariaDisabled) event.preventDefault();
+  if (ariaDisabled || hasTooltip.value) event.preventDefault();
+
+  if (hasTooltip.value) showTooltip();
+  if (disabled) return;
 
   emit('click');
 }
@@ -138,10 +226,14 @@ const buttonRef = useTemplateRef<HTMLButtonElement | ComponentPublicInstance>(
   'button',
 );
 
-function focusElement() {
+function buttonElement() {
   const target = buttonRef.value;
   const element = target instanceof HTMLElement ? target : target?.$el;
-  (element as HTMLElement | undefined)?.focus();
+  return element as HTMLElement | undefined;
+}
+
+function focusElement() {
+  buttonElement()?.focus();
 }
 
 defineExpose({ focusElement });
@@ -159,9 +251,11 @@ const emit = defineEmits<{
     :prefetch="disabled ? false : undefined"
     :role="disabled ? 'link' : undefined"
     :aria-disabled="disabled || loading || ariaDisabled || undefined"
+    :aria-describedby="describedBy"
+    :tabindex="disabled && hasTooltip ? 0 : undefined"
     v-bind="ariaCurrent"
     :aria-busy="loading || undefined"
-    :target="target"
+    :target="windowTarget"
     :external="external"
     :download="download"
     :aria-label="computedAriaLabel"
@@ -173,13 +267,18 @@ const emit = defineEmits<{
       hideLabel && 'button--icon-only',
       loading && 'button--loading',
       (loading || disabled || ariaDisabled) && 'disabled',
-      ariaDisabled && !loading && !disabled && 'button--unavailable',
+      isUnavailable && 'button--unavailable',
+      hasTooltip && 'button--has-tooltip',
       isDisabledActive && 'router-link-active',
       (isDisabledCurrent || isCurrentSection) && 'router-link-exact-active',
     ]"
     :style="computedStyle"
     @click.capture="handleClick"
     @auxclick.capture="handleAuxClick"
+    @mouseenter="showTooltip"
+    @mouseleave="onMouseLeave"
+    @focus="showTooltip"
+    @blur="hideTooltip"
   >
     <template v-if="loading">
       <Icon name="svg-spinners:90-ring-with-bg" />
@@ -207,14 +306,28 @@ const emit = defineEmits<{
     <span v-if="opensNewWindow" class="visuallyhidden">
       ({{ $t('aria.open-new-window') }})
     </span>
+
+    <!-- Inside the button, so a pointer on the tooltip is still on the button;
+         aria-hidden keeps it out of the name, the description still reads it -->
+    <span
+      v-if="hasTooltip"
+      :id="tooltipId"
+      ref="tooltip"
+      popover="manual"
+      aria-hidden="true"
+      class="button-tooltip"
+    >
+      {{ disabledTooltipText }}
+    </span>
   </NuxtLink>
 
   <button
     v-else
     ref="button"
     :type="type"
-    :disabled="disabled"
-    :aria-disabled="loading || ariaDisabled || undefined"
+    :disabled="disabled && !hasTooltip"
+    :aria-disabled="loading || ariaDisabled || hasTooltip || undefined"
+    :aria-describedby="describedBy"
     :aria-busy="loading || undefined"
     :aria-label="ariaLabel"
     :class="[
@@ -224,12 +337,17 @@ const emit = defineEmits<{
       `icon-position--${iconPos}`,
       hideLabel && 'button--icon-only',
       loading && 'button--loading',
-      (loading || ariaDisabled) && 'disabled',
-      ariaDisabled && !loading && !disabled && 'button--unavailable',
+      (loading || ariaDisabled || hasTooltip) && 'disabled',
+      isUnavailable && 'button--unavailable',
+      hasTooltip && 'button--has-tooltip',
     ]"
     :style="computedStyle"
     :title="disabled ? undefined : title"
     @click="handleClick"
+    @mouseenter="showTooltip"
+    @mouseleave="onMouseLeave"
+    @focus="showTooltip"
+    @blur="hideTooltip"
   >
     <template v-if="loading">
       <Icon name="svg-spinners:90-ring-with-bg" />
@@ -249,6 +367,19 @@ const emit = defineEmits<{
 
     <template v-if="label && $slots.default">{{ ' ' }}</template>
     <slot name="default" />
+
+    <!-- Inside the button, so a pointer on the tooltip is still on the button;
+         aria-hidden keeps it out of the name, the description still reads it -->
+    <span
+      v-if="hasTooltip"
+      :id="tooltipId"
+      ref="tooltip"
+      popover="manual"
+      aria-hidden="true"
+      class="button-tooltip"
+    >
+      {{ disabledTooltipText }}
+    </span>
   </button>
 </template>
 
@@ -261,7 +392,7 @@ const emit = defineEmits<{
   align-items: center;
   justify-content: center;
   gap: 0.5em;
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--button-font-weight, var(--font-weight-medium));
   font-size: var(--button-font-size, var(--font-size-sm));
   color: var(--button-text-color);
   background-color: var(--button-bg-color, transparent);
@@ -611,7 +742,7 @@ const emit = defineEmits<{
 
 .button-variant--menu {
   width: 100%;
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--button-font-weight, var(--font-weight-medium));
   --button-text-color: var(--color-text);
   justify-content: space-between;
   --button-bg-color: transparent;
@@ -659,7 +790,7 @@ const emit = defineEmits<{
   display: flex;
   gap: 0.5rem;
   padding-inline: 0;
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--button-font-weight, var(--font-weight-medium));
   justify-content: start;
   --button-bg-color: transparent;
   transition-duration: 0s;
@@ -739,7 +870,7 @@ const emit = defineEmits<{
   display: flex;
   max-width: max-content;
   padding-inline: 0;
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--button-font-weight, var(--font-weight-medium));
   --button-text-color: var(--button-color);
   justify-content: start;
   --button-bg-color: transparent;
@@ -853,5 +984,44 @@ const emit = defineEmits<{
 .button--icon-only {
   aspect-ratio: 1;
   padding: 0;
+}
+
+.button--has-tooltip {
+  anchor-name: --button-tooltip;
+  anchor-scope: --button-tooltip;
+}
+
+.button-tooltip {
+  --button-tooltip-gap: 0.5rem;
+
+  position-anchor: --button-tooltip;
+  position-area: block-start;
+  position-try-fallbacks: flip-block;
+  inset: auto;
+  margin-block: var(--button-tooltip-gap);
+  margin-inline: 0.5rem;
+  max-inline-size: min(20rem, calc(100vw - 1rem));
+  padding-block: 0.5rem;
+  padding-inline: 0.75rem;
+  overflow: visible;
+  border: 1px solid var(--popover-border-color);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  background-color: var(--color-card-bg);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  text-align: start;
+  white-space: normal;
+  cursor: default;
+
+  /* Bridges the gap, so the pointer can move from the button onto the tooltip
+     (WCAG 1.4.13) */
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block: calc(-1 * var(--button-tooltip-gap) - 1px);
+    z-index: -1;
+  }
 }
 </style>

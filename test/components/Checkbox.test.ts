@@ -53,6 +53,28 @@ describe('Checkbox', () => {
     expect(checkbox.attributes('aria-invalid')).toBeUndefined();
   });
 
+  it('is described by its instruction, and by its error after it once that shows', async () => {
+    const wrapper = await mountSuspended(Checkbox, {
+      props: {
+        label: 'I agree',
+        instruction: 'You can withdraw this later',
+        modelValue: false,
+        required: true,
+      },
+      attachTo: document.body,
+    });
+    const checkbox = wrapper.get('input');
+
+    expect(description(checkbox)).toBe('You can withdraw this later');
+    await expectNoViolations();
+
+    await wrapper.setProps({ showInvalid: true });
+
+    expect(description(checkbox)).toBe(
+      'You can withdraw this later Tick this box to continue',
+    );
+  });
+
   it('with aria-disabled is read as unavailable and stays focusable, and a click does not tick it', async () => {
     const wrapper = await mountSuspended(Checkbox, {
       props: { label: 'Archived', modelValue: false, ariaDisabled: true },

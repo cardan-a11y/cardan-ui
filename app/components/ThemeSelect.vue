@@ -185,9 +185,9 @@ const fieldValue = computed<string | number | boolean | undefined>({
 }
 
 .theme-options-list {
-  display: inline-flex;
+  display: flex;
   gap: 0.5rem;
-  justify-content: space-between;
+  flex-wrap: wrap;
 }
 
 .color-theme-option {

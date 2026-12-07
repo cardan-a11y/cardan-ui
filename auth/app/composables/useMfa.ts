@@ -49,6 +49,9 @@ export function useMfa() {
     () => false,
   );
 
+  /** The flow replaces the app of an account that has one: `enableMfa()` sends `force`. */
+  const mfaReplacing = useState('cardan-auth:mfa-replacing', () => false);
+
   const codeInputRef = useState<InputComponent | null>(
     'cardan-auth:code-input-ref',
     () => null,
@@ -82,6 +85,7 @@ export function useMfa() {
   /** Clears every trace of a flow, its recovery codes above all. */
   function resetMfa() {
     mfaStep.value = 1;
+    mfaReplacing.value = false;
     qrCode.value = '';
     qrCodeUrl.value = '';
     recoveryCodes.value = [];
@@ -140,6 +144,7 @@ export function useMfa() {
     try {
       await settingsRequest(endpoints.twoFactorAuthentication, {
         method: 'POST',
+        body: mfaReplacing.value ? { force: true } : undefined,
       });
       mfaStep.value = 2;
     } catch (error) {
@@ -294,6 +299,7 @@ export function useMfa() {
     loadingSolveMfaChallenge,
     loadingDisableMfa,
     loadingGenerateRecoveryCodes,
+    mfaReplacing,
     codeInputRef,
     recoveryCodeInputRef,
     getRecoveryCodes,

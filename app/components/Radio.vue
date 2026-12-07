@@ -3,7 +3,9 @@
  * A radio with its label. `variant="outline"` puts both in a pill;
  * `variant="tile"` is the label alone as a bordered tile, the radio hidden
  * (focus shows on the tile), for a choice with an icon or a flag before its
- * text, such as the Academy's language and theme fields.
+ * text, such as the Academy's language and theme fields. `variant="card"`
+ * is a bordered card with the radio, a bold label and its `description`,
+ * clickable as a whole.
  */
 const model = defineModel<boolean | string | number>();
 
@@ -11,6 +13,7 @@ const {
   id = useId(),
   variant = 'default',
   label = undefined,
+  description = undefined,
   title = undefined,
   name = undefined,
   value = undefined,
@@ -18,6 +21,8 @@ const {
   lang = undefined,
 } = defineProps<{
   label?: string;
+  /** Under the label, and the radio's description */
+  description?: string;
   title?: string;
   name?: string;
   value?: string | number | boolean;
@@ -27,7 +32,7 @@ const {
   tabindex?: string;
   lang?: string;
   id?: string;
-  variant?: 'default' | 'outline' | '3d' | 'tile';
+  variant?: 'default' | 'outline' | '3d' | 'tile' | 'card';
 }>();
 </script>
 
@@ -47,6 +52,7 @@ const {
       :disabled="disabled"
       :required="required"
       :tabindex="tabindex"
+      :aria-describedby="description ? `description-${id}` : undefined"
       type="radio"
     />
 
@@ -60,6 +66,10 @@ const {
 
       <span v-if="label">{{ label }}</span>
     </label>
+
+    <p v-if="description" :id="`description-${id}`" class="radio-description">
+      {{ description }}
+    </p>
 
     <slot name="default" />
   </div>
@@ -106,7 +116,7 @@ const {
       content: '';
       width: 100%;
       height: 100%;
-      border: 1px solid var(--color-grey-text);
+      border: 1.5px solid var(--color-grey-text);
       border-radius: inherit;
       background-color: var(--color-card-bg);
     }
@@ -223,14 +233,100 @@ const {
   }
 }
 
+.radio-wrapper .radio-description {
+  flex-basis: 100%;
+  margin-block: 0.25rem 0;
+  padding-inline-start: 1.75rem;
+  font-size: var(--font-size-xs);
+  color: var(--color-grey-text);
+}
+
+.radio-variant--3d .radio-description {
+  padding-inline-start: 2rem;
+}
+
+.radio-variant--tile .radio-description {
+  padding-inline-start: 0;
+}
+
+.radio-wrapper:has(.radio-description) {
+  flex-wrap: wrap;
+}
+
+.radio-variant--card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  column-gap: 0.75rem;
+  row-gap: 0.5rem;
+  block-size: 100%;
+  padding: 1.25rem;
+  border: 1px solid var(--color-grey-light);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-card-bg);
+  transition-property: background-color, border-color, opacity;
+  transition-duration: var(--duration-sm);
+
+  input[type='radio'] {
+    align-self: center;
+    width: 1.25rem;
+    height: 1.25rem;
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  label {
+    padding-inline-start: 0;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+    }
+  }
+
+  .radio-description {
+    grid-column: 2;
+    margin: 0;
+    padding: 0;
+    font-size: var(--font-size-sm);
+  }
+
+  &:not(.disabled):hover {
+    border-color: var(--color-accent-graphic);
+  }
+
+  &:has(:checked) {
+    border-color: var(--color-accent-graphic);
+    background-color: var(--color-accent-bg);
+
+    .radio-description {
+      color: var(--color-text);
+    }
+
+    @media (forced-colors: active) {
+      border-color: Highlight;
+    }
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--focus-color);
+    outline-offset: 2px;
+  }
+}
+
 .radio-variant--3d {
   input[type='radio'] {
     width: 1.5rem;
     height: 1.5rem;
 
-    &::before {
-      border-width: 1.5px;
-    }
     &::after {
       width: 1rem;
       height: 1rem;

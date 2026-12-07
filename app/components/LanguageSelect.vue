@@ -192,14 +192,12 @@ const fieldValue = computed<string | number | boolean | undefined>({
 }
 
 .language-options-list {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  justify-content: space-between;
 }
 
 .language-option {
-  flex-grow: 1;
-
   input[type='radio'] {
     position: absolute;
     z-index: -1;

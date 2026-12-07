@@ -61,13 +61,13 @@ const computedStyle = computed(() => ({
   font-variant-numeric: tabular-nums;
 
   thead th {
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-semibold);
     color: var(--color-grey-text);
     vertical-align: bottom;
   }
 
   tbody th {
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-semibold);
   }
 
   th,

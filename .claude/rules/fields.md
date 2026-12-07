@@ -7,7 +7,7 @@ paths:
   - "test/form.ts"
   - "test/components/{fields,Fieldsets,Form,Input,Textarea,Select,SpinButton,FileInput,Checkbox,Radio,RangeInput,Switch,Search}.test.ts"
   - "test/composables/useControlAttrs.test.ts"
-  - "test/browser/{fields,form,autofill,radio-tile}.spec.ts"
+  - "test/browser/{fields,form,autofill,radio-tile,radio-card}.spec.ts"
 ---
 
 # Form fields

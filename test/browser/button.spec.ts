@@ -112,6 +112,50 @@ test('an aria-disabled submit button is reached with Tab and says why on a press
   await expect(status).toHaveText('Sent.');
 });
 
+test('a disabled button with a tooltip is reached with Tab, describes itself with the text and shows it on focus and on hover, until Escape', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/buttons');
+  const text =
+    'You already started a check this month. You can start one a month.';
+  const check = page
+    .getByRole('main')
+    .getByRole('button', { name: 'Check now', exact: true });
+  const tooltip = page.getByText(text);
+
+  await expect(check).toBeDisabled();
+  await expect(check).toHaveAccessibleDescription(text);
+  await expect(tooltip).toBeHidden();
+
+  await check.focus();
+  await expect(check).toBeFocused();
+  await expect(tooltip).toBeVisible();
+  const button = (await check.boundingBox())!;
+  const shown = (await tooltip.boundingBox())!;
+  expect(shown.y + shown.height).toBeLessThanOrEqual(button.y);
+  await page.keyboard.press('Escape');
+  await expect(tooltip).toBeHidden();
+  await expect(check).toBeFocused();
+
+  // By hover, with the focus elsewhere: the pointer can move onto the tooltip
+  // (WCAG 1.4.13), and Escape closes it without the pointer moving
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: 'See the results' })
+    .focus();
+  await page.mouse.move(
+    button.x + button.width / 2,
+    button.y + button.height / 2,
+  );
+  await expect(tooltip).toBeVisible();
+  await page.mouse.move(shown.x + shown.width / 2, shown.y + shown.height / 2, {
+    steps: 5,
+  });
+  await expect(tooltip).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(tooltip).toBeHidden();
+});
+
 for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(`${colorScheme} mode`, () => {
     test.use({ colorScheme });

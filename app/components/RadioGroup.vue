@@ -13,6 +13,7 @@ const {
   tooltip = undefined,
   tabindex = undefined,
   titleKey = undefined,
+  descriptionKey = undefined,
   errorMessage = undefined,
   customError = undefined,
   showInvalid = false,
@@ -30,6 +31,8 @@ const {
   valueKey?: keyof T & string;
   labelKey?: keyof T & string;
   titleKey?: keyof T & string;
+  /** The field of an option shown under its label, and its radio's description */
+  descriptionKey?: keyof T & string;
   id?: string;
   hideLegend?: boolean;
   required?: boolean;
@@ -40,8 +43,8 @@ const {
   errorMessage?: string;
   /** An error the browser cannot find, such as the server's: shown until the choice changes, again at its Form's next valid submit */
   customError?: string;
-  /** `tile`: each option a bordered tile, the radio hidden (Radio) */
-  variant?: 'default' | '3d' | 'outline' | 'tile';
+  /** `tile`: each option a bordered tile, the radio hidden; `card`: a card with the radio, label and description, in a grid (Radio) */
+  variant?: 'default' | '3d' | 'outline' | 'tile' | 'card';
 }>();
 
 defineSlots<{
@@ -120,7 +123,14 @@ const { customErrorActive, clearCustomError, errorShown } = useCustomError(
         </span>
       </legend>
 
-      <ul role="list" :class="['radio-list', inline && 'inline']">
+      <ul
+        role="list"
+        :class="[
+          'radio-list',
+          inline && 'inline',
+          variant === 'card' && 'radio-list--cards',
+        ]"
+      >
         <li
           v-for="option in options"
           :key="`radio-${String(option[valueKey])}`"
@@ -129,6 +139,7 @@ const { customErrorActive, clearCustomError, errorShown } = useCustomError(
             v-model="model"
             :value="optionValue(option)"
             :label="optionText(option, labelKey)"
+            :description="optionText(option, descriptionKey)"
             :disabled="disabled || !!option.disabled"
             :title="optionText(option, titleKey)"
             :lang="option.lang"
@@ -203,6 +214,11 @@ const { customErrorActive, clearCustomError, errorShown } = useCustomError(
       display: flex;
       flex-wrap: wrap;
       column-gap: 1rem;
+    }
+
+    &.radio-list--cards {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+      gap: 1rem;
     }
   }
 }
