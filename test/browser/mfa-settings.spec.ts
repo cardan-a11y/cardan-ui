@@ -126,3 +126,32 @@ test('closing the enable dialog unchanged gives focus back to Enable MFA', async
     settings(page).getByRole('button', { name: 'Enable MFA' }),
   ).toBeFocused();
 });
+
+test('moving to another app walks the setup steps and gives focus back to its button', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/auth');
+  const demo = page.getByRole('region', { name: 'MFA dialogs' });
+
+  await press(page, demo, 'Use another app');
+  const intro = page.getByRole('dialog', {
+    name: 'Multi-factor authentication',
+    exact: true,
+  });
+  await expect(intro).toContainText('keep working until you confirm');
+  await press(page, intro, 'Use another app');
+  await confirmPassword(page);
+
+  const setup = page.getByRole('dialog', { name: 'Set up authentication app' });
+  await press(page, setup, 'Continue');
+  await setup.locator('input[autocomplete="one-time-code"]').fill('123456');
+  await page.keyboard.press('Enter');
+
+  const done = page.getByRole('dialog', { name: 'Authenticator app replaced' });
+  await press(page, done, 'Done');
+  await expect(done).toBeHidden();
+
+  await expect(
+    demo.getByRole('button', { name: 'Use another app' }),
+  ).toBeFocused();
+});

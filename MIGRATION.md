@@ -8,13 +8,13 @@ A release that needs nothing from projects has a one-line section that says so; 
 
 Changed: **the font size scale has a 20px step**, a new `--font-size-xl`, between `lg` (18px) and the old `xl` (24px). Every name above it moves up one, so the scale keeps nine names and 4rem (64px) goes:
 
-| Token | 2.6 | 2.7 |
-| --- | --- | --- |
-| `--font-size-lg` | 1.125rem (18px) | 1.125rem (18px) |
-| `--font-size-xl` | 1.5rem (24px) | **1.25rem (20px)** |
-| `--font-size-xxl` | 2rem (32px) | 1.5rem (24px) |
-| `--font-size-xxxl` | 3rem (48px) | 2rem (32px) |
-| `--font-size-xxxxl` | 4rem (64px) | 3rem (48px) |
+| Token               | 2.6             | 2.7                |
+| ------------------- | --------------- | ------------------ |
+| `--font-size-lg`    | 1.125rem (18px) | 1.125rem (18px)    |
+| `--font-size-xl`    | 1.5rem (24px)   | **1.25rem (20px)** |
+| `--font-size-xxl`   | 2rem (32px)     | 1.5rem (24px)      |
+| `--font-size-xxxl`  | 3rem (48px)     | 2rem (32px)        |
+| `--font-size-xxxxl` | 4rem (64px)     | 3rem (48px)        |
 
 `xxs` to `lg` and the `FontSize` type do not change. The layer's components, and `h2` and `h3` in the template, read the new names, so they keep their size.
 
@@ -32,6 +32,7 @@ Changed: **the font size scale has a 20px step**, a new `--font-size-xl`, betwee
   Pass the files through `grep --null | xargs -0` as above. In a variable (`files=$(grep -l …); perl … $files`) zsh does not split them into words, so perl gets one long name and changes nothing, and a bare `$(grep -l …)` splits a path with a space in two. The lines work in zsh and bash, with macOS's grep and GNU's; list the project's folders with templates or MDC content in place of `app content` (grep names a folder that does not exist).
 
   A value bound in script (`:icon-size="size"`, `size: 'xl'`) is not caught by them: search for it by hand.
+
 - **Then replace the `--font-size-*` block in `main.css`** with the template's, by hand, since the first command shifts its names too, and set a use of 4rem that came out as `xxxxxl` back to `xxxxl` (48px): the one change on screen. Only cardan-academy-nuxt has one, the grade in `ExamResult.vue`.
 
 Removed: **MultiSelect and YouTube**, deprecated since 2.6 for ComboBox (with `multiple` for several values) and VideoPlayer, with their translation keys `multiselect.items-selected` and `error.youtube`. The layer no longer lists `@vueform/multiselect`, in its dependencies or in what Vite pre-bundles and vitest inlines.
@@ -122,6 +123,11 @@ New: Button's `font-weight` (`regular` to `extrabold`, the `FontWeight` type), m
 New: **Button's `disabled-tooltip-text`**, the reason a button with `disabled` or `aria-disabled` is unavailable, in a tooltip on hover, on focus and on a press, and as the button's description. The button stays focusable with either prop; with `disabled` a press emits no `click`. `aria-describedby` is now a prop of Button, which adds the tooltip to it. Nothing to do.
 
 New: **the helper classes for a card that is one link**, in the `main.css` template: `clickable-card` on the card, `clickable-card-link` on the link in its heading (a plain link, not a Button), which then covers the whole card, and `clickable-card-control` on any other control in the card, so it stays clickable. The link's area has Card's radius (`--card-radius`, else `--radius-lg`). Copy the block after `.button-group` into the project's `main.css` to use them.
+
+New in the auth layer: **`cardanAuth.mfaReplace`**, off by default. With it on, `MfaSettings` offers an account that must keep MFA (`mfa_required`, not `mfa_exempt`) "Use another app" in place of "Set up MFA again": `MfaDialog` sends `force: true` to `endpoints.twoFactorAuthentication` and walks through the setup steps, without switching MFA off first. New messages `mfa.replace`, `mfa.replace-description`, `mfa.replace-app-description` and `mfa.replace-done`, and `useMfaDialog().openMfaReplaceDialog()`.
+
+- **cardan-all-access-nuxt** sets `cardanAuth: { mfaReplace: true }` in `app.config.ts`: its API refuses the `DELETE` for an account that must keep MFA, and its `force` keeps the current app until the new one is confirmed.
+- **Nothing to do for any other project.** Turn it on only once the project's API handles `force` that way: with Fortify's stock action the old app stops working the moment the request is sent.
 
 Changed: Table's header cells (`th` in `thead` and `tbody`) are semibold instead of medium. Nothing to do.
 

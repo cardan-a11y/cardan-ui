@@ -37,10 +37,12 @@ describe('useMfa', () => {
       qrCodeUrl,
       recoveryCodes,
       mfaCredentials,
+      mfaReplacing,
       resetMfa,
     } = useMfa();
 
     mfaStep.value = 4;
+    mfaReplacing.value = true;
     mfaError.value = { message: 'Something went wrong.' };
     qrCode.value = '<svg></svg>';
     qrCodeUrl.value =
@@ -51,6 +53,7 @@ describe('useMfa', () => {
     resetMfa();
 
     expect(mfaStep.value).toBe(1);
+    expect(mfaReplacing.value).toBe(false);
     expect(mfaError.value).toBeNull();
     expect(qrCode.value).toBe('');
     expect(qrCodeUrl.value).toBe('');
