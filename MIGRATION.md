@@ -121,6 +121,8 @@ New: Button's `font-weight` (`regular` to `extrabold`, the `FontWeight` type), m
 
 Changed: Table's header cells (`th` in `thead` and `tbody`) are semibold instead of medium. Nothing to do.
 
+Changed: **a navigation to another path closes the toasts** the user has seen. A toast created since the user's last click or key press (or the back button), such as the "Saved" of `useApiAction()` before a `navigateTo()`, stays on the next page and closes at the navigation after it. A change of only the query or hash (filters, pagination) closes nothing. Nothing to do; a project that closed its toasts on navigation itself can drop that code.
+
 New in the auth layer: AccountMenu's `under-name` slot, a line of its own under the name, before the address, in the address line's look, such as the organisation. Nothing to do.
 
 ### 2.7.2

@@ -1,10 +1,10 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { mountSuspended } from '@nuxt/test-utils/runtime';
 import { nextTick } from 'vue';
 import { Toast, ToastManager } from '#components';
-import { useToast } from '#imports';
+import { useRouter, useToast } from '#imports';
 import { accessibleName, expectFocused, expectNoViolations } from '../a11y';
-import { addToPage } from '../dom';
+import { addRoutes, addToPage } from '../dom';
 
 /**
  * The toasts and their one live region. The timer is a CSS animation:
@@ -36,6 +36,18 @@ function closeButton(text: string) {
   const button = toast?.querySelector('button');
   if (!button) throw new Error(`No toast with ${text}`);
   return button;
+}
+
+addRoutes('/toast-a', '/toast-b');
+
+/** The text of each toast shown, without its close button */
+function toastLabels() {
+  return Array.from(liveRegion()?.querySelectorAll('section') ?? []).map(
+    (toast) =>
+      toast.textContent
+        ?.replace(toast.querySelector('button')?.textContent ?? '', '')
+        .trim(),
+  );
 }
 
 afterEach(() => {
@@ -71,7 +83,9 @@ describe('Toast', () => {
       props: { label: 'De offerte is niet meer geldig.', lang: 'nl' },
     });
 
-    expect(wrapper.get('[lang]').text()).toBe('De offerte is niet meer geldig.');
+    expect(wrapper.get('[lang]').text()).toBe(
+      'De offerte is niet meer geldig.',
+    );
     expect(wrapper.findAll('[lang]')).toHaveLength(1);
   });
 
@@ -148,5 +162,87 @@ describe('Toast', () => {
     await nextTick();
 
     expectFocused(field);
+  });
+
+  describe('on a navigation to another path', () => {
+    let start: string;
+    beforeEach(() => {
+      start = useRouter().currentRoute.value.fullPath;
+    });
+    afterEach(async () => {
+      await useRouter().push(start);
+    });
+
+    it('closes the toasts the user saw before', async () => {
+      await mountSuspended(ToastManager, { attachTo: document.body });
+      const router = useRouter();
+      await router.push('/toast-a');
+      useToast().createToast({ label: 'Saved' });
+      await nextTick();
+
+      window.dispatchEvent(new PointerEvent('pointerdown'));
+      await router.push('/toast-b');
+      await nextTick();
+
+      expect(toastLabels()).toEqual([]);
+    });
+
+    it('keeps a toast created since the last input, such as before navigateTo(), until the next one', async () => {
+      await mountSuspended(ToastManager, { attachTo: document.body });
+      const router = useRouter();
+      await router.push('/toast-a');
+
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      useToast().createToast({ label: 'Saved' });
+      await router.push('/toast-b');
+      await nextTick();
+      expect(toastLabels()).toEqual(['Saved']);
+
+      await router.push('/toast-a');
+      await nextTick();
+      expect(toastLabels()).toEqual([]);
+    });
+
+    it('closes the toasts after a click alone, as a screen reader in browse mode sends', async () => {
+      await mountSuspended(ToastManager, { attachTo: document.body });
+      const router = useRouter();
+      await router.push('/toast-a');
+      useToast().createToast({ label: 'Saved' });
+      await nextTick();
+
+      window.dispatchEvent(new MouseEvent('click'));
+      await router.push('/toast-b');
+      await nextTick();
+
+      expect(toastLabels()).toEqual([]);
+    });
+
+    it('closes the toasts on the browser back button', async () => {
+      await mountSuspended(ToastManager, { attachTo: document.body });
+      const router = useRouter();
+      await router.push('/toast-a');
+      useToast().createToast({ label: 'Saved' });
+      await nextTick();
+
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      await router.push('/toast-b');
+      await nextTick();
+
+      expect(toastLabels()).toEqual([]);
+    });
+
+    it('keeps them when only the query changes', async () => {
+      await mountSuspended(ToastManager, { attachTo: document.body });
+      const router = useRouter();
+      await router.push('/toast-a');
+      useToast().createToast({ label: 'Deleted' });
+      await nextTick();
+
+      window.dispatchEvent(new PointerEvent('pointerdown'));
+      await router.push('/toast-a?page=2');
+      await nextTick();
+
+      expect(toastLabels()).toEqual(['Deleted']);
+    });
   });
 });
