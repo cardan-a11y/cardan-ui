@@ -121,7 +121,7 @@ New: Button's `font-weight` (`regular` to `extrabold`, the `FontWeight` type), m
 
 New: **Button's `disabled-tooltip-text`**, the reason a button with `disabled` or `aria-disabled` is unavailable, in a tooltip on hover, on focus and on a press, and as the button's description. The button stays focusable with either prop; with `disabled` a press emits no `click`. `aria-describedby` is now a prop of Button, which adds the tooltip to it. Nothing to do.
 
-New: **the helper classes for a card that is one link**, in the `main.css` template: `clickable-card` on the card, `clickable-card-link` on the link in its heading (a plain link, not a Button), which then covers the whole card, and `clickable-card-raised` on any other control in the card, so it stays clickable. The link's area has Card's radius (`--card-radius`, else `--radius-lg`). Copy the block after `.button-group` into the project's `main.css` to use them.
+New: **the helper classes for a card that is one link**, in the `main.css` template: `clickable-card` on the card, `clickable-card-link` on the link in its heading (a plain link, not a Button), which then covers the whole card, and `clickable-card-control` on any other control in the card, so it stays clickable. The link's area has Card's radius (`--card-radius`, else `--radius-lg`). Copy the block after `.button-group` into the project's `main.css` to use them.
 
 Changed: Table's header cells (`th` in `thead` and `tbody`) are semibold instead of medium. Nothing to do.
 

@@ -572,7 +572,7 @@
 
 /* A card that is one link: `clickable-card` on the card and
    `clickable-card-link` on the link in its heading, which then covers the
-   card. Any other control in it takes `clickable-card-raised` */
+   card. Any other control in it takes `clickable-card-control` */
 :where(.clickable-card) {
   position: relative;
   transition: background-color var(--duration-sm);
@@ -588,7 +588,7 @@
     border-radius: var(--card-radius, var(--radius-lg));
   }
 
-  .clickable-card-raised {
+  .clickable-card-control {
     position: relative;
     z-index: 1;
   }
