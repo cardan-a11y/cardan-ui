@@ -328,6 +328,7 @@ async function handleSubmit(formData: FormData) {
           :required="required"
           name="single-checkbox"
           label="Checkbox"
+          instruction="Example of an instruction text under a checkbox, connected to the box with aria-describedby."
         />
 
         <div class="card-cols">
