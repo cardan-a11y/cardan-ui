@@ -113,6 +113,36 @@ const radioOptions = [
   },
 ];
 
+const productTypes = [
+  {
+    value: 'website',
+    label: 'Website',
+    description: 'Public pages, such as www.example.com',
+  },
+  {
+    value: 'cloud',
+    label: 'Cloud application',
+    description:
+      'Intranet, extranet or web application, often behind a sign-in',
+  },
+  {
+    value: 'app',
+    label: 'Mobile app',
+    description: 'An app for iOS or Android',
+  },
+  {
+    value: 'document',
+    label: 'Document',
+    description: 'A PDF or other document',
+  },
+  {
+    value: 'other',
+    label: 'Other',
+    description: 'Such as a kiosk, a payment terminal or software',
+  },
+];
+const productType = ref('website');
+
 const inputSizes = [
   {
     value: 'sm',
@@ -534,6 +564,28 @@ async function handleSubmit(formData: FormData) {
         <DemoDocumentForm :disabled="disabled" />
       </Card>
     </div>
+
+    <section class="demo-section" aria-labelledby="form-radio-cards-heading">
+      <h2 id="form-radio-cards-heading">RadioGroup with cards</h2>
+      <p class="demo-hint">
+        <code>variant="card"</code> shows each option as a card with its radio,
+        a bold label and a description from the field that
+        <code>description-key</code> names, which also describes the radio for a
+        screen reader. The whole card is clickable and shows focus; the cards
+        fill a grid of as many columns as fit.
+      </p>
+
+      <RadioGroup
+        v-model="productType"
+        :options="productTypes"
+        :disabled="disabled"
+        :required="required"
+        variant="card"
+        description-key="description"
+        label="What do you want to have tested?"
+        name="product-type"
+      />
+    </section>
 
     <section
       class="demo-section"
