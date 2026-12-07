@@ -125,6 +125,12 @@ happens.
   `--color-*-text` token.
 - Custom CSS: nested classes, logical properties
   (`margin-inline`, `padding-block`, …), mobile-first.
+- A styled element has a class of its own. A tag selector under a parent
+  class (`.products-page ul`, `.product-monitor p`) is a finding: it reaches
+  the same tag in every component rendered inside, such as a ComboBox's list
+  or a Dialog's text. Not a finding: markup the file does not render itself
+  and that cannot carry a class, such as rendered Markdown or the content of
+  a slot (Table's `th`, Card's headings).
 - A new `useState` key starts with `cardan-ui:` (`cardan-auth:` in the auth
   layer), and a new `@keyframes` name with `cardan-` (`cardan-auth-`): both
   are global, so a plain name collides with a project's. A keyframe two
