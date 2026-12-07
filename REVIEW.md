@@ -121,8 +121,9 @@ happens.
   `var(--button-radius, var(--radius-md))`, is not a finding.
 - Components never use the `--cardan-*` primitives; only the semantic
   `--color-*` tokens in `main.css` do.
-- Text and icons on tinted (`-bg`) surfaces use the matching
-  `--color-*-text` token.
+- Text and icons on tinted (`-bg`) surfaces are `--color-text`, or the
+  matching `--color-*-text` token where the color is the message (a status,
+  a link); never another color's `-text` token.
 - Custom CSS: nested classes, logical properties
   (`margin-inline`, `padding-block`, …), mobile-first.
 - A styled element has a class of its own. A tag selector under a parent

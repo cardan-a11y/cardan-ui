@@ -51,7 +51,7 @@ All global CSS variables for color, spacing, typography, etc. are declared in [m
 - Custom properties that a component sets for itself, such as from a `fontSize` or `iconSize` prop, are prefixed with the component name (`--button-icon-size`, not `--icon-size`), so they don't leak into nested components.
 - A component preferably reads a shared token bare, `var(--color-text)`, so a missing token shows up instead of being papered over, and never chains `var(--new-token, var(--old-token))` to paper over a rename. A default in `var()` is fine where it makes sense, such as for a component's own property that a prop or a parent may set, `var(--button-radius, var(--radius-md))`. When a component needs a new token, add it to `main.css` and to the release's section in [MIGRATION.md](MIGRATION.md), with a value that keeps the current look of existing projects.
 - Every text and graphic token pair must meet WCAG 2.2 AA contrast (4.5:1 for text, 3:1 for graphics) in light and dark mode. Never fix a contrast failure by inventing a new color; use a brand token.
-- Text and icons on tinted (`-bg`) surfaces use the matching `--color-*-text` token; every `-text` token must reach 4.5:1 on its `-bg` surface.
+- Text and icons on a tinted (`-bg`) surface are `--color-text`; the matching `--color-*-text` token only where the color is the message (a status, a link), never another color's. `--color-text` must reach 4.5:1 on every `-bg` surface, each `-text` token on its own.
 
 ## Icons
 
