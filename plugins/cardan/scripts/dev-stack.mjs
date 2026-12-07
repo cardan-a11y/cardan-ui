@@ -94,9 +94,23 @@ const STACKS = {
 
 /** Every API runs on this PHP unless its entry names an older one; delete that `php` once it moves up. */
 const DEFAULT_PHP = '8.5';
-const MAX_RUNNING = 2;
+/** A start is refused below this share of free memory (macOS `memory_pressure`): a dev server takes ~0.5–0.8 GB, an API ~30 MB. */
+const MIN_FREE_PERCENT = 20;
 const STATE_DIR = join(tmpdir(), 'cardan-dev-stack');
 const STATE_FILE = join(STATE_DIR, 'state.json');
+
+/** undefined where `memory_pressure` is missing (not macOS): then nothing is refused. */
+function freeMemoryPercent() {
+  try {
+    const match = execFileSync('memory_pressure', {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).match(/free percentage:\s*(\d+)%/);
+    return match ? Number(match[1]) : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 const fail = (message) => {
   console.error(message);
@@ -277,10 +291,11 @@ async function start(name, root) {
     );
     return;
   }
-  const others = running(root).filter((other) => other !== name);
-  if (others.length >= MAX_RUNNING) {
+  const free = freeMemoryPercent();
+  if (free !== undefined && free < MIN_FREE_PERCENT) {
+    const others = running(root).filter((other) => other !== name);
     fail(
-      `${others.join(' and ')} already run; at most ${MAX_RUNNING} stacks at once (16 GB). Stop one first.`,
+      `Only ${free}% memory free (minimum ${MIN_FREE_PERCENT}%)${others.length ? `; running: ${others.join(', ')}` : ''}. Stop a stack you started, or ask the user.`,
     );
   }
 
