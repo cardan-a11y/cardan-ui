@@ -203,6 +203,8 @@ defineExpose({
   }
 
   .user-menu-content {
+    max-inline-size: min(18rem, 100vw - 2rem);
+    overflow-wrap: anywhere;
     border-radius: 0 0 var(--radius-md) var(--radius-md);
     border: 1px solid var(--card-border-color);
     border-block-start: none;

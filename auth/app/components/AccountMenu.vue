@@ -2,7 +2,7 @@
 /**
  * The signed-in user's menu in the header, on UserMenu: the name, beside it
  * the `after-name` slot (such as the roles, in the e-mail line's look; it
- * wraps under the name when the row is full), the `under-name` slot on a line
+ * follows the name's last word, and wraps with it), the `under-name` slot on a line
  * of its own in the same look (such as the organisation), the e-mail address
  * (the `name` slot replaces the name), ThemeSelect, LanguageSelect with `language`, the app's own links in `items` (a MenuList;
  * `hideMenu` closes the menu) and signing out through LogoutDialog, which the
@@ -153,14 +153,9 @@ defineExpose({ hideMenu, focusMenu });
   .account-menu-user {
     display: grid;
     row-gap: 0.25rem;
-    max-inline-size: min(20rem, 100vw - 2rem);
-    overflow-wrap: anywhere;
 
-    .account-menu-name-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      column-gap: 0.5rem;
+    .account-menu-after-name {
+      margin-inline-start: 0.5rem;
     }
 
     .account-menu-after-name,
