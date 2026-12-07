@@ -217,7 +217,7 @@ const { customErrorActive, clearCustomError, errorShown } = useCustomError(
     }
 
     &.radio-list--cards {
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
       gap: 1rem;
     }
   }
