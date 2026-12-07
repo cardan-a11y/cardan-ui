@@ -189,6 +189,32 @@ describe('Button', () => {
     expect(accessibleName(wrapper.get('a'))).toBe('Documentation');
   });
 
+  it('opens a link to another origin in a new window by itself, unless its target says otherwise', async () => {
+    const cases: [Record<string, unknown>, string | undefined][] = [
+      [{ href: 'https://example.com/docs' }, '_blank'],
+      [{ to: '//example.com/docs' }, '_blank'],
+      [{ href: `${window.location.origin}/buttons` }, undefined],
+      [{ to: '/buttons' }, undefined],
+      [{ href: 'mailto:info@example.com' }, undefined],
+      [{ href: 'https://example.com/docs', target: '_self' }, '_self'],
+      [{ href: 'https://example.com/file.pdf', download: true }, undefined],
+    ];
+
+    for (const [props, target] of cases) {
+      const wrapper = await mountSuspended(Button, {
+        props: { label: 'Documentation', ...props },
+        attachTo: document.body,
+      });
+
+      const link = wrapper.get('a');
+      expect(link.attributes('target'), JSON.stringify(props)).toBe(target);
+      expect(accessibleName(link)).toBe(
+        target === '_blank' ? 'Documentation (open in new window)' : 'Documentation',
+      );
+      wrapper.unmount();
+    }
+  });
+
   // Does not prove the link is not followed: a NuxtLink in this environment
   // does not navigate on a click, loading or not. test/browser/button.spec.ts
   // does

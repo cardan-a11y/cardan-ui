@@ -2,11 +2,13 @@
 import type { ComponentPublicInstance } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 import { NuxtLink } from '#components';
+import { isExternalUrl } from '../utils/url';
 
 const {
   label = undefined,
   ariaLabel = undefined,
   fontSize = undefined,
+  fontWeight = undefined,
   iconSize = undefined,
   radius = undefined,
   href = undefined,
@@ -32,11 +34,14 @@ const {
   iconPos?: 'start' | 'end';
   to?: RouteLocationRaw;
   href?: string;
+  /** `_blank` by default for an address on another origin; `_self` keeps such a link in this window */
   target?: string;
   title?: string;
   variant?: ButtonVariant;
   size?: ButtonSize;
   fontSize?: FontSize;
+  /** The text's weight, medium by default; a current tab or menu item stays semibold */
+  fontWeight?: FontWeight;
   iconSize?: FontSize;
   radius?: BorderRadius;
   hideLabel?: boolean;
@@ -69,12 +74,24 @@ const {
 const computedStyle = computed(() => ({
   '--button-radius': radius && `var(--radius-${radius})`,
   '--button-font-size': fontSize && `var(--font-size-${fontSize})`,
+  '--button-font-weight': fontWeight && `var(--font-weight-${fontWeight})`,
   '--button-icon-size': iconSize && `var(--font-size-${iconSize})`,
 }));
 
 const { t } = useI18n();
 
-const opensNewWindow = computed(() => !download && target === '_blank');
+const { origin } = useRequestURL();
+const windowTarget = computed(() => {
+  if (target || download) return target;
+  const address = to || href;
+  return typeof address === 'string' && isExternalUrl(address, origin)
+    ? '_blank'
+    : undefined;
+});
+
+const opensNewWindow = computed(
+  () => !download && windowTarget.value === '_blank',
+);
 
 const computedAriaLabel = computed(() =>
   ariaLabel && opensNewWindow.value
@@ -116,7 +133,7 @@ const ariaCurrent = computed(() => {
 });
 
 const showExternalIcon = computed(() => {
-  return !hideExternalIcon && target === '_blank';
+  return !hideExternalIcon && windowTarget.value === '_blank';
 });
 
 function handleClick(event: Event) {
@@ -161,7 +178,7 @@ const emit = defineEmits<{
     :aria-disabled="disabled || loading || ariaDisabled || undefined"
     v-bind="ariaCurrent"
     :aria-busy="loading || undefined"
-    :target="target"
+    :target="windowTarget"
     :external="external"
     :download="download"
     :aria-label="computedAriaLabel"
@@ -261,7 +278,7 @@ const emit = defineEmits<{
   align-items: center;
   justify-content: center;
   gap: 0.5em;
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--button-font-weight, var(--font-weight-medium));
   font-size: var(--button-font-size, var(--font-size-sm));
   color: var(--button-text-color);
   background-color: var(--button-bg-color, transparent);
@@ -611,7 +628,7 @@ const emit = defineEmits<{
 
 .button-variant--menu {
   width: 100%;
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--button-font-weight, var(--font-weight-medium));
   --button-text-color: var(--color-text);
   justify-content: space-between;
   --button-bg-color: transparent;
@@ -659,7 +676,7 @@ const emit = defineEmits<{
   display: flex;
   gap: 0.5rem;
   padding-inline: 0;
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--button-font-weight, var(--font-weight-medium));
   justify-content: start;
   --button-bg-color: transparent;
   transition-duration: 0s;
@@ -739,7 +756,7 @@ const emit = defineEmits<{
   display: flex;
   max-width: max-content;
   padding-inline: 0;
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--button-font-weight, var(--font-weight-medium));
   --button-text-color: var(--button-color);
   justify-content: start;
   --button-bg-color: transparent;

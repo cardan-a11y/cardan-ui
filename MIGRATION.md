@@ -110,6 +110,17 @@ New in the auth layer: **ProfileForm, the onboarding dialogs and the menu's save
 - **cardan-auditor-nuxt** sets `endpoints: { profile: '/api/profile', onboardingUser: false, onboardingOrganization: false, organization: false }` and `profileMethod: 'PATCH'` in `app.config.ts`, renders `<ProfileForm name-fields="single" email-editable avatar-endpoint="/api/profile/profile-picture" avatar-field="profile_picture" :avatar-max-kb="2000" :avatar-url="user?.data.image" />` on its profile pages, and removes `UserProfileForm.vue`, `useAvatar.ts` and the pages' own save code. Its menu's language is saved to `language` from now on.
 - **Nothing to do for any other project**: the menu saves only a field `localeFields` or `themeField` names, and the form and dialogs only render where a page puts them. An API without a profile route sets `endpoints.profile: false`.
 
+### 2.7.3
+
+Changed: **a Button that links to another origin opens in a new window by itself**, with the icon and "(open in new window)" in its name, as a link in Markdown already did. An `http(s)` address in `to` or `href` on the page's own origin, a relative address, `mailto:` and a `download` keep the window. `target="_self"` keeps a link to another site in the window; an explicit `target` always wins.
+
+- **Check the project's Buttons and MenuList items with an address on another site**: each now opens a new window. Add `target="_self"` where that is wrong, and drop a `target="_blank"` that only said what is now the default.
+- `external` no longer needs to be set for such an address: NuxtLink treats an absolute URL as external already.
+
+New: Button's `font-weight` (`regular` to `extrabold`, the `FontWeight` type), medium by default.
+
+Changed: Table's header cells (`th` in `thead` and `tbody`) are semibold instead of medium. Nothing to do.
+
 ### 2.7.2
 
 The layer's components with an `<hr>` (AccountMenu, MenuList, ProfileForm, LoginForm and the MFA and password dialogs) set its `margin-block` themselves, so a divider no longer takes the browser's 0.5em in a project without a margin reset: AccountMenu's dividers touch the lines around them in every project, as they already did in the Academy and the Auditor. The `main.css` template's `:where(hr)` gets `margin-block: 0` as well; a project that copied the 2.7.1 rule adds the line. Nothing else to do; cardan-academy-nuxt can drop the `hr` rule of its stopgap on `.user-menu-popover` once its own `hr` rule has `background-color: var(--color-grey-light)`; the stopgap's width stays.
