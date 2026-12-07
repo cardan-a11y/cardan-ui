@@ -570,6 +570,30 @@
   }
 }
 
+/* A card that is one link: `clickable-card` on the card and
+   `clickable-card-link` on the link in its heading, which then covers the
+   card. Any other control in it takes `clickable-card-raised` */
+:where(.clickable-card) {
+  position: relative;
+  transition: background-color var(--duration-sm);
+
+  &:hover {
+    background-color: var(--color-white);
+  }
+
+  .clickable-card-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .clickable-card-raised {
+    position: relative;
+    z-index: 1;
+  }
+}
+
 .visuallyhidden {
   position: fixed;
   z-index: -1;
