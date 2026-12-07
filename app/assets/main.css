@@ -572,8 +572,11 @@
 
 /* A card that is one link: `clickable-card` on the card and
    `clickable-card-link` on the link in its heading, which then covers the
-   card. Any other control in it takes `clickable-card-raised` */
+   card. Any other control in it takes `clickable-card-raised`. A card with a
+   radius that is not Card's sets `--clickable-card-radius` */
 :where(.clickable-card) {
+  --clickable-card-radius: var(--card-radius, var(--radius-lg));
+
   position: relative;
   transition: background-color var(--duration-sm);
 
@@ -585,7 +588,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: inherit;
+    border-radius: var(--clickable-card-radius);
   }
 
   .clickable-card-raised {
