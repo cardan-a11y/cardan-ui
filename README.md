@@ -29,7 +29,7 @@ Cardan UI supports these browsers:
 - Firefox 148 and later
 - Safari 26 and later, on macOS and iOS
 
-Tooltip, Popover, UserMenu and ComboBox show their content with the Popover API and place it with CSS anchor positioning. UserMenu and ComboBox use `anchor-scope`, which sets the Chrome and Edge versions. Tooltip and Popover use `position-try-order`, which sets the Firefox version. An older browser still opens and closes these components, but may show their content away from the trigger.
+Tooltip, Popover, UserMenu, ComboBox and Button (the tooltip of `disabled-tooltip-text`) show their content with the Popover API and place it with CSS anchor positioning. UserMenu, ComboBox and Button use `anchor-scope`, which sets the Chrome and Edge versions. Tooltip and Popover use `position-try-order`, which sets the Firefox version. An older browser still opens and closes these components, but may show their content away from the trigger.
 
 ## What the layer configures
 

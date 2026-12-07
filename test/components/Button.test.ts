@@ -4,12 +4,13 @@ import { mountSuspended } from '@nuxt/test-utils/runtime';
 import { Button, NuxtLink } from '#components';
 import {
   accessibleName,
+  description,
   expectFocused,
   expectNoViolations,
   roleOf,
 } from '../a11y';
 import { mountInForm } from '../form';
-import { addRoutes } from '../dom';
+import { addRoutes, fakePopover } from '../dom';
 
 addRoutes('/section', '/section/page', '/sect');
 
@@ -127,6 +128,123 @@ describe('Button', () => {
     await expectNoViolations();
   });
 
+  it('with disabled-tooltip-text stays focusable and describes itself with the text, which is not in its name', async () => {
+    const wrapper = await mountSuspended(Button, {
+      props: {
+        label: 'Check now',
+        disabled: true,
+        disabledTooltipText: 'You can start one check a month.',
+        ariaDescribedby: 'hint',
+      },
+      slots: { default: '<span id="hint" class="visuallyhidden">Hint.</span>' },
+      attachTo: document.body,
+    });
+
+    const button = wrapper.get('button');
+    expect((button.element as HTMLButtonElement).disabled).toBe(false);
+    expect(button.attributes('aria-disabled')).toBe('true');
+    expect(accessibleName(button)).toBe('Check now Hint.');
+    expect(description(button)).toBe('Hint. You can start one check a month.');
+    button.element.focus();
+    expectFocused(button);
+
+    // A disabled button stays silent on a press, also now that it takes one
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    button.element.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    expect(wrapper.emitted('click')).toBeUndefined();
+    await expectNoViolations();
+
+    await wrapper.setProps({ disabled: false });
+    expect(button.attributes('aria-disabled')).toBeUndefined();
+    expect(description(button)).toBe('Hint.');
+    await button.trigger('click');
+    expect(wrapper.emitted('click')).toHaveLength(1);
+  });
+
+  it('shows its tooltip on hover, on focus and on a press, and closes it on Escape, a blur, a press elsewhere and when the pointer leaves', async () => {
+    const wrapper = await mountSuspended(Button, {
+      props: {
+        label: 'Check now',
+        ariaDisabled: true,
+        disabledTooltipText: 'You can start one check a month.',
+      },
+      attachTo: document.body,
+    });
+    const button = wrapper.get('button');
+    const tooltip = fakePopover(
+      wrapper.get('.button-tooltip').element as HTMLElement,
+    );
+
+    await button.trigger('mouseenter');
+    expect(tooltip.isOpen()).toBe(true);
+    await button.trigger('mouseleave');
+    expect(tooltip.isOpen()).toBe(false);
+
+    // Opened by hover, with the focus elsewhere: Escape still closes it
+    await button.trigger('mouseenter');
+    const elsewhere = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      bubbles: true,
+      cancelable: true,
+    });
+    document.body.dispatchEvent(elsewhere);
+    expect(tooltip.isOpen()).toBe(false);
+    expect(elsewhere.defaultPrevented).toBe(true);
+
+    await button.trigger('focus');
+    expect(tooltip.isOpen()).toBe(true);
+    // Escape closes the tooltip and stays with it; the next one is the page's
+    const escape = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      bubbles: true,
+      cancelable: true,
+    });
+    button.element.dispatchEvent(escape);
+    expect(tooltip.isOpen()).toBe(false);
+    expect(escape.defaultPrevented).toBe(true);
+    const second = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      bubbles: true,
+      cancelable: true,
+    });
+    button.element.dispatchEvent(second);
+    expect(second.defaultPrevented).toBe(false);
+
+    // With aria-disabled the press still emits, and shows the reason
+    await button.trigger('click');
+    expect(tooltip.isOpen()).toBe(true);
+    expect(wrapper.emitted('click')).toHaveLength(1);
+    await button.trigger('blur');
+    expect(tooltip.isOpen()).toBe(false);
+
+    await button.trigger('click');
+    button.element.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(tooltip.isOpen()).toBe(true);
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(tooltip.isOpen()).toBe(false);
+  });
+
+  it('is a focusable link without href when disabled with a tooltip', async () => {
+    const wrapper = await mountSuspended(Button, {
+      props: {
+        label: 'Results',
+        to: '/buttons',
+        disabled: true,
+        disabledTooltipText: 'No check has finished yet.',
+      },
+      attachTo: document.body,
+    });
+
+    const link = wrapper.get('a');
+    expect(link.attributes('href')).toBeUndefined();
+    expect(link.attributes('tabindex')).toBe('0');
+    expect(link.attributes('aria-disabled')).toBe('true');
+    expect(accessibleName(link)).toBe('Results');
+    expect(description(link)).toBe('No check has finished yet.');
+    await expectNoViolations();
+  });
+
   it('with aria-disabled does not submit its Form', async () => {
     const submitted: FormData[] = [];
     const wrapper = await mountInForm(
@@ -209,7 +327,9 @@ describe('Button', () => {
       const link = wrapper.get('a');
       expect(link.attributes('target'), JSON.stringify(props)).toBe(target);
       expect(accessibleName(link)).toBe(
-        target === '_blank' ? 'Documentation (open in new window)' : 'Documentation',
+        target === '_blank'
+          ? 'Documentation (open in new window)'
+          : 'Documentation',
       );
       wrapper.unmount();
     }

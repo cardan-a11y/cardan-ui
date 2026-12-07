@@ -119,6 +119,8 @@ Changed: **a Button that links to another origin opens in a new window by itself
 
 New: Button's `font-weight` (`regular` to `extrabold`, the `FontWeight` type), medium by default.
 
+New: **Button's `disabled-tooltip-text`**, the reason a button with `disabled` or `aria-disabled` is unavailable, in a tooltip on hover, on focus and on a press, and as the button's description. The button stays focusable with either prop; with `disabled` a press emits no `click`. `aria-describedby` is now a prop of Button, which adds the tooltip to it. Nothing to do.
+
 Changed: Table's header cells (`th` in `thead` and `tbody`) are semibold instead of medium. Nothing to do.
 
 Changed: **a navigation to another path closes the toasts** the user has seen. A toast created since the user's last click or key press (or the back button), such as the "Saved" of `useApiAction()` before a `navigateTo()`, stays on the next page and closes at the navigation after it. A change of only the query or hash (filters, pagination) closes nothing. Nothing to do; a project that closed its toasts on navigation itself can drop that code.

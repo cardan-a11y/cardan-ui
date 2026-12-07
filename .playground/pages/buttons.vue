@@ -294,6 +294,38 @@ async function onSend() {
       </Card>
     </section>
 
+    <section class="demo-section" aria-labelledby="buttons-tooltip">
+      <h2 id="buttons-tooltip">Unavailable, with the reason in a tooltip</h2>
+      <p class="demo-hint">
+        <code>disabled-tooltip-text</code> says why a button with
+        <code>disabled</code> or <code>aria-disabled</code> is unavailable. The
+        tooltip shows on hover, on focus and on a press, and closes on Escape;
+        a screen reader reads the text as the button's description. The button
+        stays in the Tab order with either prop, since a natively disabled
+        button takes no focus and no hover, so nobody could reach its tooltip.
+        With <code>disabled</code> a press emits no <code>click</code>, with
+        <code>aria-disabled</code> it does. Use text next to the button instead
+        when everyone must see the reason without asking for it.
+      </p>
+
+      <Card>
+        <div class="flex-wrapper">
+          <Button
+            variant="primary"
+            label="Check now"
+            disabled
+            disabled-tooltip-text="You already started a check this month. You can start one a month."
+          />
+          <Button
+            label="See the results"
+            to="/"
+            disabled
+            disabled-tooltip-text="No check has finished yet."
+          />
+        </div>
+      </Card>
+    </section>
+
     <section class="demo-section" aria-labelledby="buttons-unavailable">
       <h2 id="buttons-unavailable">Unavailable, but focusable</h2>
       <p class="demo-hint">
