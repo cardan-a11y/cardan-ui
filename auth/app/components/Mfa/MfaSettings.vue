@@ -158,6 +158,10 @@ const emit = defineEmits<{
   .button-group {
     gap: 1.5rem;
     margin-block-start: 1.5rem;
+
+    > .button {
+      flex-grow: 0;
+    }
   }
 }
 </style>
