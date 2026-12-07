@@ -177,7 +177,7 @@ const describedBy = computed(
       content: '';
       width: 100%;
       height: 100%;
-      border: 1px solid var(--color-grey-text);
+      border: 1.5px solid var(--color-grey-text);
       border-radius: inherit;
       background-color: var(--color-card-bg);
     }
