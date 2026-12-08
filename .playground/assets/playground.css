@@ -205,10 +205,6 @@ s {
   > strong {
     font-size: var(--font-size-md);
   }
-
-  > span {
-    color: var(--color-grey-text);
-  }
 }
 
 /* The brand's circle, one tone darker than its surface: --brand-circle-color,

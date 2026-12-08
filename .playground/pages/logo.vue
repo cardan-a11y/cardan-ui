@@ -174,7 +174,6 @@ const rules = [
     }
 
     figcaption {
-      color: var(--color-grey-text);
       font-size: var(--font-size-sm);
     }
   }

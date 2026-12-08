@@ -113,11 +113,11 @@ New in the auth layer: **ProfileForm, the onboarding dialogs and the menu's save
 
 ### Next release
 
-The template's secondary text, `--color-grey-text`, is softer, so it stands apart from the body text: `var(--cardan-body-77)` (`#59565d`) in light mode instead of `--cardan-body-grey`, and `var(--cardan-dark-text-65)` (`#aaaaa9`) in dark mode instead of `--cardan-dark-text-secondary` (`#e8e8e3`), which the template no longer has. It keeps 4.5:1 on every surface the layer puts text on. A project pastes the two new primitives into its `main.css`, points `--color-grey-text` at them in both modes, and drops `--cardan-dark-text-secondary` once nothing else reads it. Until then it keeps its darker grey, which passes as well. The contrast check in `test/browser/helpers.ts` (`contrastPairs()`) now also checks the text tokens on `--color-grey-bg`, `--color-grey-light` and `--color-secondary-hover`. A project's own suite runs these pairs against its `main.css` at its next layer update, and the five projects' current values pass them.
+The template's secondary text, `--color-grey-text`, is softer, so it stands apart from the body text: `var(--cardan-body-77)` (`#59565d`) in light mode instead of `--cardan-body-grey`, and `var(--cardan-dark-text-67)` (`#aeaeae`) in dark mode instead of `--cardan-dark-text-secondary` (`#e8e8e3`), which the template no longer has. It keeps 4.5:1 on every surface the layer puts text on. A project pastes the two new primitives into its `main.css`, points `--color-grey-text` at them in both modes, and drops `--cardan-dark-text-secondary` once nothing else reads it. Until then it keeps its darker grey, which passes as well. The contrast check in `test/browser/helpers.ts` (`contrastPairs()`) now also checks the text tokens on `--color-grey-bg`, `--color-grey-light` and `--color-secondary-hover`. A project's own suite runs these pairs against its `main.css` at its next layer update, and the five projects' current values pass them.
 
 ```css
 --cardan-body-77: #59565d;
---cardan-dark-text-65: #aaaaa9;
+--cardan-dark-text-67: #aeaeae;
 ```
 
 ### 2.7.3

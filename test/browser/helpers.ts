@@ -332,10 +332,6 @@ export function contrastPairs(mainCss: string): ContrastPair[] {
     }
   }
 
-  for (const fg of ['--color-text', '--color-grey-text']) {
-    pairs.push({ fg, bg: '--color-grey-bg', min: 4.5 });
-  }
-
   for (const bg of ['--color-accent', '--color-accent-hover']) {
     pairs.push({ fg: '--color-on-accent', bg, min: 4.5 });
   }

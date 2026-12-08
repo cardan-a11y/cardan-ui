@@ -494,7 +494,6 @@ const tones = [
 
     h3 + p {
       margin-block-start: -0.75rem;
-      color: var(--color-grey-text);
       font-size: var(--font-size-sm);
     }
   }

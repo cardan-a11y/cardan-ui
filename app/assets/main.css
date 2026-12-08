@@ -33,7 +33,7 @@
   --cardan-dark-block: #1e1e1f;
   --cardan-dark-border: #282829;
   --cardan-dark-text: #fafaf9;
-  --cardan-dark-text-65: #aaaaa9;
+  --cardan-dark-text-67: #aeaeae;
   --cardan-purple-on-dark: #984abf;
   --cardan-purple-text-on-dark: #b768de;
   --cardan-green-on-dark: #00a351;
@@ -69,7 +69,7 @@
 
   --color-black: white;
   --color-text: var(--cardan-dark-text);
-  --color-grey-text: var(--cardan-dark-text-65);
+  --color-grey-text: var(--cardan-dark-text-67);
   --color-grey-graphic: var(--cardan-body-60);
   --color-grey-light: var(--cardan-dark-border);
   --color-grey-bg: var(--cardan-dark-block);

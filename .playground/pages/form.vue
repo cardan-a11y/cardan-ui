@@ -750,7 +750,6 @@ async function handleSubmit(formData: FormData) {
 
   .form-language-theme-values {
     margin: 0;
-    color: var(--color-grey-text);
   }
 
   .form-bottom-row {

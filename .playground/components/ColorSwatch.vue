@@ -94,7 +94,6 @@ useModeColors(() => {
     padding: 0.875rem;
     font-size: var(--font-size-sm);
     line-height: var(--line-height-ui);
-    color: var(--color-grey-text);
 
     code {
       justify-self: start;

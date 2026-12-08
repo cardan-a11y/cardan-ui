@@ -203,6 +203,7 @@ const services = [
     }
 
     .icons-name {
+      color: var(--color-grey-text);
       font-size: var(--font-size-xs);
       overflow-wrap: anywhere;
       user-select: all;

@@ -594,10 +594,6 @@ const modes = ['light', 'dark'] as const;
       font-size: var(--font-size-lg);
     }
 
-    > span {
-      color: var(--color-grey-text);
-    }
-
     .colors-mode-link {
       color: var(--color-accent-text);
       font-weight: var(--font-weight-semibold);
