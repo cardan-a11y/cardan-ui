@@ -18,7 +18,11 @@
         initials="C"
         language
       >
-        <template #after-name>Administrator</template>
+        <template #after-name>
+          <Chip label="Administrator" size="xs" lang="en" />
+        </template>
+
+        <template #under-name>Cardan</template>
       </AccountMenu>
     </template>
   </AppHeader>

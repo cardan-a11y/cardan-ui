@@ -11,6 +11,214 @@ useHead({ title: 'Changelog' });
       release is in <code>MIGRATION.md</code>.
     </p>
 
+    <ChangelogEntry v="2.7.3" date="2026-12-07">
+      <ul>
+        <li>
+          Button: a link to another origin opens in a new window by itself, with
+          the icon and "(open in new window)" in its name, as a link in Markdown
+          already did; an explicit <code>target</code> wins, and
+          <code>target="_self"</code> keeps the window (MIGRATION.md, 2.7.3).
+        </li>
+        <li>
+          Button: <code>disabled-tooltip-text</code>, the reason a button with
+          <code>disabled</code> or <code>aria-disabled</code> is unavailable, in
+          a tooltip on hover, on focus and on a press, and as the button's
+          description; the button stays focusable. <code>aria-describedby</code>
+          is a prop, which the tooltip joins.
+        </li>
+        <li>
+          Button: <code>font-weight</code>, <code>regular</code> to
+          <code>extrabold</code>, medium by default.
+        </li>
+        <li>
+          The <code>main.css</code> template: helper classes for a card that is
+          one link, <code>clickable-card</code>,
+          <code>clickable-card-link</code> on the link in its heading, whose
+          area covers the card with Card's radius, and
+          <code>clickable-card-control</code> on any other control in it
+          (MIGRATION.md, 2.7.3).
+        </li>
+        <li>
+          Toast: a navigation to another path closes the toasts the user has
+          seen; one created since the user's last click or key press stays on
+          the next page, and a change of only the query or hash closes nothing.
+        </li>
+        <li>
+          Checkbox: <code>instruction</code>, text under the label that
+          describes the box, as the other fields have;
+          <code>--checkbox-size</code> sets the box and the instruction's
+          indent. The box has a 1.5px border.
+        </li>
+        <li>
+          RadioGroup: a <code>card</code> variant, a bordered card per option
+          with a bold label and a description (Radio's
+          <code>description</code>, RadioGroup's
+          <code>description-key</code>), clickable as a whole, in a grid of
+          cards at least 14rem wide.
+        </li>
+        <li>
+          LanguageSelect and ThemeSelect: the options wrap and keep their own
+          width.
+        </li>
+        <li>
+          UserMenu: the panel is at most 18rem wide, and its sign-out dialog,
+          deprecated since 2.6.0, is gone with <code>logout</code>,
+          <code>openLogoutDialog()</code>, <code>closeLogoutDialog()</code> and
+          <code>general.sign-out-confirm</code> (MIGRATION.md, 2.7.3).
+        </li>
+        <li>
+          Auth layer: AccountMenu's <code>under-name</code> slot, a line under
+          the name, such as the organisation; the <code>after-name</code> text
+          follows the name's last word and wraps with it.
+        </li>
+        <li>
+          Auth layer: <code>cardanAuth.mfaReplace</code>, off by default: an
+          account that must keep MFA sets up another app without switching MFA
+          off first, through "Use another app" in MfaSettings or
+          <code>useMfaDialog().openMfaReplaceDialog()</code> (MIGRATION.md,
+          2.7.3).
+        </li>
+        <li>
+          Auth layer: MfaSettings' buttons keep their own width in the button
+          group.
+        </li>
+        <li>Table: the header cells are semibold.</li>
+        <li>
+          Colors: on a tinted (<code>-bg</code>) surface, text and icons are
+          <code>--color-text</code>, the tint's own <code>-text</code> token
+          only where the color is the message; EmptyMessage keeps
+          <code>--color-grey-text</code>. The contrast helper checks both on
+          every <code>-bg</code> surface.
+        </li>
+        <li>
+          Playground: color pairs show foreground and background on lines of
+          their own, and paragraphs have no maximum width.
+        </li>
+        <li>
+          The cardan Claude Code plugin: the guidelines ask for a class of its
+          own for every styled element, never a tag under a parent class, and
+          <code>dev-stack</code> refuses a start below 20% free memory in place
+          of a limit of two stacks.
+        </li>
+      </ul>
+    </ChangelogEntry>
+
+    <ChangelogEntry v="2.7.2" date="2026-12-03">
+      <ul>
+        <li>
+          A field's <code>custom-error</code> shows again at the next valid
+          submit of its Form while the prop holds text, also after the user
+          changed the value: the same refusal twice no longer stays hidden. A
+          page sets or clears the error in its submit handler (MIGRATION.md,
+          2.7.2).
+        </li>
+        <li>
+          MenuList: the <code>topbar</code> variant emits <code>click</code> for
+          a sub-item in its popover, as a nested list does.
+        </li>
+        <li>
+          Auth layer: MfaCode keeps the first six digits of what is typed,
+          pasted or filled in, without a <code>maxlength</code>: a pasted
+          <code>123 456</code> or <code>123-456</code> arrives whole (WCAG
+          3.3.8).
+        </li>
+        <li>
+          Button: the <code>sidebar</code> variant underlines its label as the
+          <code>topbar</code> variant does, and no longer the icon: it slides in
+          on hover with a mouse, shows always on a touch screen, and is a
+          <code>text-decoration</code> in forced colors (MIGRATION.md, 2.7.2).
+        </li>
+        <li>
+          The layer's components with an <code>&lt;hr&gt;</code> set its
+          <code>margin-block</code> themselves, and the
+          <code>main.css</code> template's <code>:where(hr)</code> has
+          <code>margin-block: 0</code>: AccountMenu's dividers took the
+          browser's margin in a project without a reset (MIGRATION.md, 2.7.2).
+        </li>
+        <li>
+          The <code>main.css</code> template: <code>h1</code> has a fixed
+          <code>--font-size-xxxl</code>, where it grew with the window to 48px,
+          and <code>:where(.button-group)</code> is back, which MfaSettings
+          needs for its row of buttons (MIGRATION.md, 2.7.2).
+        </li>
+        <li>
+          CheckboxGroup: <code>inline</code> puts the boxes in a row that wraps,
+          as RadioGroup's.
+        </li>
+        <li>
+          LanguageSelect and ThemeSelect: the options have the card's
+          background, and white on hover, as menu buttons and as the field
+          variant's tiles.
+        </li>
+        <li>
+          Radio: a <code>tile</code> is white on hover, where it was
+          <code>--color-grey-bg</code>, in every RadioGroup with tiles.
+        </li>
+        <li>
+          FormField: the text of a readonly field is
+          <code>--color-grey-text</code>.
+        </li>
+        <li>
+          CookiesDialog: no extra space below the content of the bottom sheet.
+        </li>
+        <li>
+          UserMenu and AccountMenu: even spacing between the lines, whatever the
+          slots hold; AccountMenu's <code>after-name</code> text sits beside the
+          name and wraps under it when the row is full.
+        </li>
+        <li>
+          Auth layer: ProfileForm's working days are a ComboBox with checkboxes,
+          with the same <code>working_days[]</code> in the request; a refused
+          days field takes focus.
+        </li>
+        <li>
+          Auth layer: LoginForm's "Use a different email address" follows Sign
+          in on the password step, so Tab reaches Sign in first.
+        </li>
+        <li>
+          Auth layer: PasswordForgotForm shows its sent message as plain text,
+          not a Callout, still in the polite live region.
+        </li>
+        <li>
+          Auth layer: UserOnboardingDialog's legends and file label have the
+          size and color of the field labels.
+        </li>
+        <li>
+          Auth layer: <code>user.profile</code> is "Profile" ("Profiel"), no
+          longer "User profile" (MIGRATION.md, 2.7.2).
+        </li>
+        <li>
+          The projects' CI job (<code>project.yml</code>) builds for production
+          after the tests, with the script a project passes as
+          <code>build-script</code>; an empty one skips the build (MIGRATION.md,
+          2.7.2).
+        </li>
+        <li>
+          <code>pnpm test:projects</code> fails on a project that is not checked
+          out or has no <code>test:layer</code>, unless
+          <code>--skip &lt;name&gt;</code> leaves it out, fetches each checkout
+          first and says how far each tested branch is behind;
+          cardan-all-access-nuxt joins the list.
+        </li>
+        <li>
+          Auth layer, tests only: the <code>/mfa-setup</code> page's own guard
+          on arrival, the <code>X-XSRF-TOKEN</code> header on a write and a 419
+          on a save (shown as the API's message, without a retry) are pinned,
+          with the Academy API's 419 answers as fixtures in
+          <code>test/fixtures/api-errors/</code>. The playground's mock API
+          refuses a write without the header that matches its cookie.
+        </li>
+        <li>
+          The cardan Claude Code plugin: the guidelines a session gets are short
+          enough to arrive whole, with the review round, Notion issues, the
+          projects' tests and workarounds as skills of their own; a re-review
+          reads only the fixes since the last review; CLAUDE.md's component
+          notes are path-scoped rules in
+          <code>.claude/rules/</code>.
+        </li>
+      </ul>
+    </ChangelogEntry>
+
     <ChangelogEntry v="2.7.1" date="2026-12-01">
       <ul>
         <li>
@@ -28,8 +236,8 @@ useHead({ title: 'Changelog' });
           <code>&lt;time datetime&gt;</code>, with the formats of
           <code>formatDateTime()</code>, on Nuxt's
           <code>&lt;NuxtTime&gt;</code>: on a server-rendered page the reader's
-          own time is in the HTML before it hydrates. A day without a time
-          keeps that day in its <code>datetime</code>.
+          own time is in the HTML before it hydrates. A day without a time keeps
+          that day in its <code>datetime</code>.
         </li>
         <li>
           The <code>main.css</code> template has a default for

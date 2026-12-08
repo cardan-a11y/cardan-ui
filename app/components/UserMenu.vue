@@ -7,24 +7,16 @@ import type AvatarButton from './AvatarButton.vue';
  * roles). Like Popover it leaves the pattern in one place: focus moves into
  * the panel when it opens. The slot's `hideMenu` closes it with focus back on
  * the button.
- *
- * Its own sign-out dialog (`logout`, `openLogoutDialog()`,
- * `closeLogoutDialog()`) is deprecated since 2.6.0 and goes in the next
- * major: use the auth layer's `<LogoutDialog />` and
- * `useLogoutDialog().open()` after `hideMenu()`.
  */
-const props = defineProps<{
+defineProps<{
   initials?: string;
   icon?: string;
-  /** @deprecated Since 2.6.0: the auth layer's `<LogoutDialog />` */
-  logout?: CallableFunction;
   avatar?: string;
 }>();
 
 const triggerRef =
   useTemplateRef<InstanceType<typeof AvatarButton>>('menuTrigger');
 const contentRef = useTemplateRef<HTMLElement>('menuContent');
-const dialogRef = useTemplateRef<DialogComponent>('logoutDialog');
 
 const showMenu = defineModel<boolean>({ default: false });
 const menuId = useId();
@@ -74,23 +66,6 @@ watch(
   () => (showMenu.value = false),
 );
 
-function handleLogout() {
-  if (props.logout) {
-    props.logout();
-    closeLogoutDialog();
-  }
-}
-
-async function openLogoutDialog() {
-  showMenu.value = false;
-  await nextTick();
-  dialogRef.value?.openDialog();
-}
-
-function closeLogoutDialog() {
-  dialogRef.value?.closeDialog();
-}
-
 async function focusMenu() {
   await nextTick();
   triggerRef.value?.focusElement();
@@ -105,14 +80,7 @@ function hideMenu() {
   focusMenu();
 }
 
-defineExpose({
-  hideMenu,
-  focusMenu,
-  /** @deprecated Since 2.6.0: `hideMenu()`, then `useLogoutDialog().open()` */
-  openLogoutDialog,
-  /** @deprecated Since 2.6.0, with `openLogoutDialog()` */
-  closeLogoutDialog,
-});
+defineExpose({ hideMenu, focusMenu });
 </script>
 
 <template>
@@ -144,23 +112,6 @@ defineExpose({
         <slot name="default" v-bind="{ hideMenu }" />
       </div>
     </div>
-
-    <Dialog
-      ref="logoutDialog"
-      class="logout-dialog"
-      :label="$t('general.sign-out')"
-      @close="focusMenu"
-    >
-      <p>{{ $t('general.sign-out-confirm') }}</p>
-      <template #buttons>
-        <Button
-          :label="$t('general.sign-out')"
-          icon="material-symbols:logout"
-          variant="danger"
-          @click="handleLogout"
-        />
-      </template>
-    </Dialog>
   </div>
 </template>
 
@@ -203,6 +154,8 @@ defineExpose({
   }
 
   .user-menu-content {
+    max-inline-size: min(18rem, 100vw - 2rem);
+    overflow-wrap: anywhere;
     border-radius: 0 0 var(--radius-md) var(--radius-md);
     border: 1px solid var(--card-border-color);
     border-block-start: none;
@@ -224,7 +177,6 @@ defineExpose({
     font-size: var(--font-size-md);
     font-weight: var(--font-weight-semibold);
     line-height: var(--line-height-heading);
-    margin-block-end: 0.25rem;
   }
 
   .user-email {
@@ -241,15 +193,6 @@ defineExpose({
 
     .language-options-list {
       width: 100%;
-    }
-  }
-}
-
-.logout-dialog {
-  .dialog-content {
-    p {
-      margin-block-start: 0;
-      margin-block-end: 1.5rem;
     }
   }
 }

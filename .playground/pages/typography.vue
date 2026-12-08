@@ -330,7 +330,6 @@ const text = ref(
 
     p {
       margin-block: 0 1.5rem;
-      max-inline-size: none;
       font-size: var(--font-size-lg);
       overflow-wrap: anywhere;
     }
@@ -406,7 +405,6 @@ const text = ref(
 
     p {
       margin-block: 0;
-      max-inline-size: none;
       font-size: var(--sample-size);
       font-weight: var(--sample-weight);
       line-height: var(--line-height-heading);

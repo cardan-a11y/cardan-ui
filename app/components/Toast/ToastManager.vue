@@ -1,10 +1,39 @@
 <script setup lang="ts">
+import { useEventListener } from '@vueuse/core';
+
 /**
  * Shows the toasts of `useToast()`. Not for a message from an open modal
  * Dialog or MobileMenu: under its backdrop a toast is out of reach and
  * unannounced, so that message shows in the dialog, with ErrorMessage.
+ *
+ * A navigation to another path closes the toasts. A toast created since the
+ * user's last input, such as "Saved" before `navigateTo()`, stays on the next
+ * page until the navigation after it.
  */
 const { toasts, hideToast } = useToast();
+
+let shownBeforeInput = new Set<string>();
+
+function markShown() {
+  shownBeforeInput = new Set(toasts.value.map((toast) => toast.id));
+}
+
+// `click` too: a screen reader in browse mode may send only a click
+for (const event of ['pointerdown', 'keydown', 'click', 'popstate'] as const) {
+  useEventListener(event, markShown, { capture: true });
+}
+
+const router = useRouter();
+let stopClosing: (() => void) | undefined;
+
+onMounted(() => {
+  stopClosing = router.afterEach((to, from, failure) => {
+    if (failure || to.path === from.path) return;
+    for (const id of shownBeforeInput) hideToast(id);
+    markShown();
+  });
+});
+onUnmounted(() => stopClosing?.());
 
 const managerRef = useTemplateRef<HTMLElement>('manager');
 

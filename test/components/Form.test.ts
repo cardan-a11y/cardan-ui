@@ -77,6 +77,7 @@ describe('Form', () => {
     const name = ref('');
     const note = ref('');
     const size = ref('s');
+    const taken = ref<string | undefined>('Taken');
     let seen: string[] = [];
     const wrapper = await mountInForm(
       () => [
@@ -84,7 +85,7 @@ describe('Form', () => {
           label: 'Name',
           name: 'name',
           required: true,
-          customError: 'Taken',
+          customError: taken.value,
           modelValue: name.value,
           'onUpdate:modelValue': (value?: string | number) => {
             name.value = String(value ?? '');
@@ -112,8 +113,11 @@ describe('Form', () => {
         }),
       ],
       {
-        // What a parent reads from its models when the form submits
-        onSubmit: () => (seen = [name.value, note.value, size.value]),
+        // What a parent reads from its models when the form submits, and judges
+        onSubmit: () => {
+          seen = [name.value, note.value, size.value];
+          taken.value = name.value.startsWith('Grace') ? 'Taken' : undefined;
+        },
       },
     );
     const input = wrapper.get('input');
@@ -125,9 +129,25 @@ describe('Form', () => {
     await wrapper.get('form').trigger('submit');
 
     expect(seen).toEqual(['Ada', 'Hi', 'l']);
-    // Taken as a typed value is: the new name clears the custom error
+    // The page judges the filled-in name in its submit handler, as a typed one
     await nextTick();
     expect(input.attributes('aria-invalid')).toBeUndefined();
+    expect(description(input)).not.toContain('Taken');
+
+    input.element.value = 'Grace';
+    await wrapper.get('form').trigger('submit');
+    await nextTick();
+    expect(seen[0]).toBe('Grace');
+    expect(input.attributes('aria-invalid')).toBe('true');
+    expect(description(input)).toContain('Taken');
+
+    // Still taken: the error the page leaves in the prop shows again at the submit
+    input.element.value = 'Grace H.';
+    await wrapper.get('form').trigger('submit');
+    await nextTick();
+    expect(seen[0]).toBe('Grace H.');
+    expect(input.attributes('aria-invalid')).toBe('true');
+    expect(description(input)).toContain('Taken');
   });
 
   it('submits a filled-in value also to a parent that binds the field through its own v-model', async () => {

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -13,7 +13,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
  * reviewer names for a worktree of the session's repository counts, also one
  * under `.claude/worktrees/`, and every repository one review names.
  */
-const HOOK = resolve('plugins/cardan/hooks/cardan-review.mjs');
+const PLUGIN = resolve('plugins/cardan');
+const HOOK = join(PLUGIN, 'hooks/cardan-review.mjs');
 
 // Without the developer's git config (signing, hooks), for git and the hook
 const env = {
@@ -155,4 +156,84 @@ describe('cardan-review gate', () => {
       expect(gate(command)).toBe(2);
     },
   );
+});
+
+describe('cardan-review delta', () => {
+  /** What a re-review's diff command prints for the repository */
+  function delta() {
+    return spawnSync('node', [HOOK, 'delta', repo], { env, encoding: 'utf8' }).stdout;
+  }
+
+  /** A reviewer's round on the files as they are */
+  function review() {
+    const reviewer = { agent_type: 'cardan:cardan-reviewer', cwd: repo };
+    hook('start', reviewer);
+    hook('mark', {
+      ...reviewer,
+      last_assistant_message: `1 important\nReviewed repository: ${realpathSync(repo)}`,
+    });
+  }
+
+  it('prints only what changed since the recorded review, a new file included', () => {
+    writeFileSync(join(repo, 'app.ts'), 'export const changed = true;\n');
+    review();
+    writeFileSync(join(repo, 'fix.ts'), 'export const fixed = true;\n');
+
+    expect(delta()).toContain('fix.ts');
+    expect(delta()).not.toContain('app.ts');
+  });
+
+  it('sends the reviewer to a first review when no review is recorded', () => {
+    writeFileSync(join(repo, 'app.ts'), 'export const changed = true;\n');
+    expect(delta()).toMatch(/^No delta: no review is recorded/);
+  });
+
+  it('sends the reviewer to a first review of work added after a reviewed commit', () => {
+    writeFileSync(join(repo, 'app.ts'), 'export const changed = true;\n');
+    review();
+    git('commit', '-qam', 'Change');
+    writeFileSync(join(repo, 'next.ts'), 'export const next = true;\n');
+
+    expect(delta()).toMatch(/^No delta: the last reviewed state of .+ is committed/);
+  });
+
+  it('prints the fixes after a review of a branch with nothing uncommitted', () => {
+    review();
+    writeFileSync(join(repo, 'fix.ts'), 'export const fixed = true;\n');
+    expect(delta()).toContain('fix.ts');
+  });
+
+  it('says so when nothing changed since the review', () => {
+    writeFileSync(join(repo, 'app.ts'), 'export const changed = true;\n');
+    review();
+    expect(delta()).toMatch(/^No delta: nothing in .+ changed/);
+  });
+});
+
+describe('cardan-review guidelines', () => {
+  /** What the hook prints into a session that starts in the repository */
+  function guidelines() {
+    return spawnSync('node', [HOOK, 'guidelines'], {
+      input: JSON.stringify({ cwd: repo }),
+      env: { ...env, CLAUDE_PROJECT_DIR: repo },
+      encoding: 'utf8',
+    }).stdout;
+  }
+
+  // Claude Code 2.1: a session gets a hook's output of 10,000 characters or more as a file and
+  // its first 2 KB. Goes when the hook's output reaches a session whole at any length.
+  it('prints guidelines short enough to reach a session whole', () => {
+    const text = guidelines();
+    expect(text).toMatch(/^# Cardan frontend guidelines/);
+    expect(text.length).toBeLessThan(9000);
+  });
+
+  it('names only skills and agents the plugin has', () => {
+    const names = [...guidelines().matchAll(/`cardan:([a-z-]+)`/g)].map(([, name]) => name!);
+    expect(names).toContain('review');
+    for (const name of new Set(names)) {
+      const paths = [join(PLUGIN, 'skills', name, 'SKILL.md'), join(PLUGIN, 'agents', `${name}.md`)];
+      expect(paths.some((path) => existsSync(path)), name).toBe(true);
+    }
+  });
 });

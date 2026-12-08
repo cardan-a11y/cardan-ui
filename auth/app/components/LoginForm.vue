@@ -337,15 +337,6 @@ defineExpose({ submitting, error });
       :style="shakeStyle"
     />
 
-    <Button
-      v-if="step === 'password'"
-      class="login-form-other-address"
-      variant="link"
-      :loading="busy === 'restart'"
-      :label="$t('sign-in.other-address')"
-      @click="restart"
-    />
-
     <div class="password-input-wrapper" :style="shakeStyle">
       <Input
         ref="password-input"
@@ -396,6 +387,14 @@ defineExpose({ submitting, error });
       </slot>
     </template>
 
+    <Button
+      v-if="step === 'password'"
+      variant="link"
+      :loading="busy === 'restart'"
+      :label="$t('sign-in.other-address')"
+      @click="restart"
+    />
+
     <slot name="footer" />
   </Form>
 </template>
@@ -408,6 +407,7 @@ defineExpose({ submitting, error });
   > hr {
     block-size: 1px;
     background-color: var(--color-grey-light);
+    margin-block: 0;
   }
 
   .login-form-heading {
@@ -421,10 +421,6 @@ defineExpose({ submitting, error });
 
   .login-form-status:empty {
     margin-block: 0;
-  }
-
-  .login-form-other-address {
-    align-self: start;
   }
 
   /* Not `hidden` or `display: none`: a password manager fills only a rendered field */

@@ -49,7 +49,8 @@ const level = computed(() => {
     </span>
 
     <span class="color-pair-tokens">
-      <code>{{ fg }}</code> on <code>{{ bg }}</code>
+      <span>FG: <code>{{ fg }}</code></span>
+      <span>BG: <code>{{ bg }}</code></span>
     </span>
 
     <span class="color-pair-result">
@@ -87,6 +88,11 @@ const level = computed(() => {
     color: var(--pair-fg);
     font-size: var(--font-size-xxl);
     font-weight: var(--font-weight-bold);
+  }
+
+  .color-pair-tokens {
+    display: flex;
+    flex-direction: column;
   }
 
   code {

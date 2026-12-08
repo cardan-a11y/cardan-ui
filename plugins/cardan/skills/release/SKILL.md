@@ -17,6 +17,19 @@ the next patch after `version` in `package.json` on `main` (2.3.x) is the
 norm, a minor one (2.x.0) for a breaking change; ask the user before
 making a minor one.
 
+**Same day, same version**: when the newest `ChangelogEntry` on `main` (`git
+show origin/main:.playground/pages/changelog.vue`) has today as its `date`,
+small fixes that ask nothing of the projects fold into that version instead
+of a new one: `package.json` keeps it, the `<li>`s join that entry, its
+MIGRATION.md subsection stays as it is, and the Notion issues get that
+version's `Release`. A fix that asks something of the projects still gets a
+new version, as does a breaking change or one the user wants to tell apart:
+a project that already took the version has nothing that sends it back to
+MIGRATION.md. So does a fix a project's branch or pull request waits for
+("Merge after Cardan UI <version> is on `main`", the `cardan:pr-body`
+skill): the version it names has to ship. Ask when in doubt. The steps below
+then add to the existing version rather than make one.
+
 1. **Version**: set `version` in `package.json`.
 2. **Changelog**: add a `<ChangelogEntry v="<version>" date="<today>">`
    above the previous one in `.playground/pages/changelog.vue`, one `<li>`
@@ -45,8 +58,8 @@ projects. See changelog for details.`, without details: the changelog says what 
    up, and a `## Upgrading to` section itself when nothing is left in it.
    The projects are kept up to date, and older notes stay in the history of
    the file (`git log -p MIGRATION.md`).
-4. **CLAUDE.md**: update the component list or the sections that describe
-   what changed, so it stays true.
+4. **CLAUDE.md**: update the sections, or the component family's file in
+   `.claude/rules/`, that describe what changed, so they stay true.
 5. **Plugin**: if anything under `plugins/cardan` changed, say so in the PR
    description. The projects receive it by themselves after the merge: the
    `cardan-ui` marketplace auto-updates (`autoUpdate` in their
@@ -61,30 +74,32 @@ projects. See changelog for details.`, without details: the changelog says what 
    `pnpm test`, and `pnpm test:browser` where `package.json` has that
    script. Then `pnpm test:projects`, which runs the suites of each sibling
    project against this checkout, one project at a time, each on the branch
-   it is on; `--branch <name>` checks out the project branch that waits for
+   it is on after a `git fetch` (a failed fetch is reported, not fatal; the
+   summary says how far each tested branch is behind); `--branch <name>` checks out the project branch that waits for
    this release where it exists, and switches back afterwards: its `test:layer`
    and, once that passes, its `test:browser` (Playwright, on the project's
    own port), unless `--skip-browser` is given, which leaves the browser
-   suites out for a quick run. A project it reports as "not checked out",
-   or a suite as "no suite", is skipped, not a failure; a failed suite, or
-   a branch it could not switch to, stops the release. It lists the unmerged local branches it did not
+   suites out for a quick run. A project that is not checked out or has no
+   `test:layer`, a failed suite, or a branch it could not switch to, stops
+   the release; `--skip <name>` leaves a project out on purpose, only when
+   the user says so, and the PR description names it. It lists the unmerged local branches it did not
    test; one that waits for this release is tested with `--branch` before
    going on. A checkout with uncommitted changes is not switched: ask the
-   user to commit or stash them. Then the review as the Cardan guidelines describe.
+   user to commit or stash them. Then the review of the `cardan:review` skill.
 7. **Pull request**: commit, push and open the PR against `main` with the
    `cardan:pr-body` skill. Merge only when the user says so. After the
    merge, the next work starts on a new branch named for what it holds,
    cut from `main`.
 8. **Notion**: after the merge, the issues on the release PR's `Notion:`
-   line go live as the guidelines' "The Notion issue follows the work"
-   describes. A commit without a `Notion:` line leaves its issue off that
+   line go live as the `cardan:notion-issue` skill's "The Notion issue
+   follows the work" describes. A commit without a `Notion:` line leaves its issue off that
    line, so also query the Cardan UI Issues database
    (`collection://251012ed-b3a1-41c1-8fb2-a93c9f62fbef`) for the issues
    whose `Release` is `Cardan UI <version>` and whose `Status` is not
    `Done`, and treat each the same way. Its work is in the release when its
    commits are on `origin/main` or the changelog entry names it; an issue
    whose work is not gets no Live line, keeps its status and is named to
-   the user. The guidelines' sweep runs the same query for a release
+   the user. That skill's sweep runs the same query for a release
    merged in GitHub.
 
 ## Release a project
@@ -151,8 +166,8 @@ origin/main..origin/develop` lists one line per pull request merged into
    are removed from the file over time; find them with
    `git log -p MIGRATION.md` in cardan-ui.
 6. **Notion**: after the merge, the issues on the `Notion:` lines of the
-   merged PRs go live as the guidelines' "The Notion issue follows the
-   work" describes.
+   merged PRs go live as the `cardan:notion-issue` skill's "The Notion
+   issue follows the work" describes.
 
 ### Work for the release
 
@@ -165,13 +180,13 @@ questions step 1 and the review round may raise.
    `git rebase origin/develop`
    (a fast-forward for a branch without commits of its own), then
    `git stash pop`, and resolve a conflict before going on.
-2. **Checks, review and browser check** as the Cardan guidelines describe
-   ("Review Before Commit, Push and PR"), against `origin/develop`, with
+2. **Checks, review and browser check** as the `cardan:review` skill
+   describes, against `origin/develop`, with
    the fixes and the re-review they lead to. A finding outside the
    change, such as one in Cardan UI or a third-party component, is
    reported to the user, who decides whether and where it is fixed.
 3. **Commit, push and open the PR** into `develop` with the
-   `cardan:pr-body` skill, after the report of step 6 of those guidelines.
+   `cardan:pr-body` skill, after the report of that skill's step 6.
    When `develop` moves on during the review, leave the branch as it is: a
    rebase now changes the reviewed tree and needs another review round.
 4. **The release's own pull requests**: the ones the project's CLAUDE.md

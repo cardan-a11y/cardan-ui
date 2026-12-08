@@ -81,6 +81,10 @@ export function transitionDuration(
 export const formShowInvalidKey: InjectionKey<Readonly<Ref<boolean>>> =
   Symbol('formShowInvalid');
 
+/** Provided by Form: its count of valid submits, at which a field shows its `custom-error` again. */
+export const formSubmitCountKey: InjectionKey<Readonly<Ref<number>>> =
+  Symbol('formSubmitCount');
+
 /** Provided by Form: registers a field's `useAutofillSync()` sync; returns its unregister. */
 export const formSyncKey: InjectionKey<(sync: () => boolean) => () => void> =
   Symbol('formSync');

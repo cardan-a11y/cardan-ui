@@ -193,6 +193,12 @@ declare global {
      */
     themeField: string | false;
     /**
+     * `true` only for an API whose two-factor route takes `force` and keeps the
+     * current app working until the new one is confirmed: an account that must
+     * keep MFA then moves to another app in MfaDialog, without switching it off.
+     */
+    mfaReplace: boolean;
+    /**
      * The app's own sign-in paths, for `isAuthPage()` next to the layer's: an
      * exact path, or a prefix that ends in `/` (`/invitations/`).
      */

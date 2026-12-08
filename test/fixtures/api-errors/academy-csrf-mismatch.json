@@ -1,0 +1,17 @@
+{
+  "from": "cardan-academy-api: PUT /api/v1/profile from the frontend's origin without X-XSRF-TOKEN, with Accept-Language nl, recorded from the API's HTTP kernel: Laravel's TokenMismatchException as ApiExceptionRenderer renders an HTTP exception on /api/v1 (419 has no reason phrase, hence the title; the detail is lang/nl.json's line for \"CSRF token mismatch.\"), labelled by ApiExceptionRenderer::withContentLanguage",
+  "status": 419,
+  "headers": {
+    "Content-Type": "application/vnd.api+json",
+    "Content-Language": "nl"
+  },
+  "body": {
+    "errors": [
+      {
+        "status": "419",
+        "title": "Error",
+        "detail": "Je sessie is verlopen. Vernieuw de pagina en probeer het opnieuw."
+      }
+    ]
+  }
+}

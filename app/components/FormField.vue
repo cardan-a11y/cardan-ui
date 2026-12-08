@@ -143,6 +143,7 @@ const {
   background-color: var(--color-input-bg);
 
   &[readonly] {
+    color: var(--color-grey-text);
     background-color: var(--color-grey-bg);
     caret-color: transparent;
   }

@@ -120,8 +120,11 @@ describe('LoginForm in steps (All-Access)', () => {
     expect(password.attributes('aria-hidden')).toBeUndefined();
     expectFocused(password);
 
-    buttonNamed(wrapper, 'Use a different email address');
     expect(buttonNamed(wrapper, 'Sign in').attributes('type')).toBe('submit');
+    const buttons = wrapper.findAll('button').map(accessibleName);
+    expect(buttons.indexOf('Use a different email address')).toBeGreaterThan(
+      buttons.indexOf('Sign in'),
+    );
     await expectNoViolations();
   });
 

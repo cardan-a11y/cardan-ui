@@ -14,6 +14,7 @@ const {
   loadingConfirmationCode,
   loadingDisableMfa,
   mfaCredentials,
+  mfaReplacing,
   codeInputRef,
   mfaError,
   enableMfa,
@@ -23,7 +24,8 @@ const {
 } = useMfa();
 
 const dialogLabel = computed(() => {
-  if (mfaStep.value === 4) return 'mfa.done';
+  if (mfaStep.value === 4)
+    return mfaReplacing.value ? 'mfa.replace-done' : 'mfa.done';
   if (mfaStep.value === 2 || mfaStep.value === 3) return 'mfa.app-config';
 
   return 'mfa.heading';
@@ -79,7 +81,11 @@ const emit = defineEmits<{
     <!-- The step's content takes focus, as the dialog's title cannot -->
     <div ref="step" class="mfa-dialog-step" tabindex="-1">
       <div v-if="mfaStep === 1" class="mfa-content">
-        <p>{{ $t('mfa.description') }}</p>
+        <p>
+          {{
+            mfaReplacing ? $t('mfa.replace-description') : $t('mfa.description')
+          }}
+        </p>
 
         <ErrorMessage :data="mfaError" />
       </div>
@@ -116,8 +122,12 @@ const emit = defineEmits<{
       <Button
         v-if="mfaStep === 1"
         variant="black"
-        icon="material-symbols:lock-outline"
-        :label="$t('mfa.enable')"
+        :icon="
+          mfaReplacing
+            ? 'material-symbols:lock-reset'
+            : 'material-symbols:lock-outline'
+        "
+        :label="mfaReplacing ? $t('mfa.replace') : $t('mfa.enable')"
         :loading="loadingEnable"
         @click="handleEnableMfa()"
       />
@@ -175,7 +185,7 @@ const emit = defineEmits<{
   .mfa-dialog-divider {
     block-size: 1px;
     background-color: var(--color-grey-light);
-    margin-block-start: 1.5rem;
+    margin-block: 1.5rem 0;
   }
 
   .mfa-code-confirmation {

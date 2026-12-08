@@ -5,6 +5,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
@@ -627,6 +628,163 @@ describe('serve with `static`', () => {
     expect(staticFile(pub, '/../package.json')).toBeUndefined();
     expect(staticFile(pub, '/%2e%2e/package.json')).toBeUndefined();
     expect(staticFile(pub, '/%E0%A4%A')).toBeUndefined();
+  });
+});
+
+describe('test:projects', { timeout: 30_000 }, () => {
+  const git = (cwd: string, ...args: string[]) =>
+    execFileSync(
+      'git',
+      [
+        '-c',
+        'user.name=Test',
+        '-c',
+        'user.email=test@example.com',
+        '-c',
+        'init.defaultBranch=main',
+        '-c',
+        'commit.gpgsign=false',
+        '-c',
+        'core.hooksPath=/dev/null',
+        ...args,
+      ],
+      { cwd, encoding: 'utf8', stdio: 'pipe' },
+    );
+
+  /** A checkout of `name` beside the script, with `origin` a bare clone of it */
+  function project(name: string, scripts: Record<string, string>) {
+    const checkout = join(dir, name);
+    mkdirSync(checkout);
+    git(checkout, 'init', '-q');
+    writeJson(join(checkout, 'package.json'), { name, scripts });
+    git(checkout, 'add', '.');
+    git(checkout, 'commit', '-qm', 'one');
+    git(dir, 'clone', '-q', '--bare', checkout, `${name}.git`);
+    git(checkout, 'remote', 'add', 'origin', join(dir, `${name}.git`));
+    git(checkout, 'fetch', '-q', 'origin');
+    git(checkout, 'branch', '-q', '-u', 'origin/main');
+    return checkout;
+  }
+
+  const suite = { 'test:layer': 'exit 0' };
+
+  function runProjects(names: string[], ...args: string[]) {
+    const script = join(dir, 'ui/test/projects.mjs');
+    mkdirSync(join(dir, 'ui/test'), { recursive: true });
+    writeFileSync(script, readFileSync(join(root, 'test/projects.mjs')));
+    writeJson(
+      join(dir, 'ui/test/projects.json'),
+      names.map((folder) => ({ folder })),
+    );
+    try {
+      // git names worktrees by their real path, /private/var/… on macOS
+      const stdout = execFileSync(
+        'node',
+        [script, ...args, realpathSync(dir)],
+        {
+          encoding: 'utf8',
+          stdio: 'pipe',
+        },
+      );
+      return { status: 0, stdout };
+    } catch (error) {
+      const { status, stdout } = error as { status: number; stdout: string };
+      return { status, stdout };
+    }
+  }
+
+  it('fails on a project that is not checked out, and names it', () => {
+    project('one', suite);
+
+    const { status, stdout } = runProjects(['one', 'two']);
+
+    expect(status).toBe(1);
+    expect(stdout).toMatch(/^ {2}two: not checked out$/m);
+  });
+
+  it('fails on a project without a test:layer script, and names it', () => {
+    project('one', suite);
+    project('two', { 'test:browser': 'exit 0' });
+
+    const { status, stdout } = runProjects(['one', 'two'], '--skip-browser');
+
+    expect(status).toBe(1);
+    expect(stdout).toMatch(/^ {2}two \(main\): no suite$/m);
+  });
+
+  it('passes over a project named with --skip, and says so', () => {
+    project('one', suite);
+
+    const { status, stdout } = runProjects(['one', 'two'], '--skip', 'two');
+
+    expect(status).toBe(0);
+    expect(stdout).toMatch(/^two +test:layer: skipped \(--skip\)/m);
+  });
+
+  it('refuses --skip with a project the list does not name', () => {
+    project('one', suite);
+
+    expect(runProjects(['one'], '--skip', 'three').status).toBe(2);
+  });
+
+  it('fetches each checkout once, worktrees included, and says how far each tested branch is behind', () => {
+    const one = project('one', suite);
+    const other = join(dir, 'other');
+    git(dir, 'clone', '-q', join(dir, 'one.git'), other);
+    git(other, 'commit', '-q', '--allow-empty', '-m', 'two');
+    git(other, 'push', '-q', 'origin', 'main');
+    git(
+      one,
+      'worktree',
+      'add',
+      '-q',
+      '-b',
+      'feature',
+      join(dir, 'one-feature'),
+    );
+    writeFileSync(join(dir, 'one-feature/feature.txt'), '');
+    git(join(dir, 'one-feature'), 'add', '.');
+    git(join(dir, 'one-feature'), 'commit', '-qm', 'feature');
+
+    const { status, stdout } = runProjects(['one']);
+
+    expect(status).toBe(0);
+    expect(stdout.match(/git fetch origin/g)).toHaveLength(1);
+    expect(stdout).toMatch(/^one \(main\) .* 1 behind origin\/main$/m);
+    expect(stdout).toMatch(/^one \(feature, worktree\) .* no upstream$/m);
+  });
+
+  it('with --branch, tests the fetched branch and switches back', () => {
+    const one = project('one', suite);
+    const other = join(dir, 'other');
+    git(dir, 'clone', '-q', join(dir, 'one.git'), other);
+    git(other, 'switch', '-qc', 'waiting');
+    writeFileSync(join(other, 'waiting.txt'), '');
+    git(other, 'add', '.');
+    git(other, 'commit', '-qm', 'waiting');
+    git(other, 'push', '-q', 'origin', 'waiting');
+
+    const { status, stdout } = runProjects(['one'], '--branch', 'waiting');
+
+    expect(status).toBe(0);
+    expect(stdout).toMatch(
+      /^one \(waiting\) +test:layer: passed .* 0 behind origin\/waiting$/m,
+    );
+    expect(git(one, 'branch', '--show-current').trim()).toBe('main');
+  });
+
+  it('reports a failed fetch and tests what it has', () => {
+    const one = project('one', suite);
+    rmSync(join(dir, 'one.git'), { recursive: true });
+
+    const { status, stdout } = runProjects(['one']);
+
+    expect(status).toBe(0);
+    expect(stdout).toMatch(/git fetch failed/);
+    expect(stdout).toMatch(
+      /^one \(main\) +test:layer: passed .* 0 behind origin\/main \(fetch failed\)$/m,
+    );
+    expect(git(one, 'branch', '--show-current').trim()).toBe('main');
   });
 });
 

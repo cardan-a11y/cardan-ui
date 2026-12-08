@@ -19,7 +19,7 @@ const rules = [
   },
   {
     title: 'Pairs stay together',
-    text: 'On a tint: --color-text, or the same color’s -text. Never another color’s.',
+    text: 'On a tint, text is --color-text. The tint’s own -text only where the color is the message: a status, a link. Never another color’s.',
   },
   {
     title: 'Never color alone',
@@ -136,7 +136,7 @@ const groups: {
 const familyRoles = [
   { suffix: '', use: 'Solid fill: toast, button.' },
   { suffix: '-bg', use: 'Tinted surface.' },
-  { suffix: '-text', use: 'Text and icons, on the tint too.' },
+  { suffix: '-text', use: 'Text and icons that carry the color: a status, a link. On its tint too.' },
   { suffix: '-graphic', use: 'Icons and borders on a neutral surface.' },
 ];
 
@@ -205,6 +205,8 @@ const textPairs = [
   { fg: '--color-grey-text', bg: '--color-grey-light' },
   { fg: '--color-grey-text', bg: '--color-secondary-hover' },
   { fg: '--color-text', bg: '--color-grey-bg' },
+  { fg: '--color-text', bg: '--color-accent-bg' },
+  { fg: '--color-text', bg: '--color-green-bg' },
   { fg: '--color-accent-text', bg: '--color-bg' },
   { fg: '--color-accent-text', bg: '--color-accent-bg' },
   { fg: '--color-on-accent', bg: '--color-accent' },
@@ -585,7 +587,6 @@ const modes = ['light', 'dark'] as const;
     justify-items: start;
     gap: 0.5rem;
     padding: 1.5rem;
-    border: 1px solid var(--card-border-color);
     border-radius: var(--radius-lg);
     background-color: var(--color-card-bg);
 

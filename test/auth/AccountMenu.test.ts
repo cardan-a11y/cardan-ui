@@ -168,7 +168,7 @@ describe('AccountMenu', () => {
     expect(panel.textContent).toContain('ada@example.com');
   });
 
-  it('shows the `after-name` slot under the name, before the address', async () => {
+  it('shows the `after-name` slot after the name, before the address', async () => {
     const { panel } = await mountMenu(
       {},
       { 'after-name': () => 'Administrator, Auditor' },
@@ -183,6 +183,26 @@ describe('AccountMenu', () => {
     expect(name).toBeGreaterThanOrEqual(0);
     expect(roles).toBeGreaterThan(name!);
     expect(email).toBeGreaterThan(roles!);
+    await expectNoViolations();
+  });
+
+  it('shows the `under-name` slot on a line of its own, between the name and the address', async () => {
+    const { panel } = await mountMenu(
+      {},
+      { 'after-name': () => 'Administrator', 'under-name': () => 'Duinhaven' },
+    );
+
+    const spanWith = (text: string) =>
+      [...panel.querySelectorAll('span')].find(
+        (span) => span.textContent?.trim() === text,
+      )!;
+    const row = spanWith('Ada Lovelace').parentElement!;
+    expect(row.contains(spanWith('Administrator'))).toBe(true);
+    expect(row.contains(spanWith('Duinhaven'))).toBe(false);
+
+    const text = panel.textContent!;
+    expect(text.indexOf('Duinhaven')).toBeGreaterThan(text.indexOf('Administrator'));
+    expect(text.indexOf('ada@example.com')).toBeGreaterThan(text.indexOf('Duinhaven'));
     await expectNoViolations();
   });
 

@@ -209,6 +209,8 @@ declare global {
   type FontSize =
     'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl' | 'xxxxl';
 
+  type FontWeight = 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold';
+
   type ButtonSize = 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   type ButtonVariant =
     | 'primary'

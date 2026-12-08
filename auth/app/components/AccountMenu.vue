@@ -1,9 +1,10 @@
 <script setup lang="ts">
 /**
- * The signed-in user's menu in the header, on UserMenu: the name, a line under
- * it from the `after-name` slot (such as the roles, in the e-mail line's look),
- * the e-mail address (the `name` slot replaces the name line), ThemeSelect,
- * LanguageSelect with `language`, the app's own links in `items` (a MenuList;
+ * The signed-in user's menu in the header, on UserMenu: the name, beside it
+ * the `after-name` slot (such as the roles, in the e-mail line's look; it
+ * follows the name's last word, and wraps with it), the `under-name` slot on a line
+ * of its own in the same look (such as the organisation), the e-mail address
+ * (the `name` slot replaces the name), ThemeSelect, LanguageSelect with `language`, the app's own links in `items` (a MenuList;
  * `hideMenu` closes the menu) and signing out through LogoutDialog, which the
  * layout mounts (AuthHosts). The name, the address and the initials come from
  * `useAuth()` unless given; `icon` replaces the initials on the trigger.
@@ -28,6 +29,7 @@ const {
 defineSlots<{
   name?: (props: { userName?: string }) => unknown;
   'after-name'?: () => unknown;
+  'under-name'?: () => unknown;
   items?: (props: { hideMenu: () => void }) => unknown;
 }>();
 
@@ -52,10 +54,7 @@ function saveChoice(kind: 'locale' | 'theme', value: string) {
   if (!field || !user.value) return;
 
   // While a save runs the profile is not yet the last choice
-  const saved = profileField(
-    user.value.data as Record<string, unknown>,
-    field,
-  );
+  const saved = profileField(user.value.data as Record<string, unknown>, field);
   if (!pending.value && saved === value) return;
 
   void saveField(field, value, { errorToast: true });
@@ -100,11 +99,19 @@ defineExpose({ hideMenu, focusMenu });
     <template #default>
       <template v-if="shownName || shownEmail">
         <div class="user-info-wrapper account-menu-user">
-          <slot name="name" :user-name="shownName">
-            <span v-if="shownName" class="user-name">{{ shownName }}</span>
-          </slot>
-          <span v-if="$slots['after-name']" class="account-menu-after-name">
-            <slot name="after-name" />
+          <div
+            v-if="shownName || $slots.name || $slots['after-name']"
+            class="account-menu-name-row"
+          >
+            <slot name="name" :user-name="shownName">
+              <span v-if="shownName" class="user-name">{{ shownName }}</span>
+            </slot>
+            <span v-if="$slots['after-name']" class="account-menu-after-name">
+              <slot name="after-name" />
+            </span>
+          </div>
+          <span v-if="$slots['under-name']" class="account-menu-under-name">
+            <slot name="under-name" />
           </span>
           <span v-if="shownEmail" class="user-email">{{ shownEmail }}</span>
         </div>
@@ -138,15 +145,23 @@ defineExpose({ hideMenu, focusMenu });
 
 <style>
 .user-menu-popover {
+  .user-menu-content > hr,
+  .account-menu-nav > hr {
+    margin-block: 0;
+  }
+
   .account-menu-user {
     display: grid;
-    max-inline-size: min(20rem, 100vw - 2rem);
-    overflow-wrap: anywhere;
+    row-gap: 0.25rem;
 
     .account-menu-after-name {
+      margin-inline-start: 0.5rem;
+    }
+
+    .account-menu-after-name,
+    .account-menu-under-name {
       color: var(--color-grey-text);
       font-size: var(--font-size-sm);
-      margin-block-end: 0.25rem;
     }
   }
 }

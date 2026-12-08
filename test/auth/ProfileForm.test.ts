@@ -16,6 +16,7 @@ import {
   expectNoViolations,
 } from '../a11y';
 import { expectConsole } from '../console';
+import { press } from '../dom';
 import { requests as sent } from '../api';
 import {
   buttonNamed,
@@ -63,6 +64,18 @@ async function save(wrapper: VueWrapper, label = 'Save changes') {
 
 const field = (wrapper: VueWrapper, name: string) =>
   wrapper.get<HTMLInputElement>(`[name="${name}"]`).element;
+
+/** The working days' combobox; its checkboxes are there while it is open */
+const days = (wrapper: VueWrapper) =>
+  wrapper
+    .findAll<HTMLInputElement>('[role="combobox"]')
+    .find((box) => accessibleName(box) === 'Working days')!.element;
+
+async function openDays(wrapper: VueWrapper) {
+  days(wrapper).focus();
+  await press('ArrowDown');
+  return wrapper.findAll<HTMLInputElement>('[type="checkbox"]');
+}
 
 /** Chooses a file the way the picker does: the input's files, then change */
 async function choose(input: HTMLInputElement, file: File) {
@@ -428,9 +441,9 @@ describe('ProfileForm (All-Access)', () => {
     expect(field(wrapper, 'linkedin_url').type).toBe('url');
     expect(field(wrapper, 'working_hours_start').type).toBe('time');
     expect(field(wrapper, 'working_hours_end').type).toBe('time');
-    expect(
-      wrapper.findAll('[name="working_days[]"]').map(accessibleName),
-    ).toEqual([
+    await expectNoViolations();
+    const checkboxes = await openDays(wrapper);
+    expect(checkboxes.map(accessibleName)).toEqual([
       'Monday',
       'Tuesday',
       'Wednesday',
@@ -439,9 +452,24 @@ describe('ProfileForm (All-Access)', () => {
       'Saturday',
       'Sunday',
     ]);
+    expect(checkboxes.map((box) => box.element.checked)).toEqual([
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
     await expectNoViolations();
 
-    await wrapper.get('[name="working_days[]"][value="friday"]').setValue(true);
+    await checkboxes[4]!.setValue(true);
+    await press('Escape');
+    expect(
+      wrapper
+        .findAll<HTMLInputElement>('[name="working_days[]"]')
+        .map((input) => input.element.value),
+    ).toEqual(['monday', 'tuesday', 'friday']);
     await save(wrapper);
 
     expect(sent('PATCH /api/v1/profile')).toEqual([
@@ -494,7 +522,7 @@ describe('ProfileForm (All-Access)', () => {
     ]);
   });
 
-  it('shows a refused working day on the days', async () => {
+  it('shows a refused working day on the days, and focuses them', async () => {
     signIn(grace());
     fortify({
       'PATCH /api/v1/profile': refuse(422, {
@@ -513,8 +541,8 @@ describe('ProfileForm (All-Access)', () => {
     const wrapper = await mountForm({ fields: ['availability'] });
     await save(wrapper);
 
-    const days = wrapper.get('fieldset:has([name="working_days[]"])');
-    expect(description(days)).toContain('That is not a weekday.');
+    expect(description(days(wrapper))).toContain('That is not a weekday.');
+    expectFocused(days(wrapper));
     expect(description(field(wrapper, 'working_hours_end'))).toContain(
       'The end must be after the start.',
     );

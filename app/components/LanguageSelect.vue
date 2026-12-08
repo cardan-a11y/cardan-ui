@@ -191,14 +191,12 @@ const fieldValue = computed<string | number | boolean | undefined>({
 }
 
 .language-options-list {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  justify-content: space-between;
 }
 
 .language-option {
-  flex-grow: 1;
-
   input[type='radio'] {
     position: absolute;
     z-index: -1;
@@ -215,9 +213,11 @@ const fieldValue = computed<string | number | boolean | undefined>({
       border: 1px solid var(--color-grey-light);
       border-radius: var(--radius-md);
       color: var(--color-text);
+      background-color: var(--color-card-bg);
 
       &:hover {
         border-color: var(--color-grey-graphic);
+        background-color: var(--color-white);
       }
     }
 

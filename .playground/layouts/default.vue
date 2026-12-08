@@ -151,8 +151,6 @@ h3 {
   }
 
   p {
-    max-width: 78ch;
-
     a {
       &:hover {
         color: var(--color-accent-text);

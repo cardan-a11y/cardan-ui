@@ -185,6 +185,7 @@ export function useScenario(scenario: AuthScenario) {
         passwordPolicy: { ...cardanAuth.passwordPolicy },
         localeFields: [...cardanAuth.localeFields],
         themeField: cardanAuth.themeField,
+        mfaReplace: cardanAuth.mfaReplace,
         authPages: [...cardanAuth.authPages],
       },
     });
@@ -200,6 +201,7 @@ export function useScenario(scenario: AuthScenario) {
     cardanAuth.profileMethod = scenario.cardanAuth.profileMethod;
     cardanAuth.localeFields = [...scenario.cardanAuth.localeFields];
     cardanAuth.themeField = scenario.cardanAuth.themeField;
+    cardanAuth.mfaReplace = scenario.cardanAuth.mfaReplace;
     cardanAuth.authPages = [...scenario.cardanAuth.authPages];
 
     restore = () => {
@@ -211,6 +213,7 @@ export function useScenario(scenario: AuthScenario) {
       cardanAuth.profileMethod = saved.cardanAuth.profileMethod;
       cardanAuth.localeFields = saved.cardanAuth.localeFields;
       cardanAuth.themeField = saved.cardanAuth.themeField;
+      cardanAuth.mfaReplace = saved.cardanAuth.mfaReplace;
       cardanAuth.authPages = saved.cardanAuth.authPages;
     };
   });

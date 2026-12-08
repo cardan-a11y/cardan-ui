@@ -44,6 +44,36 @@ describe('Radio', () => {
 });
 
 describe('RadioGroup', () => {
+  it("as cards, describes each radio by its option's description", async () => {
+    const wrapper = await mountSuspended(RadioGroup, {
+      props: {
+        label: 'Product',
+        variant: 'card',
+        descriptionKey: 'description',
+        options: [
+          { value: 'site', label: 'Website', description: 'Public pages' },
+          { value: 'app', label: 'Mobile app', description: 'iOS or Android' },
+          { value: 'other', label: 'Other' },
+        ],
+        modelValue: 'site',
+      },
+      attachTo: document.body,
+    });
+
+    const radios = wrapper.findAll('input');
+    expect(radios.map((radio) => accessibleName(radio))).toEqual([
+      'Website',
+      'Mobile app',
+      'Other',
+    ]);
+    expect(radios.map((radio) => description(radio))).toEqual([
+      'Public pages',
+      'iOS or Android',
+      '',
+    ]);
+    await expectNoViolations();
+  });
+
   it('is a group named by its legend, of radios named by their labels', async () => {
     const wrapper = await mountSuspended(RadioGroup, {
       props: { label: 'Answer', options: answers, modelValue: 'yes' },

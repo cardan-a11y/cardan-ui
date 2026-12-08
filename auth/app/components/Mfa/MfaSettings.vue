@@ -2,15 +2,18 @@
 /**
  * MFA on or off and new recovery codes, for an account settings page, by the
  * payload's `mfa_enabled`. A user required to have MFA who switches it off goes
- * straight on to the setup page. When a dialog closes with its button gone
+ * straight on to the setup page; with `cardanAuth.mfaReplace` they move to
+ * another app in the dialog instead. When a dialog closes with its button gone
  * (Enable became Disable), focus goes to the status line.
  */
 const route = useRoute();
 const { loadingDisableMfa } = useMfa();
+const { mfaReplace } = useCardanAuthConfig();
 
 const { mfaEnabled, mfaRequired, mfaExempt } = useMfaSetupReminder();
 const {
   openMfaEnableDialog,
+  openMfaReplaceDialog,
   openMfaDisableDialog,
   openMfaRecoveryCodesDialog,
   closeMfaDialog,
@@ -18,7 +21,9 @@ const {
   loadingMfaDisableDialog,
 } = useMfaDialog();
 
-const resetsMfa = computed(() => mfaRequired.value && !mfaExempt.value);
+const mustKeepMfa = computed(() => mfaRequired.value && !mfaExempt.value);
+const replacesMfa = computed(() => mustKeepMfa.value && mfaReplace);
+const resetsMfa = computed(() => mustKeepMfa.value && !mfaReplace);
 
 const settingsRef = useTemplateRef<HTMLElement>('settings');
 const statusRef = useTemplateRef<HTMLElement>('status');
@@ -82,8 +87,12 @@ const emit = defineEmits<{
       {{ $t('mfa.recovery-codes-lost') }}
     </p>
 
-    <p v-if="mfaEnabled && resetsMfa" class="mfa-settings-description">
-      {{ $t('mfa.change-app-description') }}
+    <p v-if="mfaEnabled && mustKeepMfa" class="mfa-settings-description">
+      {{
+        replacesMfa
+          ? $t('mfa.replace-app-description')
+          : $t('mfa.change-app-description')
+      }}
     </p>
 
     <div class="button-group">
@@ -97,6 +106,15 @@ const emit = defineEmits<{
         />
 
         <Button
+          v-if="replacesMfa"
+          variant="secondary"
+          icon="material-symbols:lock-reset"
+          :label="$t('mfa.replace')"
+          @click="openMfaReplaceDialog"
+        />
+
+        <Button
+          v-else
           variant="danger"
           :icon="
             resetsMfa
@@ -157,6 +175,10 @@ const emit = defineEmits<{
   .button-group {
     gap: 1.5rem;
     margin-block-start: 1.5rem;
+
+    > .button {
+      flex-grow: 0;
+    }
   }
 }
 </style>

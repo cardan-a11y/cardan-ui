@@ -65,6 +65,7 @@ export const layerDefaults: CardanAuthConfig = {
   passwordPolicy: { minLength: 14, maxLength: 128, serverChecks: true },
   localeFields: [],
   themeField: false,
+  mfaReplace: false,
   authPages: [],
 };
 
@@ -169,6 +170,7 @@ export const auditor: AuthScenario = {
     passwordPolicy: { minLength: 8, maxLength: null, serverChecks: false },
     localeFields: ['language', 'team.language'],
     themeField: false,
+    mfaReplace: false,
     authPages: [],
   },
   user: (fields = {}) => ({
@@ -224,6 +226,7 @@ export const allAccess: AuthScenario = {
       signInRestart: '/api/v1/auth/login/restart',
     },
     profileMethod: 'PATCH',
+    mfaReplace: true,
     authPages: [],
   },
   loginRefused: allAccessLoginRefused,

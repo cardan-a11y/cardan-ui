@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const {
   openMfaEnableDialog,
+  openMfaReplaceDialog,
   openMfaDisableDialog,
   openMfaRecoveryCodesDialog,
 } = useMfaDialog();
@@ -11,7 +12,11 @@ const {
     <p>
       The dialogs talk to mock Fortify endpoints of this demo. Every password
       and code is accepted except <code>000000</code>, which shows the
-      validation error.
+      validation error. "Use another app" is what
+      <code>MfaSettings</code> offers an account that must keep MFA when
+      <code>cardanAuth.mfaReplace</code> is on: the same setup steps, started
+      with <code>force</code>, for an API that keeps the current app working
+      until the new one is confirmed.
     </p>
 
     <div class="mfa-demo-buttons">
@@ -29,6 +34,14 @@ const {
         icon="material-symbols:shield-lock-outline-rounded"
         label="Disable MFA"
         @click="openMfaDisableDialog()"
+      />
+
+      <Button
+        variant="outline"
+        size="lg"
+        icon="material-symbols:lock-reset"
+        label="Use another app"
+        @click="openMfaReplaceDialog()"
       />
 
       <Button

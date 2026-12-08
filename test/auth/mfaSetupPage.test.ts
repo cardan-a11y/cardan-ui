@@ -103,6 +103,55 @@ function middlewareFor(path: string) {
   return mfaSetupMiddleware(to, useRouter().currentRoute.value);
 }
 
+describe('/mfa-setup page, arriving (Academy)', () => {
+  useScenario(academy);
+
+  /** A navigation to the page, through the router and so its own middleware */
+  const arrive = (path = '/mfa-setup') => useRouter().push(path);
+
+  it('sends a signed-in user who needs no setup on: to the requested route, else the sign-in target', async () => {
+    signIn(academy.user({ mfa_enabled: true, mfa_required: true }));
+
+    await arrive();
+    await arrive('/mfa-setup?redirect=/dashboard?tab=2');
+
+    expect(navigate.mock.calls).toEqual([['/dashboard'], ['/dashboard?tab=2']]);
+  });
+
+  it('sends an exempted account on, whatever its role requires', async () => {
+    signIn(
+      academy.user({
+        mfa_enabled: false,
+        mfa_required: true,
+        mfa_exempt: true,
+      }),
+    );
+
+    await arrive();
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith('/dashboard');
+  });
+
+  it.each([
+    ['must set MFA up', { mfa_required: true }],
+    ['is only reminded', { mfa_required: false }],
+  ])('lets a user who %s stay', async (_, fields) => {
+    signIn(academy.user({ mfa_enabled: false, ...fields }));
+
+    await arrive();
+
+    expect(navigate).not.toHaveBeenCalled();
+    expect(useRouter().currentRoute.value.path).toBe('/mfa-setup');
+  });
+
+  it("lets a guest stay: who may see the page is the Sanctum middleware's call", async () => {
+    await arrive();
+
+    expect(navigate).not.toHaveBeenCalled();
+    expect(useRouter().currentRoute.value.path).toBe('/mfa-setup');
+  });
+});
+
 describe('/mfa-setup page, MFA required (Academy)', () => {
   useScenario(academy);
 
