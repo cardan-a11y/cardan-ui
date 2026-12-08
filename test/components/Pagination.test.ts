@@ -9,14 +9,26 @@ import {
   roleOf,
 } from '../a11y';
 
+function metaOf(lastPage: number, perPage = 10): PaginationMeta {
+  return {
+    current_page: 1,
+    from: 1,
+    last_page: lastPage,
+    links: [],
+    path: '/api/v1/users',
+    per_page: perPage,
+    to: perPage,
+    total: lastPage * perPage,
+  };
+}
+
 async function mountPagination(
-  props: { page: number; lastPage: number },
+  props: { page: number; lastPage?: number; meta?: PaginationMeta | null },
   /** What the parent does with a new page: by default, show it */
   onPage?: (page: number) => Record<string, unknown>,
 ) {
   const wrapper = await mountSuspended(Pagination, {
     props: {
-      total: props.lastPage * 10,
       ...props,
       'onUpdate:page': (page: number) =>
         wrapper.setProps(onPage ? onPage(page) : { page }),
@@ -145,6 +157,35 @@ describe('Pagination', () => {
     }
     expectFocused(pageCount());
     expect(pageCount().textContent?.trim()).toBe('page 1 of 1');
+  });
+
+  it('takes the last page from the meta of a paged answer, and follows it', async () => {
+    const { wrapper, button, pageCount, activate } = await mountPagination({
+      page: 1,
+      meta: metaOf(3),
+    });
+
+    expect(pageCount().textContent?.trim()).toBe('page 1 of 3');
+
+    await activate('Last page');
+    expect(wrapper.emitted('update:page')).toEqual([[3]]);
+    expect(button('Next page').disabled).toBe(true);
+
+    // The next answer has fewer pages
+    await wrapper.setProps({ page: 1, meta: metaOf(1) });
+    expect(pageCount().textContent?.trim()).toBe('page 1 of 1');
+    expect(button('Next page').disabled).toBe(true);
+    expect(button('Last page').disabled).toBe(true);
+  });
+
+  it('is a single page until the first answer brings its meta', async () => {
+    const { button, pageCount } = await mountPagination({
+      page: 1,
+      meta: null,
+    });
+
+    expect(pageCount().textContent?.trim()).toBe('page 1 of 1');
+    expect(button('Next page').disabled).toBe(true);
   });
 
   it.todo(

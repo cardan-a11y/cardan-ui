@@ -4,6 +4,10 @@ This guide is for developers of projects that extend the layer. Each section say
 
 A release that needs nothing from projects has a one-line section that says so; what it changed is in the playground's changelog ([`.playground/pages/changelog.vue`](.playground/pages/changelog.vue)). The newest minor is at the top. Within a minor, its own notes come first, by topic, and its patch releases follow, newest first. The projects are kept up to date, so the file only holds the five most recent releases that ask something of them, with the one-line sections in between: each release that asks something removes the notes older than that. Older notes are in the history of this file (`git log -p MIGRATION.md`).
 
+## Upgrading to 2.8
+
+New: **Pagination takes the `meta` of a paged API answer** (`PaginationMeta`), `<Pagination v-model:page="page" :meta="users?.meta" />`, in place of `:last-page`. Nothing to do: `last-page` stays, for a list the page slices itself, and `total`, which Pagination never showed, is deprecated and goes in the next major. cardan-academy-nuxt and cardan-auditor-nuxt can drop that glue when they next touch a paged list.
+
 ## Upgrading to 2.7
 
 Changed: **the font size scale has a 20px step**, a new `--font-size-xl`, between `lg` (18px) and the old `xl` (24px). Every name above it moves up one, so the scale keeps nine names and 4rem (64px) goes:
