@@ -268,8 +268,8 @@ async function handleSubmit() {
   }
 
   .organization-settings-submit {
-    inline-size: auto;
     margin-inline-start: auto;
+    max-inline-size: max-content;
     min-inline-size: 180px;
   }
 }
