@@ -24,6 +24,8 @@ New: **browser helpers for three more criteria**, in `test/browser/helpers.ts`: 
 
 Changed: **the Tooltip trigger and Switch are 24px targets**. The Tooltip's button has `padding: 0.25rem` and `margin: -0.25rem` (and a minimum of 1.5rem each way) in place of the invisible `::after` around it: an icon of 16px sits where it sat, and its focus ring too. Check a project rule that sets the padding or a margin of `.tooltip-trigger-button`: with a padding of its own it also sets `margin: 0`, or the button overlaps its neighbour by 4px (cardan-auditor-nuxt's TooltipChip does; cardan-cms-nuxt's TableTooltip sets neither). Switch's button is at least 1.5rem high, about 2px more than it was with a one-line label.
 
+Check, for a project that skipped 2.7.3: since that release the contrast check (`contrastPairs()` in `test/browser/helpers.ts`) also pairs `--color-grey-text` with every `--color-*-bg` tint, since EmptyMessage keeps that grey on a tint. Run the project's contrast test against this release, and fix a pair under 4.5:1 in its `main.css`. cardan-cms-nuxt's grey misses it on six tints in light and dark mode; the softer `--color-grey-text` of the next release passes on all of them.
+
 ## Upgrading to 2.7
 
 Changed: **the font size scale has a 20px step**, a new `--font-size-xl`, between `lg` (18px) and the old `xl` (24px). Every name above it moves up one, so the scale keeps nine names and 4rem (64px) goes:
