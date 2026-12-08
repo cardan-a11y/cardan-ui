@@ -288,6 +288,175 @@ export async function runAxe(
   }, exclude);
 }
 
+/** How far the page scrolls sideways, in px: 0 when it fits its viewport. */
+export function sideScroll(page: Page): Promise<number> {
+  return page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+}
+
+/**
+ * What covers the focused element, or null while any part of it shows
+ * (WCAG 2.4.11): no point of its box, or of its label's, is the top element
+ * there. It needs no list of sticky parts: a header, a sidebar, a toast and a
+ * dialog's own footer are found alike, but not a cover with
+ * `pointer-events: none`, which `elementFromPoint()` passes over. Null too
+ * when nothing has focus.
+ */
+export function focusObscuredBy(page: Page): Promise<string | null> {
+  return page.evaluate(async () => {
+    let el = document.activeElement;
+    while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+    if (!el || el === document.body) return null;
+
+    const topAt = (x: number, y: number) => {
+      let hit = document.elementFromPoint(x, y);
+      for (;;) {
+        const inner = hit?.shadowRoot?.elementFromPoint(x, y);
+        if (!inner || inner === hit) return hit;
+        hit = inner;
+      }
+    };
+    const boxes = [el, ...((el as HTMLInputElement).labels ?? [])] as (
+      HTMLElement | SVGElement
+    )[];
+
+    const cover = () => {
+      let found = 'outside the viewport';
+
+      for (const box of boxes) {
+        // elementFromPoint() passes over an element without pointer events
+        const untouchable = getComputedStyle(box).pointerEvents === 'none';
+        const inline = box.style.getPropertyValue('pointer-events');
+        const priority = box.style.getPropertyPriority('pointer-events');
+        if (untouchable) {
+          box.style.setProperty('pointer-events', 'auto', 'important');
+        }
+
+        try {
+          const lineRects = box.getClientRects();
+          for (const rect of lineRects) {
+            const left = Math.max(rect.left, 0);
+            const right = Math.min(rect.right, window.innerWidth);
+            const top = Math.max(rect.top, 0);
+            const bottom = Math.min(rect.bottom, window.innerHeight);
+            if (right <= left || bottom <= top) continue;
+
+            for (const fx of [0.1, 0.5, 0.9]) {
+              for (const fy of [0.1, 0.5, 0.9]) {
+                const hit = topAt(
+                  left + (right - left) * fx,
+                  top + (bottom - top) * fy,
+                );
+                if (!hit) continue;
+                if (box.contains(hit)) return null;
+                found = `${hit.tagName.toLowerCase()}${hit.id ? `#${hit.id}` : ''}`;
+              }
+            }
+          }
+        } finally {
+          if (untouchable) {
+            box.style.setProperty('pointer-events', inline, priority);
+          }
+        }
+      }
+
+      return found;
+    };
+
+    if (!cover()) return null;
+    // A skip link or a popup still sliding in is measured where it ends;
+    // a paused animation (a toast's timer under focus) never ends
+    await Promise.race([
+      Promise.allSettled(
+        document
+          .getAnimations()
+          .filter(
+            (a) =>
+              a.playState === 'running' &&
+              a.effect?.getComputedTiming().endTime !== Infinity,
+          )
+          .map((a) => a.finished),
+      ),
+      new Promise((resolve) => setTimeout(resolve, 1000)),
+    ]);
+
+    return cover();
+  });
+}
+
+/**
+ * Sets the four text spacing values of WCAG 1.4.12 on every element, as a
+ * user's stylesheet would; `false` takes them off again.
+ */
+export async function setTextSpacing(page: Page, on = true) {
+  await page.evaluate((on) => {
+    const id = 'wcag-text-spacing';
+    document.getElementById(id)?.remove();
+    if (!on) return;
+    const style = document.createElement('style');
+    style.id = id;
+    style.textContent =
+      '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-block-end: 2em !important; }';
+    document.head.append(style);
+  }, on);
+}
+
+/**
+ * The text a change cuts off (WCAG 1.4.12 with `setTextSpacing`, 1.4.4 with a
+ * viewport of half the size): each element that clips its content
+ * (`overflow` `hidden` or `clip`, as in the ACT rule "Zoomed text node is not
+ * clipped with CSS overflow"; one that scrolls loses nothing) and whose text
+ * does not fit after `change`. What was cut off before it, by design, such as
+ * an ellipsis, is left out.
+ */
+export async function cutOffAfter(
+  page: Page,
+  change: () => Promise<unknown>,
+): Promise<string[]> {
+  const measure = (before: boolean) =>
+    page.evaluate(async (before) => {
+      // A layout that follows the viewport in script has two frames to do so
+      for (let frame = 0; frame < 2; frame++) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+
+      const w = window as unknown as { cutOffBefore?: WeakSet<Element> };
+      if (before) w.cutOffBefore = new WeakSet();
+      const cutOffBefore = w.cutOffBefore!;
+      const clips = (value: string) => value === 'hidden' || value === 'clip';
+      const found: string[] = [];
+
+      for (const el of document.body.querySelectorAll<HTMLElement>('*')) {
+        if (!(el instanceof HTMLElement)) continue;
+        const style = getComputedStyle(el);
+        const cutOff =
+          (clips(style.overflowX) && el.scrollWidth > el.clientWidth + 1) ||
+          (clips(style.overflowY) && el.scrollHeight > el.clientHeight + 1);
+        if (!cutOff) continue;
+        // Text for a screen reader only is 1px on purpose
+        if (el.clientWidth <= 1 || el.clientHeight <= 1) continue;
+        if (!el.checkVisibility({ visibilityProperty: true })) continue;
+        if (el.closest('[aria-hidden="true"]')) continue;
+        const text = el.innerText?.replace(/\s+/g, ' ').trim();
+        if (!text) continue;
+
+        if (before) cutOffBefore.add(el);
+        else if (!cutOffBefore.has(el)) {
+          found.push(`${el.tagName.toLowerCase()} "${text.slice(0, 50)}"`);
+        }
+      }
+
+      return found;
+    }, before);
+
+  await measure(true);
+  await change();
+  return measure(false);
+}
+
 /** Two tokens and the ratio they must reach */
 export interface ContrastPair {
   fg: string;
