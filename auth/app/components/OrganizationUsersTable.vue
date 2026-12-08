@@ -243,6 +243,9 @@ function mfaChip(user: OrganizationMember): {
       :page
       :meta
       :loading
+      :label="
+        $t('pagination.heading-of', { name: label ?? $t('organization.users') })
+      "
       @update:page="turnPage"
     />
   </div>

@@ -23,7 +23,12 @@ function metaOf(lastPage: number, perPage = 10): PaginationMeta {
 }
 
 async function mountPagination(
-  props: { page: number; lastPage?: number; meta?: PaginationMeta | null },
+  props: {
+    page: number;
+    lastPage?: number;
+    meta?: PaginationMeta | null;
+    label?: string;
+  },
   /** What the parent does with a new page: by default, show it */
   onPage?: (page: number) => Record<string, unknown>,
 ) {
@@ -89,6 +94,16 @@ describe('Pagination', () => {
     expect(accessibleName(wrapper.get('select'))).toBe('items per page');
 
     await expectNoViolations();
+  });
+
+  it('takes a name of its own, for a page with more than one', async () => {
+    const { wrapper } = await mountPagination({
+      page: 1,
+      lastPage: 3,
+      label: 'Pagination of Users',
+    });
+
+    expect(accessibleName(wrapper.get('nav'))).toBe('Pagination of Users');
   });
 
   it('goes to the page a button names', async () => {

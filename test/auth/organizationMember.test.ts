@@ -173,7 +173,7 @@ describe('OrganizationUserDetails on the Academy’s API', () => {
 
     expect(
       wrapper
-        .findAll('input[type="checkbox"]')
+        .findAll<HTMLInputElement>('input[type="checkbox"]')
         .map((box) => box.element.checked),
     ).toEqual([true, false]);
     await wrapper.get('input[type="checkbox"][value="manager"]').setValue(true);

@@ -6,8 +6,8 @@ import { usePagedList } from '../composables/usePagedList';
  * An organisation's invitations, from `cardanAuth.endpoints.invitations`,
  * page by page. An open one's Actions menu sends it again
  * (`POST /{id}/resend`) or withdraws it at once (`DELETE /{id}`), with a
- * toast either way; the list loads again
- * after either, and after OrganizationInviteDialog has sent invitations.
+ * toast and a `changed` event either way; the list loads again after either,
+ * and after OrganizationInviteDialog has sent invitations.
  * Nothing without the endpoint, or without `organization` for an endpoint
  * with `{organization}`.
  */
@@ -25,6 +25,11 @@ const {
   roleLabel?: (role: string) => string | undefined;
   /** The table's name, "Invitations" by default */
   label?: string;
+}>();
+
+const emit = defineEmits<{
+  /** After an invitation was sent again or withdrawn */
+  changed: [action: 'resend' | 'revoke', invitation: MemberInvitation];
 }>();
 
 const { endpoints } = useCardanAuthConfig();
@@ -105,6 +110,7 @@ async function act(invitation: MemberInvitation, action: 'resend' | 'revoke') {
   busy.value = undefined;
   if (!result.ok) return;
 
+  emit('changed', action, invitation);
   await refresh();
   const focused = document.activeElement;
   const focusLostWithRow =
@@ -188,6 +194,11 @@ async function act(invitation: MemberInvitation, action: 'resend' | 'revoke') {
       :page
       :meta
       :loading
+      :label="
+        $t('pagination.heading-of', {
+          name: label ?? $t('organization.invitations'),
+        })
+      "
       @update:page="turnPage"
     />
   </div>

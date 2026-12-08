@@ -4,6 +4,7 @@ const {
   lastPage = undefined,
   total: _total = undefined,
   pageSizes = [10, 20, 50, 100],
+  label = undefined,
 } = defineProps<{
   /** The `meta` of a paged API answer; takes the place of `last-page` */
   meta?: PaginationMeta | null;
@@ -14,6 +15,8 @@ const {
   pageSizes?: number[];
   loading?: boolean;
   hidePageSizes?: boolean;
+  /** The navigation's name, "Pagination" by default: one of its own for each on a page with more than one */
+  label?: string;
 }>();
 
 const { t } = useI18n();
@@ -66,7 +69,7 @@ function moveFocusOn() {
     <nav
       ref="nav"
       class="pagination-nav"
-      :aria-label="$t('pagination.heading')"
+      :aria-label="label ?? $t('pagination.heading')"
     >
       <Button
         icon="material-symbols:keyboard-double-arrow-left-rounded"

@@ -433,7 +433,7 @@ describe('OrganizationInvitationsTable', () => {
       toast: 'green: The invitation to grace@example.com was withdrawn.',
     },
   ])(
-    '$action: sends $route, confirms in a toast and loads again',
+    '$action: sends $route, confirms in a toast, says it changed and loads again',
     async ({ action, route, toast }) => {
       api({
         [INVITATIONS]: () => paged([invitation()]),
@@ -446,6 +446,9 @@ describe('OrganizationInvitationsTable', () => {
 
       expect(requests(route)).toHaveLength(1);
       expect(toasts()).toEqual([toast]);
+      expect(wrapper.emitted('changed')).toEqual([
+        [action === 'Withdraw' ? 'revoke' : 'resend', invitation()],
+      ]);
       expect(requests(INVITATIONS)).toHaveLength(2);
     },
   );
@@ -467,7 +470,25 @@ describe('OrganizationInvitationsTable', () => {
     expect(toasts()).toEqual([
       'red: Only an open invitation can be sent again.',
     ]);
+    expect(wrapper.emitted('changed')).toBeUndefined();
     expect(requests(INVITATIONS)).toHaveLength(1);
+  });
+
+  it('names its pagination after the table, so two tables on a page are two landmarks', async () => {
+    api({ [INVITATIONS]: () => paged([invitation()]) });
+
+    const named = await mount(OrganizationInvitationsTable, {
+      label: 'Open invitations',
+    });
+    expect(accessibleName(named.get('nav.pagination-nav').element)).toBe(
+      'Pagination of Open invitations',
+    );
+    named.unmount();
+
+    const wrapper = await mount(OrganizationInvitationsTable);
+    expect(accessibleName(wrapper.get('nav.pagination-nav').element)).toBe(
+      'Pagination of Invitations',
+    );
   });
 
   it('fills {organization} in the action’s path from its prop', async () => {
