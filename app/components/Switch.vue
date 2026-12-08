@@ -81,6 +81,7 @@ const computedAriaDescribedby = computed(
   align-items: center;
   gap: 0.5rem;
   max-width: max-content;
+  min-block-size: 1.5rem;
   -webkit-tap-highlight-color: transparent;
   background: transparent;
   text-align: left;

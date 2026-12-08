@@ -236,25 +236,18 @@ const { onPress, onFocusOut, unpark } = useFocusLeave({
   display: flex;
   gap: 0.35em;
   align-items: center;
+  justify-content: center;
   border: none;
   background: transparent;
-  padding: 0;
+  /* The 24×24px target (WCAG 2.5.8) is the button's own box, which the margin
+     keeps out of the layout: axe-core measures no pseudo-element */
+  min-inline-size: 1.5rem;
+  min-block-size: 1.5rem;
+  margin: -0.25rem;
+  padding: 0.25rem;
   color: inherit;
   font-size: var(--tooltip-font-size, inherit);
   transition: color var(--duration-sm);
-
-  &::after {
-    /* Enlarge the click target to at least 24×24px (WCAG 2.5.8) */
-    content: '';
-    position: absolute;
-    inset: -50%;
-    margin: auto;
-    min-width: 1.5rem;
-    min-height: 1.5rem;
-    max-width: 100%;
-    max-height: 100%;
-    z-index: 1;
-  }
 
   &:focus-visible {
     border-radius: var(--radius-sm);
@@ -262,7 +255,7 @@ const { onPress, onFocusOut, unpark } = useFocusLeave({
     &:has(.icon-only.visuallyhidden) {
       border-radius: var(--radius-full);
     }
-    outline-offset: 2px;
+    outline-offset: -2px;
   }
 
   .iconify {

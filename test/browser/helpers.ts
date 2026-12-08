@@ -253,7 +253,12 @@ const axeSource = () =>
     'utf8',
   );
 
-/** Runs axe-core with every rule, color-contrast included: one entry per element and rule. */
+/**
+ * Runs axe-core with its default rules, color-contrast included, and
+ * `target-size` (WCAG 2.5.8), which axe leaves off: one entry per element and
+ * rule. A target under 24px passes when a 24px circle on its centre touches
+ * no other target.
+ */
 export async function runAxe(
   page: Page,
   { exclude = [] as string[] } = {},
@@ -266,7 +271,10 @@ export async function runAxe(
     };
     const results = await axe.run(
       { exclude: exclude.map((selector) => [selector]) },
-      { resultTypes: ['violations'] },
+      {
+        resultTypes: ['violations'],
+        rules: { 'target-size': { enabled: true } },
+      },
     );
 
     return results.violations.flatMap((violation) =>
