@@ -367,8 +367,11 @@ export function focusObscuredBy(page: Page): Promise<string | null> {
     };
 
     if (!cover()) return null;
-    // A skip link or a popup still sliding in is measured where it ends;
-    // a paused animation (a toast's timer under focus) never ends
+    // A skip link or a popup sliding in or out (a leave starts a frame later) is
+    // measured where it ends; a paused animation (a toast's timer under focus) never ends
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
     await Promise.race([
       Promise.allSettled(
         document
@@ -669,3 +672,10 @@ export async function checkContrast(
 /** `mode fg on bg` of a result, for known-failure lists */
 export const contrastKey = (r: ContrastResult) =>
   `${r.mode} ${r.fg} on ${r.bg}`;
+
+/** The login page that leads back to `redirect`, in `locale`, however the query is encoded */
+export const loginPage = (redirect: string, locale: string) => (url: URL) =>
+  url.pathname === '/login' &&
+  url.searchParams.get('redirect') === redirect &&
+  url.searchParams.get('locale') === locale &&
+  url.searchParams.size === 2;

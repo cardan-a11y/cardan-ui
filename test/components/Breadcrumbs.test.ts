@@ -25,6 +25,7 @@ describe('Breadcrumbs', () => {
   it('is a labelled navigation with an ordered list of links to the current page', async () => {
     const wrapper = await mountSuspended(Breadcrumbs, {
       props: { items },
+      route: '/knowledge-base/webinars',
       attachTo: document.body,
     });
 
@@ -68,6 +69,7 @@ describe('Breadcrumbs', () => {
         ],
         label: 'You are here',
       },
+      route: '/knowledge-base/webinars',
       attachTo: document.body,
     });
 

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './test';
-import { gotoHydrated } from './helpers';
+import { gotoHydrated, loginPage } from './helpers';
 
 const ENDED_NL =
   'Je bent uitgelogd: je sessie is afgelopen. Log opnieuw in om verder te gaan waar je was.';
@@ -37,7 +37,7 @@ test('a 401 during use: the login page says the session ended, and leads back af
     .fill('a new password 5678');
   await form.getByRole('button', { name: 'Save password' }).click();
 
-  await page.waitForURL(/\/login\?redirect=%2Fauth%2Faccount&locale=en$/);
+  await page.waitForURL(loginPage('/auth/account', 'en'));
   await expect(page.getByText(ENDED)).toBeVisible();
   expect(
     await page.evaluate(() =>
@@ -79,7 +79,7 @@ test('a 401 during use keeps the language: Dutch before the end, Dutch on the lo
     .fill('a new password 5678');
   await form.locator('button[type="submit"]').click();
 
-  await page.waitForURL(/\/login\?redirect=%2Fauth%2Faccount&locale=nl$/);
+  await page.waitForURL(loginPage('/auth/account', 'nl'));
   await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
   await expect(page.getByText(ENDED_NL)).toBeVisible();
 });

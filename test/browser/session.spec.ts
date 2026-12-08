@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test as base } from './test';
 import { withApi, type Api, type Handler } from './api';
-import { gotoHydrated, runAxe, settled } from './helpers';
+import { gotoHydrated, loginPage, runAxe, settled } from './helpers';
 
 const SESSION = 'GET /api/v1/session';
 const EXTEND = 'POST /api/v1/session/extend';
@@ -152,7 +152,7 @@ test('a session that ends says so, and "Sign in again" leads back to this page',
   api.answer({ 'GET /api/user': () => UNAUTHENTICATED });
   await signInAgain.click();
 
-  await expect(page).toHaveURL(/\/login\?redirect=%2Fauth&locale=en$/);
+  await expect(page).toHaveURL(loginPage('/auth', 'en'));
 });
 
 test('"Sign in again" keeps the language: Dutch before the end, Dutch on the login page', async ({
@@ -171,7 +171,7 @@ test('"Sign in again" keeps the language: Dutch before the end, Dutch on the log
     .getByRole('button', { name: 'Opnieuw inloggen' })
     .click();
 
-  await expect(page).toHaveURL(/\/login\?redirect=%2Fauth&locale=nl$/);
+  await expect(page).toHaveURL(loginPage('/auth', 'nl'));
   await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
   await expect(page.getByRole('button', { name: 'Inloggen' })).toBeVisible();
 });
