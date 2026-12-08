@@ -49,7 +49,10 @@ const changed = useState('cardan-auth:invitations-changed', () => 0);
 watch(changed, () => refresh());
 
 const tableRef = useTemplateRef<{ $el: HTMLElement }>('table');
-const { focusResults } = useResultsFocus(() => tableRef.value?.$el);
+const emptyRef = useTemplateRef<{ $el: HTMLElement }>('empty');
+const { focusResults } = useResultsFocus(
+  () => tableRef.value?.$el ?? emptyRef.value?.$el,
+);
 
 async function turnPage(next: number) {
   await goTo(next);
@@ -124,6 +127,7 @@ async function act(invitation: MemberInvitation, action: 'resend' | 'revoke') {
     <ErrorMessage v-if="error" :data="error" />
 
     <Table
+      v-if="!loaded || rows.length"
       ref="table"
       tabindex="-1"
       size="lg"
@@ -181,6 +185,8 @@ async function act(invitation: MemberInvitation, action: 'resend' | 'revoke') {
 
     <EmptyMessage
       v-if="loaded && !rows.length && !error"
+      ref="empty"
+      tabindex="-1"
       :text="
         status === 'open'
           ? $t('organization.invitations-none-open')

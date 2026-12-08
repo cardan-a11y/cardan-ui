@@ -267,6 +267,7 @@ describe('OrganizationUsersTable', () => {
     expect(requests(USERS)).toHaveLength(2);
     expect(wrapper.get('[role="status"]').text()).toBe('No users found');
     expect(wrapper.text()).toContain('No users match “zed”.');
+    expect(wrapper.find('table').exists()).toBe(false);
   });
 
   it('pages as the answer’s meta says', async () => {
@@ -419,6 +420,7 @@ describe('OrganizationInvitationsTable', () => {
     });
 
     expect(wrapper.text()).toContain('There are no open invitations.');
+    expect(wrapper.find('table').exists()).toBe(false);
   });
 
   it.each([

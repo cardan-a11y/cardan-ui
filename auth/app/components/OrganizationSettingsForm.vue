@@ -15,11 +15,14 @@ import { useFieldErrors } from '../composables/useFieldErrors';
 const {
   organization = undefined,
   fields = ['default_locale', 'mfa_required'],
+  locked = [],
 } = defineProps<{
   /** The organisation's uid, for `{organization}` in the endpoint */
   organization?: string;
   /** The settings shown and sent, in the form's own order */
   fields?: OrganizationSettingsField[];
+  /** Switches shown but not to change, such as `mfa_required` of a partner, which always requires it */
+  locked?: OrganizationSettingsField[];
 }>();
 
 const emit = defineEmits<{
@@ -46,6 +49,9 @@ const endpoint = computed(() =>
 
 const shown = computed(() =>
   FIELD_ORDER.filter((field) => fields.includes(field)),
+);
+const changeable = computed(() =>
+  shown.value.some((field) => !locked.includes(field)),
 );
 const shows = (field: OrganizationSettingsField) => fields.includes(field);
 
@@ -201,6 +207,7 @@ async function handleSubmit() {
           v-model="values[field]"
           :label="$t(SWITCHES[field].label)"
           :instruction="$t(SWITCHES[field].instruction)"
+          :disabled="locked.includes(field)"
           :aria-describedby="errorFor(field) ? errorId(field) : undefined"
         />
         <p
@@ -216,6 +223,7 @@ async function handleSubmit() {
       <ErrorMessage :data="formError" />
 
       <Button
+        v-if="changeable"
         class="organization-settings-submit"
         variant="black"
         type="submit"

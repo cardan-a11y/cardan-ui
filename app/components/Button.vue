@@ -137,6 +137,13 @@ const isCurrentSection = computed(() => {
   return route.path.startsWith(`${section}/`);
 });
 
+/** Styled as current: its own page, or with `exact` off a page under it */
+const isCurrent = computed(
+  () =>
+    !!linkState?.isExactActive.value ||
+    (!exact && (!!linkState?.isActive.value || isCurrentSection.value)),
+);
+
 const ariaCurrent = computed(() => {
   if (isDisabledCurrent.value) return { 'aria-current': 'page' as const };
   if (isCurrentSection.value) return { 'aria-current': 'true' as const };
@@ -271,6 +278,7 @@ const emit = defineEmits<{
       hasTooltip && 'button--has-tooltip',
       isDisabledActive && 'router-link-active',
       (isDisabledCurrent || isCurrentSection) && 'router-link-exact-active',
+      isCurrent && 'button--current',
     ]"
     :style="computedStyle"
     @click.capture="handleClick"
@@ -617,7 +625,7 @@ const emit = defineEmits<{
     background-color: var(--color-ghost-hover-bg, var(--color-grey-bg));
   }
 
-  &.router-link-active {
+  &.button--current {
     text-decoration: underline;
     color: var(--color-accent-text);
   }
@@ -633,7 +641,7 @@ const emit = defineEmits<{
     text-decoration: underline;
   }
 
-  &.router-link-active {
+  &.button--current {
     text-decoration: underline;
   }
 }
@@ -646,7 +654,7 @@ const emit = defineEmits<{
     background-color: var(--color-red-bg);
   }
 
-  &.router-link-active {
+  &.button--current {
     text-decoration: underline;
   }
 }
@@ -657,7 +665,7 @@ const emit = defineEmits<{
   border-radius: var(--radius-md) var(--radius-md) 0 0;
   padding-block: 0.5rem 0.65rem;
 
-  &:not(:disabled, .disabled, .router-link-active):hover {
+  &:not(:disabled, .disabled, .button--current):hover {
     background-color: var(--color-grey-bg);
   }
 
@@ -679,7 +687,7 @@ const emit = defineEmits<{
     background-color: var(--color-grey-bg);
   }
 
-  &.router-link-active {
+  &.button--current {
     text-decoration: underline;
     color: var(--color-accent-text);
   }
@@ -735,7 +743,7 @@ const emit = defineEmits<{
     color: var(--color-accent-text);
   }
 
-  &.router-link-active {
+  &.button--current {
     color: var(--color-accent-text);
   }
 }
@@ -767,7 +775,7 @@ const emit = defineEmits<{
     }
   }
 
-  &:not(:disabled, .disabled, .router-link-active):hover {
+  &:not(:disabled, .disabled, .button--current):hover {
     background-color: var(--color-grey-bg);
 
     .iconify {
@@ -775,7 +783,7 @@ const emit = defineEmits<{
     }
   }
 
-  &.router-link-active {
+  &.button--current {
     font-weight: var(--font-weight-semibold);
     background-color: var(--color-accent-bg);
     color: var(--color-accent-text);

@@ -145,6 +145,7 @@ function mfaChip(user: OrganizationMember): {
     <ErrorMessage v-if="error" :data="error" />
 
     <Table
+      v-if="!loaded || rows.length"
       ref="table"
       class="organization-users-table"
       tabindex="-1"

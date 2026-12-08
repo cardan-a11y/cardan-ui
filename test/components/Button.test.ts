@@ -402,6 +402,24 @@ describe('Button', () => {
     expect(wrapper.get('a').attributes('aria-current')).toBeUndefined();
   });
 
+  it('is styled as current under its parent route only with exact off', async () => {
+    // The link state NuxtLink has on a child page of the link's route
+    vi.spyOn(NuxtLink, 'useLink').mockReturnValue({
+      isActive: computed(() => true),
+      isExactActive: computed(() => false),
+      route: computed(() => ({ path: '/section' })),
+    } as unknown as ReturnType<typeof NuxtLink.useLink>);
+
+    const wrapper = await mountSuspended(Button, {
+      props: { label: 'Section', to: '/section', variant: 'link' },
+      route: '/section/page',
+    });
+    expect(wrapper.get('a').classes()).not.toContain('button--current');
+
+    await wrapper.setProps({ exact: false });
+    expect(wrapper.get('a').classes()).toContain('button--current');
+  });
+
   it('keeps the current page on a disabled link, which has no href', async () => {
     // The link state NuxtLink would have for the current page
     vi.spyOn(NuxtLink, 'useLink').mockReturnValue({

@@ -639,6 +639,23 @@ describe('OrganizationSettingsForm on All-Access’s API', () => {
     await expectNoViolations();
   });
 
+  it('disables a locked switch, and has no save button with every field locked', async () => {
+    api({
+      [`GET ${ORGANIZATION}`]: () => ({ data: settings({ mfa_required: true }) }),
+    });
+    const wrapper = await mount(OrganizationSettingsForm, {
+      organization: 'org-1',
+      fields: ['mfa_required'],
+      locked: ['mfa_required'],
+    });
+
+    const toggle = wrapper.get('[role="switch"]');
+    expect(toggle.attributes('aria-checked')).toBe('true');
+    expect(toggle.attributes('disabled')).toBeDefined();
+    expect(wrapper.find('button[type="submit"]').exists()).toBe(false);
+    await expectNoViolations();
+  });
+
   it('says an organisation out of reach is not found, its 404', async () => {
     api({ [`GET ${ORGANIZATION}`]: denied(404) });
 

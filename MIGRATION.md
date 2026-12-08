@@ -8,6 +8,8 @@ A release that needs nothing from projects has a one-line section that says so; 
 
 New: **Pagination takes the `meta` of a paged API answer** (`PaginationMeta`), `<Pagination v-model:page="page" :meta="users?.meta" />`, in place of `:last-page`. Nothing to do: `last-page` stays, for a list the page slices itself, and `total`, which Pagination never showed, is deprecated and goes in the next major. cardan-academy-nuxt and cardan-auditor-nuxt can drop that glue when they next touch a paged list. A page with more than one Pagination gives each a `label`, the navigation's name ("Pagination" without it), so the landmarks differ; the auth layer's members and invitations tables do.
 
+Changed: **Button styles a link as current by `exact`**. With `exact` (the default) a link looks current on its own page only, as its `aria-current` already said; before, it also looked current on a child route (an Overview tab on its Monitor sibling). The variants style the new class `button--current` instead of `router-link-active`. Check: a navigation Button that should look current on the pages under it takes `:exact="false"`, which also gives it `aria-current="true"` there.
+
 Changed: **Radio's `description` is `instruction`**, as on Checkbox and the other fields, and RadioGroup's `descriptionKey` is `instructionKey`; the text's class is `instruction`, its id `instruction-<id>`. Check: a RadioGroup with `description-key` (All-Access's ProductAddDialog) takes `instruction-key`, else its options lose their text.
 
 New in the auth layer: **a role's instruction under its radio**: OrganizationInviteDialog, OrganizationUserDetails and OrganizationUserEditForm take `roleInstruction`, a function like `roleLabel` that gives a role's explanation, or `undefined` for none.
