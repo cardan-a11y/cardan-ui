@@ -99,6 +99,7 @@ export function setDemoMfa(event: H3Event, enabled: boolean) {
 export function forgetDemoProfile(event: H3Event) {
   deleteCookie(event, PROFILE_COOKIE, { path: '/' });
   deleteCookie(event, ORGANIZATION_COOKIE, { path: '/' });
+  deleteCookie(event, INVITATIONS_COOKIE, { path: '/' });
 }
 
 /** `settings[theme]` and `working_days[]` of a form post, nested as Laravel reads them */

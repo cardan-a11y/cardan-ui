@@ -42,6 +42,8 @@ const cardanAuth: CardanAuthConfig = {
     onboardingUser: '/api/v1/onboarding/user/complete',
     onboardingOrganization: '/api/v1/onboarding/organization/complete',
     organization: '/api/v1/organizations/{organization}',
+    users: '/api/v1/users',
+    invitations: '/api/v1/me/organization/invitations',
   },
   updatePasswordMethod: 'PATCH',
   profileMethod: 'PUT',

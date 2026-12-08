@@ -117,6 +117,52 @@ declare global {
   };
 
   /**
+   * A member as `endpoints.users` lists them: the Academy's user object,
+   * All-Access's member. Its roles in `roles`, or one in `role`.
+   */
+  type OrganizationMember = {
+    uid?: string;
+    id?: string;
+    name?: string | null;
+    email: string;
+    roles?: string[];
+    role?: string | null;
+    preferred_locale?: string | null;
+    mfa_enabled?: boolean;
+    /** The organisation requires two-step verification of this member */
+    mfa_required?: boolean;
+    is_active?: boolean;
+  };
+
+  /** An open invitation past its term already reads `expired`. */
+  type MemberInvitationStatus = 'open' | 'accepted' | 'revoked' | 'expired';
+
+  /** An invitation as `endpoints.invitations` lists it */
+  type MemberInvitation = {
+    id: string;
+    email: string;
+    role: string;
+    locale?: string | null;
+    status: MemberInvitationStatus;
+    invited_by_name?: string | null;
+    expires_at?: string | null;
+    last_sent_at?: string | null;
+  };
+
+  /** An address the invite request refused, by its `index` in `emails` */
+  type MemberInvitationRefusal = {
+    index: number;
+    email: string;
+    detail: string;
+  };
+
+  /** The 201 of `POST endpoints.invitations`: the invitations made, and the refused addresses */
+  type MemberInvitationAnswer = {
+    data?: MemberInvitation[];
+    meta?: { refused?: MemberInvitationRefusal[] };
+  };
+
+  /**
    * The settings of Cardan Auth UI, under `cardanAuth` in the app config. The
    * defaults in the layer's `app/app.config.ts` are the Cardan Academy API's;
    * an app overrides single keys in its own `app.config.ts`.
@@ -167,6 +213,15 @@ declare global {
        * (`PATCH`); `{organization}` is the user's `organization_uid`.
        */
       organization: string | false;
+      /**
+       * The members of an organisation, paged (OrganizationUsersTable), and
+       * its invitations (`GET`, `POST`; `/{id}/resend` and `DELETE /{id}`),
+       * the active organisation's by default. `{organization}` in either is
+       * the components' `organization` prop (All-Access:
+       * `/api/v1/organizations/{organization}/users`); `false` shows nothing.
+       */
+      users: string | false;
+      invitations: string | false;
     };
     /** `PATCH` on the Cardan APIs, `PUT` on Fortify's own route. */
     updatePasswordMethod: UpdatePasswordMethod;
@@ -267,6 +322,7 @@ declare global {
     'auth:password-confirmation': true;
     'auth:user-onboarding': true;
     'auth:organization-onboarding': true;
+    'auth:organization-invite': true;
   }
 }
 

@@ -1,0 +1,202 @@
+<script setup lang="ts">
+import { useMemberLabels } from '../composables/useMemberLabels';
+import { usePagedList } from '../composables/usePagedList';
+
+/**
+ * An organisation's invitations, from `cardanAuth.endpoints.invitations`,
+ * page by page. An open one can be sent again (`POST /{id}/resend`) or
+ * withdrawn (`DELETE /{id}`), with a toast either way; the list loads again
+ * after either, and after OrganizationInviteDialog has sent invitations.
+ * Nothing without the endpoint, or without `organization` for an endpoint
+ * with `{organization}`.
+ */
+const {
+  organization = undefined,
+  status = undefined,
+  roleLabel = undefined,
+  label = undefined,
+} = defineProps<{
+  /** The organisation's uid, for an endpoint with `{organization}` */
+  organization?: string;
+  /** Only these statuses, comma separated (`open`), sent as `filter[status]` */
+  status?: string;
+  /** A role's label; `undefined` leaves it to the layer's `organization.roles.<role>` */
+  roleLabel?: (role: string) => string | undefined;
+  /** The table's name, "Invitations" by default */
+  label?: string;
+}>();
+
+const { endpoints } = useCardanAuthConfig();
+const { client } = useAuth();
+const { t } = useI18n();
+const { roleText } = useMemberLabels(() => roleLabel);
+const { run } = useApiAction();
+
+const endpoint = computed(() =>
+  organizationPath(endpoints.invitations, organization),
+);
+
+const { page, perPage, rows, meta, loaded, loading, error, goTo, refresh } =
+  usePagedList<MemberInvitation>(endpoint, () => ({ status }));
+
+const changed = useState('cardan-auth:invitations-changed', () => 0);
+watch(changed, () => refresh());
+
+const tableRef = useTemplateRef<{ $el: HTMLElement }>('table');
+const { focusResults } = useResultsFocus(() => tableRef.value?.$el);
+
+async function turnPage(next: number) {
+  await goTo(next);
+  await focusResults();
+}
+
+const STATUS_COLORS: Record<MemberInvitationStatus, BaseColor> = {
+  open: 'blue',
+  expired: 'orange',
+  revoked: 'red',
+  accepted: 'green',
+};
+
+const idPrefix = useId();
+const emailId = (invitation: MemberInvitation) =>
+  `${idPrefix}-${invitation.id}`;
+
+const busy = ref<string>();
+
+async function act(invitation: MemberInvitation, action: 'resend' | 'revoke') {
+  const base = endpoint.value;
+  if (!base) return;
+
+  const path = `${base}/${encodeURIComponent(invitation.id)}`;
+  busy.value = `${action} ${invitation.id}`;
+  const result = await run(
+    () =>
+      action === 'resend'
+        ? client(`${path}/resend`, { method: 'POST' })
+        : client(path, { method: 'DELETE' }),
+    {
+      success: t(
+        action === 'resend'
+          ? 'organization.invitation-resent'
+          : 'organization.invitation-revoked',
+        { email: invitation.email },
+      ),
+      errorToast: true,
+    },
+  );
+  busy.value = undefined;
+  if (!result.ok) return;
+
+  await refresh();
+  const focused = document.activeElement;
+  const focusLostWithRow =
+    !focused || focused === document.body || !focused.isConnected;
+  if (focusLostWithRow) await focusResults();
+}
+</script>
+
+<template>
+  <div v-if="endpoint" class="organization-invitations">
+    <ErrorMessage v-if="error" :data="error" />
+
+    <Table
+      ref="table"
+      tabindex="-1"
+      size="lg"
+      :aria-label="label ?? $t('organization.invitations')"
+      :loading
+      :skeleton="!loaded"
+      :skeleton-rows="perPage"
+      :skeleton-cols="6"
+    >
+      <thead>
+        <tr>
+          <th scope="col">{{ $t('organization.email') }}</th>
+          <th scope="col">{{ $t('organization.role') }}</th>
+          <th scope="col">{{ $t('organization.invited-by') }}</th>
+          <th scope="col">{{ $t('organization.expires') }}</th>
+          <th scope="col">{{ $t('general.status') }}</th>
+          <th scope="col">
+            <span class="visuallyhidden">{{ $t('general.actions') }}</span>
+          </th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr v-for="invitation in rows" :key="invitation.id">
+          <th :id="emailId(invitation)" scope="row">{{ invitation.email }}</th>
+
+          <td><Chip color="purple" :label="roleText(invitation.role)" /></td>
+
+          <td>{{ invitation.invited_by_name }}</td>
+
+          <td><DateTime :datetime="invitation.expires_at" /></td>
+
+          <td>
+            <Chip
+              :color="STATUS_COLORS[invitation.status] ?? 'default'"
+              :label="$t(`organization.invitation-status.${invitation.status}`)"
+            />
+          </td>
+
+          <td>
+            <div
+              v-if="invitation.status === 'open'"
+              class="organization-invitations-actions"
+            >
+              <Button
+                variant="ghost"
+                size="sm"
+                icon="material-symbols:redo-rounded"
+                :label="$t('organization.resend')"
+                :aria-describedby="emailId(invitation)"
+                :loading="busy === `resend ${invitation.id}`"
+                @click="act(invitation, 'resend')"
+              />
+              <Button
+                variant="ghost"
+                size="sm"
+                icon="material-symbols:do-not-disturb-on-outline-rounded"
+                :label="$t('organization.revoke')"
+                :aria-describedby="emailId(invitation)"
+                :loading="busy === `revoke ${invitation.id}`"
+                @click="act(invitation, 'revoke')"
+              />
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </Table>
+
+    <EmptyMessage
+      v-if="loaded && !rows.length && !error"
+      :text="
+        status === 'open'
+          ? $t('organization.invitations-none-open')
+          : $t('organization.invitations-none')
+      "
+    />
+
+    <Pagination
+      v-if="rows.length"
+      v-model:per-page="perPage"
+      :page
+      :meta
+      :loading
+      @update:page="turnPage"
+    />
+  </div>
+</template>
+
+<style>
+.organization-invitations {
+  display: grid;
+  gap: 1rem;
+
+  .organization-invitations-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+}
+</style>
