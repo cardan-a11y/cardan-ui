@@ -9,7 +9,7 @@ import {
   OrganizationUsersTable,
 } from '#components';
 import { accessibleName, description, expectNoViolations } from '../a11y';
-import { addRoutes } from '../dom';
+import { addRoutes, fakePopover } from '../dom';
 import { api, requests, type Routes } from '../api';
 import { fetchError } from '../fetch';
 import { pending, signIn, useScenario } from './fortify';
@@ -99,6 +99,22 @@ function buttonNamed(wrapper: VueWrapper, name: string) {
     .find((element) => accessibleName(element.element) === name);
   if (!found) throw new Error(`No button named ${name}`);
   return found;
+}
+
+/** Opens the first row's Actions menu as the browser does (happy-dom has no Popover API) */
+async function openMenu(wrapper: VueWrapper) {
+  const trigger = buttonNamed(wrapper, 'Actions');
+  const content = document.getElementById(
+    trigger.attributes('popovertarget')!,
+  )!;
+  await fakePopover(content).show();
+  return content;
+}
+
+/** An open invitation's action, through its row's Actions menu */
+async function fromMenu(wrapper: VueWrapper, action: string) {
+  await openMenu(wrapper);
+  await buttonNamed(wrapper, action).trigger('click');
 }
 
 const busy = (wrapper: VueWrapper) =>
@@ -380,12 +396,18 @@ describe('OrganizationInvitationsTable', () => {
       'Actions',
     ]);
     expect(rowTexts(wrapper)).toEqual([
-      'grace@example.com | Student | Ada Lovelace | 31 December 2026 | Invited | Send againWithdraw',
+      'grace@example.com | Student | Ada Lovelace | 31 December 2026 | Invited | ActionsSend againWithdraw',
       'alan@example.com | Manager | Ada Lovelace | 31 December 2026 | Expired | ',
     ]);
     expect(wrapper.find('time').attributes('datetime')).toBeTruthy();
-    const resend = buttonNamed(wrapper, 'Send again');
-    expect(description(resend.element)).toBe('grace@example.com');
+    const menu = buttonNamed(wrapper, 'Actions');
+    expect(description(menu.element)).toBe('grace@example.com');
+    const content = await openMenu(wrapper);
+    expect(
+      [...content.querySelectorAll('button')].map((item) =>
+        accessibleName(item),
+      ),
+    ).toEqual(['Send again', 'Withdraw']);
     await expectNoViolations();
   });
 
@@ -419,7 +441,7 @@ describe('OrganizationInvitationsTable', () => {
       });
       const wrapper = await mount(OrganizationInvitationsTable);
 
-      await buttonNamed(wrapper, action).trigger('click');
+      await fromMenu(wrapper, action);
       await flushPromises();
 
       expect(requests(route)).toHaveLength(1);
@@ -439,7 +461,7 @@ describe('OrganizationInvitationsTable', () => {
     });
     const wrapper = await mount(OrganizationInvitationsTable);
 
-    await buttonNamed(wrapper, 'Send again').trigger('click');
+    await fromMenu(wrapper, 'Send again');
     await flushPromises();
 
     expect(toasts()).toEqual([
@@ -461,7 +483,7 @@ describe('OrganizationInvitationsTable', () => {
       organization: 'org-1',
     });
 
-    await buttonNamed(wrapper, 'Withdraw').trigger('click');
+    await fromMenu(wrapper, 'Withdraw');
     await flushPromises();
 
     expect(requests(route)).toHaveLength(1);

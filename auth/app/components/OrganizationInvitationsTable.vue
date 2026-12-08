@@ -4,8 +4,9 @@ import { usePagedList } from '../composables/usePagedList';
 
 /**
  * An organisation's invitations, from `cardanAuth.endpoints.invitations`,
- * page by page. An open one can be sent again (`POST /{id}/resend`) or
- * withdrawn (`DELETE /{id}`), with a toast either way; the list loads again
+ * page by page. An open one's Actions menu sends it again
+ * (`POST /{id}/resend`) or withdraws it at once (`DELETE /{id}`), with a
+ * toast either way; the list loads again
  * after either, and after OrganizationInviteDialog has sent invitations.
  * Nothing without the endpoint, or without `organization` for an endpoint
  * with `{organization}`.
@@ -63,12 +64,29 @@ const emailId = (invitation: MemberInvitation) =>
 
 const busy = ref<string>();
 
+function actions(invitation: MemberInvitation): MenuItem[] {
+  return [
+    {
+      id: `resend-${invitation.id}`,
+      label: t('organization.resend'),
+      icon: 'material-symbols:redo-rounded',
+      onClick: () => act(invitation, 'resend'),
+    },
+    {
+      id: `revoke-${invitation.id}`,
+      label: t('organization.revoke'),
+      icon: 'material-symbols:do-not-disturb-on-outline-rounded',
+      onClick: () => act(invitation, 'revoke'),
+    },
+  ];
+}
+
 async function act(invitation: MemberInvitation, action: 'resend' | 'revoke') {
   const base = endpoint.value;
   if (!base) return;
 
   const path = `${base}/${encodeURIComponent(invitation.id)}`;
-  busy.value = `${action} ${invitation.id}`;
+  busy.value = invitation.id;
   const result = await run(
     () =>
       action === 'resend'
@@ -140,29 +158,16 @@ async function act(invitation: MemberInvitation, action: 'resend' | 'revoke') {
           </td>
 
           <td>
-            <div
+            <Popover
               v-if="invitation.status === 'open'"
-              class="organization-invitations-actions"
-            >
-              <Button
-                variant="ghost"
-                size="sm"
-                icon="material-symbols:redo-rounded"
-                :label="$t('organization.resend')"
-                :aria-describedby="emailId(invitation)"
-                :loading="busy === `resend ${invitation.id}`"
-                @click="act(invitation, 'resend')"
-              />
-              <Button
-                variant="ghost"
-                size="sm"
-                icon="material-symbols:do-not-disturb-on-outline-rounded"
-                :label="$t('organization.revoke')"
-                :aria-describedby="emailId(invitation)"
-                :loading="busy === `revoke ${invitation.id}`"
-                @click="act(invitation, 'revoke')"
-              />
-            </div>
+              :label="$t('general.actions')"
+              :list="actions(invitation)"
+              :aria-describedby="emailId(invitation)"
+              :loading="busy === invitation.id"
+              button-variant="ghost"
+              placement="bottom"
+              span="left"
+            />
           </td>
         </tr>
       </tbody>
@@ -192,11 +197,5 @@ async function act(invitation: MemberInvitation, action: 'resend' | 'revoke') {
 .organization-invitations {
   display: grid;
   gap: 1rem;
-
-  .organization-invitations-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-  }
 }
 </style>

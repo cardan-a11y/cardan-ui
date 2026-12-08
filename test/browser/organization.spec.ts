@@ -60,14 +60,19 @@ test('a refused address: the dialog stays open with focus on the reason', async 
   ).toHaveValue('refused@example.com');
 });
 
-test('a withdrawn invitation: its row leaves the open list and focus goes to the table', async ({
+test('a withdrawn invitation, from the row’s Actions menu: its row leaves the open list and focus goes to the table', async ({
   page,
 }) => {
   const table = page.getByRole('table', { name: 'Invitations' });
-  const withdraw = table
+  const actions = table
     .getByRole('row', { name: /new\.colleague@example\.com/ })
-    .getByRole('button', { name: 'Withdraw' });
-  await withdraw.focus();
+    .getByRole('button', { name: 'Actions' });
+  await actions.focus();
+  await page.keyboard.press('Enter');
+  // The menu opens with focus on its first item
+  await expect(page.getByRole('button', { name: 'Send again' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Withdraw' })).toBeFocused();
   await page.keyboard.press('Enter');
 
   await expect(
@@ -83,4 +88,79 @@ test('a withdrawn invitation: its row leaves the open list and focus goes to the
       ),
     )
     .toBe('Invitations');
+});
+
+test('removing a member asks first, with focus on Cancel, and Escape gives focus back', async ({
+  page,
+}) => {
+  const member = page.getByRole('region', { name: /^Member/ });
+  const remove = member.getByRole('button', {
+    name: 'Remove from organization',
+  });
+  await remove.focus();
+  await page.keyboard.press('Enter');
+
+  const dialog = page.getByRole('alertdialog', {
+    name: /from the organization\?$/,
+  });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(remove).toBeFocused();
+});
+
+test('the active switch saves at once from the keyboard', async ({ page }) => {
+  const toggle = page
+    .getByRole('region', { name: /^Member/ })
+    .getByRole('switch', { name: 'Active account' });
+  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+
+  await toggle.focus();
+  await page.keyboard.press('Space');
+
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByText('The user was updated.')).toBeVisible();
+  await expect(toggle).toBeFocused();
+});
+
+test('a refused setting shows at its switch, which takes focus', async ({
+  page,
+  pageErrors,
+}) => {
+  pageErrors.expect(/status of 422 .*\/api\/v1\/organizations\/demo-org/);
+  const settings = page.getByRole('region', { name: 'Settings' });
+  const anonymize = settings.getByRole('switch', {
+    name: 'Anonymize idle student profiles',
+  });
+  await anonymize.click();
+  await settings.getByRole('button', { name: 'Save changes' }).click();
+
+  await expect(anonymize).toBeFocused();
+  await expect(anonymize).toHaveAccessibleDescription(
+    /This organization does not anonymize idle profiles yet\./,
+  );
+});
+
+test('an invitation link: the token leaves the address, and a new account accepts', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/auth/invitation?invitation=demo-new#token=valid');
+
+  await expect(page).not.toHaveURL(/token/);
+  await page.getByLabel('First name').fill('Ada');
+  await page.getByLabel('Last name').fill('Lovelace');
+  await page.locator('input[name="password"]').fill('correct horse battery');
+  await page
+    .locator('input[name="password_confirmation"]')
+    .fill('correct horse battery');
+  await page.getByRole('button', { name: 'Accept invitation' }).click();
+
+  await expect(
+    page.getByRole('heading', { name: 'Invitation accepted' }),
+  ).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.textContent))
+    .toContain('Your account is ready');
 });

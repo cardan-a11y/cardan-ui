@@ -61,6 +61,8 @@ export const layerDefaults: CardanAuthConfig = {
     organization: '/api/v1/organizations/{organization}',
     users: '/api/v1/users',
     invitations: '/api/v1/me/organization/invitations',
+    publicInvitationVerify: '/api/v1/public/invitations/{invitation}/verify',
+    publicInvitationAccept: '/api/v1/public/invitations/{invitation}/accept',
   },
   updatePasswordMethod: 'PATCH',
   profileMethod: 'PUT',

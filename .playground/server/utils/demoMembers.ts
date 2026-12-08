@@ -8,6 +8,9 @@ import type { H3Event } from 'h3';
  */
 export const INVITATIONS_COOKIE = 'demo-invitations';
 
+/** The changes to the members, as `{ changed, deleted }`, forgotten at sign-out */
+export const MEMBERS_COOKIE = 'demo-members';
+
 /** An address the mock API refuses, to show `meta.refused` */
 export const REFUSED_EMAIL = 'refused@example.com';
 
@@ -42,6 +45,69 @@ export const DEMO_MEMBERS = Array.from({ length: 23 }, (_, index) => {
     is_active: index % 7 !== 3,
   };
 });
+
+type DemoMember = (typeof DEMO_MEMBERS)[number] & {
+  first_name?: string | null;
+  last_name?: string | null;
+};
+
+type MemberChanges = {
+  changed: Record<string, Partial<DemoMember>>;
+  deleted: string[];
+};
+
+function readMemberChanges(event: H3Event): MemberChanges {
+  try {
+    const saved = JSON.parse(getCookie(event, MEMBERS_COOKIE) ?? '');
+    if (saved && typeof saved === 'object') {
+      return { changed: saved.changed ?? {}, deleted: saved.deleted ?? [] };
+    }
+  } catch {
+    // Not set yet: no changes
+  }
+  return { changed: {}, deleted: [] };
+}
+
+function writeMemberChanges(event: H3Event, changes: MemberChanges) {
+  setCookie(event, MEMBERS_COOKIE, JSON.stringify(changes), {
+    path: '/',
+    sameSite: 'lax',
+  });
+}
+
+/** The members with the changes the demo made, without the deleted ones */
+export function readDemoMembers(event: H3Event): DemoMember[] {
+  const { changed, deleted } = readMemberChanges(event);
+  return DEMO_MEMBERS.filter(({ uid }) => !deleted.includes(uid)).map(
+    (member) => {
+      const [first_name, ...rest] = member.name.split(' ');
+      return {
+        ...member,
+        first_name,
+        last_name: rest.join(' '),
+        ...changed[member.uid],
+      };
+    },
+  );
+}
+
+/** Saves a member's fields, or deletes them with `null` */
+export function writeDemoMember(
+  event: H3Event,
+  uid: string,
+  fields: Partial<DemoMember> | null,
+) {
+  const changes = readMemberChanges(event);
+  if (fields) {
+    changes.changed[uid] = { ...changes.changed[uid], ...fields };
+  } else {
+    changes.deleted.push(uid);
+    changes.changed = Object.fromEntries(
+      Object.entries(changes.changed).filter(([key]) => key !== uid),
+    );
+  }
+  writeMemberChanges(event, changes);
+}
 
 type DemoInvitation = {
   id: string;
@@ -165,4 +231,53 @@ export function demoValidationError(
       source: { parameter: field },
     })),
   };
+}
+
+/**
+ * The invitation links of the accept demo, by id: one for an address without
+ * an account, one for an existing account. The token `valid` opens either,
+ * any other is a link that cannot be used.
+ */
+export const DEMO_INVITATION_LINKS: Record<
+  string,
+  { email: string; role: string; requires_account_details: boolean }
+> = {
+  'demo-new': {
+    email: 'new.person@example.com',
+    role: 'student',
+    requires_account_details: true,
+  },
+  'demo-existing': {
+    email: 'demo@example.com',
+    role: 'manager',
+    requires_account_details: false,
+  },
+};
+
+export const DEMO_INVITATION_TOKEN = 'valid';
+
+/** The 404 both APIs answer for every link that cannot be used */
+export function demoInvalidLink(event: H3Event) {
+  setResponseStatus(event, 404);
+  setResponseHeader(event, 'Content-Type', 'application/vnd.api+json');
+  return {
+    errors: [
+      {
+        status: '404',
+        title: 'Not Found',
+        code: 'invitation_invalid',
+        detail: 'This invitation link cannot be used.',
+      },
+    ],
+  };
+}
+
+/** The invitation a link opens, or `undefined` for a link that cannot be used */
+export async function readDemoInvitationLink(event: H3Event) {
+  const body = await readBody<{ token?: unknown }>(event).catch(() => ({}));
+  const link = DEMO_INVITATION_LINKS[getRouterParam(event, 'invitation') ?? ''];
+  const token = (body as { token?: unknown } | undefined)?.token;
+  return link && token === DEMO_INVITATION_TOKEN
+    ? { link, body: body as Record<string, unknown> }
+    : undefined;
 }
