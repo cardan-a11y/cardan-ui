@@ -160,8 +160,6 @@ const {
   /** A new key asks the options function again */
   optionsKey?: string | number;
   /** Selects several: `v-model` is an array, the popup a dialog of checkboxes. Read once */
-  // A Boolean prop at runtime (`& boolean`), so absent is `false`; the rule sees only `M`
-  // eslint-disable-next-line vue/require-default-prop
   multiple?: M & boolean;
   /** The options function searches, and may answer in pages; a value then needs `v-model:selected`. Not with `multiple` */
   serverSearch?: boolean;
