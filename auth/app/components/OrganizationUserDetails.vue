@@ -19,6 +19,7 @@ const {
   multipleRoles = false,
   method = 'PUT',
   roleLabel = undefined,
+  roleInstruction = undefined,
   activeSwitch = false,
   deletable = false,
   removal = 'account',
@@ -35,6 +36,8 @@ const {
   /** How the form and the switch save */
   method?: 'PUT' | 'PATCH';
   roleLabel?: (role: string) => string | undefined;
+  /** OrganizationUserEditForm's `roleInstruction` */
+  roleInstruction?: (role: string) => string | undefined;
   /** The switch for `is_active`, which All-Access's API does not take from a manager */
   activeSwitch?: boolean;
   /** The delete button */
@@ -211,6 +214,7 @@ defineExpose({ confirmDelete, refresh: load });
         :multiple-roles
         :method
         :role-label
+        :role-instruction
         @saved="emit('loaded', $event)"
       />
 

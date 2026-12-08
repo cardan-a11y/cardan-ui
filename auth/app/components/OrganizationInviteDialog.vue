@@ -15,6 +15,7 @@ const {
   roles = ['student', 'manager'],
   defaultLocale = undefined,
   roleLabel = undefined,
+  roleInstruction = undefined,
 } = defineProps<{
   /** The organisation's uid, for an endpoint with `{organization}` */
   organization?: string;
@@ -24,6 +25,8 @@ const {
   defaultLocale?: string | null;
   /** A role's label; `undefined` leaves it to the layer's `organization.roles.<role>` */
   roleLabel?: (role: string) => string | undefined;
+  /** A role's explanation, under its radio and its description; `undefined` shows none */
+  roleInstruction?: (role: string) => string | undefined;
 }>();
 
 defineSlots<{
@@ -80,7 +83,11 @@ reset();
 watch(isOpen, (open) => open && reset());
 
 const roleOptions = computed(() =>
-  roles.map((value) => ({ value, label: roleText(value) })),
+  roles.map((value) => ({
+    value,
+    label: roleText(value),
+    instruction: roleInstruction?.(value),
+  })),
 );
 
 const localeOptions = computed(() =>
@@ -256,6 +263,7 @@ async function handleSubmit() {
         name="role"
         :label="$t('organization.role')"
         :options="roleOptions"
+        instruction-key="instruction"
         :custom-error="roleError"
         required
       />

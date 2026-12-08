@@ -22,6 +22,7 @@ const {
   multipleRoles = false,
   method = 'PUT',
   roleLabel = undefined,
+  roleInstruction = undefined,
 } = defineProps<{
   /** The organisation's uid, for an endpoint with `{organization}` */
   organization?: string;
@@ -34,6 +35,8 @@ const {
   method?: 'PUT' | 'PATCH';
   /** A role's label; `undefined` leaves it to the layer's `organization.roles.<role>` */
   roleLabel?: (role: string) => string | undefined;
+  /** A role's explanation, under its radio and its description (one role only); `undefined` shows none */
+  roleInstruction?: (role: string) => string | undefined;
 }>();
 
 defineSlots<{
@@ -111,7 +114,11 @@ const canEditRoles = computed(() => {
 });
 
 const roleOptions = computed(() =>
-  roles.map((value) => ({ value, label: roleText(value) })),
+  roles.map((value) => ({
+    value,
+    label: roleText(value),
+    instruction: roleInstruction?.(value),
+  })),
 );
 
 const localeOptions = computed(() =>
@@ -259,6 +266,7 @@ async function handleSubmit() {
           name="roles"
           :label="$t('organization.role')"
           :options="roleOptions"
+          instruction-key="instruction"
           :custom-error="errorFor('roles')"
           required
         />

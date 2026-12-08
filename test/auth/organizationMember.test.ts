@@ -390,6 +390,8 @@ describe('OrganizationUserDetails on All-Access’s API', () => {
       method: 'PATCH',
       deletable: true,
       removal: 'membership',
+      roleInstruction: (role: string) =>
+        role === 'manager' ? 'Manages the members' : undefined,
     });
 
     expect(wrapper.find('[name="email"]').exists()).toBe(false);
@@ -399,6 +401,11 @@ describe('OrganizationUserDetails on All-Access’s API', () => {
         .findAll('input[name="roles"]')
         .map((radio) => accessibleName(radio.element)),
     ).toEqual(['Member', 'Manager', 'Sales', 'Consultant']);
+    expect(
+      wrapper
+        .findAll('input[name="roles"]')
+        .map((radio) => description(radio.element)),
+    ).toEqual(['', 'Manages the members', '', '']);
     await expectNoViolations();
 
     await wrapper.get('[name="name"]').setValue('Grace M. Hopper');

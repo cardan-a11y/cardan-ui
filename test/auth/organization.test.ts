@@ -513,13 +513,19 @@ describe('OrganizationInvitationsTable', () => {
 
 /** The dialog with the table beside it, as a page has them */
 const InvitePage = defineComponent({
-  props: { organization: { type: String, default: undefined } },
+  props: {
+    organization: { type: String, default: undefined },
+    roleInstruction: { type: Function, default: undefined },
+  },
   emits: ['invited'],
   setup(props, { emit }) {
     return () => [
       h(OrganizationInvitationsTable, { organization: props.organization }),
       h(OrganizationInviteDialog, {
         organization: props.organization,
+        roleInstruction: props.roleInstruction as
+          | ((role: string) => string | undefined)
+          | undefined,
         onInvited: (invited: MemberInvitation[]) => emit('invited', invited),
       }),
     ];
@@ -573,6 +579,24 @@ describe('OrganizationInviteDialog', () => {
         .findAll('select[name="locale"] option')
         .map((option) => option.text()),
     ).toEqual(['Nederlands', 'English']);
+    await expectNoViolations();
+  });
+
+  it('describes each role by its role-instruction, and none without one', async () => {
+    const wrapper = await openInvite(
+      {},
+      {
+        roleInstruction: (role: string) =>
+          role === 'manager' ? 'Manages the members' : undefined,
+      },
+    );
+
+    const radios = wrapper.findAll('input[name="role"]');
+    expect(radios.map((radio) => description(radio.element))).toEqual([
+      '',
+      'Manages the members',
+    ]);
+    expect(wrapper.text()).toContain('Manages the members');
     await expectNoViolations();
   });
 
