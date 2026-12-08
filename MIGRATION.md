@@ -120,6 +120,14 @@ The template's secondary text, `--color-grey-text`, is softer, so it stands apar
 --cardan-dark-text-67: #aeaeae;
 ```
 
+Changed: **the title of a card that is one link has no underline**: the whole card shows that it is a link, and its focus ring stays. A project that copied the `clickable-card` block (2.7.3) adds the rule to it:
+
+```css
+  .clickable-card-link {
+    text-decoration: none;
+  }
+```
+
 ### 2.7.3
 
 Changed: **a Button that links to another origin opens in a new window by itself**, with the icon and "(open in new window)" in its name, as a link in Markdown already did. An `http(s)` address in `to` or `href` on the page's own origin, a relative address, `mailto:` and a `download` keep the window. `target="_self"` keeps a link to another site in the window; an explicit `target` always wins.

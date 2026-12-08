@@ -582,6 +582,11 @@
     background-color: var(--color-white);
   }
 
+  /* The whole card is the link: its title needs no underline to show it */
+  .clickable-card-link {
+    text-decoration: none;
+  }
+
   .clickable-card-link::after {
     content: '';
     position: absolute;
