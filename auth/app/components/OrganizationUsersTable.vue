@@ -6,7 +6,7 @@ import { usePagedList } from '../composables/usePagedList';
 /**
  * The members of an organisation, from `cardanAuth.endpoints.users`, page by
  * page, with a search by name (`filter[name]`, debounced). Name, address and
- * roles always; the language, two-step verification and status columns on
+ * roles always; the language, multi-factor authentication and status columns on
  * request. Nothing without the endpoint, or without `organization` for an
  * endpoint with `{organization}`.
  */
@@ -23,7 +23,7 @@ const {
   organization?: string;
   /** The route of a member's page: a "Show" link in each row */
   userTo?: (user: OrganizationMember) => RouteLocationRaw;
-  /** Two-step verification's state, from `mfa_enabled` and `mfa_required` */
+  /** Multi-factor authentication's state, from `mfa_enabled` and `mfa_required` */
   showMfa?: boolean;
   /** Active or inactive, from `is_active` */
   showStatus?: boolean;

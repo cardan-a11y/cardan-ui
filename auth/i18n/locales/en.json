@@ -194,7 +194,7 @@
     "email": "Email address",
     "role": "Role",
     "language": "Language",
-    "mfa": "Two-step verification",
+    "mfa": "Multi-factor authentication",
     "active": "Active",
     "inactive": "Inactive",
     "mfa-on": "On",

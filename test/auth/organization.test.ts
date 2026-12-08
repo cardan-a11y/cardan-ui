@@ -128,7 +128,7 @@ describe('OrganizationUsersTable', () => {
   unmountFirst();
   addRoutes('/users/:uid');
 
-  it('names the members with their role, language, two-step verification, status and link', async () => {
+  it('names the members with their role, language, multi-factor authentication, status and link', async () => {
     api({
       [USERS]: () =>
         paged([
@@ -181,7 +181,7 @@ describe('OrganizationUsersTable', () => {
       'Email address',
       'Role',
       'Language',
-      'Two-step verification',
+      'Multi-factor authentication',
       'Status',
       'Actions',
     ]);

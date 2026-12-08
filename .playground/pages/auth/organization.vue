@@ -71,11 +71,12 @@ async function handleDeleted() {
           <code>OrganizationUsersTable</code> lists the members page by page.
           The search sends <code>filter[name]</code> once typing pauses, or at
           once with Enter, and starts again at page 1; a screen reader hears how
-          many members were found. Here the language, two-step verification and
-          status columns are on, which the props <code>show-language</code>,
-          <code>show-mfa</code> and <code>show-status</code> do. The table shows
-          its placeholder rows only until the first answer: a later page or
-          search keeps the rows in place while the next ones load.
+          many members were found. Here the language, multi-factor
+          authentication and status columns are on, which the props
+          <code>show-language</code>, <code>show-mfa</code> and
+          <code>show-status</code> do. The table shows its placeholder rows only
+          until the first answer: a later page or search keeps the rows in place
+          while the next ones load.
         </p>
 
         <OrganizationUsersTable
@@ -137,8 +138,8 @@ async function handleDeleted() {
           component shows as a member that is not there; a 403 says the manager
           may not see them. The <code>actions</code> slot sits beside the delete
           button, for an app's own actions such as the Auditor's restore or a
-          reset of two-step verification, and the default slot under the form,
-          for the Academy's courses.
+          reset of multi-factor authentication, and the default slot under the
+          form, for the Academy's courses.
         </p>
 
         <OrganizationUserDetails
@@ -154,7 +155,7 @@ async function handleDeleted() {
             <Button
               variant="ghost"
               icon="material-symbols:lock-reset-rounded"
-              label="Reset two-step verification"
+              label="Reset multi-factor authentication"
               @click="appAction"
             />
           </template>
@@ -168,15 +169,16 @@ async function handleDeleted() {
           <code>cardanAuth.endpoints.organization</code>, with its uid from the
           <code>organization</code> prop, and saves only the settings that
           changed with <code>PATCH</code>. Its <code>fields</code> prop chooses
-          the settings: the default language and required two-step verification
-          by default, which both APIs take, and here also the Academy's
-          anonymization of idle student profiles, which All-Access leaves out
-          because its API refuses it. This demo refuses anonymization the way
-          All-Access does, so switch it on and save to see a refusal shown at
-          the switch it belongs to, as All-Access's refusal of required two-step
-          verification for a partner organization shows at that switch. After a
-          change of required two-step verification the signed-in user is loaded
-          again, since the requirement covers the manager too.
+          the settings: the default language and required multi-factor
+          authentication by default, which both APIs take, and here also the
+          Academy's anonymization of idle student profiles, which All-Access
+          leaves out because its API refuses it. This demo refuses anonymization
+          the way All-Access does, so switch it on and save to see a refusal
+          shown at the switch it belongs to, as All-Access's refusal of required
+          multi-factor authentication for a partner organization shows at that
+          switch. After a change of required multi-factor authentication the
+          signed-in user is loaded again, since the requirement covers the
+          manager too.
         </p>
 
         <OrganizationSettingsForm

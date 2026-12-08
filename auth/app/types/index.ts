@@ -131,7 +131,7 @@ declare global {
     role?: string | null;
     preferred_locale?: string | null;
     mfa_enabled?: boolean;
-    /** The organisation requires two-step verification of this member */
+    /** The organisation requires multi-factor authentication of this member */
     mfa_required?: boolean;
     is_active?: boolean;
   };

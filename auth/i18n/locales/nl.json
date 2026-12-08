@@ -194,7 +194,7 @@
     "email": "E-mailadres",
     "role": "Rol",
     "language": "Taal",
-    "mfa": "Tweestapsverificatie",
+    "mfa": "Multi-factor authenticatie",
     "active": "Actief",
     "inactive": "Inactief",
     "mfa-on": "Aan",

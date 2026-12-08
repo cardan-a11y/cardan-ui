@@ -5,7 +5,7 @@ import { useFieldErrors } from '../composables/useFieldErrors';
 /**
  * An organisation's settings for its manager, read from and saved to
  * `cardanAuth.endpoints.organization` (`PATCH`, only what changed). `fields`
- * picks them: the default language and required two-step verification by
+ * picks them: the default language and required multi-factor authentication by
  * default; `anonymize_student_profiles_when_idle` only on the Academy, whose
  * API takes it. A 422 shows on its field, the switch's under it; a 404 says
  * the organisation is not there, a 403 that the user may not change it. After

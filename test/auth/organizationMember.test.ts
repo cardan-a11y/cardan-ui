@@ -497,7 +497,7 @@ describe('OrganizationSettingsForm', () => {
   useScenario(academy);
   unmountFirst();
 
-  it('saves the changed language and required two-step verification with PATCH, then loads the user again', async () => {
+  it('saves the changed language and required multi-factor authentication with PATCH, then loads the user again', async () => {
     signIn(academy.user({ organization_uid: 'org-1' }));
     api({
       ...IDENTITY,
@@ -607,13 +607,13 @@ describe('OrganizationSettingsForm on All-Access’s API', () => {
   useScenario(allAccess);
   unmountFirst();
 
-  it('shows the refusal of required two-step verification at a partner at the switch', async () => {
+  it('shows the refusal of required multi-factor authentication at a partner at the switch', async () => {
     signIn(allAccess.user({ organization_uid: 'org-1' }));
     api({
       [`GET ${ORGANIZATION}`]: () => ({ data: settings() }),
       [`PATCH ${ORGANIZATION}`]: refused(
         'mfa_required',
-        'A partner organisation always requires two-step verification.',
+        'A partner organisation always requires multi-factor authentication.',
       ),
     });
     const wrapper = await mount(OrganizationSettingsForm, {
@@ -625,7 +625,7 @@ describe('OrganizationSettingsForm on All-Access’s API', () => {
     await save(wrapper);
 
     expect(description(toggle.element)).toContain(
-      'A partner organisation always requires two-step verification.',
+      'A partner organisation always requires multi-factor authentication.',
     );
     expect(document.activeElement).toBe(toggle.element);
     expect(wrapper.find('.error-message').exists()).toBe(false);

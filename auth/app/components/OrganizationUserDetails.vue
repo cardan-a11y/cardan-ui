@@ -44,7 +44,7 @@ const {
 }>();
 
 defineSlots<{
-  /** Next to the delete button, such as a restore or a reset of two-step verification */
+  /** Next to the delete button, such as a restore or a reset of multi-factor authentication */
   actions?: (props: {
     member: OrganizationMember;
     refresh: () => Promise<void>;
