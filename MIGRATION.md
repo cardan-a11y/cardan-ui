@@ -28,6 +28,8 @@ Changed: **grey text never sits on a tint**, EmptyMessage's included: an EmptyMe
 
 Removed: **`--color-secondary-hover`** leaves the template: no component reads it since Button's secondary variant hovers on a mix of `--color-grey-light` and `--color-black`. Nothing to do; a project may delete it from both modes of its `main.css`.
 
+New: **the contrast check covers every `--color-*` token**. `contrastPairs()` in `test/browser/helpers.ts` also checks `--color-accent-text-hover` on the page and card backgrounds, text on `--color-secondary` (AuthPage's frame) and on `--color-ghost-hover-bg`, white on `--color-green` (Button's green variant), `--color-green` and `--color-black` as graphics on the page and card backgrounds, and `--color-red` on `--color-input-bg` (InputError's underline). `unpairedTokens(mainCss)` names a declared `--color-*` token that is in no pair and not in `contrastExceptions` (the translucent overlays, the categorical solids, `--color-scheme`). Nothing to do: the five projects' `main.css` passes the new pairs in both modes. A project that wants the completeness check runs `unpairedTokens()` on its own `main.css`, as the layer's `test/tokens.test.ts` does; it names `--color-secondary-hover` until the project deletes that token, and a token of the project's own until it is in a pair or in the `exceptions` it passes.
+
 ## Upgrading to 2.7
 
 Changed: **the font size scale has a 20px step**, a new `--font-size-xl`, between `lg` (18px) and the old `xl` (24px). Every name above it moves up one, so the scale keeps nine names and 4rem (64px) goes:

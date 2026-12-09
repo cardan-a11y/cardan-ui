@@ -524,9 +524,56 @@ export function contrastPairs(mainCss: string): ContrastPair[] {
 
   for (const bg of ['--color-bg', '--color-card-bg']) {
     pairs.push({ fg: '--focus-color', bg, min: 3 });
+    pairs.push({ fg: '--color-accent-text-hover', bg, min: 4.5 });
+    pairs.push({ fg: '--color-green', bg, min: 3 });
+    pairs.push({ fg: '--color-black', bg, min: 3 });
   }
 
+  for (const fg of ['--color-text', '--color-accent-text']) {
+    pairs.push({ fg, bg: '--color-ghost-hover-bg', min: 4.5 });
+  }
+  pairs.push({ fg: '--color-text', bg: '--color-secondary', min: 4.5 });
+  pairs.push({ fg: '--color-white', bg: '--color-green', min: 4.5 });
+  pairs.push({ fg: '--color-red', bg: '--color-input-bg', min: 3 });
+
   return pairs;
+}
+
+/**
+ * The `--color-*` tokens that are in no pair of `contrastPairs()` on purpose:
+ * no text or meaningful graphic sits on them, or they are no color.
+ */
+export const contrastExceptions = [
+  // Translucent overlays, measured only against what they cover
+  '--color-backdrop',
+  '--color-semi-transparent',
+  '--color-transparent',
+  // Categorical solids; the layer paints only Toast's timer bar with them
+  '--color-blue',
+  '--color-orange',
+  '--color-pink',
+  '--color-purple',
+  '--color-yellow',
+  // A keyword for `color-scheme`, no color
+  '--color-scheme',
+];
+
+/** The `--color-*` tokens `mainCss` declares that are in no pair and not in `exceptions`. */
+export function unpairedTokens(
+  mainCss: string,
+  {
+    pairs = contrastPairs(mainCss),
+    exceptions = contrastExceptions,
+  }: { pairs?: ContrastPair[]; exceptions?: string[] } = {},
+): string[] {
+  const paired = new Set([
+    ...pairs.flatMap(({ fg, bg }) => [fg, bg]),
+    ...exceptions,
+  ]);
+  const declared = [...mainCss.matchAll(/(--color-[a-z0-9-]+)\s*:/g)].map(
+    (match) => match[1]!,
+  );
+  return [...new Set(declared)].filter((token) => !paired.has(token)).sort();
 }
 
 function srgbToLinear(channel: number) {
