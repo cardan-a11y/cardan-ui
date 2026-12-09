@@ -15,7 +15,7 @@
   --cardan-black: #141413;
   --cardan-body: #28242d;
   --cardan-body-grey: #3d3644;
-  --cardan-body-77: #59565d;
+  --cardan-warm-grey: #5b544c;
   --cardan-body-60: #7e7c81;
   --cardan-white: #ffffff;
   --cardan-beige: #f7f5f2;
@@ -187,7 +187,7 @@
 
   --color-black: black;
   --color-text: var(--cardan-body);
-  --color-grey-text: var(--cardan-body-77);
+  --color-grey-text: var(--cardan-warm-grey);
   --color-grey-graphic: var(--cardan-body-60);
   --color-grey-light: var(--cardan-beige-sand);
   --color-grey-bg: var(--cardan-beige-mid);
