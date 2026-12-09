@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -11,7 +11,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
  * only commits already on origin/main or origin/develop, also with a
  * redirection after it, and blocks one that sends a new commit. A review the
  * reviewer names for a worktree of the session's repository counts, also one
- * under `.claude/worktrees/`, and every repository one review names.
+ * under `.claude/worktrees/`, and every repository one review names. A
+ * project worktree under `.claude/worktrees/` that git ignores gets
+ * `../cardan-ui` linked to the layer beside the project.
  */
 const PLUGIN = resolve('plugins/cardan');
 const HOOK = join(PLUGIN, 'hooks/cardan-review.mjs');
@@ -235,5 +237,99 @@ describe('cardan-review guidelines', () => {
       const paths = [join(PLUGIN, 'skills', name, 'SKILL.md'), join(PLUGIN, 'agents', `${name}.md`)];
       expect(paths.some((path) => existsSync(path)), name).toBe(true);
     }
+  });
+});
+
+describe('cardan-review link', () => {
+  let layer: string;
+
+  /** The checkout of the layer beside the project, as `../cardan-ui` finds it */
+  beforeEach(() => {
+    layer = join(dir, 'cardan-ui');
+    mkdirSync(layer);
+    writeFileSync(join(layer, 'nuxt.config.ts'), 'export default {};\n');
+    writeFileSync(join(repo, '.gitignore'), '.claude/worktrees/\n');
+    git('add', '-A');
+    git('commit', '-q', '-m', 'Ignore worktrees');
+  });
+
+  function worktreeOf(checkout: string, name = 'fix') {
+    const worktree = join(checkout, '.claude', 'worktrees', name);
+    execFileSync('git', ['worktree', 'add', '-q', '-b', name, worktree], {
+      cwd: checkout,
+      env,
+      stdio: 'ignore',
+    });
+    return worktree;
+  }
+
+  function link(input: object) {
+    return spawnSync('node', [HOOK, 'link'], {
+      input: JSON.stringify(input),
+      env,
+    }).status;
+  }
+
+  const linked = (worktree: string) => join(worktree, '..', 'cardan-ui');
+
+  it('links ../cardan-ui of a project worktree at session start to the layer beside the project', () => {
+    const worktree = worktreeOf(repo);
+    expect(link({ cwd: worktree })).toBe(0);
+    expect(realpathSync(linked(worktree))).toBe(realpathSync(layer));
+  });
+
+  it('links it for a Bash command that changes into the worktree', () => {
+    const worktree = worktreeOf(repo);
+    expect(
+      link({
+        cwd: repo,
+        tool_input: { command: `cd ${worktree} && pnpm test` },
+      }),
+    ).toBe(0);
+    expect(realpathSync(linked(worktree))).toBe(realpathSync(layer));
+  });
+
+  it('links nothing in a main checkout', () => {
+    expect(link({ cwd: repo })).toBe(0);
+    expect(lstatSync(layer).isSymbolicLink()).toBe(false);
+    expect(existsSync(join(repo, '.claude'))).toBe(false);
+  });
+
+  it('links nothing in a worktree of the layer itself', () => {
+    writeFileSync(join(layer, '.gitignore'), '.claude/worktrees/\n');
+    execFileSync('git', ['init', '-q', '-b', 'main', layer], { env });
+    execFileSync('git', ['add', '-A'], { cwd: layer, env });
+    execFileSync(
+      'git',
+      [
+        '-c',
+        'user.email=t@example.com',
+        '-c',
+        'user.name=T',
+        'commit',
+        '-q',
+        '-m',
+        'Start',
+      ],
+      { cwd: layer, env },
+    );
+    const worktree = worktreeOf(layer);
+    expect(link({ cwd: worktree })).toBe(0);
+    expect(existsSync(linked(worktree))).toBe(false);
+  });
+
+  it('links nothing where git does not ignore the worktrees, so it is never committed', () => {
+    git('rm', '-q', '.gitignore');
+    git('commit', '-q', '-m', 'Unignore');
+    const worktree = worktreeOf(repo);
+    expect(link({ cwd: worktree })).toBe(0);
+    expect(existsSync(linked(worktree))).toBe(false);
+  });
+
+  it('leaves what is already at ../cardan-ui', () => {
+    const worktree = worktreeOf(repo);
+    mkdirSync(linked(worktree));
+    expect(link({ cwd: worktree })).toBe(0);
+    expect(lstatSync(linked(worktree)).isSymbolicLink()).toBe(false);
   });
 });

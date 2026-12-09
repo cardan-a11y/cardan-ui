@@ -1,16 +1,18 @@
 #!/usr/bin/env node
 /**
- * The review gate of the review skill ("Review Before Commit, Push and PR").
+ * The review gate of the review skill ("Review Before Commit, Push and PR"),
+ * and the link that lets a project worktree find ../cardan-ui.
  *
  *   gate        PreToolUse on Bash: blocks commit, push and PR until a reviewer recorded the current files
  *   start       SubagentStart of a reviewer: notes the state of each candidate repository
  *   mark        SubagentStop of a reviewer: records each repository it names as reviewed
  *   guidelines  SessionStart: prints the guidelines into the session's context
  *   delta       for a re-review: prints what changed in a repository since its last recorded review
+ *   link        SessionStart and PreToolUse on Bash: lets a project worktree nested in its checkout find ../cardan-ui
  */
 
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, lstatSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -436,6 +438,46 @@ function delta() {
   );
 }
 
+// A project extends `../cardan-ui`, which from `<project>/.claude/worktrees/<name>` (EnterWorktree,
+// an agent's worktree) is `.claude/worktrees/cardan-ui`: link that to the checkout beside the project.
+function link() {
+  const input = readInput();
+  const base = input.cwd ?? process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
+  const command = input.tool_input?.command ?? '';
+  let top, gitDir, commonDir;
+  try {
+    const cwd = directoryAt(command, command.length, base);
+    top = git(cwd, 'rev-parse', '--show-toplevel');
+    gitDir = git(cwd, 'rev-parse', '--absolute-git-dir');
+    commonDir = git(cwd, 'rev-parse', '--path-format=absolute', '--git-common-dir');
+  } catch {
+    return;
+  }
+  if (gitDir === commonDir) return;
+
+  const main = dirname(commonDir);
+  const layer = join(dirname(main), 'cardan-ui');
+  const parent = dirname(top);
+  const target = join(parent, 'cardan-ui');
+  if (main === layer || !parent.startsWith(main + '/') || !existsSync(join(layer, 'nuxt.config.ts'))) return;
+  if (lstatExists(target)) return;
+  try {
+    git(main, 'check-ignore', '-q', target);
+  } catch {
+    return; // git does not ignore `.claude/worktrees/` (.gitignore, info/exclude, global excludes)
+  }
+  symlinkSync(layer, target, 'dir');
+}
+
+function lstatExists(path) {
+  try {
+    lstatSync(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const command = process.argv[2];
 
 try {
@@ -444,8 +486,9 @@ try {
   else if (command === 'mark') mark();
   else if (command === 'guidelines') guidelines();
   else if (command === 'delta') delta();
+  else if (command === 'link') link();
   else {
-    console.error('Usage: cardan-review.mjs gate | start | mark | guidelines | delta [repository]');
+    console.error('Usage: cardan-review.mjs gate | start | mark | guidelines | link | delta [repository]');
     process.exit(1);
   }
 } catch (error) {
