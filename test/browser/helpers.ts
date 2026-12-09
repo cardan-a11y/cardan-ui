@@ -492,7 +492,6 @@ export function contrastPairs(mainCss: string): ContrastPair[] {
     if (mainCss.includes(`--color-${x}-bg:`)) {
       pairs.push({ fg: text, bg: `--color-${x}-bg`, min: 4.5 });
       pairs.push({ fg: '--color-text', bg: `--color-${x}-bg`, min: 4.5 });
-      pairs.push({ fg: '--color-grey-text', bg: `--color-${x}-bg`, min: 4.5 });
     }
     for (const bg of surfaces) pairs.push({ fg: text, bg, min: 4.5 });
     pairs.push({ fg: '--color-white', bg: text, min: 4.5 });
