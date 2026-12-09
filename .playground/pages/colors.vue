@@ -95,7 +95,6 @@ const groups: {
         on: '--color-accent',
       },
       { token: '--color-secondary', use: 'Secondary button, neutral block.' },
-      { token: '--color-secondary-hover', use: 'Secondary button, hovered.' },
     ],
   },
   {
@@ -203,7 +202,6 @@ const textPairs = [
   { fg: '--color-text', bg: '--color-card-bg' },
   { fg: '--color-grey-text', bg: '--color-bg' },
   { fg: '--color-grey-text', bg: '--color-grey-light' },
-  { fg: '--color-grey-text', bg: '--color-secondary-hover' },
   { fg: '--color-text', bg: '--color-grey-bg' },
   { fg: '--color-text', bg: '--color-accent-bg' },
   { fg: '--color-text', bg: '--color-green-bg' },

@@ -506,7 +506,6 @@ export function contrastPairs(mainCss: string): ContrastPair[] {
       '--color-input-bg',
       '--color-grey-bg',
       '--color-grey-light',
-      '--color-secondary-hover',
     ]) {
       pairs.push({ fg, bg, min: 4.5 });
     }

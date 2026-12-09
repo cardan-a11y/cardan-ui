@@ -26,6 +26,8 @@ Changed: **the Tooltip trigger and Switch are 24px targets**. The Tooltip's butt
 
 Check, for a project that skipped 2.7.3: since that release the contrast check (`contrastPairs()` in `test/browser/helpers.ts`) also pairs `--color-grey-text` with every `--color-*-bg` tint, since EmptyMessage keeps that grey on a tint. Run the project's contrast test against this release, and fix a pair under 4.5:1 in its `main.css`. cardan-cms-nuxt's grey misses it on six tints in light and dark mode; the softer `--color-grey-text` of the next release passes on all of them.
 
+Removed: **`--color-secondary-hover`** leaves the template: no component reads it since Button's secondary variant hovers on a mix of `--color-grey-light` and `--color-black`. Nothing to do; a project may delete it from both modes of its `main.css`.
+
 ## Upgrading to 2.7
 
 Changed: **the font size scale has a 20px step**, a new `--font-size-xl`, between `lg` (18px) and the old `xl` (24px). Every name above it moves up one, so the scale keeps nine names and 4rem (64px) goes:
@@ -135,7 +137,7 @@ New in the auth layer: **ProfileForm, the onboarding dialogs and the menu's save
 
 ### Next release
 
-The template's secondary text, `--color-grey-text`, is softer, so it stands apart from the body text: `var(--cardan-warm-grey)` (`#5b544c`, a grey with the beige-sand hue) in light mode instead of `--cardan-body-grey`, and `var(--cardan-dark-text-67)` (`#aeaeae`) in dark mode instead of `--cardan-dark-text-secondary` (`#e8e8e3`), which the template no longer has. It keeps 4.5:1 on every surface the layer puts text on. A project pastes the two new primitives into its `main.css`, points `--color-grey-text` at them in both modes, and drops `--cardan-dark-text-secondary` once nothing else reads it. Until then it keeps its darker grey, which passes as well, except in cardan-cms-nuxt: its own grey (`hsl(0 0% 40%)` light, `hsl(280 20% 65%)` dark) misses 4.5:1 on six of its tints, a pair the check has held since 2.7.3, and the two new values pass there, so cms takes them with this release. The contrast check in `test/browser/helpers.ts` (`contrastPairs()`) now also checks the text tokens on `--color-grey-bg`, `--color-grey-light` and `--color-secondary-hover`. A project's own suite runs these pairs against its `main.css` at its next layer update.
+The template's secondary text, `--color-grey-text`, is softer, so it stands apart from the body text: `var(--cardan-warm-grey)` (`#5b544c`, a grey with the beige-sand hue) in light mode instead of `--cardan-body-grey`, and `var(--cardan-dark-text-67)` (`#aeaeae`) in dark mode instead of `--cardan-dark-text-secondary` (`#e8e8e3`), which the template no longer has. It keeps 4.5:1 on every surface the layer puts text on. A project pastes the two new primitives into its `main.css`, points `--color-grey-text` at them in both modes, and drops `--cardan-dark-text-secondary` once nothing else reads it. Until then it keeps its darker grey, which passes as well, except in cardan-cms-nuxt: its own grey (`hsl(0 0% 40%)` light, `hsl(280 20% 65%)` dark) misses 4.5:1 on six of its tints, a pair the check has held since 2.7.3, and the two new values pass there, so cms takes them with this release. The contrast check in `test/browser/helpers.ts` (`contrastPairs()`) now also checks the text tokens on `--color-grey-bg` and `--color-grey-light`. A project's own suite runs these pairs against its `main.css` at its next layer update.
 
 ```css
 --cardan-warm-grey: #5b544c;

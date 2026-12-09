@@ -65,7 +65,6 @@
   --color-on-accent: var(--cardan-white);
 
   --color-secondary: var(--cardan-dark-block);
-  --color-secondary-hover: var(--cardan-body-grey);
 
   --color-black: white;
   --color-text: var(--cardan-dark-text);
@@ -179,11 +178,6 @@
   --color-on-accent: var(--cardan-white);
 
   --color-secondary: var(--cardan-beige-sand);
-  --color-secondary-hover: color-mix(
-    in srgb,
-    var(--cardan-beige-sand) 90%,
-    var(--cardan-body)
-  );
 
   --color-black: black;
   --color-text: var(--cardan-body);
