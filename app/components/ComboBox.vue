@@ -743,7 +743,7 @@ defineExpose({
   .combobox-message {
     margin: 0;
     padding: 0.5rem 0.75rem;
-    color: var(--color-grey-text);
+    color: var(--color-text);
   }
 
   .combobox-option {

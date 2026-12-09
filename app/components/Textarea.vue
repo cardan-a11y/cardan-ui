@@ -224,6 +224,7 @@ const emit = defineEmits<{
     padding-inline-end: 1.5rem;
 
     &[readonly] {
+      color: var(--color-grey-text);
       background-color: var(--color-grey-bg);
       caret-color: transparent;
     }

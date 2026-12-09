@@ -537,7 +537,6 @@ main:has(.layout-page) {
     .sidebar-demo-page {
       margin: 0;
       padding: 1.5rem;
-      color: var(--color-grey-text);
     }
   }
 

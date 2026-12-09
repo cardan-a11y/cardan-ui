@@ -69,7 +69,6 @@ defineExpose({
     white-space: nowrap;
     font-family: monospace;
     font-size: var(--font-size-sm);
-    color: var(--color-grey-text);
   }
 
   .copy-button {

@@ -133,6 +133,23 @@ New in the auth layer: **ProfileForm, the onboarding dialogs and the menu's save
 - **cardan-auditor-nuxt** sets `endpoints: { profile: '/api/profile', onboardingUser: false, onboardingOrganization: false, organization: false }` and `profileMethod: 'PATCH'` in `app.config.ts`, renders `<ProfileForm name-fields="single" email-editable avatar-endpoint="/api/profile/profile-picture" avatar-field="profile_picture" :avatar-max-kb="2000" :avatar-url="user?.data.image" />` on its profile pages, and removes `UserProfileForm.vue`, `useAvatar.ts` and the pages' own save code. Its menu's language is saved to `language` from now on.
 - **Nothing to do for any other project**: the menu saves only a field `localeFields` or `themeField` names, and the form and dialogs only render where a page puts them. An API without a profile route sets `endpoints.profile: false`.
 
+### Next release
+
+The template's secondary text, `--color-grey-text`, is softer, so it stands apart from the body text: `var(--cardan-warm-grey)` (`#5b544c`, a grey with the beige-sand hue) in light mode instead of `--cardan-body-grey`, and `var(--cardan-dark-text-67)` (`#aeaeae`) in dark mode instead of `--cardan-dark-text-secondary` (`#e8e8e3`), which the template no longer has. It keeps 4.5:1 on every surface the layer puts text on. A project pastes the two new primitives into its `main.css`, points `--color-grey-text` at them in both modes, and drops `--cardan-dark-text-secondary` once nothing else reads it. Until then it keeps its darker grey, which passes as well, except in cardan-cms-nuxt: its own grey (`hsl(0 0% 40%)` light, `hsl(280 20% 65%)` dark) misses 4.5:1 on six of its tints, a pair the check has held since 2.7.3, and the two new values pass there, so cms takes them with this release. The contrast check in `test/browser/helpers.ts` (`contrastPairs()`) now also checks the text tokens on `--color-grey-bg`, `--color-grey-light` and `--color-secondary-hover`. A project's own suite runs these pairs against its `main.css` at its next layer update.
+
+```css
+--cardan-warm-grey: #5b544c;
+--cardan-dark-text-67: #aeaeae;
+```
+
+Changed: **the title of a card that is one link has no underline**: the whole card shows that it is a link, and its focus ring stays. A project that copied the `clickable-card` block (2.7.3) adds the rule to it:
+
+```css
+  .clickable-card-link {
+    text-decoration: none;
+  }
+```
+
 ### 2.7.3
 
 Changed: **a Button that links to another origin opens in a new window by itself**, with the icon and "(open in new window)" in its name, as a link in Markdown already did. An `http(s)` address in `to` or `href` on the page's own origin, a relative address, `mailto:` and a `download` keep the window. `target="_self"` keeps a link to another site in the window; an explicit `target` always wins.

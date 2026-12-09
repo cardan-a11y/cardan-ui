@@ -277,7 +277,6 @@ const tintedPosts = [
 
     .cards-note {
       padding-block-start: 0.5rem;
-      color: var(--color-grey-text);
       font-size: var(--font-size-sm);
     }
   }
@@ -404,7 +403,6 @@ const tintedPosts = [
       gap: 0.625rem;
 
       span:last-child {
-        color: var(--color-grey-text);
         font-size: var(--font-size-sm);
       }
     }

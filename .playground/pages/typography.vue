@@ -348,7 +348,6 @@ const text = ref(
   .typography-grade {
     display: grid;
     gap: 0.5rem;
-    color: var(--color-grey-text);
     font-size: var(--font-size-sm);
 
     p {
@@ -415,7 +414,6 @@ const text = ref(
       display: grid;
       justify-items: start;
       gap: 0.25rem;
-      color: var(--color-grey-text);
       font-size: var(--font-size-sm);
 
       code {

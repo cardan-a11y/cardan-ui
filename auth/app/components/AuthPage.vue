@@ -105,7 +105,6 @@ onMounted(() => {
   margin-inline: auto;
   margin-block-end: 2.5rem;
   text-align: center;
-  color: var(--color-grey-text);
 }
 
 .auth-page-footer {
