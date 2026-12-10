@@ -303,7 +303,8 @@ export function sideScroll(page: Page): Promise<number> {
  * there. It needs no list of sticky parts: a header, a sidebar, a toast and a
  * dialog's own footer are found alike, but not a cover with
  * `pointer-events: none`, which `elementFromPoint()` passes over. Null too
- * when nothing has focus.
+ * when nothing has focus, or when the cover is gone within a second (a popup
+ * closing as focus leaves it).
  */
 export function focusObscuredBy(page: Page): Promise<string | null> {
   return page.evaluate(async () => {
@@ -386,7 +387,15 @@ export function focusObscuredBy(page: Page): Promise<string | null> {
       new Promise((resolve) => setTimeout(resolve, 1000)),
     ]);
 
-    return cover();
+    // A popup that closes as focus leaves it can go later than that on a busy
+    // machine (DatePicker's calendar); only a cover that stays for 1s counts
+    const deadline = performance.now() + 1000;
+    let found = cover();
+    while (found && performance.now() < deadline) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      found = cover();
+    }
+    return found;
   });
 }
 

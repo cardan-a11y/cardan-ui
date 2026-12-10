@@ -179,6 +179,22 @@ test.describe('the checks, on a fixture', () => {
     expect(await focusObscuredBy(page)).toBe('div#bar');
   });
 
+  test('focusObscuredBy() passes a cover that goes within a second, as a closing popup', async ({
+    page,
+  }) => {
+    await page.setContent(
+      fixture(
+        `${bar('3rem')}<button style="margin: 0.5rem">Uncovered</button>`,
+      ),
+    );
+    await page.getByRole('button').focus();
+    await page.evaluate(() =>
+      setTimeout(() => document.getElementById('bar')?.remove(), 300),
+    );
+
+    expect(await focusObscuredBy(page)).toBeNull();
+  });
+
   test('focusObscuredBy() passes an element that shows in part, with or without pointer events', async ({
     page,
   }) => {
