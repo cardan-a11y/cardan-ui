@@ -13,7 +13,7 @@ const {
   tooltip = undefined,
   tabindex = undefined,
   titleKey = undefined,
-  descriptionKey = undefined,
+  instructionKey = undefined,
   errorMessage = undefined,
   customError = undefined,
   showInvalid = false,
@@ -31,8 +31,8 @@ const {
   valueKey?: keyof T & string;
   labelKey?: keyof T & string;
   titleKey?: keyof T & string;
-  /** The field of an option shown under its label, and its radio's description */
-  descriptionKey?: keyof T & string;
+  /** The field of an option shown under its label, and its radio's description, as Radio's `instruction` */
+  instructionKey?: keyof T & string;
   id?: string;
   hideLegend?: boolean;
   required?: boolean;
@@ -43,7 +43,7 @@ const {
   errorMessage?: string;
   /** An error the browser cannot find, such as the server's: shown until the choice changes, again at its Form's next valid submit */
   customError?: string;
-  /** `tile`: each option a bordered tile, the radio hidden; `card`: a card with the radio, label and description, in a grid (Radio) */
+  /** `tile`: each option a bordered tile, the radio hidden; `card`: a card with the radio, label and instruction, in a grid (Radio) */
   variant?: 'default' | '3d' | 'outline' | 'tile' | 'card';
 }>();
 
@@ -139,7 +139,7 @@ const { customErrorActive, clearCustomError, errorShown } = useCustomError(
             v-model="model"
             :value="optionValue(option)"
             :label="optionText(option, labelKey)"
-            :description="optionText(option, descriptionKey)"
+            :instruction="optionText(option, instructionKey)"
             :disabled="disabled || !!option.disabled"
             :title="optionText(option, titleKey)"
             :lang="option.lang"

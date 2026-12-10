@@ -773,6 +773,22 @@ describe('test:projects', { timeout: 30_000 }, () => {
     expect(git(one, 'branch', '--show-current').trim()).toBe('main');
   });
 
+  it('with --branch, tests the branch in the worktree that holds it, wherever that is', () => {
+    const one = project('one', suite);
+    const nested = join(one, '.claude/worktrees/rules');
+    git(one, 'worktree', 'add', '-q', '-b', 'waiting', nested);
+    writeFileSync(join(nested, 'waiting.txt'), '');
+    git(nested, 'add', '.');
+    git(nested, 'commit', '-qm', 'waiting');
+
+    const { status, stdout } = runProjects(['one'], '--branch', 'waiting');
+
+    expect(status).toBe(0);
+    expect(stdout).toMatch(/^one \(waiting, worktree\) +test:layer: passed/m);
+    expect(stdout).not.toMatch(/^ {2}one: .*waiting/m);
+    expect(git(one, 'branch', '--show-current').trim()).toBe('main');
+  });
+
   it('reports a failed fetch and tests what it has', () => {
     const one = project('one', suite);
     rmSync(join(dir, 'one.git'), { recursive: true });

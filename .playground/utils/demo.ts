@@ -88,6 +88,11 @@ export const navGroups: { id: string; label: string; items: NavItem[] }[] = [
     items: [
       { id: 'auth', to: '/auth', label: 'Sign-in and MFA', exact: true },
       { id: 'auth-account', to: '/auth/account', label: 'Account and session' },
+      {
+        id: 'auth-organization',
+        to: '/auth/organization',
+        label: 'Organization members',
+      },
     ],
   },
 ];

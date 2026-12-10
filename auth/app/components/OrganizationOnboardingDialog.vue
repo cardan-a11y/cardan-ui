@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The layer's own: a project's `useOnboarding` (the Academy's, until 2.7) shadows the name
 import { useOnboarding } from '../composables/useOnboarding';
+import { useDefaultLocaleOptions } from '../composables/useDefaultLocaleOptions';
 
 /**
  * The manager's onboarding step for their organisation, opened with
@@ -38,7 +39,7 @@ const { dialogRef, isOpen, close } = useLayerDialog(
 );
 const { run, loading, errorData } = useApiAction();
 const { createToast } = useToast();
-const { t, locales } = useI18n();
+const { t } = useI18n();
 
 const stepId = useId();
 const descriptionId = useId();
@@ -77,14 +78,7 @@ watch(isOpen, (open) => {
   void load();
 });
 
-const localeOptions = computed(() => [
-  { value: '', label: t('onboarding.default-locale-none') },
-  ...locales.value.map((option) => ({
-    value: option.code,
-    label: option.name ?? option.code,
-    lang: option.language ?? option.code,
-  })),
-]);
+const localeOptions = useDefaultLocaleOptions();
 
 const completed = ref(false);
 

@@ -240,6 +240,7 @@
     "current-page": "page",
     "first-page": "First page",
     "heading": "Pagination",
+    "heading-of": "Pagination of {name}",
     "last-page": "Last page",
     "next-page": "Next page",
     "of": "of",

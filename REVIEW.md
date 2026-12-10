@@ -126,8 +126,10 @@ happens.
   `--color-*` tokens in `main.css` do.
 - Text and icons on tinted (`-bg`) surfaces are `--color-text`, or the
   matching `--color-*-text` token where the color is the message (a status,
-  a link); never another color's `-text` token. EmptyMessage keeps its
-  `--color-grey-text` on a tint.
+  a link); never another color's `-text` token. `--color-grey-text`, also
+  EmptyMessage's, sits on a neutral surface (the page, a card, a dialog, an
+  input, `--color-grey-bg`, `--color-grey-light`), never on a colored tint:
+  EmptyMessage goes on a regular card (`--color-card-bg`).
 - Custom CSS: nested classes, logical properties
   (`margin-inline`, `padding-block`, …), mobile-first.
 - A styled element has a class of its own. A tag selector under a parent

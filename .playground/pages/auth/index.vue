@@ -13,7 +13,9 @@ useHead({ title: 'Sign-in and MFA' });
       This page shows what a visitor sees: the sign-in pages and the MFA
       dialogs. Everything that needs a signed-in user is on
       <NuxtLink to="/auth/account">Account and session</NuxtLink>: the profile
-      and password forms, onboarding, signing out and the session timeout.
+      and password forms, onboarding, signing out and the session timeout. A
+      manager's list of members and invitations is on
+      <NuxtLink to="/auth/organization">Organization members</NuxtLink>.
     </p>
 
     <section class="demo-section" aria-labelledby="auth-pages">

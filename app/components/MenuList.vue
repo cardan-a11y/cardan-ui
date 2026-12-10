@@ -231,7 +231,7 @@ const emit = defineEmits<{
       align-items: center;
 
       .tooltip-trigger-button {
-        margin-inline-start: 2rem;
+        margin-inline-start: 1.75rem;
       }
 
       > .button {
@@ -251,7 +251,7 @@ const emit = defineEmits<{
       align-items: center;
 
       .tooltip-trigger-button {
-        margin-inline-end: 1.25em;
+        margin-inline-end: calc(1.25em - 0.25rem);
       }
 
       > .button {

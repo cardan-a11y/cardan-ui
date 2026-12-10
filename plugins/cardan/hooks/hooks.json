@@ -1,5 +1,5 @@
 {
-  "description": "The Cardan local review: git commit, git push and gh pr create are blocked until the cardan:cardan-reviewer agent (or the cardan:plugin-reviewer, for a change to the Claude Code setup alone) has reviewed the working tree as it is, and the shared guidelines are added to every session.",
+  "description": "The Cardan local review: git commit, git push and gh pr create are blocked until the cardan:cardan-reviewer agent (or the cardan:plugin-reviewer, for a change to the Claude Code setup alone) has reviewed the working tree as it is, the shared guidelines are added to every session, and a project worktree in .claude/worktrees/ gets a link to ../cardan-ui.",
   "hooks": {
     "SessionStart": [
       {
@@ -8,6 +8,11 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/cardan-review.mjs\" guidelines",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/cardan-review.mjs\" link",
             "timeout": 10
           }
         ]
@@ -22,6 +27,11 @@
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/cardan-review.mjs\" gate",
             "onFailure": "block",
             "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/cardan-review.mjs\" link",
+            "timeout": 10
           }
         ]
       }

@@ -43,6 +43,7 @@ const DEMO_ORGANIZATION = {
   name: 'Demo Organization',
   default_locale: null as string | null,
   mfa_required: false,
+  anonymize_student_profiles_when_idle: false,
 };
 
 function read<T>(event: H3Event, cookie: string, fallback: T): T {
@@ -99,6 +100,8 @@ export function setDemoMfa(event: H3Event, enabled: boolean) {
 export function forgetDemoProfile(event: H3Event) {
   deleteCookie(event, PROFILE_COOKIE, { path: '/' });
   deleteCookie(event, ORGANIZATION_COOKIE, { path: '/' });
+  deleteCookie(event, INVITATIONS_COOKIE, { path: '/' });
+  deleteCookie(event, MEMBERS_COOKIE, { path: '/' });
 }
 
 /** `settings[theme]` and `working_days[]` of a form post, nested as Laravel reads them */

@@ -240,6 +240,7 @@
     "current-page": "pagina",
     "first-page": "Eerste pagina",
     "heading": "Paginering",
+    "heading-of": "Paginering van {name}",
     "last-page": "Laatste pagina",
     "next-page": "Volgende pagina",
     "of": "van",

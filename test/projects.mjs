@@ -13,8 +13,9 @@
  *   node test/projects.mjs [--skip-browser] [--branch <name>] [--skip <project>]… [folder, default ..]
  *
  * --skip-browser     runs only the `test:layer` suites, for a quick run
- * --branch <name>    tests that branch in each project that has it: in its
- *                    worktree, or checked out in the checkout and switched
+ * --branch <name>    tests that branch in each project that has it: in the
+ *                    worktree that holds it, wherever that is (also under
+ *                    .claude/worktrees/), or checked out in the checkout and switched
  *                    back afterwards; a checkout with uncommitted changes is left
  * --skip <project>   leaves out a project of test/projects.json on purpose
  */
@@ -279,9 +280,10 @@ const results = PROJECTS.flatMap((project) => {
   const waiting = others.filter(
     (worktree) =>
       worktree.branch &&
-      dirname(resolve(worktree.dir)) === folder &&
-      base &&
-      !isIn(worktree.dir, 'HEAD', base),
+      (worktree.branch === wanted ||
+        (dirname(resolve(worktree.dir)) === folder &&
+          base &&
+          !isIn(worktree.dir, 'HEAD', base))),
   );
   const tested = [switchTo ?? checkout.branch, ...waiting.map((w) => w.branch)];
   const left = base

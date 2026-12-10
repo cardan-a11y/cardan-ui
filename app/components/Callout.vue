@@ -127,7 +127,7 @@ const computedIconLabel = computed(() => {
 
 .callout-color--blue {
   --color-ghost-hover-bg: var(--color-bg);
-  color: var(--color-grey-text);
+  color: var(--color-text);
   background-color: var(--color-grey-bg);
 }
 
@@ -173,7 +173,7 @@ const computedIconLabel = computed(() => {
   &.callout-color--blue {
     --color-ghost-hover-bg: var(--color-grey-bg);
     border-color: var(--color-grey-light);
-    color: var(--color-grey-text);
+    color: var(--color-text);
 
     .callout-icon {
       color: var(--color-grey-text);

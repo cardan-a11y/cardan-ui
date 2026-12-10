@@ -117,6 +117,101 @@ declare global {
   };
 
   /**
+   * A member as `endpoints.users` lists them: the Academy's user object,
+   * All-Access's member. Its roles in `roles`, or one in `role`.
+   */
+  type OrganizationMember = {
+    uid?: string;
+    id?: string;
+    name?: string | null;
+    first_name?: string | null;
+    last_name?: string | null;
+    email: string;
+    roles?: string[];
+    role?: string | null;
+    preferred_locale?: string | null;
+    mfa_enabled?: boolean;
+    /** The organisation requires multi-factor authentication of this member */
+    mfa_required?: boolean;
+    is_active?: boolean;
+  };
+
+  /**
+   * A field OrganizationUserEditForm can show, see its `fields` prop: the
+   * Academy's manager changes the address, the name in two parts, the roles
+   * and the language; All-Access's only `name` and `roles`.
+   */
+  type OrganizationUserField =
+    | 'email'
+    | 'first_name'
+    | 'last_name'
+    | 'name'
+    | 'roles'
+    | 'preferred_locale';
+
+  /** What `endpoints.organization` answers under `data`, as OrganizationSettingsForm reads it */
+  type OrganizationSettings = OnboardingOrganization & {
+    anonymize_student_profiles_when_idle?: boolean;
+  };
+
+  /** A setting OrganizationSettingsForm can show, see its `fields` prop */
+  type OrganizationSettingsField =
+    'default_locale' | 'mfa_required' | 'anonymize_student_profiles_when_idle';
+
+  /** What `endpoints.publicInvitationVerify` answers under `data` */
+  type PublicInvitation = {
+    organization_name: string;
+    email: string;
+    role: string;
+    locale?: string | null;
+    expires_at?: string;
+    /** No account for the address yet: accepting asks for a name and a password */
+    requires_account_details: boolean;
+  };
+
+  /**
+   * What `endpoints.publicInvitationAccept` answers under `data`. The
+   * Academy's outcomes are `account_created`, `account_brought_back` and
+   * `already_member`; All-Access's `account_created`, `account_joined` and
+   * `already_member`.
+   */
+  type PublicInvitationAcceptance = {
+    outcome: string;
+    email?: string;
+    organization_name?: string;
+    message?: string;
+    login_url?: string;
+  };
+
+  /** An open invitation past its term already reads `expired`. */
+  type MemberInvitationStatus = 'open' | 'accepted' | 'revoked' | 'expired';
+
+  /** An invitation as `endpoints.invitations` lists it */
+  type MemberInvitation = {
+    id: string;
+    email: string;
+    role: string;
+    locale?: string | null;
+    status: MemberInvitationStatus;
+    invited_by_name?: string | null;
+    expires_at?: string | null;
+    last_sent_at?: string | null;
+  };
+
+  /** An address the invite request refused, by its `index` in `emails` */
+  type MemberInvitationRefusal = {
+    index: number;
+    email: string;
+    detail: string;
+  };
+
+  /** The 201 of `POST endpoints.invitations`: the invitations made, and the refused addresses */
+  type MemberInvitationAnswer = {
+    data?: MemberInvitation[];
+    meta?: { refused?: MemberInvitationRefusal[] };
+  };
+
+  /**
    * The settings of Cardan Auth UI, under `cardanAuth` in the app config. The
    * defaults in the layer's `app/app.config.ts` are the Cardan Academy API's;
    * an app overrides single keys in its own `app.config.ts`.
@@ -163,10 +258,28 @@ declare global {
       onboardingUser: string | false;
       onboardingOrganization: string | false;
       /**
-       * The organisation the manager's onboarding reads (`GET`) and saves
-       * (`PATCH`); `{organization}` is the user's `organization_uid`.
+       * The organisation the manager's onboarding and OrganizationSettingsForm
+       * read (`GET`) and save (`PATCH`); `{organization}` is the user's
+       * `organization_uid` in the onboarding, the form's prop in the form.
        */
       organization: string | false;
+      /**
+       * The members of an organisation, paged (OrganizationUsersTable), one
+       * member at `/{uid}` (`GET`, `PUT` or `PATCH`, `DELETE`), and
+       * its invitations (`GET`, `POST`; `/{id}/resend` and `DELETE /{id}`),
+       * the active organisation's by default. `{organization}` in either is
+       * the components' `organization` prop (All-Access:
+       * `/api/v1/organizations/{organization}/users`); `false` shows nothing.
+       */
+      users: string | false;
+      invitations: string | false;
+      /**
+       * Opening and accepting an invitation without signing in (`POST`, the
+       * token in the JSON body), for OrganizationInvitationAccept;
+       * `{invitation}` is its `invitation` prop. `false` shows nothing.
+       */
+      publicInvitationVerify: string | false;
+      publicInvitationAccept: string | false;
     };
     /** `PATCH` on the Cardan APIs, `PUT` on Fortify's own route. */
     updatePasswordMethod: UpdatePasswordMethod;
@@ -267,6 +380,7 @@ declare global {
     'auth:password-confirmation': true;
     'auth:user-onboarding': true;
     'auth:organization-onboarding': true;
+    'auth:organization-invite': true;
   }
 }
 

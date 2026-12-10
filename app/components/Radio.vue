@@ -4,7 +4,7 @@
  * `variant="tile"` is the label alone as a bordered tile, the radio hidden
  * (focus shows on the tile), for a choice with an icon or a flag before its
  * text, such as the Academy's language and theme fields. `variant="card"`
- * is a bordered card with the radio, a bold label and its `description`,
+ * is a bordered card with the radio, a bold label and its `instruction`,
  * clickable as a whole.
  */
 const model = defineModel<boolean | string | number>();
@@ -13,7 +13,7 @@ const {
   id = useId(),
   variant = 'default',
   label = undefined,
-  description = undefined,
+  instruction = undefined,
   title = undefined,
   name = undefined,
   value = undefined,
@@ -22,7 +22,7 @@ const {
 } = defineProps<{
   label?: string;
   /** Under the label, and the radio's description */
-  description?: string;
+  instruction?: string;
   title?: string;
   name?: string;
   value?: string | number | boolean;
@@ -52,7 +52,7 @@ const {
       :disabled="disabled"
       :required="required"
       :tabindex="tabindex"
-      :aria-describedby="description ? `description-${id}` : undefined"
+      :aria-describedby="instruction ? `instruction-${id}` : undefined"
       type="radio"
     />
 
@@ -67,8 +67,8 @@ const {
       <span v-if="label">{{ label }}</span>
     </label>
 
-    <p v-if="description" :id="`description-${id}`" class="radio-description">
-      {{ description }}
+    <p v-if="instruction" :id="`instruction-${id}`" class="instruction">
+      {{ instruction }}
     </p>
 
     <slot name="default" />
@@ -233,7 +233,7 @@ const {
   }
 }
 
-.radio-wrapper .radio-description {
+.radio-wrapper .instruction {
   flex-basis: 100%;
   margin-block: 0.25rem 0;
   padding-inline-start: 1.75rem;
@@ -241,15 +241,15 @@ const {
   color: var(--color-grey-text);
 }
 
-.radio-variant--3d .radio-description {
+.radio-variant--3d .instruction {
   padding-inline-start: 2rem;
 }
 
-.radio-variant--tile .radio-description {
+.radio-variant--tile .instruction {
   padding-inline-start: 0;
 }
 
-.radio-wrapper:has(.radio-description) {
+.radio-wrapper:has(.instruction) {
   flex-wrap: wrap;
 }
 
@@ -292,7 +292,7 @@ const {
     }
   }
 
-  .radio-description {
+  .instruction {
     grid-column: 2;
     margin: 0;
     padding: 0;
@@ -307,7 +307,7 @@ const {
     border-color: var(--color-accent-graphic);
     background-color: var(--color-accent-bg);
 
-    .radio-description {
+    .instruction {
       color: var(--color-text);
     }
 

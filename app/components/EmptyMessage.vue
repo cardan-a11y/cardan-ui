@@ -6,7 +6,8 @@
  * a live region: announce a change in place with `useResultsFocus()` or the
  * page's own status element. A paragraph that must stay the page's own, such
  * as a live region, takes the class `empty-message` for the same look, in a
- * component that also renders an EmptyMessage.
+ * component that also renders an EmptyMessage. It belongs on a regular card
+ * (`--color-card-bg`), not on a colored tint: its grey misses 4.5:1 there.
  *
  * A project sets its look in its `main.css`:
  * - `--empty-message-color`: `var(--color-grey-text)` by default

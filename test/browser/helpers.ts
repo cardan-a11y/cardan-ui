@@ -253,7 +253,12 @@ const axeSource = () =>
     'utf8',
   );
 
-/** Runs axe-core with every rule, color-contrast included: one entry per element and rule. */
+/**
+ * Runs axe-core with its default rules, color-contrast included, and
+ * `target-size` (WCAG 2.5.8), which axe leaves off: one entry per element and
+ * rule. A target under 24px passes when a 24px circle on its centre touches
+ * no other target.
+ */
 export async function runAxe(
   page: Page,
   { exclude = [] as string[] } = {},
@@ -266,7 +271,10 @@ export async function runAxe(
     };
     const results = await axe.run(
       { exclude: exclude.map((selector) => [selector]) },
-      { resultTypes: ['violations'] },
+      {
+        resultTypes: ['violations'],
+        rules: { 'target-size': { enabled: true } },
+      },
     );
 
     return results.violations.flatMap((violation) =>
@@ -278,6 +286,187 @@ export async function runAxe(
       })),
     );
   }, exclude);
+}
+
+/** How far the page scrolls sideways, in px: 0 when it fits its viewport. */
+export function sideScroll(page: Page): Promise<number> {
+  return page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+}
+
+/**
+ * What covers the focused element, or null while any part of it shows
+ * (WCAG 2.4.11): no point of its box, or of its label's, is the top element
+ * there. It needs no list of sticky parts: a header, a sidebar, a toast and a
+ * dialog's own footer are found alike, but not a cover with
+ * `pointer-events: none`, which `elementFromPoint()` passes over. Null too
+ * when nothing has focus, or when the cover is gone within a second (a popup
+ * closing as focus leaves it).
+ */
+export function focusObscuredBy(page: Page): Promise<string | null> {
+  return page.evaluate(async () => {
+    let el = document.activeElement;
+    while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+    if (!el || el === document.body) return null;
+
+    const topAt = (x: number, y: number) => {
+      let hit = document.elementFromPoint(x, y);
+      for (;;) {
+        const inner = hit?.shadowRoot?.elementFromPoint(x, y);
+        if (!inner || inner === hit) return hit;
+        hit = inner;
+      }
+    };
+    const boxes = [el, ...((el as HTMLInputElement).labels ?? [])] as (
+      HTMLElement | SVGElement
+    )[];
+
+    const cover = () => {
+      let found = 'outside the viewport';
+
+      for (const box of boxes) {
+        // elementFromPoint() passes over an element without pointer events
+        const untouchable = getComputedStyle(box).pointerEvents === 'none';
+        const inline = box.style.getPropertyValue('pointer-events');
+        const priority = box.style.getPropertyPriority('pointer-events');
+        if (untouchable) {
+          box.style.setProperty('pointer-events', 'auto', 'important');
+        }
+
+        try {
+          const lineRects = box.getClientRects();
+          for (const rect of lineRects) {
+            const left = Math.max(rect.left, 0);
+            const right = Math.min(rect.right, window.innerWidth);
+            const top = Math.max(rect.top, 0);
+            const bottom = Math.min(rect.bottom, window.innerHeight);
+            if (right <= left || bottom <= top) continue;
+
+            for (const fx of [0.1, 0.5, 0.9]) {
+              for (const fy of [0.1, 0.5, 0.9]) {
+                const hit = topAt(
+                  left + (right - left) * fx,
+                  top + (bottom - top) * fy,
+                );
+                if (!hit) continue;
+                if (box.contains(hit)) return null;
+                found = `${hit.tagName.toLowerCase()}${hit.id ? `#${hit.id}` : ''}`;
+              }
+            }
+          }
+        } finally {
+          if (untouchable) {
+            box.style.setProperty('pointer-events', inline, priority);
+          }
+        }
+      }
+
+      return found;
+    };
+
+    if (!cover()) return null;
+    // A skip link or a popup sliding in or out (a leave starts a frame later) is
+    // measured where it ends; a paused animation (a toast's timer under focus) never ends
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+    await Promise.race([
+      Promise.allSettled(
+        document
+          .getAnimations()
+          .filter(
+            (a) =>
+              a.playState === 'running' &&
+              a.effect?.getComputedTiming().endTime !== Infinity,
+          )
+          .map((a) => a.finished),
+      ),
+      new Promise((resolve) => setTimeout(resolve, 1000)),
+    ]);
+
+    // A popup that closes as focus leaves it can go later than that on a busy
+    // machine (DatePicker's calendar); only a cover that stays for 1s counts
+    const deadline = performance.now() + 1000;
+    let found = cover();
+    while (found && performance.now() < deadline) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      found = cover();
+    }
+    return found;
+  });
+}
+
+/**
+ * Sets the four text spacing values of WCAG 1.4.12 on every element, as a
+ * user's stylesheet would; `false` takes them off again.
+ */
+export async function setTextSpacing(page: Page, on = true) {
+  await page.evaluate((on) => {
+    const id = 'wcag-text-spacing';
+    document.getElementById(id)?.remove();
+    if (!on) return;
+    const style = document.createElement('style');
+    style.id = id;
+    style.textContent =
+      '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-block-end: 2em !important; }';
+    document.head.append(style);
+  }, on);
+}
+
+/**
+ * The text a change cuts off (WCAG 1.4.12 with `setTextSpacing`, 1.4.4 with a
+ * viewport of half the size): each element that clips its content
+ * (`overflow` `hidden` or `clip`, as in the ACT rule "Zoomed text node is not
+ * clipped with CSS overflow"; one that scrolls loses nothing) and whose text
+ * does not fit after `change`. What was cut off before it, by design, such as
+ * an ellipsis, is left out.
+ */
+export async function cutOffAfter(
+  page: Page,
+  change: () => Promise<unknown>,
+): Promise<string[]> {
+  const measure = (before: boolean) =>
+    page.evaluate(async (before) => {
+      // A layout that follows the viewport in script has two frames to do so
+      for (let frame = 0; frame < 2; frame++) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+
+      const w = window as unknown as { cutOffBefore?: WeakSet<Element> };
+      if (before) w.cutOffBefore = new WeakSet();
+      const cutOffBefore = w.cutOffBefore!;
+      const clips = (value: string) => value === 'hidden' || value === 'clip';
+      const found: string[] = [];
+
+      for (const el of document.body.querySelectorAll<HTMLElement>('*')) {
+        if (!(el instanceof HTMLElement)) continue;
+        const style = getComputedStyle(el);
+        const cutOff =
+          (clips(style.overflowX) && el.scrollWidth > el.clientWidth + 1) ||
+          (clips(style.overflowY) && el.scrollHeight > el.clientHeight + 1);
+        if (!cutOff) continue;
+        // Text for a screen reader only is 1px on purpose
+        if (el.clientWidth <= 1 || el.clientHeight <= 1) continue;
+        if (!el.checkVisibility({ visibilityProperty: true })) continue;
+        if (el.closest('[aria-hidden="true"]')) continue;
+        const text = el.innerText?.replace(/\s+/g, ' ').trim();
+        if (!text) continue;
+
+        if (before) cutOffBefore.add(el);
+        else if (!cutOffBefore.has(el)) {
+          found.push(`${el.tagName.toLowerCase()} "${text.slice(0, 50)}"`);
+        }
+      }
+
+      return found;
+    }, before);
+
+  await measure(true);
+  await change();
+  return measure(false);
 }
 
 /** Two tokens and the ratio they must reach */
@@ -312,7 +501,6 @@ export function contrastPairs(mainCss: string): ContrastPair[] {
     if (mainCss.includes(`--color-${x}-bg:`)) {
       pairs.push({ fg: text, bg: `--color-${x}-bg`, min: 4.5 });
       pairs.push({ fg: '--color-text', bg: `--color-${x}-bg`, min: 4.5 });
-      pairs.push({ fg: '--color-grey-text', bg: `--color-${x}-bg`, min: 4.5 });
     }
     for (const bg of surfaces) pairs.push({ fg: text, bg, min: 4.5 });
     pairs.push({ fg: '--color-white', bg: text, min: 4.5 });
@@ -324,13 +512,11 @@ export function contrastPairs(mainCss: string): ContrastPair[] {
       '--color-card-bg',
       '--color-dialog-bg',
       '--color-input-bg',
+      '--color-grey-bg',
+      '--color-grey-light',
     ]) {
       pairs.push({ fg, bg, min: 4.5 });
     }
-  }
-
-  for (const fg of ['--color-text', '--color-grey-text']) {
-    pairs.push({ fg, bg: '--color-grey-bg', min: 4.5 });
   }
 
   for (const bg of ['--color-accent', '--color-accent-hover']) {
@@ -347,9 +533,56 @@ export function contrastPairs(mainCss: string): ContrastPair[] {
 
   for (const bg of ['--color-bg', '--color-card-bg']) {
     pairs.push({ fg: '--focus-color', bg, min: 3 });
+    pairs.push({ fg: '--color-accent-text-hover', bg, min: 4.5 });
+    pairs.push({ fg: '--color-green', bg, min: 3 });
+    pairs.push({ fg: '--color-black', bg, min: 3 });
   }
 
+  for (const fg of ['--color-text', '--color-accent-text']) {
+    pairs.push({ fg, bg: '--color-ghost-hover-bg', min: 4.5 });
+  }
+  pairs.push({ fg: '--color-text', bg: '--color-secondary', min: 4.5 });
+  pairs.push({ fg: '--color-white', bg: '--color-green', min: 4.5 });
+  pairs.push({ fg: '--color-red', bg: '--color-input-bg', min: 3 });
+
   return pairs;
+}
+
+/**
+ * The `--color-*` tokens that are in no pair of `contrastPairs()` on purpose:
+ * no text or meaningful graphic sits on them, or they are no color.
+ */
+export const contrastExceptions = [
+  // Translucent overlays, measured only against what they cover
+  '--color-backdrop',
+  '--color-semi-transparent',
+  '--color-transparent',
+  // Categorical solids; the layer paints only Toast's timer bar with them
+  '--color-blue',
+  '--color-orange',
+  '--color-pink',
+  '--color-purple',
+  '--color-yellow',
+  // A keyword for `color-scheme`, no color
+  '--color-scheme',
+];
+
+/** The `--color-*` tokens `mainCss` declares that are in no pair and not in `exceptions`. */
+export function unpairedTokens(
+  mainCss: string,
+  {
+    pairs = contrastPairs(mainCss),
+    exceptions = contrastExceptions,
+  }: { pairs?: ContrastPair[]; exceptions?: string[] } = {},
+): string[] {
+  const paired = new Set([
+    ...pairs.flatMap(({ fg, bg }) => [fg, bg]),
+    ...exceptions,
+  ]);
+  const declared = [...mainCss.matchAll(/(--color-[a-z0-9-]+)\s*:/g)].map(
+    (match) => match[1]!,
+  );
+  return [...new Set(declared)].filter((token) => !paired.has(token)).sort();
 }
 
 function srgbToLinear(channel: number) {
@@ -492,3 +725,10 @@ export async function checkContrast(
 /** `mode fg on bg` of a result, for known-failure lists */
 export const contrastKey = (r: ContrastResult) =>
   `${r.mode} ${r.fg} on ${r.bg}`;
+
+/** The login page that leads back to `redirect`, in `locale`, however the query is encoded */
+export const loginPage = (redirect: string, locale: string) => (url: URL) =>
+  url.pathname === '/login' &&
+  url.searchParams.get('redirect') === redirect &&
+  url.searchParams.get('locale') === locale &&
+  url.searchParams.size === 2;

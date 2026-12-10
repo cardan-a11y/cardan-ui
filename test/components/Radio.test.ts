@@ -44,12 +44,12 @@ describe('Radio', () => {
 });
 
 describe('RadioGroup', () => {
-  it("as cards, describes each radio by its option's description", async () => {
+  it("as cards, describes each radio by its option's instruction", async () => {
     const wrapper = await mountSuspended(RadioGroup, {
       props: {
         label: 'Product',
         variant: 'card',
-        descriptionKey: 'description',
+        instructionKey: 'description',
         options: [
           { value: 'site', label: 'Website', description: 'Public pages' },
           { value: 'app', label: 'Mobile app', description: 'iOS or Android' },

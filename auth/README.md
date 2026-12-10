@@ -95,32 +95,37 @@ export default defineNuxtConfig({
 
 The layer calls these endpoints, relative to your configured `sanctum.baseUrl`: Fortify's own for sign-in and MFA, and the Cardan API's `/api/v1` paths for passwords. These are the defaults, the Cardan Academy API's; [Configuration](#configuration) shows how an app points them elsewhere.
 
-| Endpoint                                        | Method                           | Config key                | Used for                                                                                                                           |
-| ----------------------------------------------- | -------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `/api/user/two-factor-authentication`           | `POST` / `DELETE`                | `twoFactorAuthentication` | Enable / disable MFA                                                                                                               |
-| `/api/user/two-factor-qr-code`                  | `GET`                            | `twoFactorQrCode`         | The setup QR code (an SVG, inlined once reduced to a code) and its `otpauth://` link                                               |
-| `/api/user/confirmed-two-factor-authentication` | `POST`                           | `twoFactorConfirmation`   | Confirm the first code                                                                                                             |
-| `/api/user/two-factor-recovery-codes`           | `GET` / `POST`                   | `twoFactorRecoveryCodes`  | Read recovery codes once after setup or regenerating / regenerate them                                                             |
-| `/api/two-factor-challenge`                     | `POST`                           | `twoFactorChallenge`      | Second factor at sign-in                                                                                                           |
-| `/api/user/confirmed-password-status`           | `GET`                            | `confirmedPasswordStatus` | Whether the password was confirmed recently                                                                                        |
-| `/api/user/confirm-password`                    | `POST`                           | `confirmPassword`         | Confirm the password                                                                                                               |
-| your `sanctum.endpoints.login`                  | `POST`                           |                           | Sign in (path taken from your Sanctum config)                                                                                      |
-| your `sanctum.endpoints.user`                   | `GET`                            |                           | The user, `{ data: … }`: once at start-up in the browser, and after a sign-in or a change                                          |
-| `/api/v1/auth/forgot-password`                  | `POST`                           | `forgotPassword`          | Request a reset link (`email`)                                                                                                     |
-| `/api/v1/auth/reset-password`                   | `POST`                           | `resetPassword`           | Set a new password from the reset link                                                                                             |
-| `/api/v1/profile/password`                      | `PATCH` (`updatePasswordMethod`) | `updatePassword`          | Change the password while signed in                                                                                                |
-| `/api/v1/password-policy`                       | `GET`                            | `passwordPolicy`          | `{ data: { min_length, max_length } }`, or `false` without one. Public: the reset form reads it as a guest                         |
-| `/api/v1/auth/login/state`                      | `GET`                            | `signInState`             | Where a sign-in in steps stands, `{ data: { step, email, sent_to } }`                                                              |
-| `/api/v1/auth/login/email`                      | `POST`                           | `signInEmail`             | Step 1, the address (`email`): on to `password` or `first_time`                                                                    |
-| `/api/v1/auth/login/first-time`                 | `POST`                           | `signInFirstTime`         | Send the link to set a first password; 409 with the state on another step                                                          |
-| `/api/v1/auth/login/password-step`              | `POST`                           | `signInPasswordStep`      | From the first-time step to the password                                                                                           |
-| `/api/v1/auth/login/restart`                    | `POST`                           | `signInRestart`           | Back to the address                                                                                                                |
-| `/api/v1/session`                               | `GET`                            | `session`                 | The session's time left, for the [session warning](#session-timeout); `false` without one                                          |
-| `/api/v1/session/extend`                        | `POST`                           | `sessionExtend`           | Extends the session, from the warning's button; `false` without one                                                                |
-| `/api/v1/profile`                               | `PUT` (`profileMethod`)          | `profile`                 | Saves the profile: ProfileForm and the account menu. `false` turns both off; see [Profile](#profile-language-theme-and-onboarding) |
-| `/api/v1/onboarding/user/complete`              | `POST`                           | `onboardingUser`          | Marks the profile step of the onboarding done, answers the user; `false` without one                                               |
-| `/api/v1/onboarding/organization/complete`      | `POST`                           | `onboardingOrganization`  | Marks the manager's organization step done, answers the user; `false` without one                                                  |
-| `/api/v1/organizations/{organization}`          | `GET` / `PATCH`                  | `organization`            | The organization step's settings, `{organization}` the user's `organization_uid`; `false` without one                              |
+| Endpoint                                         | Method                              | Config key                | Used for                                                                                                                                                                                                    |
+| ------------------------------------------------ | ----------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/user/two-factor-authentication`            | `POST` / `DELETE`                   | `twoFactorAuthentication` | Enable / disable MFA                                                                                                                                                                                        |
+| `/api/user/two-factor-qr-code`                   | `GET`                               | `twoFactorQrCode`         | The setup QR code (an SVG, inlined once reduced to a code) and its `otpauth://` link                                                                                                                        |
+| `/api/user/confirmed-two-factor-authentication`  | `POST`                              | `twoFactorConfirmation`   | Confirm the first code                                                                                                                                                                                      |
+| `/api/user/two-factor-recovery-codes`            | `GET` / `POST`                      | `twoFactorRecoveryCodes`  | Read recovery codes once after setup or regenerating / regenerate them                                                                                                                                      |
+| `/api/two-factor-challenge`                      | `POST`                              | `twoFactorChallenge`      | Second factor at sign-in                                                                                                                                                                                    |
+| `/api/user/confirmed-password-status`            | `GET`                               | `confirmedPasswordStatus` | Whether the password was confirmed recently                                                                                                                                                                 |
+| `/api/user/confirm-password`                     | `POST`                              | `confirmPassword`         | Confirm the password                                                                                                                                                                                        |
+| your `sanctum.endpoints.login`                   | `POST`                              |                           | Sign in (path taken from your Sanctum config)                                                                                                                                                               |
+| your `sanctum.endpoints.user`                    | `GET`                               |                           | The user, `{ data: … }`: once at start-up in the browser, and after a sign-in or a change                                                                                                                   |
+| `/api/v1/auth/forgot-password`                   | `POST`                              | `forgotPassword`          | Request a reset link (`email`)                                                                                                                                                                              |
+| `/api/v1/auth/reset-password`                    | `POST`                              | `resetPassword`           | Set a new password from the reset link                                                                                                                                                                      |
+| `/api/v1/profile/password`                       | `PATCH` (`updatePasswordMethod`)    | `updatePassword`          | Change the password while signed in                                                                                                                                                                         |
+| `/api/v1/password-policy`                        | `GET`                               | `passwordPolicy`          | `{ data: { min_length, max_length } }`, or `false` without one. Public: the reset form reads it as a guest                                                                                                  |
+| `/api/v1/auth/login/state`                       | `GET`                               | `signInState`             | Where a sign-in in steps stands, `{ data: { step, email, sent_to } }`                                                                                                                                       |
+| `/api/v1/auth/login/email`                       | `POST`                              | `signInEmail`             | Step 1, the address (`email`): on to `password` or `first_time`                                                                                                                                             |
+| `/api/v1/auth/login/first-time`                  | `POST`                              | `signInFirstTime`         | Send the link to set a first password; 409 with the state on another step                                                                                                                                   |
+| `/api/v1/auth/login/password-step`               | `POST`                              | `signInPasswordStep`      | From the first-time step to the password                                                                                                                                                                    |
+| `/api/v1/auth/login/restart`                     | `POST`                              | `signInRestart`           | Back to the address                                                                                                                                                                                         |
+| `/api/v1/session`                                | `GET`                               | `session`                 | The session's time left, for the [session warning](#session-timeout); `false` without one                                                                                                                   |
+| `/api/v1/session/extend`                         | `POST`                              | `sessionExtend`           | Extends the session, from the warning's button; `false` without one                                                                                                                                         |
+| `/api/v1/profile`                                | `PUT` (`profileMethod`)             | `profile`                 | Saves the profile: ProfileForm and the account menu. `false` turns both off; see [Profile](#profile-language-theme-and-onboarding)                                                                          |
+| `/api/v1/onboarding/user/complete`               | `POST`                              | `onboardingUser`          | Marks the profile step of the onboarding done, answers the user; `false` without one                                                                                                                        |
+| `/api/v1/onboarding/organization/complete`       | `POST`                              | `onboardingOrganization`  | Marks the manager's organization step done, answers the user; `false` without one                                                                                                                           |
+| `/api/v1/organizations/{organization}`           | `GET` / `PATCH`                     | `organization`            | The organization's settings: the onboarding step's (`{organization}` the user's `organization_uid`) and [OrganizationSettingsForm](#organization-members-and-invitations)'s (its prop); `false` without one |
+| `/api/v1/users`                                  | `GET`                               | `users`                   | The organization's members, paged (`page`, `per_page`, `filter[name]`): [OrganizationUsersTable](#organization-members-and-invitations); `false` without one                                                |
+| `/api/v1/me/organization/invitations`            | `GET` / `POST`                      | `invitations`             | The organization's invitations, paged (`filter[status]`), and inviting (`emails`, `role`, `locale`); `POST …/{id}/resend` sends one again and `DELETE …/{id}` withdraws it; `false` without one             |
+| `/api/v1/users/{uid}`                            | `GET` / `PUT` or `PATCH` / `DELETE` | `users` + `/{uid}`        | One member, for [OrganizationUserDetails](#organization-members-and-invitations): read, changed (the form's `method`) and deleted                                                                           |
+| `/api/v1/public/invitations/{invitation}/verify` | `POST`                              | `publicInvitationVerify`  | Opens an invitation link without signing in, the token in the JSON body; `false` without one                                                                                                                |
+| `/api/v1/public/invitations/{invitation}/accept` | `POST`                              | `publicInvitationAccept`  | Accepts it, with a name and a password for a new account; `false` without one                                                                                                                               |
 
 Enable Fortify's `two-factor-authentication` feature with `confirm: true`. Leave Fortify's `resetPasswords` feature off: its routes tell a known address from an unknown one. The password endpoints take Fortify's fields (`token`, `email`, `password`, `password_confirmation`, `current_password`) and answer a known and an unknown address identically. Errors may come in Laravel's shape (`{ message, errors: { field: [...] } }`) or as a JSON:API envelope (`{ errors: [{ detail, source: { parameter } }] }`); Cardan UI's `extractApiError()` reads both. Point the reset email at your app's `/reset-password` page with `?token=…&email=…`, or at `/reset-password/{token}` with the token in the path; a link without the `email`, such as Fortify's own or All-Access's, gets a visible email field on that page. `?first_password=1` makes it the page that sets a first password: its title, heading and the toast after it speak of setting one, not resetting it. Add `&locale=` with the account's language: a signed-out visitor sees `/login`, `/forgot-password`, `/reset-password` (both shapes) and `/two-factor-authentication` in the language a `?locale=` asks for, when the app offers it (a signed-in user keeps their own, see [Language](#language)).
 
@@ -585,6 +590,95 @@ function userClosed(saved: boolean) {
 
 With one step the user dialog confirms the profile itself; with two, the organization dialog confirms its own completion, and the page confirms the profile when the second step is skipped. Their texts are the layer's `onboarding` messages; an app overrides `onboarding.user-title` and the others with its own name.
 
+### Organization: members and invitations
+
+These components show and manage who is in an organization, and its settings. All but `OrganizationInvitationAccept` are for a page only a manager reaches: the layer checks no permission, the API refuses, and the app decides who sees the page and the Invite button.
+
+```vue
+<script setup lang="ts">
+const { open } = useDialog('auth:organization-invite');
+</script>
+
+<template>
+  <h2>Users</h2>
+  <OrganizationUsersTable
+    :organization="uid"
+    :user-to="(user) => `/organization/users/${user.uid}`"
+    show-mfa
+  />
+
+  <h2>Open invitations</h2>
+  <OrganizationInvitationsTable :organization="uid" status="open" />
+
+  <Button label="Invite" @click="open" />
+  <OrganizationInviteDialog
+    :organization="uid"
+    :roles="['member', 'manager']"
+  />
+</template>
+```
+
+- **The organization comes from the `organization` prop**, never from the session or the user: an endpoint may hold `{organization}`, as All-Access's `/api/v1/organizations/{organization}/users` does, and the prop fills it. An endpoint without the placeholder (the defaults, the Academy's) needs no prop. With an endpoint set to `false`, or a placeholder and no prop, a component renders nothing and sends nothing.
+- **Both tables fetch when they mount and show their skeleton only until the first answer.** A later page, search or reload keeps the rows on screen, marked busy, so two tables on one page, or in two tabs that stay mounted, do not flash. Each pages with Pagination's `meta`.
+- **OrganizationUsersTable** lists name, email and role (a `roles` list or a single `role`), with a search by name that is sent as `filter[name]` after a short pause, or at once on Enter, and returns to the first page. `user-to` adds a link to a member's page per row; `show-mfa` a column with the state of multi-factor authentication (from `mfa_enabled` and `mfa_required`), `show-status` one for `is_active`, `show-language` one for `preferred_locale`. The `status` slot adds chips to the status cell, and `head` and `cells` add columns of the app's own. Each table names its Pagination after itself ("Pagination of Users", or of its `label`), so the two on one page are two landmarks with a name of their own.
+- **OrganizationInvitationsTable** lists address, role, who invited, the end of the term and the status; `status` narrows it (`open`). An open invitation has an "Actions" button in its row, described by the address, that opens a menu with "Send again" and "Withdraw"; either acts at once, without a confirmation, with a toast that names the address and a `changed` event (the action, `'resend'` or `'revoke'`, and the invitation) for a count the page keeps itself, and the table reloads after either and after the dialog sent invitations. When the withdrawn row leaves the list, focus moves to the table.
+- **OrganizationInviteDialog** opens with `useDialog('auth:organization-invite')` and takes up to 50 addresses in one field, separated by commas, spaces or new lines, a role from `roles` (the Academy's `student` and `manager` by default) and the invitation's language (`default-locale`, else the app's). Addresses the API refused (`meta.refused` of its 201) stay in the field with the API's reason for each and the dialog stays open; a 422 on `emails.<n>` shows on the field. Its default slot sits above the form, and it emits `invited` with what was sent.
+- **Role names** are the layer's `organization.roles.<role>` messages; `role-label` on each component gives a name of the app's own for a role, and `undefined` from it keeps the layer's. `role-instruction` on OrganizationInviteDialog, OrganizationUserDetails and OrganizationUserEditForm gives a role's explanation, shown under its radio as Radio's `instruction` and read as the radio's description; `undefined` shows none, and the form's checkboxes (`multiple-roles`) show none either.
+
+#### One member
+
+`OrganizationUserDetails` is the content of a manager's page for one member. It loads the member from `endpoints.users` followed by `/{uid}` (the `user` prop) and shows `OrganizationUserEditForm` for them; the app's page brings the heading, which it can take from the `loaded` event.
+
+```vue
+<OrganizationUserDetails
+  :user="route.params.userId"
+  :organization="uid"
+  :fields="['name', 'roles']"
+  :roles="['member', 'manager', 'sales', 'consultant']"
+  method="PATCH"
+  deletable
+  removal="membership"
+  @loaded="(member) => (title = member.name)"
+  @deleted="navigateTo('/organization/users')"
+/>
+```
+
+- **What a manager may change is the API's**, so the form takes it as props. `fields` lists the fields shown and sent, in the form's own order: the Academy's `email`, `first_name`, `last_name`, `roles` and `preferred_locale` by default, All-Access's `['name', 'roles']`. `roles` are the roles to choose from (`student` and `manager` by default); one is chosen with radio buttons, or several with checkboxes when `multiple-roles` is set, and both send `roles` as a list, so All-Access gets exactly one. A member with a role the list does not offer (a Cardan role) sees their roles read-only, and the save leaves `roles` out. A first or last name the account never had stays out of the request when it is left empty. `method` is `PUT` by default; All-Access takes `PATCH` as well.
+- **The save** goes through `useApiAction()`: a toast says the user was updated, the answer's `data` becomes the member (the form's `v-model`, and `loaded` again), and a 422 shows on its field (`roles.0` on the roles), with focus on the first, the rest in the form's error box.
+- **`active-switch`** adds a switch for `is_active`, off by default, since All-Access's API does not let a manager change it. It saves at once (`{ is_active }` with `method`), with a toast, and turns back with the error under it when the API refuses.
+- **`deletable`** adds a delete button that asks first, through `useConfirm()` (mount `ConfirmDialogHost` once, as `AuthHosts` does), then sends `DELETE` to the member's address. `removal` names what that ends: `account` (the default, the Academy's API deletes the account) or `membership` (All-Access's ends the membership and keeps the account), each with its own button, question and toast. A refusal stays in the dialog. After the delete it emits `deleted`, and the app moves on; the component exposes `confirmDelete()` for a button of the app's own.
+- **A member the manager cannot reach** shows a sentence in place of the form: a 404 (All-Access's answer for anyone outside the organization, and for a member that is gone) says the user is not there, a 403 (the Academy's) that the manager may not manage them.
+- **Slots**: `actions` sits beside the delete button, for the app's own actions, such as the Auditor's restore or a reset of multi-factor authentication; the default slot sits under the form, for the Academy's courses. Both get `{ member, refresh }`.
+
+#### The organization's settings
+
+`<OrganizationSettingsForm :organization="uid" />` reads the organization from `endpoints.organization` and saves the settings that changed with `PATCH`, through `useApiAction()`, with a toast. `fields` lists them: `default_locale` and `mfa_required` by default, which both APIs take, and `anonymize_student_profiles_when_idle` for the Academy, which All-Access refuses. A 422 shows at its field, also at a switch: All-Access refuses required multi-factor authentication for a partner organization on `mfa_required`. `locked` lists switches that show but cannot be changed, such as `mfa_required` for a partner; with every field locked there is no save button. After a change of `mfa_required` the user is loaded again, since the requirement covers the manager. A 404 and a 403 each have their sentence, as on a member. The default language's choices are the ones the onboarding's organization step offers: none, then each language of the app.
+
+#### Accepting an invitation
+
+The link in an invitation email leads to a page of the app, which renders `OrganizationInvitationAccept`: the layer has no page for it, since the address is the app's. The token travels in the address's fragment, which no server sees, and from there only in the JSON body of the two requests, never in a query string.
+
+```vue
+<!-- pages/invitations/[invitationId].vue -->
+<script setup lang="ts">
+definePageMeta({
+  sanctum: { excluded: true },
+  // The token's fragment is no element: Nuxt would look it up to scroll to it
+  scrollToTop: (to) => !to.hash,
+});
+</script>
+
+<template>
+  <OrganizationInvitationAccept
+    :invitation="String($route.params.invitationId)"
+  />
+</template>
+```
+
+Add the page to `cardanAuth.authPages` (`['/invitations/']`), so that `isAuthPage()` treats it as a sign-in page. The component renders the `AuthPage` frame itself. When it mounts, it takes the token from the address's `#token=` (or from the `token` prop) and removes it from the address, then checks the link with `POST` to `endpoints.publicInvitationVerify`, which only reads. A visitor then sees the page in the invitation's language. It says what the invitation is for and asks to accept; an address without an account also gives a name (`first_name` and `last_name`, or one `name` with `name-fields="single"` for All-Access) and a password, under the password policy. After the accept it says what happened, by the answer's `outcome`: `account_created`, `account_brought_back` (the Academy), `account_joined` (All-Access) and `already_member` each have their own sentence, and an outcome the layer does not know gets a neutral one; then a button leads to `sign-in-to` (`/login`). A 409 says why by its `code` (`other_organization`, the Academy's; `account_not_eligible`, All-Access's; `no_seat`, `inviter_lost_right`), one it does not know shows the API's message; a 404, at either step, says the link cannot be used; a 422 shows on its field. It emits `accepted`.
+
+A project that still has components of its own with these names (`components/organization/OrganizationUsersTable.vue` and `OrganizationUserEditForm.vue` in the Academy) keeps getting its own until it removes them: an app's component shadows the layer's.
+
 ### The layout's hosts and the account menu
 
 `<AuthHosts />` mounts, once, in your layout, what an app with sign-in needs on every page: `LogoutDialog`, `PasswordConfirmationDialog` (its `username` prop goes to that dialog), `SessionTimeoutDialog`, and Cardan UI's `ConfirmDialogHost` and `ToastManager`. Each opens from its own composable: `useLogoutDialog()`, `usePasswordConfirmation()`, `useConfirm()` and `useToast()`; the session warning opens by itself (see [Session timeout](#session-timeout)). Mount none of them a second time next to it.
@@ -763,29 +857,33 @@ Reach for it to build your own flow. For the standard one, `useMfaDialog()` plus
 
 ### Components
 
-| Component                                                             |                                                              |
-| --------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `AuthPage`                                                            | The frame of the sign-in pages                               |
-| `LoginForm`                                                           | Email + password sign-in, aware of a pending second factor   |
-| `PasswordForgotForm`, `PasswordResetForm`                             | Request a reset link, set a new password from it             |
-| `PasswordUpdateForm`                                                  | Change the password while signed in                          |
-| `PasswordRequirements`                                                | The password rules, with the length checked while typing     |
-| `PasswordReveal`                                                      | The reveal-password toggle beside a password field           |
-| `MfaSettings`                                                         | MFA status and actions for an account settings page          |
-| `LogoutDialog`                                                        | Asks before signing out                                      |
-| `SessionTimeoutDialog`                                                | Warns before the session ends, extends it, says it ended     |
-| `AuthHosts`                                                           | The dialogs and toasts a layout mounts once                  |
-| `AccountMenu`                                                         | The signed-in user's menu in the header                      |
-| `MfaDialog`                                                           | The enable/disable flow, all six steps. Emits `refresh`      |
-| `MfaSetup`                                                            | The enable flow inline on a page, with an optional skip      |
-| `MfaRecoveryCodesDialog`                                              | Regenerates the recovery codes and shows the new ones once   |
-| `MfaChallenge`                                                        | The second-factor form used by the challenge page            |
-| `MfaCode`, `MfaRecoveryCode`                                          | The two inputs, with their validation and error region       |
-| `MfaQr`, `MfaEnableResult`, `MfaDisableResult`, `MfaRecoveryCodeList` | Steps of the flow, reusable on their own                     |
-| `MfaSetupKey`                                                         | The setup key as text, with a copy button                    |
-| `PasswordConfirmationDialog`                                          | Asks for the password when Fortify's `password.confirm` does |
-| `ProfileForm`                                                         | The signed-in user's profile, for an account page            |
-| `UserOnboardingDialog`, `OrganizationOnboardingDialog`                | The onboarding steps of a new user and of a manager          |
+| Component                                                                            |                                                                                     |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `AuthPage`                                                                           | The frame of the sign-in pages                                                      |
+| `OrganizationUsersTable`, `OrganizationInvitationsTable`, `OrganizationInviteDialog` | [Members and invitations](#organization-members-and-invitations) of an organization |
+| `OrganizationUserDetails`, `OrganizationUserEditForm`                                | One member: their fields, the active switch and the delete                          |
+| `OrganizationSettingsForm`                                                           | An organization's settings for its manager                                          |
+| `OrganizationInvitationAccept`                                                       | Opening and accepting an invitation without signing in                              |
+| `LoginForm`                                                                          | Email + password sign-in, aware of a pending second factor                          |
+| `PasswordForgotForm`, `PasswordResetForm`                                            | Request a reset link, set a new password from it                                    |
+| `PasswordUpdateForm`                                                                 | Change the password while signed in                                                 |
+| `PasswordRequirements`                                                               | The password rules, with the length checked while typing                            |
+| `PasswordReveal`                                                                     | The reveal-password toggle beside a password field                                  |
+| `MfaSettings`                                                                        | MFA status and actions for an account settings page                                 |
+| `LogoutDialog`                                                                       | Asks before signing out                                                             |
+| `SessionTimeoutDialog`                                                               | Warns before the session ends, extends it, says it ended                            |
+| `AuthHosts`                                                                          | The dialogs and toasts a layout mounts once                                         |
+| `AccountMenu`                                                                        | The signed-in user's menu in the header                                             |
+| `MfaDialog`                                                                          | The enable/disable flow, all six steps. Emits `refresh`                             |
+| `MfaSetup`                                                                           | The enable flow inline on a page, with an optional skip                             |
+| `MfaRecoveryCodesDialog`                                                             | Regenerates the recovery codes and shows the new ones once                          |
+| `MfaChallenge`                                                                       | The second-factor form used by the challenge page                                   |
+| `MfaCode`, `MfaRecoveryCode`                                                         | The two inputs, with their validation and error region                              |
+| `MfaQr`, `MfaEnableResult`, `MfaDisableResult`, `MfaRecoveryCodeList`                | Steps of the flow, reusable on their own                                            |
+| `MfaSetupKey`                                                                        | The setup key as text, with a copy button                                           |
+| `PasswordConfirmationDialog`                                                         | Asks for the password when Fortify's `password.confirm` does                        |
+| `ProfileForm`                                                                        | The signed-in user's profile, for an account page                                   |
+| `UserOnboardingDialog`, `OrganizationOnboardingDialog`                               | The onboarding steps of a new user and of a manager                                 |
 
 `MfaQr` connects the authenticator app two ways. On a desktop the QR code leads, with the setup key behind a "can't scan?" toggle. On a phone (a coarse pointer below 480px), where the app is usually on the same device, a link that opens the app leads (the `otpauth://` link Fortify's QR code endpoint returns next to the SVG), with two fallbacks behind toggles: the setup key, for apps that do not open from the link, and the QR code, for another device.
 
@@ -824,4 +922,4 @@ This layer lives in the `auth/` directory of the Cardan UI repository. From the 
 - Run `pnpm run dev` and open the Auth UI pages of the playground on [localhost:3003/auth](http://localhost:3003/auth)
 - Run `pnpm run lint` before opening a pull request
 
-The Cardan UI playground extends this layer and demoes it under `/auth` (the sign-in pages and the MFA dialogs) and `/auth/account` (the profile and password forms, the MFA settings, onboarding, signing out and the session timeout). It talks to mock Fortify endpoints in `.playground/server/routes`: any password is confirmed and any MFA code accepted except `000000`, and any password signs in except `wrong`; those show the validation error. For a signed-in user, confirming the code turns the demo profile's `mfa_enabled` on and disabling MFA turns it off, so `MfaSettings` on `/auth/account` follows. The mock session lasts 60 minutes; the Session timeout section of `/auth/account` ends it sooner, to show the warning and the end. The identity endpoint answers 401 until the sign-in challenge is solved, which sets a `demo-session` cookie that signing out removes: a visitor is a guest, as with a real API, and a reload keeps a session. The pages render client-side only, like the single-page apps that use the layer. The playground turns `sanctum.globalMiddleware` off, since its documentation pages are for everyone, and sets `waitForIdentity: false` on every page but `/auth` and the sign-in pages, so they render without waiting for the user.
+The Cardan UI playground extends this layer and demoes it under `/auth` (the sign-in pages and the MFA dialogs), `/auth/account` (the profile and password forms, the MFA settings, onboarding, signing out and the session timeout) and `/auth/organization` (the members, the invitations and the invite dialog, one member's page, the organization's settings, and links to `/auth/invitation`, which accepts an invitation; the invitations live in a `demo-invitations` cookie and the changes to members in a `demo-members` cookie, which signing out removes). It talks to mock Fortify endpoints in `.playground/server/routes`: any password is confirmed and any MFA code accepted except `000000`, and any password signs in except `wrong`; those show the validation error. For a signed-in user, confirming the code turns the demo profile's `mfa_enabled` on and disabling MFA turns it off, so `MfaSettings` on `/auth/account` follows. The mock session lasts 60 minutes; the Session timeout section of `/auth/account` ends it sooner, to show the warning and the end. The identity endpoint answers 401 until the sign-in challenge is solved, which sets a `demo-session` cookie that signing out removes: a visitor is a guest, as with a real API, and a reload keeps a session. The pages render client-side only, like the single-page apps that use the layer. The playground turns `sanctum.globalMiddleware` off, since its documentation pages are for everyone, and sets `waitForIdentity: false` on every page but `/auth` and the sign-in pages, so they render without waiting for the user.

@@ -569,9 +569,10 @@ async function handleSubmit(formData: FormData) {
       <h2 id="form-radio-cards-heading">RadioGroup with cards</h2>
       <p class="demo-hint">
         <code>variant="card"</code> shows each option as a card with its radio,
-        a bold label and a description from the field that
-        <code>description-key</code> names, which also describes the radio for a
-        screen reader. The whole card is clickable and shows focus; the cards
+        a bold label and an instruction from the field that
+        <code>instruction-key</code> names, which also describes the radio for a
+        screen reader, as a Checkbox's <code>instruction</code> does. The other
+        variants show it under the label. The whole card is clickable and shows focus; the cards
         fill a grid of as many columns as fit.
       </p>
 
@@ -581,7 +582,7 @@ async function handleSubmit(formData: FormData) {
         :disabled="disabled"
         :required="required"
         variant="card"
-        description-key="description"
+        instruction-key="description"
         label="What do you want to have tested?"
         name="product-type"
       />
@@ -750,7 +751,6 @@ async function handleSubmit(formData: FormData) {
 
   .form-language-theme-values {
     margin: 0;
-    color: var(--color-grey-text);
   }
 
   .form-bottom-row {

@@ -95,7 +95,6 @@ const groups: {
         on: '--color-accent',
       },
       { token: '--color-secondary', use: 'Secondary button, neutral block.' },
-      { token: '--color-secondary-hover', use: 'Secondary button, hovered.' },
     ],
   },
   {
@@ -202,6 +201,7 @@ const textPairs = [
   { fg: '--color-text', bg: '--color-bg' },
   { fg: '--color-text', bg: '--color-card-bg' },
   { fg: '--color-grey-text', bg: '--color-bg' },
+  { fg: '--color-grey-text', bg: '--color-grey-light' },
   { fg: '--color-text', bg: '--color-grey-bg' },
   { fg: '--color-text', bg: '--color-accent-bg' },
   { fg: '--color-text', bg: '--color-green-bg' },
@@ -590,10 +590,6 @@ const modes = ['light', 'dark'] as const;
 
     strong {
       font-size: var(--font-size-lg);
-    }
-
-    > span {
-      color: var(--color-grey-text);
     }
 
     .colors-mode-link {

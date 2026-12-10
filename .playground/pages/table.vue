@@ -197,8 +197,11 @@ function handleFilter() {
       <p class="demo-hint">
         The page filters and slices the rows itself. Pagination holds
         <code>v-model:page</code> and <code>v-model:per-page</code> and takes
-        <code>total</code>, <code>last-page</code> and
-        <code>page-sizes</code>. The filter is a ComboBox with
+        <code>last-page</code> and <code>page-sizes</code>. A list that an API
+        pages passes the answer's <code>meta</code> (the global type
+        <code>PaginationMeta</code>) in place of <code>last-page</code>:
+        <code>&lt;Pagination v-model:page="page" :meta="users?.meta" /&gt;</code
+        >. The filter is a ComboBox with
         <code>multiple</code>.
       </p>
 
@@ -257,7 +260,6 @@ function handleFilter() {
         <Pagination
           v-model:page="page"
           v-model:per-page="pageSize"
-          :total="filteredCriteria.length"
           :page-sizes="[5, 10, 20, 50, 100]"
           :last-page="Math.ceil(filteredCriteria.length / pageSize)"
           @update:page="handlePageChange"

@@ -1,16 +1,30 @@
 <script setup lang="ts">
-const { pageSizes = [10, 20, 50, 100] } = defineProps<{
-  lastPage: number;
-  total: number;
+const {
+  meta = undefined,
+  lastPage = undefined,
+  total: _total = undefined,
+  pageSizes = [10, 20, 50, 100],
+  label = undefined,
+} = defineProps<{
+  /** The `meta` of a paged API answer; takes the place of `last-page` */
+  meta?: PaginationMeta | null;
+  /** The page count of a list the page slices itself */
+  lastPage?: number;
+  /** @deprecated Never shown; goes in the next major */
+  total?: number;
   pageSizes?: number[];
   loading?: boolean;
   hidePageSizes?: boolean;
+  /** The navigation's name, "Pagination" by default: one of its own for each on a page with more than one */
+  label?: string;
 }>();
 
 const { t } = useI18n();
 
 const page = defineModel<number>('page', { default: 1 });
 const perPage = defineModel<number>('perPage', { default: 10 });
+
+const pageCount = computed(() => meta?.last_page ?? lastPage ?? 1);
 
 const computedPageSizes = computed(() => {
   const sizes: { value: number; label: string }[] = [];
@@ -55,7 +69,7 @@ function moveFocusOn() {
     <nav
       ref="nav"
       class="pagination-nav"
-      :aria-label="$t('pagination.heading')"
+      :aria-label="label ?? $t('pagination.heading')"
     >
       <Button
         icon="material-symbols:keyboard-double-arrow-left-rounded"
@@ -78,7 +92,7 @@ function moveFocusOn() {
       />
 
       <div ref="pageText" class="current-page-wrapper" tabindex="-1">
-        {{ $t('pagination.page-x-of-total', { page, total: lastPage }) }}
+        {{ $t('pagination.page-x-of-total', { page, total: pageCount }) }}
       </div>
 
       <Button
@@ -87,7 +101,7 @@ function moveFocusOn() {
         hide-label
         size="sm"
         class="next-page-button"
-        :disabled="loading || page >= lastPage || lastPage <= 1"
+        :disabled="loading || page >= pageCount || pageCount <= 1"
         @click="goToPage(page + 1)"
       />
 
@@ -97,8 +111,8 @@ function moveFocusOn() {
         hide-label
         size="sm"
         variant="ghost"
-        :disabled="loading || page >= lastPage || lastPage <= 1"
-        @click="goToPage(lastPage)"
+        :disabled="loading || page >= pageCount || pageCount <= 1"
+        @click="goToPage(pageCount)"
       />
     </nav>
 

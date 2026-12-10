@@ -1,13 +1,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { useNuxt } from 'nuxt/kit';
 import { bundledIcons } from './app/utils/icons.ts';
-
-const globalTypes = fileURLToPath(
-  new URL('./app/types/index.ts', import.meta.url),
-);
 
 function packageDir(rootDir: string, name: string) {
   try {
@@ -93,11 +88,7 @@ export default defineNuxtConfig({
   },
 
   hooks: {
-    'prepare:types'({ tsConfig, references }) {
-      // Nuxt 4.6's generated tsconfig excludes the project's `node_modules`, where the layer
-      // lives, and the projects' typecheck fails; can go once it passes without this line.
-      references.push({ path: globalTypes });
-
+    'prepare:types'({ tsConfig }) {
       // Without it a project's typecheck reads the layer's own vue-router unless
       // versions and peers match, and its typed routes miss the layer's files
       const paths = tsConfig.compilerOptions?.paths;

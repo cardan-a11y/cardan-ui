@@ -153,8 +153,10 @@ function resetFilter() {
       <h2 id="empty-look">Changing the look</h2>
       <p class="demo-hint">
         A project sets the look of every empty message with three variables in
-        its <code>main.css</code>. The color keeps 4.5:1 on every surface the
-        message appears on, in light and dark mode.
+        its <code>main.css</code>. The color keeps 4.5:1 on the surfaces the
+        message appears on, in light and dark mode: the page, a regular card
+        (<code>--color-card-bg</code>), white and the neutral greys. An empty
+        message goes on a regular card, never on a colored tint.
       </p>
 
       <Card>

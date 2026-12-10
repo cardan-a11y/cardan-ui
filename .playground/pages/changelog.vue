@@ -11,6 +11,97 @@ useHead({ title: 'Changelog' });
       release is in <code>MIGRATION.md</code>.
     </p>
 
+    <ChangelogEntry v="2.8.0" date="2026-12-10">
+      <ul>
+        <li>
+          Nuxt 4.7.1: the layer no longer adds its global types to the project's
+          generated tsconfig, which Nuxt 4.6 needed (MIGRATION.md, 2.8).
+        </li>
+        <li>
+          Auth layer: the organisation's members, settings and invitations.
+          OrganizationUsersTable, OrganizationInvitationsTable and
+          OrganizationInviteDialog list members and invite;
+          OrganizationUserDetails and OrganizationUserEditForm edit one member,
+          with a delete that asks first; OrganizationSettingsForm saves the
+          default language and required multi-factor authentication, with
+          <code>locked</code> fields; OrganizationInvitationAccept accepts an
+          invitation without signing in. New <code>cardanAuth.endpoints</code>
+          keys, with the Academy's paths as defaults, and a playground page at
+          <code>/auth/organization</code> (MIGRATION.md, 2.8).
+        </li>
+        <li>
+          Auth layer: <code>roleInstruction</code>, a role's explanation under
+          its radio in the invite dialog and the member's forms.
+        </li>
+        <li>
+          Pagination: a <code>meta</code> prop takes the <code>meta</code> of a
+          paged API answer whole, in place of <code>last-page</code>;
+          <code>total</code> is deprecated, and a <code>label</code> names each
+          Pagination on a page with more than one (MIGRATION.md, 2.8).
+        </li>
+        <li>
+          Button: a link looks current on its own page only with
+          <code>exact</code>, as its <code>aria-current</code> says, styled by
+          the class <code>button--current</code> in place of
+          <code>router-link-active</code> (MIGRATION.md, 2.8).
+        </li>
+        <li>
+          Radio: <code>description</code> is <code>instruction</code>, as on
+          Checkbox, and RadioGroup's <code>description-key</code> is
+          <code>instruction-key</code> (MIGRATION.md, 2.8).
+        </li>
+        <li>
+          Tooltip's trigger and Switch are targets of at least 24 by 24px (WCAG
+          2.5.8), without an invisible <code>::after</code> (MIGRATION.md, 2.8).
+        </li>
+        <li>
+          The <code>main.css</code> template: <code>--color-grey-text</code> is
+          softer, a warm grey in light mode and <code>#aeaeae</code> in dark
+          mode, and stays at 4.5:1 on every neutral surface; Callout, the
+          selects, ComboBox's message and the auth layer's texts that were grey
+          for decoration take <code>--color-text</code>
+          (MIGRATION.md, 2.8).
+        </li>
+        <li>
+          Grey text never sits on a colored tint: EmptyMessage goes on a regular
+          card (MIGRATION.md, 2.8).
+        </li>
+        <li>
+          The <code>main.css</code> template: the title of a
+          <code>clickable-card</code> has no underline (MIGRATION.md, 2.8).
+        </li>
+        <li>
+          The <code>main.css</code> template:
+          <code>--color-secondary-hover</code>
+          is gone, which no component read (MIGRATION.md, 2.8).
+        </li>
+        <li>
+          Tests: <code>runAxe()</code> checks the target size; the browser suite
+          checks focus not obscured, text spacing and the 200% resize on every
+          playground page, with the new helpers <code>focusObscuredBy()</code>,
+          <code>setTextSpacing()</code>, <code>cutOffAfter()</code> and
+          <code>sideScroll()</code> (MIGRATION.md, 2.8).
+        </li>
+        <li>
+          Tests: <code>contrastPairs()</code> pairs every
+          <code>--color-*</code> token, and <code>unpairedTokens()</code> names
+          one that is in no pair (MIGRATION.md, 2.8).
+        </li>
+        <li>
+          <code>pnpm test:projects --branch &lt;name&gt;</code> tests the branch
+          in the worktree that holds it, also one under
+          <code>.claude/worktrees/</code>, which it used to skip.
+        </li>
+        <li>Dependencies updated, TypeScript excepted.</li>
+        <li>
+          The cardan Claude Code plugin: the review hook links
+          <code>../cardan-ui</code> into a project worktree under
+          <code>.claude/worktrees/</code>, so a project's worktree extends the
+          layer as its main checkout does.
+        </li>
+      </ul>
+    </ChangelogEntry>
+
     <ChangelogEntry v="2.7.3" date="2026-12-07">
       <ul>
         <li>
@@ -51,10 +142,9 @@ useHead({ title: 'Changelog' });
         </li>
         <li>
           RadioGroup: a <code>card</code> variant, a bordered card per option
-          with a bold label and a description (Radio's
-          <code>description</code>, RadioGroup's
-          <code>description-key</code>), clickable as a whole, in a grid of
-          cards at least 14rem wide.
+          with a bold label and a description (Radio's <code>description</code>,
+          RadioGroup's <code>description-key</code>), clickable as a whole, in a
+          grid of cards at least 14rem wide.
         </li>
         <li>
           LanguageSelect and ThemeSelect: the options wrap and keep their own
