@@ -159,6 +159,8 @@ function moveFocusOn() {
     margin-inline: 1rem;
     user-select: none;
     -webkit-user-select: none;
+    /* Focused by script only; a ring in forced-colors mode still, as on AuthPage */
+    outline: 1px solid transparent;
   }
 
   .pagination-page-size {

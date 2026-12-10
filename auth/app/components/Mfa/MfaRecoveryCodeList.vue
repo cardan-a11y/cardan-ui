@@ -59,6 +59,8 @@ defineExpose({
   .mfa-recovery-codes-heading {
     margin-block: 0 0.75rem;
     font-size: var(--font-size-md);
+    /* Focused by script only; a ring in forced-colors mode still, as on AuthPage */
+    outline: 1px solid transparent;
   }
 
   ul {

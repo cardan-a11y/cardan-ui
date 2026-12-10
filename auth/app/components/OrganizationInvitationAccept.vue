@@ -270,11 +270,9 @@ const description = computed(() =>
       class="invitation-accept-result"
       tabindex="-1"
     >
-      <Callout
-        v-if="state === 'accepted'"
-        color="green"
-        :content="outcomeText"
-      />
+      <p v-if="state === 'accepted'" class="invitation-accept-message">
+        {{ outcomeText }}
+      </p>
       <Callout
         v-else-if="state === 'refused'"
         color="orange"
@@ -422,6 +420,12 @@ const description = computed(() =>
   .invitation-accept-result {
     display: grid;
     gap: 1.5rem;
+    /* Focused by script only; a ring in forced-colors mode still, as on AuthPage */
+    outline: 1px solid transparent;
+  }
+
+  .invitation-accept-message {
+    margin-block: 0;
   }
 }
 </style>
