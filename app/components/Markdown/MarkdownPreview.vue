@@ -114,11 +114,16 @@ watch(segments, highlightCode, { flush: 'post' });
   <div
     v-else-if="html !== undefined"
     ref="root"
-    class="cardan-markdown-preview"
+    class="cardan-markdown-preview cardan-prose-flow"
     :style="computedStyle"
     v-html="html"
   />
-  <div v-else ref="root" class="cardan-markdown-preview" :style="computedStyle">
+  <div
+    v-else
+    ref="root"
+    class="cardan-markdown-preview cardan-prose-flow"
+    :style="computedStyle"
+  >
     <template
       v-for="(segment, index) in segments"
       :key="segment.type === 'video' ? `${index}:${segment.url}` : index"
@@ -128,12 +133,18 @@ watch(segments, highlightCode, { flush: 'post' });
         :url="segment.url"
         loading="lazy"
       />
-      <div v-else class="markdown-chunk" v-html="segment.html" />
+      <div
+        v-else
+        class="markdown-chunk cardan-prose-flow"
+        v-html="segment.html"
+      />
     </template>
   </div>
 </template>
 
 <style>
+@import '../../assets/css/prose.css';
+
 .dark-mode {
   .cardan-markdown-preview {
     pre code {
@@ -173,25 +184,6 @@ watch(segments, highlightCode, { flush: 'post' });
 
     &.hljs {
       display: inline-block;
-    }
-  }
-
-  /* `:where`: the chunks between videos add no specificity */
-  &,
-  > :where(.markdown-chunk) {
-    > * + * {
-      margin-block-start: 1em;
-    }
-    > * + :is(h1, h2, h3, h4, h5, h6) {
-      margin-block-start: 2em;
-    }
-
-    > :first-child {
-      margin-block-start: 0;
-    }
-
-    > :last-child {
-      margin-block-end: 0;
     }
   }
 

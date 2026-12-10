@@ -16,14 +16,14 @@ The shared Cardan guidelines (the review before every commit, CSS, code quality,
 
 ## Tests
 
-- **Principle**: a test pins what a user or assistive technology can observe, following the APG pattern or the deviation the component's docblock documents (SpinButton's test is the model), and what a third party can observe: nothing leaves the page for a third party before the user asked for it, and a test fails when it does. No class or visual assertions, except contrast. A defect a test exposes is fixed, or left as a named `it.todo` (`test.fixme` in the browser) with its cause: never tested around. A workaround uses a dependency's public API; only one that has to read its internals or rely on behaviour it does not document, because no public way exists, has a tripwire entry, which fails once that dependency moves on, or a test on the real dependency that its comment names (`withAxe()` in `test/a11y.ts`).
+- **Principle**: a test pins what a user or assistive technology can observe, following the APG pattern or the deviation the component's docblock documents (SpinButton's test is the model), and what a third party can observe: nothing leaves the page for a third party before the user asked for it, and a test fails when it does. No class or visual assertions, except contrast and Prose's rhythm (`.claude/rules/markdown-video.md`). A defect a test exposes is fixed, or left as a named `it.todo` (`test.fixme` in the browser) with its cause: never tested around. A workaround uses a dependency's public API; only one that has to read its internals or rely on behaviour it does not document, because no public way exists, has a tripwire entry, which fails once that dependency moves on, or a test on the real dependency that its comment names (`withAxe()` in `test/a11y.ts`).
 - **The rest** (what runs where, the helpers, the harness, the projects as scenarios) is in [.claude/rules/tests.md](.claude/rules/tests.md), which a session gets when it reads or edits a file under `test/` or a test config; read it yourself before planning test work.
 
 ## Components
 
 One file per component in [app/components/](app/components/), auto-imported by file name. The playground at `http://localhost:3003` ([.playground/pages/](.playground/pages/)) shows nearly all of them with live examples of most props. What a listing cannot show is in [.claude/rules/](.claude/rules/), one file per family. A session gets a family's file when it reads or edits a file its `paths` name (the components, their composables, playground page and tests), not from a `git diff`; read it yourself when you plan work on a family before opening its code:
 
-- `markdown-video.md`: MarkdownPreview, MarkdownEditor, VideoPlayer and its server route.
+- `markdown-video.md`: MarkdownPreview, MarkdownEditor, Prose, VideoPlayer and its server route.
 - `fields.md`: FormField and what every field component keeps, SpinButton, FileInput, LanguageSelect, ThemeSelect.
 - `datepicker.md`: DatePicker, and where its library's flaws are fixed.
 - `combobox.md`: ComboBox, single and `multiple`.

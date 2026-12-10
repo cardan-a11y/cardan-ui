@@ -79,6 +79,16 @@ Changed: **quotes are upright, in medium weight, with their marks around the who
 
 Check: a `<blockquote>` of the project's own that is no quote, such as a saved answer, now gets the border and medium weight; its own class resets them (cardan-academy-nuxt's ExamPractical).
 
+New: **Prose, one spacing rhythm for running text**. `<Prose>` spaces its children only above an element that follows another, in em: `0.35em` between list items, `1em` between paragraphs and other blocks, `0.5em` of a heading under it and `2em` of a heading above it, so the first and last child never add to the padding of a card, dialog or page. A `section` that starts with a heading is part of the flow. `font-size` sets the text's size, `as` the element or component it renders as (`:as="ContentRenderer"` for Nuxt Content). The playground's `/prose` shows it.
+
+Changed: **MarkdownPreview takes the same rhythm**: the space under a heading is now `0.5em` of the heading, list items are `0.35em` apart, and a MarkdownPreview right after a heading in Prose is that heading's text. A project removes the spacing it set on running text itself, on the branch that takes this release:
+
+- cardan-auditor-nuxt: `AuditReportIntro` renders in `<Prose font-size="lg">` with a `section` per part, and the `h2` margins of `.report-main-text` go; the first- and last-child resets on `.cardan-markdown-preview` in `main.css`, `ActivityMapper` and `CommentCard` go.
+- cardan-academy-nuxt: the table's bottom margin in `main.css` goes where it only served running text; check the chapter, quiz and exam pages and `QuizAnswer`'s explanation at 320px.
+- cardan-support-nuxt: the site-wide heading margins in `main.css` go, `ArticleMarkdown` renders `ContentRenderer` as Prose, and its accordion margin goes; check the changelog pages.
+- cardan-cms-nuxt: `PageBlockColumns` and `PageBlockFixedScroll` render their text in Prose and drop their first- and last-child resets.
+- cardan-all-access-nuxt: `ResultExplanationDialog`'s first-child reset goes if its text is in Prose.
+
 ### 2.8.1
 
 Changed: **the template's grey for borders and icons, `--color-grey-graphic`, is warmer**, as `--color-grey-text` became in 2.8: `var(--cardan-warm-grey-60)` (`#857b6f`, the warm grey's hue at the old lightness) in light mode and `var(--cardan-dark-text-50)` (`#7f7f7f`, a neutral grey) in dark mode, both instead of `--cardan-body-60` (`#7e7c81`), which the template no longer has. Each keeps 3:1 on the page, card and white surfaces, as before. A project pastes the two new primitives into its `main.css`, points `--color-grey-graphic` at them in both modes, and drops `--cardan-body-60` once nothing else reads it. Until then it keeps the cooler grey, which passes as well.
