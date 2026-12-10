@@ -543,6 +543,33 @@ describe('OrganizationSettingsForm', () => {
     });
   });
 
+  it('shows what was saved elsewhere once refreshed, without the error of an earlier save', async () => {
+    let saved = settings();
+    api({
+      [`GET ${ORGANIZATION}`]: () => ({ data: saved }),
+      [`PATCH ${ORGANIZATION}`]: refused(
+        'default_locale',
+        'This language is not offered.',
+      ),
+    });
+    const wrapper = await mount(OrganizationSettingsForm, {
+      organization: 'org-1',
+    });
+    const select = () =>
+      wrapper.get<HTMLSelectElement>('select[name="default_locale"]').element;
+    expect(select().value).toBe('');
+    await wrapper.get('select[name="default_locale"]').setValue('nl');
+    await save(wrapper);
+    expect(wrapper.text()).toContain('This language is not offered.');
+
+    saved = settings({ default_locale: 'en' });
+    await (wrapper.vm as unknown as { refresh: () => Promise<void> }).refresh();
+    await flushPromises();
+
+    expect(select().value).toBe('en');
+    expect(wrapper.text()).not.toContain('This language is not offered.');
+  });
+
   it('offers the Academy’s anonymization, and sends only what changed', async () => {
     api({
       [`GET ${ORGANIZATION}`]: () => ({
