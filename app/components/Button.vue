@@ -264,7 +264,7 @@ const emit = defineEmits<{
     :aria-busy="loading || undefined"
     :target="windowTarget"
     :external="external"
-    :download="download"
+    :download="download ? '' : undefined"
     :aria-label="computedAriaLabel"
     :class="[
       'button',
