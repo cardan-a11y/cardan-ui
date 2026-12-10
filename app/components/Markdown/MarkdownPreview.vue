@@ -149,7 +149,7 @@ watch(segments, highlightCode, { flush: 'post' });
     border-inline-start: 3px solid var(--color-secondary);
     margin-inline-start: 0;
     padding-inline-start: 1.5rem;
-    font-style: italic;
+    font-weight: var(--font-weight-medium);
   }
 
   code {
