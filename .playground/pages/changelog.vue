@@ -11,6 +11,26 @@ useHead({ title: 'Changelog' });
       release is in <code>MIGRATION.md</code>.
     </p>
 
+    <ChangelogEntry v="2.8.1" date="2026-12-10">
+      <ul>
+        <li>
+          Button: <code>download</code> set to <code>false</code> no longer
+          renders <code>download="false"</code>, which saved every link as
+          <code>false.html</code>, and <code>true</code> no longer names the
+          file "true".
+        </li>
+        <li>
+          <code>--color-grey-graphic</code>, the grey for borders and icons, is
+          warmer in light mode and neutral in dark mode, as
+          <code>--color-grey-text</code> became in 2.8 (MIGRATION.md, 2.8.1).
+        </li>
+        <li>
+          Auth layer: OrganizationSettingsForm exposes <code>refresh()</code>,
+          which loads the settings again after something else saved them.
+        </li>
+      </ul>
+    </ChangelogEntry>
+
     <ChangelogEntry v="2.8.0" date="2026-12-10">
       <ul>
         <li>

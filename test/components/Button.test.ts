@@ -281,6 +281,18 @@ describe('Button', () => {
     expect(link.attributes('href')).toBe('/buttons');
   });
 
+  it('is a download link only with download set, not with download false', async () => {
+    const file = await mountSuspended(Button, {
+      props: { label: 'Report', to: '/report.pdf', download: true },
+    });
+    expect(file.get('a').attributes('download')).toBe('');
+
+    const page = await mountSuspended(Button, {
+      props: { label: 'Buttons', to: '/buttons', download: false },
+    });
+    expect(page.get('a').attributes()).not.toHaveProperty('download');
+  });
+
   it('says in its name that a link opens in a new window', async () => {
     const wrapper = await mountSuspended(Button, {
       props: {

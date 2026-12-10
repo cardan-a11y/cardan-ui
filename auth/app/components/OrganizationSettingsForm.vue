@@ -113,6 +113,14 @@ async function load() {
 watch(endpoint, load);
 onMounted(load);
 
+/** Loads the settings again, such as after the onboarding dialog saved them */
+async function refresh() {
+  errorData.value = undefined;
+  await load();
+}
+
+defineExpose({ refresh });
+
 const { errorFor, formError, firstField } = useFieldErrors(
   errorData,
   () => shown.value,

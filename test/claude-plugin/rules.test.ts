@@ -32,8 +32,12 @@ describe('.claude/rules', () => {
     for (const pattern of patterns) expect(globSync(pattern), pattern).not.toHaveLength(0);
   });
 
-  it('are all named in the list of CLAUDE.md', () => {
+  it('are all named in CLAUDE.md, in its list of families or by their path', () => {
     const claude = readFileSync('CLAUDE.md', 'utf8');
-    for (const file of files) expect(claude, file).toContain(`\`${file}\``);
+    for (const file of files) {
+      const named =
+        claude.includes(`\`${file}\``) || claude.includes(`.claude/rules/${file}`);
+      expect(named, file).toBe(true);
+    }
   });
 });

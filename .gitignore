@@ -32,3 +32,6 @@ logs
 
 # Claude Code worktrees (EnterWorktree)
 .claude/worktrees/
+
+# Playwright test output
+test-results/
