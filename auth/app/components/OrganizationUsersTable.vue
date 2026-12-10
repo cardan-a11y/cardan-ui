@@ -257,6 +257,11 @@ function mfaChip(user: OrganizationMember): {
   display: grid;
   gap: 1rem;
 
+  .organization-users-table {
+    /* Focused by script only; a ring in forced-colors mode still, as on AuthPage */
+    outline: 1px solid transparent;
+  }
+
   .organization-users-search {
     max-inline-size: 24rem;
   }

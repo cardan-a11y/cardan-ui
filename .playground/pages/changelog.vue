@@ -28,6 +28,23 @@ useHead({ title: 'Changelog' });
           Auth layer: OrganizationSettingsForm exposes <code>refresh()</code>,
           which loads the settings again after something else saved them.
         </li>
+        <li>
+          Elements that only a script focuses (<code>tabindex="-1"</code>) show
+          no focus ring, and still one in forced-colors mode: the invitation's
+          result, the headings of MfaSetup, the recovery codes and LoginForm's
+          steps, the organization tables and their empty message, the invite
+          dialog's refusal and Pagination's page text.
+        </li>
+        <li>
+          Auth layer: OrganizationInvitationAccept shows an accepted invitation
+          as plain text, not a green Callout; a refused or unusable invitation
+          is an outline Callout in the card color, in the md font size.
+        </li>
+        <li>
+          Auth layer: PasswordForgotForm's sent message is still plain text, now
+          in a box in the card color, so it stands out on the sign-in page's
+          frame.
+        </li>
       </ul>
     </ChangelogEntry>
 

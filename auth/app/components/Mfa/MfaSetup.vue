@@ -99,6 +99,7 @@ onUnmounted(resetMfa);
       :is="`h${headingLevel}`"
       v-if="showIntro || mfaStep !== 1"
       ref="heading"
+      class="mfa-setup-heading"
       tabindex="-1"
     >
       {{ heading }}
@@ -224,6 +225,11 @@ onUnmounted(resetMfa);
     text-align: center;
     hyphens: none;
     margin-block: 0 1.5rem;
+  }
+
+  .mfa-setup-heading {
+    /* Focused by script only; a ring in forced-colors mode still, as on AuthPage */
+    outline: 1px solid transparent;
   }
 
   .mfa-setup-description {

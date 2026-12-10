@@ -270,19 +270,23 @@ const description = computed(() =>
       class="invitation-accept-result"
       tabindex="-1"
     >
-      <Callout
-        v-if="state === 'accepted'"
-        color="green"
-        :content="outcomeText"
-      />
+      <p v-if="state === 'accepted'" class="invitation-accept-message">
+        {{ outcomeText }}
+      </p>
       <Callout
         v-else-if="state === 'refused'"
+        class="invitation-accept-callout"
         color="orange"
+        variant="outline"
+        font-size="md"
         :content="$t(`organization.invitation-refused.${refusal}`)"
       />
       <Callout
         v-else
+        class="invitation-accept-callout"
         color="red"
+        variant="outline"
+        font-size="md"
         :content="$t('organization.invitation-invalid')"
       />
 
@@ -422,6 +426,21 @@ const description = computed(() =>
   .invitation-accept-result {
     display: grid;
     gap: 1.5rem;
+    margin-block-start: 1.5rem;
+    /* Focused by script only; a ring in forced-colors mode still, as on AuthPage */
+    outline: 1px solid transparent;
+  }
+
+  .invitation-accept-message {
+    margin-block: 0;
+  }
+
+  /* On the beige frame: the card color, as PasswordForgotForm's message;
+     inside the result, so it outranks the outline variant in any CSS order */
+  .invitation-accept-result .invitation-accept-callout {
+    padding: 0.75rem 1rem;
+    border-color: transparent;
+    background-color: var(--color-card-bg);
   }
 }
 </style>

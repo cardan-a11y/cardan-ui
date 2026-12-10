@@ -413,6 +413,8 @@ defineExpose({ submitting, error });
   .login-form-heading {
     margin-block: 0;
     font-size: var(--font-size-xl);
+    /* Focused by script only; a ring in forced-colors mode still, as on AuthPage */
+    outline: 1px solid transparent;
   }
 
   &.login-form-loading {

@@ -304,6 +304,8 @@ async function handleSubmit() {
 
   .organization-invite-refused {
     margin-block-end: 1.5rem;
+    /* Focused by script only; a ring in forced-colors mode still, as on AuthPage */
+    outline: 1px solid transparent;
   }
 
   .organization-invite-refused-text {

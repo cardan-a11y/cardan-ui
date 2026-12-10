@@ -76,6 +76,9 @@ async function requestResetLink() {
 
   .password-forgot-sent {
     margin-block: 0;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
+    background-color: var(--color-card-bg);
     font-size: var(--font-size-md);
   }
 

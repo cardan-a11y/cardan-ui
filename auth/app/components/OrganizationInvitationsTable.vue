@@ -129,6 +129,7 @@ async function act(invitation: MemberInvitation, action: 'resend' | 'revoke') {
     <Table
       v-if="!loaded || rows.length"
       ref="table"
+      class="organization-invitations-table"
       tabindex="-1"
       size="lg"
       :aria-label="label ?? $t('organization.invitations')"
@@ -186,6 +187,7 @@ async function act(invitation: MemberInvitation, action: 'resend' | 'revoke') {
     <EmptyMessage
       v-if="loaded && !rows.length && !error"
       ref="empty"
+      class="organization-invitations-empty"
       tabindex="-1"
       :text="
         status === 'open'
@@ -214,5 +216,11 @@ async function act(invitation: MemberInvitation, action: 'resend' | 'revoke') {
 .organization-invitations {
   display: grid;
   gap: 1rem;
+
+  .organization-invitations-table,
+  .organization-invitations-empty {
+    /* Focused by script only; a ring in forced-colors mode still, as on AuthPage */
+    outline: 1px solid transparent;
+  }
 }
 </style>
