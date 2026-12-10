@@ -87,6 +87,11 @@ useHead({ title: 'Changelog' });
           <code>--color-*</code> token, and <code>unpairedTokens()</code> names
           one that is in no pair (MIGRATION.md, 2.8).
         </li>
+        <li>
+          <code>pnpm test:projects --branch &lt;name&gt;</code> tests the branch
+          in the worktree that holds it, also one under
+          <code>.claude/worktrees/</code>, which it used to skip.
+        </li>
         <li>Dependencies updated, TypeScript excepted.</li>
         <li>
           The cardan Claude Code plugin: the review hook links
