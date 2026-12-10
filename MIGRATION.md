@@ -45,6 +45,40 @@ Removed: **`--color-secondary-hover`** leaves the template: no component reads i
 
 New: **the contrast check covers every `--color-*` token**. `contrastPairs()` in `test/browser/helpers.ts` also checks `--color-accent-text-hover` on the page and card backgrounds, text on `--color-secondary` (AuthPage's frame) and on `--color-ghost-hover-bg`, white on `--color-green` (Button's green variant), `--color-green` and `--color-black` as graphics on the page and card backgrounds, and `--color-red` on `--color-input-bg` (InputError's underline). `unpairedTokens(mainCss)` names a declared `--color-*` token that is in no pair and not in `contrastExceptions` (the translucent overlays, the categorical solids, `--color-scheme`). Nothing to do: the five projects' `main.css` passes the new pairs in both modes. A project that wants the completeness check runs `unpairedTokens()` on its own `main.css`, as the layer's `test/tokens.test.ts` does; it names `--color-secondary-hover` until the project deletes that token, and a token of the project's own until it is in a pair or in the `exceptions` it passes.
 
+### 2.8.2
+
+New: **quotes with a source, figures with a caption and keyboard keys in MarkdownPreview**, without `trusted`: a quote whose last paragraph starts with `-- ` is a `<figure>` with that line as its source, an image alone in its paragraph with a title (`![alt](src "caption")`) is a `<figure>` with the title as caption, and `[[Ctrl]]` is a `<kbd>`. Stored content changes only where a quote already ends in a paragraph that starts with `-- `, or a text has `[[…]]` that is not a link: those render as a source and a key now.
+
+Changed: **quotes are upright, in medium weight, with their marks around the whole quote**, and MarkdownPreview no longer styles a quote itself: it takes the template's `:where(blockquote)`. A project replaces the `:where(blockquote)` block in its `main.css` with this one (cardan-auditor-nuxt, cardan-all-access-nuxt, cardan-cms-nuxt and cardan-support-nuxt have the old block; cardan-academy-nuxt adds it). MarkdownPreview's keys take the template's `:where(kbd)`: cardan-academy-nuxt and cardan-cms-nuxt add that block, from the template, too.
+
+```css
+:where(blockquote) {
+  margin: 0;
+  border-inline-start: 3px solid var(--color-grey-light);
+  padding-inline-start: 1.35em;
+  quotes: '“' '”';
+  font-weight: var(--font-weight-medium);
+
+  > p {
+    margin-block-start: 0;
+    text-wrap: balance;
+    hanging-punctuation: first last;
+  }
+
+  > p:first-child::before,
+  > :is(ul, ol):first-child > li:first-child::before {
+    content: open-quote;
+  }
+
+  > p:last-child::after,
+  > :is(ul, ol):last-child > li:last-child::after {
+    content: close-quote;
+  }
+}
+```
+
+Check: a `<blockquote>` of the project's own that is no quote, such as a saved answer, now gets the border and medium weight; its own class resets them (cardan-academy-nuxt's ExamPractical).
+
 ### 2.8.1
 
 Changed: **the template's grey for borders and icons, `--color-grey-graphic`, is warmer**, as `--color-grey-text` became in 2.8: `var(--cardan-warm-grey-60)` (`#857b6f`, the warm grey's hue at the old lightness) in light mode and `var(--cardan-dark-text-50)` (`#7f7f7f`, a neutral grey) in dark mode, both instead of `--cardan-body-60` (`#7e7c81`), which the template no longer has. Each keeps 3:1 on the page, card and white surfaces, as before. A project pastes the two new primitives into its `main.css`, points `--color-grey-graphic` at them in both modes, and drops `--cardan-body-60` once nothing else reads it. Until then it keeps the cooler grey, which passes as well.

@@ -145,11 +145,10 @@ watch(segments, highlightCode, { flush: 'post' });
 .cardan-markdown-preview {
   font-size: var(--markdown-preview-font-size, inherit);
 
-  blockquote {
-    border-inline-start: 3px solid var(--color-secondary);
-    margin-inline-start: 0;
-    padding-inline-start: 1.5rem;
-    font-weight: var(--font-weight-medium);
+  .markdown-caption {
+    margin-block-start: 0.5rem;
+    font-size: smaller;
+    color: var(--color-grey-text);
   }
 
   code {

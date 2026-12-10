@@ -3,10 +3,13 @@ import type { Token } from 'markdown-it';
 import { attrs } from '@mdit/plugin-attrs';
 import { mark } from '@mdit/plugin-mark';
 import {
+  figureExtension,
   headingOffsetExtension,
   imageHostsExtension,
   swatchExtension,
   italicExtension,
+  keyExtension,
+  quoteSourceExtension,
   tableScrollExtension,
   targetBlankExtension,
   videoExtension,
@@ -34,6 +37,9 @@ function createRenderer(trusted: boolean) {
   md.use(videoExtension);
   md.use(attrs, trusted ? {} : { allowed: SAFE_ATTRIBUTES });
   if (!trusted) md.use(imageHostsExtension);
+  md.use(figureExtension);
+  md.use(keyExtension);
+  md.use(quoteSourceExtension);
   md.use(mark);
 
   return md;

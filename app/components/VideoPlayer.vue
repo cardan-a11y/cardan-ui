@@ -185,7 +185,6 @@ async function playVideo() {
   }
 
   figcaption {
-    font-style: italic;
     font-size: smaller;
     color: var(--color-grey-text);
     padding-block-start: 1rem;

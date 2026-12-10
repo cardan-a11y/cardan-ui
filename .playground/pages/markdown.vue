@@ -33,6 +33,29 @@ const video = [
   'A link with its own text stays a link: [the same video](https://youtube.com/watch?v=PGvgdZuQu6w).',
 ].join('\n');
 
+const notations = [
+  {
+    id: 'markdown-quote',
+    title: 'A quote with a source',
+    content: [
+      '> Information and user interface components must be presentable to users in ways they can perceive.',
+      '>',
+      '> -- **W3C**, [WCAG 2.2](https://www.w3.org/TR/WCAG22/), principle 1',
+    ].join('\n'),
+  },
+  {
+    id: 'markdown-figure',
+    title: 'An image with a caption',
+    content:
+      '![The Cardan symbol](/favicon.svg "The favicon of this playground, drawn at 4rem")',
+  },
+  {
+    id: 'markdown-keys',
+    title: 'Keyboard keys',
+    content: 'Press [[Ctrl]]+[[A]] to select all text, or [[Tab]] to move on.',
+  },
+];
+
 const grammars = [
   '| Fence | Grammar |',
   '| --- | --- |',
@@ -206,6 +229,91 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
       </Card>
     </section>
 
+    <section class="demo-section" aria-labelledby="markdown-notations">
+      <h2 id="markdown-notations">Quotes, figures and keys</h2>
+      <p class="demo-hint">
+        Three notations give a text the HTML element a screen reader announces:
+        a quote with its source, an image with its caption and a key on the
+        keyboard. They are plain markdown, so they work without
+        <code>trusted</code>, and MarkdownEditor's preview shows them the same
+        way.
+      </p>
+
+      <Card>
+        <div
+          v-for="notation in notations"
+          :key="notation.id"
+          class="markdown-cases markdown-notation"
+        >
+          <section :aria-labelledby="`${notation.id}-source`">
+            <h3 :id="`${notation.id}-source`">
+              {{ notation.title }}: written as
+            </h3>
+            <pre
+              class="markdown-notation-source"
+            ><code>{{ notation.content }}</code></pre>
+          </section>
+
+          <section :aria-labelledby="`${notation.id}-result`">
+            <h3 :id="`${notation.id}-result`">
+              {{ notation.title }}: rendered
+            </h3>
+            <MarkdownPreview
+              :content="notation.content"
+              class="markdown-notation-result"
+              :data-case="notation.id"
+            />
+          </section>
+        </div>
+
+        <ul class="markdown-notes">
+          <li>
+            A quote gets a source when its last paragraph starts with two dashes
+            and a space (<code>-- </code>), after an empty
+            <code>&gt;</code> line. The quote and its source are then a
+            <code>&lt;figure&gt;</code> with the
+            <code>&lt;blockquote&gt;</code> and a
+            <code>&lt;figcaption&gt;</code>, so the source is not read as part
+            of the quote. The source is ordinary markdown: write the name in
+            bold and a description after it. A quote without that line, or of
+            only that line, stays a plain <code>&lt;blockquote&gt;</code>, and a
+            line with dashes inside a list in the quote is not a source.
+          </li>
+          <li>
+            Quotes are upright, in medium weight, since long italic text is
+            harder to read. The quotation marks open on the first block of the
+            quote and close on its last, also when it holds a list.
+          </li>
+          <li>
+            An image alone in its paragraph, with a title in quotes after its
+            address, becomes a <code>&lt;figure&gt;</code> with the title as its
+            <code>&lt;figcaption&gt;</code>. The caption never comes from the
+            alt text: the alt text describes the image for whoever cannot see
+            it, the caption adds to it for everyone. Without a title, or next to
+            other text, the image stays an <code>&lt;img&gt;</code> in its
+            paragraph.
+          </li>
+          <li>
+            An image from a host that is not listed in
+            <code>cardan.markdownImageHosts</code> stays a link, without a
+            figure or a caption.
+          </li>
+          <li>
+            A key in double brackets, <code>[[Ctrl]]</code>, becomes a
+            <code>&lt;kbd&gt;</code> with its text only: markup inside it shows
+            as text. Followed by a parenthesis or a bracket it stays a link, so
+            <code>[[1]](https://…)</code> is a link with the text
+            <code>[1]</code>. A raw <code>&lt;kbd&gt;</code> still shows as text
+            without <code>trusted</code>.
+          </li>
+          <li>
+            In an <code>inline</code> text, such as a title, only keys work: it
+            has no room for a figure or a quote.
+          </li>
+        </ul>
+      </Card>
+    </section>
+
     <section class="demo-section" aria-labelledby="markdown-inline">
       <h2 id="markdown-inline">Inline</h2>
       <p class="demo-hint">
@@ -311,6 +419,20 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
       margin-block: 0 0.5rem;
       font-size: var(--font-size-md);
     }
+  }
+
+  .markdown-notation + .markdown-notation {
+    margin-block-start: 1.5rem;
+  }
+
+  .markdown-notation-result img {
+    inline-size: 4rem;
+  }
+
+  .markdown-notation-source {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   .markdown-notes {

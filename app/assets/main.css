@@ -441,26 +441,23 @@
   margin: 0;
   border-inline-start: 3px solid var(--color-grey-light);
   padding-inline-start: 1.35em;
-
-  p {
-    &:first-child {
-      quotes: '“' '”';
-      hanging-punctuation: first last;
-
-      &::before {
-        content: open-quote;
-      }
-
-      &::after {
-        content: close-quote;
-      }
-    }
-  }
+  quotes: '“' '”';
+  font-weight: var(--font-weight-medium);
 
   > p {
     margin-block-start: 0;
-    font-weight: var(--font-weight-medium);
     text-wrap: balance;
+    hanging-punctuation: first last;
+  }
+
+  > p:first-child::before,
+  > :is(ul, ol):first-child > li:first-child::before {
+    content: open-quote;
+  }
+
+  > p:last-child::after,
+  > :is(ul, ol):last-child > li:last-child::after {
+    content: close-quote;
   }
 }
 
