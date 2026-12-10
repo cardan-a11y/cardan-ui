@@ -1,0 +1,22 @@
+# Monthly npm updates: minor and patch in one PR; majors are done by hand.
+# Security updates are a repository setting, not this file: they arrive as their own PR.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+      time: '06:00'
+      timezone: Europe/Amsterdam
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: '*'
+        update-types:
+          - version-update:semver-major
+    groups:
+      npm-minor-and-patch:
+        update-types:
+          - minor
+          - patch
