@@ -68,16 +68,15 @@ const tintedPosts = [
         block none.
       </p>
       <p class="demo-hint">
-        On a tint, text and icons are <code>--color-text</code>: the tint
-        groups or highlights what is on it, such as a tinted card, a section
-        or a selected option, and the text stays as it is anywhere else. The
-        tint's own <code>-text</code> color, such as
-        <code>--color-green-text</code> on <code>--color-green-bg</code>, is for
-        the few words or icons whose color is the message: a status or a
-        message whose color says what kind it is (Callout, ErrorMessage, a
-        chip), or a link or accent on the tint. Never another color's
-        <code>-text</code> on a tint, and no <code>--color-grey-text</code>:
-        an EmptyMessage goes on a regular card.
+        On a tint, text and icons are <code>--color-text</code>: the tint groups
+        or highlights what is on it, such as a tinted card, a section or a
+        selected option, and the text stays as it is anywhere else. The tint's
+        own <code>-text</code> color, such as <code>--color-green-text</code> on
+        <code>--color-green-bg</code>, is for the few words or icons whose color
+        is the message: a status or a message whose color says what kind it is
+        (Callout, ErrorMessage, a chip), or a link or accent on the tint. Never
+        another color's <code>-text</code> on a tint, and no
+        <code>--color-grey-text</code>: an EmptyMessage goes on a regular card.
       </p>
 
       <div class="demo-grid">
@@ -134,7 +133,7 @@ const tintedPosts = [
         </Card>
       </div>
 
-      <pre><code>{{ `<Card background-color="accent-bg" border-color="transparent" border-radius="xl">` }}</code></pre>
+      <pre><code>&lt;Card background-color="accent-bg" border-color="transparent" border-radius="xl"&gt;</code></pre>
     </section>
 
     <section class="demo-section" aria-labelledby="cards-line">
@@ -346,7 +345,11 @@ const tintedPosts = [
   /* Fixed artwork, like the logo: white on dark green in both modes */
   .cards-art--green {
     --cards-art-bg: var(--color-green-text);
-    --brand-circle-color: color-mix(in srgb, var(--color-green-text), black 12%);
+    --brand-circle-color: color-mix(
+      in srgb,
+      var(--color-green-text),
+      black 12%
+    );
 
     color: var(--color-white);
   }

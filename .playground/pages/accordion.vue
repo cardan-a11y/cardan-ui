@@ -19,14 +19,14 @@ const isAccordionOpen = ref(false);
         target="_blank"
       />
       pattern, <code>AccordionDetails</code> is the native
-      <code>{{ `<details>` }}</code>.
+      <code>&lt;details&gt;</code>.
     </p>
 
     <section class="demo-section" aria-labelledby="accordion-details">
       <h2 id="accordion-details">AccordionDetails</h2>
       <p class="demo-hint">
-        The native <code>{{ `<details>` }}</code> and
-        <code>{{ `<summary>` }}</code> elements. Give several the same
+        The native <code>&lt;details&gt;</code> and
+        <code>&lt;summary&gt;</code> elements. Give several the same
         <code>name</code> to open only one at a time, and set
         <code>icon-pos="start"</code> to show the icon before the trigger text.
       </p>
@@ -67,7 +67,9 @@ const isAccordionOpen = ref(false);
           name="demo-panels"
           icon-pos="start"
         >
-          <template #trigger>Accordion with HTML and the icon at the start</template>
+          <template #trigger
+            >Accordion with HTML and the icon at the start</template
+          >
           <template #content>
             <p>
               An accordion is a vertically stacked set of interactive headings
@@ -126,8 +128,8 @@ const isAccordionOpen = ref(false);
           <template #content>
             <p>
               Set <code>icon-size</code> to one of the font sizes to change the
-              size of the icon. By default the icon follows the font size of
-              the trigger.
+              size of the icon. By default the icon follows the font size of the
+              trigger.
             </p>
           </template>
         </Accordion>
@@ -137,10 +139,10 @@ const isAccordionOpen = ref(false);
 
           <template #content>
             <p>
-              Set <code>region</code> to make the panel a region landmark
-              named by its trigger, for a panel with headings or nested
-              accordions of its own. Not for a page with many accordions,
-              where the landmarks would pile up.
+              Set <code>region</code> to make the panel a region landmark named
+              by its trigger, for a panel with headings or nested accordions of
+              its own. Not for a page with many accordions, where the landmarks
+              would pile up.
             </p>
           </template>
         </Accordion>
@@ -173,8 +175,8 @@ const isAccordionOpen = ref(false);
           </li>
           <li>
             The panel is a <code>region</code> landmark only with the
-            <code>region</code> prop, as the pattern makes it optional and
-            warns against a page full of them.
+            <code>region</code> prop, as the pattern makes it optional and warns
+            against a page full of them.
           </li>
         </ul>
       </Card>
