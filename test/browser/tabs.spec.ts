@@ -8,9 +8,7 @@ test.describe('Tabs', () => {
   });
 
   const tab = (page: import('@playwright/test').Page, name: string) =>
-    page
-      .getByRole('tablist', { name: 'Demo tabs' })
-      .getByRole('tab', { name });
+    page.getByRole('tablist', { name: 'Demo tabs' }).getByRole('tab', { name });
 
   test('the tab list is one tab stop, and Tab from it reaches the open panel', async ({
     page,

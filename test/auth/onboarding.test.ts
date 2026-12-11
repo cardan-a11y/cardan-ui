@@ -591,11 +591,7 @@ describe('onboarding (Academy)', () => {
     ]);
     expect(
       Array.from(select.options, (option) => option.getAttribute('lang')),
-    ).toEqual([
-      null,
-      'nl',
-      'en',
-    ]);
+    ).toEqual([null, 'nl', 'en']);
     select.value = 'en';
     select.dispatchEvent(new Event('change'));
     await flushPromises();

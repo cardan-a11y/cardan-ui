@@ -668,7 +668,9 @@ describe('OrganizationSettingsForm on All-Access’s API', () => {
 
   it('disables a locked switch, and has no save button with every field locked', async () => {
     api({
-      [`GET ${ORGANIZATION}`]: () => ({ data: settings({ mfa_required: true }) }),
+      [`GET ${ORGANIZATION}`]: () => ({
+        data: settings({ mfa_required: true }),
+      }),
     });
     const wrapper = await mount(OrganizationSettingsForm, {
       organization: 'org-1',

@@ -169,12 +169,15 @@ function coveredCorners(calendar: Locator) {
 }
 
 async function againstField(calendar: Locator, combobox: Locator) {
-  return calendar.evaluate((el, field) => {
-    const cal = el.getBoundingClientRect();
-    const { top, bottom } = field!.getBoundingClientRect();
-    const gap = cal.top >= bottom ? cal.top - bottom : top - cal.bottom;
-    return gap >= 0 && gap < 16;
-  }, await combobox.elementHandle());
+  return calendar.evaluate(
+    (el, field) => {
+      const cal = el.getBoundingClientRect();
+      const { top, bottom } = field!.getBoundingClientRect();
+      const gap = cal.top >= bottom ? cal.top - bottom : top - cal.bottom;
+      return gap >= 0 && gap < 16;
+    },
+    await combobox.elementHandle(),
+  );
 }
 
 async function openCalendar(page: Page, combobox: Locator) {
@@ -225,9 +228,7 @@ for (const position of ['left', 'center', 'right', 'top', 'bottom']) {
     page,
   }) => {
     await gotoHydrated(page, '/dialog');
-    await page
-      .getByRole('button', { name: `Open dialog ${position}` })
-      .click();
+    await page.getByRole('button', { name: `Open dialog ${position}` }).click();
     const combobox = page
       .getByRole('dialog', { name: 'Dialog title' })
       .getByRole('combobox', { name: 'DatePicker' });

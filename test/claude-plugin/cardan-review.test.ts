@@ -1,6 +1,14 @@
 // @vitest-environment node
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -147,23 +155,27 @@ describe('cardan-review gate', () => {
     expect(gate(inRepo)).toBe(2);
     expect(gate(inSibling)).toBe(0);
     // One warning, for the repository that changed; none for the sibling's second spelling
-    expect(marked.stderr.trim().split('\n')).toEqual([expect.stringContaining('changed while the review ran')]);
+    expect(marked.stderr.trim().split('\n')).toEqual([
+      expect.stringContaining('changed while the review ran'),
+    ]);
   });
 
-  it.each(['git push origin main', 'git push origin main 2>&1 | tail -2', 'git push origin main>/dev/null'])(
-    'blocks a push of a commit that is not on origin/main: %s',
-    (command) => {
-      writeFileSync(join(repo, 'app.ts'), 'export const changed = true;\n');
-      git('commit', '-q', '-am', 'Change');
-      expect(gate(command)).toBe(2);
-    },
-  );
+  it.each([
+    'git push origin main',
+    'git push origin main 2>&1 | tail -2',
+    'git push origin main>/dev/null',
+  ])('blocks a push of a commit that is not on origin/main: %s', (command) => {
+    writeFileSync(join(repo, 'app.ts'), 'export const changed = true;\n');
+    git('commit', '-q', '-am', 'Change');
+    expect(gate(command)).toBe(2);
+  });
 });
 
 describe('cardan-review delta', () => {
   /** What a re-review's diff command prints for the repository */
   function delta() {
-    return spawnSync('node', [HOOK, 'delta', repo], { env, encoding: 'utf8' }).stdout;
+    return spawnSync('node', [HOOK, 'delta', repo], { env, encoding: 'utf8' })
+      .stdout;
   }
 
   /** A reviewer's round on the files as they are */
@@ -196,7 +208,9 @@ describe('cardan-review delta', () => {
     git('commit', '-qam', 'Change');
     writeFileSync(join(repo, 'next.ts'), 'export const next = true;\n');
 
-    expect(delta()).toMatch(/^No delta: the last reviewed state of .+ is committed/);
+    expect(delta()).toMatch(
+      /^No delta: the last reviewed state of .+ is committed/,
+    );
   });
 
   it('prints the fixes after a review of a branch with nothing uncommitted', () => {
@@ -231,11 +245,19 @@ describe('cardan-review guidelines', () => {
   });
 
   it('names only skills and agents the plugin has', () => {
-    const names = [...guidelines().matchAll(/`cardan:([a-z-]+)`/g)].map(([, name]) => name!);
+    const names = [...guidelines().matchAll(/`cardan:([a-z-]+)`/g)].map(
+      ([, name]) => name!,
+    );
     expect(names).toContain('review');
     for (const name of new Set(names)) {
-      const paths = [join(PLUGIN, 'skills', name, 'SKILL.md'), join(PLUGIN, 'agents', `${name}.md`)];
-      expect(paths.some((path) => existsSync(path)), name).toBe(true);
+      const paths = [
+        join(PLUGIN, 'skills', name, 'SKILL.md'),
+        join(PLUGIN, 'agents', `${name}.md`),
+      ];
+      expect(
+        paths.some((path) => existsSync(path)),
+        name,
+      ).toBe(true);
     }
   });
 });

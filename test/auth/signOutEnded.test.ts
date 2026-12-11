@@ -71,7 +71,10 @@ describe('Signing out of a session the API has already ended', () => {
       nuxtApp.hook('sanctum:logout', () => void steps.push('logout')),
     );
     onTestFinished(
-      nuxtApp.hook('sanctum:redirect', (to) => void steps.push(`redirect ${to}`)),
+      nuxtApp.hook(
+        'sanctum:redirect',
+        (to) => void steps.push(`redirect ${to}`),
+      ),
     );
     navigate.mockImplementation(() => void steps.push('navigate'));
 

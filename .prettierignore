@@ -1,0 +1,4 @@
+# Instructions for Claude stay as written
+plugins/**/*.md
+.claude/**/*.md
+pnpm-lock.yaml

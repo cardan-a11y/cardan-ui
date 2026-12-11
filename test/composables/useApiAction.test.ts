@@ -92,7 +92,7 @@ describe('useApiAction', () => {
     expect(toasts()).toEqual([{ color: 'green', label: 'Ada was invited.' }]);
   });
 
-  it("hides its own toast when the next run starts, and leaves other toasts", async () => {
+  it('hides its own toast when the next run starts, and leaves other toasts', async () => {
     const { createToast } = useToast();
     createToast({ label: 'Welcome back.' });
     const { run } = useApiAction();
@@ -122,7 +122,7 @@ describe('useApiAction', () => {
     ]);
   });
 
-  it("marks the toast with the language the API answered in", async () => {
+  it('marks the toast with the language the API answered in', async () => {
     const { run } = useApiAction();
     const refused = fetchError(
       422,

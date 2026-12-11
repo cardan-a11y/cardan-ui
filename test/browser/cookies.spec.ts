@@ -29,8 +29,7 @@ function dialogOf(page: Page) {
 /** Answers Tag Manager's script with an empty one, and counts the requests */
 function answerTagManager(page: Page, otherOrigins: OtherOrigins) {
   otherOrigins.answer(
-    (url) =>
-      url.href === 'https://www.googletagmanager.com/gtm.js?id=GTM-TEST',
+    (url) => url.href === 'https://www.googletagmanager.com/gtm.js?id=GTM-TEST',
     { contentType: 'text/javascript' },
     'gtm.js?id=GTM-TEST',
   );
