@@ -17,7 +17,7 @@
  * ```
  *
  * The steps are custom properties: `--prose-gap-item` (0.35em),
- * `--prose-gap` (1em), `--prose-gap-heading` (0.5em) and
+ * `--prose-gap` (1.25em), `--prose-gap-heading` (0.75em) and
  * `--prose-gap-section` (2em).
  */
 import type { Component } from 'vue';

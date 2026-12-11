@@ -38,13 +38,13 @@ const steps = [
   },
   {
     step: 'Paragraphs and other blocks',
-    value: '1em',
+    value: '1.25em',
     of: 'the block',
     property: '--prose-gap',
   },
   {
     step: 'A heading to its text',
-    value: '0.5em',
+    value: '0.75em',
     of: 'the heading',
     property: '--prose-gap-heading',
   },

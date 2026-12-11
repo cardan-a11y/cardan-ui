@@ -156,15 +156,15 @@ test('each gap is the same multiple of its font size at sm, md and lg, in Prose 
   await page.getByRole('radio', { name: 'md' }).check();
   const expected = await ratios('prose-sections');
   expect(expected).toEqual([
-    'p 0.50',
-    'p 1.00',
-    'li 1.00',
+    'p 0.75',
+    'p 1.25',
+    'li 1.25',
     'li 0.35',
     'li 0.35',
     'h3 2.00',
-    'p 0.50',
+    'p 0.75',
     'h4 2.00',
-    'p 0.50',
+    'p 0.75',
   ]);
 
   for (const size of ['sm', 'md', 'lg']) {
@@ -183,7 +183,7 @@ test('a MarkdownPreview after a heading is that heading’s text', async ({
     .locator('[data-case="prose-mixed"] h3')
     .evaluate((heading) => parseFloat(getComputedStyle(heading).fontSize));
 
-  expect(text!.gap).toBeCloseTo(headingSize * 0.5, 1);
+  expect(text!.gap).toBeCloseTo(headingSize * 0.75, 1);
 });
 
 test('a MarkdownPreview without a font size takes the size of the Prose around it', async ({
@@ -209,7 +209,7 @@ test('a `trusted-html` string is in the page the server sends, and follows the r
 
   const [text, next] = await gaps(page.locator('[data-case="prose-html"]'));
   expect(text!.tag).toBe('p');
-  expect(next!.gap).toBeCloseTo(next!.fontSize, 1);
+  expect(next!.gap).toBeCloseTo(next!.fontSize * 1.25, 1);
 });
 
 test('a heading that opens the first chunk of a nested flow gets the space before a section', async ({
@@ -237,7 +237,7 @@ test('a video between two Markdown chunks is a block of the flow', async ({
 
   expect(video).toBeGreaterThan(-1);
   for (const { gap, fontSize } of flow.slice(video, video + 2)) {
-    expect(gap).toBeCloseTo(fontSize, 1);
+    expect(gap).toBeCloseTo(fontSize * 1.25, 1);
   }
   expect(await outerSpace(preview)).toEqual({ top: 0, bottom: 0 });
 });
