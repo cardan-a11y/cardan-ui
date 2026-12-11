@@ -32,4 +32,14 @@ describe('Prose', () => {
     expect(wrapper.element.children).toHaveLength(2);
     expect(wrapper.find('h2').text()).toBe('Heading');
   });
+
+  it('renders a `trustedHtml` string as its own children', async () => {
+    const wrapper = await mountSuspended(Prose, {
+      props: { trustedHtml: '<h2>Heading</h2><p>Text</p>' },
+      attachTo: document.body,
+    });
+
+    expect(wrapper.element.children).toHaveLength(2);
+    expect(wrapper.find('h2').text()).toBe('Heading');
+  });
 });

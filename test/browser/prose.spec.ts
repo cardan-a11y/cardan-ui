@@ -186,6 +186,32 @@ test('a MarkdownPreview after a heading is that heading’s text', async ({
   expect(text!.gap).toBeCloseTo(headingSize * 0.5, 1);
 });
 
+test('a MarkdownPreview without a font size takes the size of the Prose around it', async ({
+  page,
+}) => {
+  const mixed = page.locator('[data-case="prose-mixed"]');
+  const fontSize = (element: Element) => getComputedStyle(element).fontSize;
+
+  expect(
+    await mixed.locator('.cardan-markdown-preview p').evaluate(fontSize),
+  ).toBe(await mixed.locator('> p').evaluate(fontSize));
+  expect(await mixed.locator('> p').evaluate(fontSize)).not.toBe(
+    await page.locator('body').evaluate(fontSize),
+  );
+});
+
+test('a `trusted-html` string is in the page the server sends, and follows the rhythm', async ({
+  page,
+  request,
+}) => {
+  const served = await (await request.get('/prose')).text();
+  expect(served).toContain('<h3>Opening hours</h3>');
+
+  const [text, next] = await gaps(page.locator('[data-case="prose-html"]'));
+  expect(text!.tag).toBe('p');
+  expect(next!.gap).toBeCloseTo(next!.fontSize, 1);
+});
+
 test('a heading that opens the first chunk of a nested flow gets the space before a section', async ({
   page,
 }) => {

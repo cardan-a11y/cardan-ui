@@ -20,7 +20,7 @@ const {
   headingOffset = 0,
 } = defineProps<{
   content?: string;
-  /** `md` by default; an inline text takes the size around it. */
+  /** Without it the text takes the size around it, as in Prose. */
   fontSize?: FontSize;
   /** Inline markup only (emphasis, code, links), in a `<span>`. */
   inline?: boolean;
@@ -32,11 +32,8 @@ const {
   headingOffset?: number;
 }>();
 
-const size = computed(() => fontSize ?? (inline ? undefined : 'md'));
-
 const computedStyle = computed(() => ({
-  '--markdown-preview-font-size':
-    size.value && `var(--font-size-${size.value})`,
+  '--prose-font-size': fontSize ? `var(--font-size-${fontSize})` : 'initial',
 }));
 
 const { t } = useI18n();
@@ -154,7 +151,7 @@ watch(segments, highlightCode, { flush: 'post' });
 }
 
 .cardan-markdown-preview {
-  font-size: var(--markdown-preview-font-size, inherit);
+  font-size: var(--prose-font-size, inherit);
 
   .markdown-caption {
     margin-block-start: 0.5rem;

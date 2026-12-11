@@ -89,7 +89,10 @@ const usage = `<Prose font-size="lg">
 </Prose>
 
 <!-- Nuxt Content: the prose root is the renderer's own -->
-<Prose :as="ContentRenderer" :value="page" />`;
+<Prose :as="ContentRenderer" :value="page" />
+
+<!-- HTML from a CMS field, in place of the slot -->
+<Prose :trusted-html="page.text" />`;
 </script>
 
 <template>
@@ -196,11 +199,12 @@ const usage = `<Prose font-size="lg">
       <h2 id="prose-mixed">A heading and Markdown in one flow</h2>
       <p class="demo-hint">
         A heading in the template followed by a MarkdownPreview is a heading and
-        its text, and a component inside keeps its own spacing.
+        its text, in the size Prose sets, and a component inside keeps its own
+        spacing.
       </p>
 
       <Card border-radius="xl">
-        <Prose data-case="prose-mixed">
+        <Prose font-size="lg" data-case="prose-mixed">
           <h3>Conclusion</h3>
           <MarkdownPreview
             content="The website **does not yet meet** WCAG 2.2 AA. Most findings are in the forms."
@@ -210,6 +214,22 @@ const usage = `<Prose font-size="lg">
           </Callout>
           <p>The full list of findings follows the summary.</p>
         </Prose>
+      </Card>
+    </section>
+
+    <section class="demo-section" aria-labelledby="prose-html">
+      <h2 id="prose-html">HTML from a CMS</h2>
+      <p class="demo-hint">
+        <code>trusted-html</code> takes the text as a string in place of the
+        slot, for a field the team wrote in a CMS. It is rendered as it is, not
+        sanitised, on the server too: never for text a visitor wrote.
+      </p>
+
+      <Card border-radius="xl">
+        <Prose
+          trusted-html="<h3>Opening hours</h3><p>The desk is open on weekdays.</p><p>Closed on public holidays.</p>"
+          data-case="prose-html"
+        />
       </Card>
     </section>
 

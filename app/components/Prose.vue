@@ -22,7 +22,11 @@
  */
 import type { Component } from 'vue';
 
-const { as = 'div', fontSize = undefined } = defineProps<{
+const {
+  as = 'div',
+  fontSize = undefined,
+  trustedHtml = undefined,
+} = defineProps<{
   /**
    * The element or component it renders, `div` by default. A component that
    * renders the text with a root of its own (Nuxt Content's
@@ -31,7 +35,16 @@ const { as = 'div', fontSize = undefined } = defineProps<{
   as?: string | Component;
   /** Without it the text takes the size around it. */
   fontSize?: FontSize;
+  /**
+   * The text as an HTML string, such as a CMS field, in place of the slot.
+   * Rendered as it is, not sanitised: only for HTML the team wrote.
+   */
+  trustedHtml?: string;
 }>();
+
+// Raw HTML by the caller's choice, which the prop's name states; `v-html` on
+// a component renders nothing on the server, `innerHTML` does.
+const rawHtml = computed(() => ({ innerHTML: trustedHtml }));
 
 const computedStyle = computed(() => ({
   '--prose-font-size': fontSize ? `var(--font-size-${fontSize})` : 'initial',
@@ -41,6 +54,14 @@ const computedStyle = computed(() => ({
 <template>
   <component
     :is="as"
+    v-if="trustedHtml !== undefined"
+    class="cardan-prose cardan-prose-flow"
+    :style="computedStyle"
+    v-bind="rawHtml"
+  />
+  <component
+    :is="as"
+    v-else
     class="cardan-prose cardan-prose-flow"
     :style="computedStyle"
   >

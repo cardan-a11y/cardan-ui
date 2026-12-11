@@ -106,8 +106,9 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
     <section class="demo-section" aria-labelledby="markdown-preview">
       <h2 id="markdown-preview">Markdown Preview</h2>
       <p class="demo-hint">
-        <code>content</code> is the markdown. <code>font-size</code> is
-        <code>md</code> by default, and <code>heading-offset</code> moves the
+        <code>content</code> is the markdown. Without
+        <code>font-size</code> the text takes the size around it, as in Prose,
+        and <code>heading-offset</code> moves the
         text’s own headings down: 1 turns <code>##</code> into an
         <code>&lt;h3&gt;</code>.
       </p>

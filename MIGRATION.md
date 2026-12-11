@@ -79,7 +79,7 @@ Changed: **quotes are upright, in medium weight, with their marks around the who
 
 Check: a `<blockquote>` of the project's own that is no quote, such as a saved answer, now gets the border and medium weight; its own class resets them (cardan-academy-nuxt's ExamPractical).
 
-New: **Prose, one spacing rhythm for running text**. `<Prose>` spaces its children only above an element that follows another, in em: `0.35em` between list items, `1em` between paragraphs and other blocks, `0.5em` of a heading under it and `2em` of a heading above it, so the first and last child never add to the padding of a card, dialog or page. A `section` that starts with a heading is part of the flow. `font-size` sets the text's size, `as` the element or component it renders as (`:as="ContentRenderer"` for Nuxt Content). The playground's `/prose` shows it.
+New: **Prose, one spacing rhythm for running text**. `<Prose>` spaces its children only above an element that follows another, in em: `0.35em` between list items, `1em` between paragraphs and other blocks, `0.5em` of a heading under it and `2em` of a heading above it, so the first and last child never add to the padding of a card, dialog or page. A `section` that starts with a heading is part of the flow. `font-size` sets the text's size, `as` the element or component it renders as (`:as="ContentRenderer"` for Nuxt Content). `trusted-html` takes the text as an HTML string in place of the slot, unsanitised, for a CMS field the team wrote. The playground's `/prose` shows it.
 
 Changed: **MarkdownPreview takes the same rhythm**: the space under a heading is now `0.5em` of the heading, list items are `0.35em` apart, and a MarkdownPreview right after a heading in Prose is that heading's text. A project removes the spacing it set on running text itself, on the branch that takes this release:
 
@@ -88,6 +88,8 @@ Changed: **MarkdownPreview takes the same rhythm**: the space under a heading is
 - cardan-support-nuxt: the site-wide heading margins in `main.css` go, `ArticleMarkdown` renders `ContentRenderer` as Prose, and its accordion margin goes; check the changelog pages.
 - cardan-cms-nuxt: `PageBlockColumns` and `PageBlockFixedScroll` render their text in Prose and drop their first- and last-child resets.
 - cardan-all-access-nuxt: `ResultExplanationDialog`'s first-child reset goes if its text is in Prose.
+
+Changed: **MarkdownPreview has no `md` default for `font-size`**: without the prop it takes the size around it, as Prose does, so a MarkdownPreview in `<Prose font-size="lg">` is `lg` without repeating it. Both set `--prose-font-size`; `--markdown-preview-font-size` is gone. A project checks each block MarkdownPreview without `font-size` (cardan-auditor-nuxt and cardan-academy-nuxt have them): where the text around it is not `md` and the Markdown should be, it gets `font-size="md"`; inside Prose the repeated size goes.
 
 ### 2.8.1
 
