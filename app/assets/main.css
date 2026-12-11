@@ -494,11 +494,12 @@
 }
 
 :where(ul) > li::marker {
-  color: inherit;
+  color: var(--color-grey-text);
 }
 
 :where(ol) > li::marker {
-  color: var(--color-accent-graphic);
+  color: var(--color-grey-text);
+  font-weight: var(--font-weight-medium);
   font-variant-numeric: tabular-nums;
 }
 

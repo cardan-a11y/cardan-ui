@@ -79,6 +79,20 @@ Changed: **quotes are upright, in medium weight, with their marks around the who
 
 Check: a `<blockquote>` of the project's own that is no quote, such as a saved answer, now gets the border and medium weight; its own class resets them (cardan-academy-nuxt's ExamPractical).
 
+Changed: **list markers are Body grey** in the `main.css` template: a bullet and a number take `--color-grey-text`, a number in medium weight, where a bullet took the text's color and a number the accent. A project copies the two rules into its `main.css`:
+
+```css
+:where(ul) > li::marker {
+  color: var(--color-grey-text);
+}
+
+:where(ol) > li::marker {
+  color: var(--color-grey-text);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+```
+
 New: **Prose, one spacing rhythm for running text**. `<Prose>` spaces its children only above an element that follows another, in em: `0.35em` between list items, `1.25em` between paragraphs and other blocks, `0.75em` of a heading under it and `2em` of a heading above it, so the first and last child never add to the padding of a card, dialog or page. A `section` that starts with a heading is part of the flow. `font-size` sets the text's size, `as` the element or component it renders as (`:as="ContentRenderer"` for Nuxt Content). `trusted-html` takes the text as an HTML string in place of the slot, unsanitised, for a CMS field the team wrote. The playground's `/prose` shows it.
 
 Changed: **MarkdownPreview takes the same rhythm**: the space under a heading is now `0.75em` of the heading, list items are `0.35em` apart, and a MarkdownPreview right after a heading in Prose is that heading's text. A project removes the spacing it set on running text itself, on the branch that takes this release:
