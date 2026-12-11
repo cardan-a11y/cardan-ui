@@ -239,9 +239,7 @@ describe('Dialog', () => {
     });
 
     expect(() => button('Close')).toThrow();
-    expect(dialog.querySelector('.dialog-title')?.textContent).toBe(
-      'Settings',
-    );
+    expect(dialog.querySelector('.dialog-title')?.textContent).toBe('Settings');
   });
 
   it('keeps its content when a file picker in it is dismissed', async () => {

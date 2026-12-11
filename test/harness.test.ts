@@ -1,5 +1,6 @@
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -668,7 +669,7 @@ describe('test:projects', { timeout: 30_000 }, () => {
 
   const suite = { 'test:layer': 'exit 0' };
 
-  function runProjects(names: string[], ...args: string[]) {
+  function writeLayer(names: string[]) {
     const script = join(dir, 'ui/test/projects.mjs');
     mkdirSync(join(dir, 'ui/test'), { recursive: true });
     writeFileSync(script, readFileSync(join(root, 'test/projects.mjs')));
@@ -676,6 +677,26 @@ describe('test:projects', { timeout: 30_000 }, () => {
       join(dir, 'ui/test/projects.json'),
       names.map((folder) => ({ folder })),
     );
+    return script;
+  }
+
+  /** The layer as a checkout level with origin/main, then with `files` changed */
+  function layerWith(names: string[], files: Record<string, string>) {
+    const ui = join(dir, 'ui');
+    writeLayer(names);
+    writeJson(join(ui, 'package.json'), { version: '1.0.0', scripts: {} });
+    git(ui, 'init', '-q');
+    git(ui, 'add', '.');
+    git(ui, 'commit', '-qm', 'one');
+    git(ui, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+    for (const [file, text] of Object.entries(files)) {
+      mkdirSync(join(ui, file, '..'), { recursive: true });
+      writeFileSync(join(ui, file), text);
+    }
+  }
+
+  function runProjects(names: string[], ...args: string[]) {
+    const script = writeLayer(names);
     try {
       // git names worktrees by their real path, /private/var/… on macOS
       const stdout = execFileSync(
@@ -725,6 +746,53 @@ describe('test:projects', { timeout: 30_000 }, () => {
     project('one', suite);
 
     expect(runProjects(['one'], '--skip', 'three').status).toBe(2);
+  });
+
+  const both = { 'test:layer': 'exit 0', 'test:browser': 'exit 0' };
+  const manifest = (version: string, more = {}) =>
+    JSON.stringify({ version, scripts: {}, ...more });
+
+  it('leaves the browser suites out when only what no project loads differs from origin/main', () => {
+    project('one', both);
+    layerWith(['one'], {
+      'package.json': manifest('1.0.1'),
+      '.playground/pages/changelog.vue': '<template />',
+      'MIGRATION.md': '# Upgrading',
+      'plugins/cardan/skills/release/SKILL.md': 'Release',
+    });
+
+    const { status, stdout } = runProjects(['one']);
+
+    expect(status).toBe(0);
+    expect(stdout).toMatch(
+      /^one \(main\) +test:layer: passed +test:browser: skipped \(layer unchanged\)/m,
+    );
+    expect(stdout).toMatch(/^Browser suites left out: .*--browser runs them/m);
+  });
+
+  it.each([
+    ['a component', { 'app/components/Button.vue': '<template />' }],
+    [
+      'a dependency',
+      { 'package.json': manifest('1.0.0', { dependencies: {} }) },
+    ],
+    ['nothing, as on main', {}],
+  ])('runs the browser suites when %s differs from origin/main', (_, files) => {
+    project('one', both);
+    layerWith(['one'], files);
+
+    expect(runProjects(['one']).stdout).toMatch(
+      /^one \(main\) +test:layer: passed +test:browser: passed/m,
+    );
+  });
+
+  it('with --browser, runs the browser suites whatever changed', () => {
+    project('one', both);
+    layerWith(['one'], { 'MIGRATION.md': '# Upgrading' });
+
+    expect(runProjects(['one'], '--browser').stdout).toMatch(
+      /^one \(main\) +test:layer: passed +test:browser: passed/m,
+    );
   });
 
   it('fetches each checkout once, worktrees included, and says how far each tested branch is behind', () => {
@@ -801,6 +869,144 @@ describe('test:projects', { timeout: 30_000 }, () => {
       /^one \(main\) +test:layer: passed .* 0 behind origin\/main \(fetch failed\)$/m,
     );
     expect(git(one, 'branch', '--show-current').trim()).toBe('main');
+  });
+});
+
+describe('test:browser', { timeout: 30_000 }, () => {
+  const git = (...args: string[]) =>
+    execFileSync(
+      'git',
+      ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', ...args],
+      { cwd: dir, stdio: 'pipe' },
+    );
+  let runs: string;
+
+  /** A checkout with the script, and a Playwright that notes its arguments and exits with `$PLAYWRIGHT_EXIT` */
+  beforeEach(() => {
+    runs = `${dir}-runs`;
+    writeFileSync(runs, '');
+    mkdirSync(join(dir, 'test/browser'), { recursive: true });
+    writeFileSync(
+      join(dir, 'test/browser/run.mjs'),
+      readFileSync(join(root, 'test/browser/run.mjs')),
+    );
+    writeJson(join(dir, 'package.json'), { version: '1.0.0' });
+    writeFileSync(join(dir, '.gitignore'), 'node_modules\n');
+    writeFileSync(join(dir, 'app.vue'), '<template />');
+    mkdirSync(join(dir, 'node_modules/.bin'), { recursive: true });
+    const playwright = join(dir, 'node_modules/.bin/playwright');
+    writeFileSync(
+      playwright,
+      `#!/bin/sh\necho "$*" >> "${runs}"\nexit \${PLAYWRIGHT_EXIT:-0}\n`,
+    );
+    chmodSync(playwright, 0o755);
+    git('init', '-q');
+    git('add', '.');
+    git('commit', '-qm', 'one');
+  });
+  afterEach(() => rmSync(runs, { force: true }));
+
+  function testBrowser(args: string[] = [], env: Record<string, string> = {}) {
+    const clean = { ...process.env };
+    delete clean.REUSE_SERVER;
+    delete clean.PLAYGROUND_OUTPUT;
+    return spawnSync('node', [join(dir, 'test/browser/run.mjs'), ...args], {
+      env: { ...clean, ...env },
+      encoding: 'utf8',
+    });
+  }
+  const ran = () => readFileSync(runs, 'utf8').split('\n').filter(Boolean);
+
+  it('with --if-changed, skips the suite that passed in full on the same code, and says so', () => {
+    expect(testBrowser().status).toBe(0);
+    const again = testBrowser(['--if-changed']);
+
+    expect(again.status).toBe(0);
+    expect(again.stdout).toMatch(
+      /^test:browser: skipped \(--if-changed\), the full suite passed on this code at /,
+    );
+    expect(ran()).toEqual(['test -c test/browser']);
+  });
+
+  it('runs it again without --if-changed', () => {
+    testBrowser();
+    testBrowser();
+    expect(ran()).toHaveLength(2);
+  });
+
+  const changelog = (entries: string, lead = 'Release notes') =>
+    writeFileSync(
+      join(dir, '.playground/pages/changelog.vue'),
+      `<template>\n  <p>${lead}</p>\n${entries}</template>\n`,
+    );
+  const entry = (version: string) =>
+    `  <ChangelogEntry v="${version}">Fix</ChangelogEntry>\n`;
+
+  it('skips it after a release: a new version, changelog entry and Markdown, and the Claude Code setup', () => {
+    mkdirSync(join(dir, '.playground/pages'), { recursive: true });
+    changelog(entry('1.0.0'));
+    testBrowser();
+    writeJson(join(dir, 'package.json'), { version: '1.0.1' });
+    changelog(entry('1.0.1') + entry('1.0.0'));
+    writeFileSync(join(dir, 'MIGRATION.md'), '# Upgrading');
+    writeJson(join(dir, 'plugins/cardan/hooks/hooks.json'), {});
+    git('add', '.');
+    git('commit', '-qm', 'Release');
+
+    testBrowser(['--if-changed']);
+    expect(ran()).toHaveLength(1);
+  });
+
+  it.each([
+    [
+      'a file changed, uncommitted',
+      () => writeFileSync(join(dir, 'app.vue'), '<template><p /></template>'),
+    ],
+    ['a file was added', () => writeFileSync(join(dir, 'new.spec.ts'), '')],
+    [
+      'the README the playground shows changed',
+      () => writeFileSync(join(dir, 'README.md'), '# Cardan UI'),
+    ],
+    [
+      'package.json changed beyond its version',
+      () =>
+        writeJson(join(dir, 'package.json'), {
+          version: '1.0.0',
+          dependencies: {},
+        }),
+    ],
+    [
+      'the changelog page changed outside its entries',
+      () => changelog(entry('1.0.0'), 'Other'),
+    ],
+  ])('runs it again once %s', (_, change) => {
+    mkdirSync(join(dir, '.playground/pages'), { recursive: true });
+    changelog(entry('1.0.0'));
+    testBrowser();
+    change();
+
+    testBrowser(['--if-changed']);
+    expect(ran()).toHaveLength(2);
+  });
+
+  it.each([
+    ['failed', [], { PLAYWRIGHT_EXIT: '1' }],
+    ['ran one spec', ['button.spec.ts'], {}],
+    ['used a server of your own', [], { REUSE_SERVER: '1' }],
+  ])('does not count a run that %s', (_, args, env) => {
+    testBrowser(args, env);
+
+    testBrowser(['--if-changed']);
+    expect(ran()).toHaveLength(2);
+  });
+
+  it('passes its arguments and the exit code on', () => {
+    const run = testBrowser(['button.spec.ts', '-g', 'focus'], {
+      PLAYWRIGHT_EXIT: '1',
+    });
+
+    expect(run.status).toBe(1);
+    expect(ran()).toEqual(['test -c test/browser button.spec.ts -g focus']);
   });
 });
 

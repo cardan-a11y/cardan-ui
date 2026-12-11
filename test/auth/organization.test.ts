@@ -526,8 +526,7 @@ const InvitePage = defineComponent({
       h(OrganizationInviteDialog, {
         organization: props.organization,
         roleInstruction: props.roleInstruction as
-          | ((role: string) => string | undefined)
-          | undefined,
+          ((role: string) => string | undefined) | undefined,
         onInvited: (invited: MemberInvitation[]) => emit('invited', invited),
       }),
     ];

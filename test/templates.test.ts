@@ -12,7 +12,9 @@ describe('component templates', () => {
 
   it("have no comment at the root, where a production build drops the caller's attributes", () => {
     const offenders = files.filter((file) => {
-      const { descriptor } = parse(readFileSync(file, 'utf8'), { filename: file });
+      const { descriptor } = parse(readFileSync(file, 'utf8'), {
+        filename: file,
+      });
       return descriptor.template?.ast?.children.some(
         (node) => node.type === COMMENT,
       );

@@ -158,51 +158,30 @@ function handleClose() {
 
     <hr />
 
-    <Form
-      v-if="current"
-      class="organization-onboarding-form"
-      @submit="handleSubmit"
-    >
-      <Select
-        v-model="defaultLocale"
-        :label="$t('onboarding.default-locale')"
-        :instruction="$t('onboarding.default-locale-description')"
-        :options="localeOptions"
-        name="default_locale"
-        size="lg"
-      />
-
-      <Switch
-        v-model="mfaRequired"
-        :label="$t('mfa.organization-required')"
-        :instruction="$t('mfa.organization-required-description')"
-      />
-
-      <p class="organization-onboarding-later">
-        {{ $t('onboarding.organization-later') }}
-      </p>
-
-      <ErrorMessage :data="errorData" />
-
-      <div class="organization-onboarding-buttons">
-        <Button
-          variant="ghost"
-          :label="$t('onboarding.organization-skip')"
-          @click="close()"
+    <Form class="organization-onboarding-form" @submit="handleSubmit">
+      <template v-if="current">
+        <Select
+          v-model="defaultLocale"
+          :label="$t('onboarding.default-locale')"
+          :instruction="$t('onboarding.default-locale-description')"
+          :options="localeOptions"
+          name="default_locale"
+          size="lg"
         />
 
-        <Button
-          variant="black"
-          type="submit"
-          :label="$t('onboarding.organization-save')"
-          icon="material-symbols:check"
-          :loading="loading"
+        <Switch
+          v-model="mfaRequired"
+          :label="$t('mfa.organization-required')"
+          :instruction="$t('mfa.organization-required-description')"
         />
-      </div>
-    </Form>
 
-    <template v-else>
-      <ErrorMessage v-if="loadError" :data="loadError" />
+        <p class="organization-onboarding-later">
+          {{ $t('onboarding.organization-later') }}
+        </p>
+
+        <ErrorMessage :data="errorData" />
+      </template>
+      <ErrorMessage v-else-if="loadError" :data="loadError" />
       <p v-else role="status">{{ $t('onboarding.organization-loading') }}</p>
 
       <div class="organization-onboarding-buttons">
@@ -211,8 +190,17 @@ function handleClose() {
           :label="$t('onboarding.organization-skip')"
           @click="close()"
         />
+
+        <Button
+          v-if="current"
+          variant="black"
+          type="submit"
+          :label="$t('onboarding.organization-save')"
+          icon="material-symbols:check"
+          :loading="loading"
+        />
       </div>
-    </template>
+    </Form>
   </Dialog>
 </template>
 

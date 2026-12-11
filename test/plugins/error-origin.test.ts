@@ -41,9 +41,9 @@ describe('error-origin', () => {
     const router = useRouter();
     const shown = router.currentRoute.value.fullPath;
 
-    expect(
-      await markOf(() => router.push('/error-page/demo?refuse')),
-    ).toBe(shown);
+    expect(await markOf(() => router.push('/error-page/demo?refuse'))).toBe(
+      shown,
+    );
     expect(router.currentRoute.value.fullPath).toBe(shown);
   });
 

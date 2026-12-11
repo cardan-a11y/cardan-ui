@@ -201,8 +201,12 @@ describe('AccountMenu', () => {
     expect(row.contains(spanWith('Duinhaven'))).toBe(false);
 
     const text = panel.textContent!;
-    expect(text.indexOf('Duinhaven')).toBeGreaterThan(text.indexOf('Administrator'));
-    expect(text.indexOf('ada@example.com')).toBeGreaterThan(text.indexOf('Duinhaven'));
+    expect(text.indexOf('Duinhaven')).toBeGreaterThan(
+      text.indexOf('Administrator'),
+    );
+    expect(text.indexOf('ada@example.com')).toBeGreaterThan(
+      text.indexOf('Duinhaven'),
+    );
     await expectNoViolations();
   });
 

@@ -32,15 +32,15 @@ describe('saveBlob', () => {
       .spyOn(URL, 'revokeObjectURL')
       .mockImplementation(() => {});
     const clicked: { inPage: boolean; href: string; download: string }[] = [];
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
-      function (this: HTMLAnchorElement) {
-        clicked.push({
-          inPage: document.body.contains(this),
-          href: this.href,
-          download: this.download,
-        });
-      },
-    );
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      clicked.push({
+        inPage: document.body.contains(this),
+        href: this.href,
+        download: this.download,
+      });
+    });
 
     saveBlob(blob, 'audit.csv');
 

@@ -12,7 +12,16 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, lstatSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  lstatSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +39,9 @@ const SKIP = /\bSKIP_REVIEW=1\b/;
 const CD = /(?:^|[;&|(]|\bthen\b|\bdo\b)\s*cd\s+("[^"]*"|'[^']*'|[^\s;&|)]+)/gm;
 
 function shellPath(argument) {
-  return argument.replace(/^(["'])(.*)\1$/, '$2').replace(/^~(?=\/|$)/, homedir());
+  return argument
+    .replace(/^(["'])(.*)\1$/, '$2')
+    .replace(/^~(?=\/|$)/, homedir());
 }
 
 function directoryAt(command, end, cwd) {
@@ -52,7 +63,9 @@ function git(cwd, ...args) {
 function repositoryName(dir) {
   try {
     const remote = git(dir, 'remote', 'get-url', 'origin');
-    return remote.includes('cardan-a11y/') ? basename(remote, '.git') : undefined;
+    return remote.includes('cardan-a11y/')
+      ? basename(remote, '.git')
+      : undefined;
   } catch {
     return undefined;
   }
@@ -67,7 +80,11 @@ function workingTree(root) {
 
   try {
     execFileSync('git', ['add', '-A'], { cwd: root, env, stdio: 'ignore' });
-    return execFileSync('git', ['write-tree'], { cwd: root, env, encoding: 'utf8' }).trim();
+    return execFileSync('git', ['write-tree'], {
+      cwd: root,
+      env,
+      encoding: 'utf8',
+    }).trim();
   } finally {
     rmSync(temporaryIndex, { force: true });
   }
@@ -79,14 +96,20 @@ function markerPath(root) {
 
 function nearestRemote(root) {
   let nearest;
-  for (const ref of ['@{upstream}', 'origin/develop', 'origin/main', 'origin/HEAD']) {
+  for (const ref of [
+    '@{upstream}',
+    'origin/develop',
+    'origin/main',
+    'origin/HEAD',
+  ]) {
     let count;
     try {
       count = Number(git(root, 'rev-list', '--count', `${ref}..HEAD`));
     } catch {
       continue;
     }
-    if (nearest === undefined || count < nearest.count) nearest = { ref, count };
+    if (nearest === undefined || count < nearest.count)
+      nearest = { ref, count };
   }
   return nearest?.ref;
 }
@@ -96,34 +119,93 @@ function isInstructions(file) {
 }
 
 function isDocumentation(file) {
-  return /\.md$/i.test(file) && !/^(plugins|\.claude)\//.test(file) && !isInstructions(file);
+  return (
+    /\.md$/i.test(file) &&
+    !/^(plugins|\.claude)\//.test(file) &&
+    !isInstructions(file)
+  );
 }
 
 function markdownOnly(root) {
   try {
     const files = new Set();
-    const add = (output) => output.split('\n').filter(Boolean).forEach((file) => files.add(file));
-    add(git(root, 'diff', '--name-only', 'HEAD'));
+    const add = (output) =>
+      output
+        .split('\n')
+        .filter(Boolean)
+        .forEach((file) => files.add(file));
+    add(git(root, 'diff', '--name-only', '--no-renames', 'HEAD'));
     add(git(root, 'ls-files', '--others', '--exclude-standard'));
     const remote = nearestRemote(root);
-    if (remote) add(git(root, 'diff', '--name-only', `${remote}...HEAD`));
+    if (remote)
+      add(git(root, 'diff', '--name-only', '--no-renames', `${remote}...HEAD`));
     return files.size > 0 && [...files].every(isDocumentation);
   } catch {
     return false;
   }
 }
 
+function versionOnly(before, after) {
+  const rest = (text) =>
+    JSON.stringify({ ...JSON.parse(text), version: undefined });
+  return rest(before) === rest(after);
+}
+
+function entriesOnly(before, after) {
+  const rest = (text) =>
+    text.replace(/<ChangelogEntry\b[\s\S]*?<\/ChangelogEntry>\s*/g, '');
+  return rest(before) === rest(after);
+}
+
+const RELEASE_FILES = {
+  'package.json': versionOnly,
+  '.playground/pages/changelog.vue': entriesOnly,
+};
+
+function releaseOnly(root, reviewed, tree) {
+  try {
+    const files = git(
+      root,
+      'diff',
+      '--name-only',
+      '--no-renames',
+      reviewed,
+      tree,
+    )
+      .split('\n')
+      .filter(Boolean);
+    return (
+      files.length > 0 &&
+      files.every(
+        (file) =>
+          isDocumentation(file) ||
+          RELEASE_FILES[file]?.(
+            git(root, 'show', `${reviewed}:${file}`),
+            git(root, 'show', `${tree}:${file}`),
+          ),
+      )
+    );
+  } catch {
+    return false;
+  }
+}
+
 function isSetup(file) {
-  return /^(plugins|\.claude-plugin|\.claude)\//.test(file) || isInstructions(file);
+  return (
+    /^(plugins|\.claude-plugin|\.claude)\//.test(file) || isInstructions(file)
+  );
 }
 
 function setupOnly(root) {
   try {
     const files = [
-      ...git(root, 'diff', '--name-only', 'HEAD').split('\n'),
+      ...git(root, 'diff', '--name-only', '--no-renames', 'HEAD').split('\n'),
       ...git(root, 'ls-files', '--others', '--exclude-standard').split('\n'),
     ].filter(Boolean);
-    return files.length > 0 && files.every((file) => isSetup(file) || isDocumentation(file));
+    return (
+      files.length > 0 &&
+      files.every((file) => isSetup(file) || isDocumentation(file))
+    );
   } catch {
     return false;
   }
@@ -133,7 +215,8 @@ function pushedBranch(root) {
   try {
     const branch = git(root, 'symbolic-ref', '--short', 'HEAD');
     const pushed =
-      git(root, 'rev-parse', 'HEAD') === git(root, 'rev-parse', `origin/${branch}`) &&
+      git(root, 'rev-parse', 'HEAD') ===
+        git(root, 'rev-parse', `origin/${branch}`) &&
       workingTree(root) === git(root, 'rev-parse', 'HEAD^{tree}');
     return pushed ? branch : undefined;
   } catch {
@@ -144,7 +227,10 @@ function pushedBranch(root) {
 // Removed because, if kept, the `&` of `2>&1` would end the command and `2>` read as
 // a refspec. Other forms (a here-document, `<(…)`) block or git refuses them.
 function withoutRedirections(text) {
-  return text.replace(/(?:(?<=\s)(?:\d+|&))?(?:>[>|&]?|<)\s*[^\s;&|)<>]+/g, ' ');
+  return text.replace(
+    /(?:(?<=\s)(?:\d+|&))?(?:>[>|&]?|<)\s*[^\s;&|)<>]+/g,
+    ' ',
+  );
 }
 
 const PUSH_OPTIONS = /^(-u|--set-upstream|-q|--quiet|-v|--verbose)$/;
@@ -152,7 +238,8 @@ const PUSH_OPTIONS = /^(-u|--set-upstream|-q|--quiet|-v|--verbose)$/;
 function pushSources(args) {
   const words = args.trim().split(/\s+/).filter(Boolean);
   if (words.some((word) => /["'`$]/.test(word))) return undefined;
-  if (words.some((word) => word.startsWith('-') && !PUSH_OPTIONS.test(word))) return undefined;
+  if (words.some((word) => word.startsWith('-') && !PUSH_OPTIONS.test(word)))
+    return undefined;
 
   const [remote, ...refspecs] = words.filter((word) => !word.startsWith('-'));
   if (remote !== undefined && remote !== 'origin') return undefined;
@@ -174,11 +261,15 @@ function onIntegrationBranch(root, source) {
 }
 
 function nothingNew(root, matched, argsAfter) {
-  if (/\bgh\s+pr\s+create\b/.test(matched)) return pushedBranch(root) !== undefined;
+  if (/\bgh\s+pr\s+create\b/.test(matched))
+    return pushedBranch(root) !== undefined;
   if (!/\bpush$/.test(matched)) return false;
 
   const sources = pushSources(argsAfter);
-  return sources !== undefined && sources.every((source) => onIntegrationBranch(root, source));
+  return (
+    sources !== undefined &&
+    sources.every((source) => onIntegrationBranch(root, source))
+  );
 }
 
 function read(file) {
@@ -211,37 +302,53 @@ function gate() {
   );
   let root;
   try {
-    root = git(resolve(cwd, shellPath(match[1] ?? '.')), 'rev-parse', '--show-toplevel');
+    root = git(
+      resolve(cwd, shellPath(match[1] ?? '.')),
+      'rev-parse',
+      '--show-toplevel',
+    );
   } catch {
     return;
   }
   if (!existsSync(join(root, 'REVIEW.md'))) return;
 
   // In a chain a later command could run in another state or repository than the one checked.
-  const single = command.match(new RegExp(REVIEW_COMMAND.source, 'gm')).length === 1;
-  const rest = withoutRedirections(command.slice(match.index + match[0].length)).split(/[;&|)\n]/)[0];
-  if (single && (markdownOnly(root) || nothingNew(root, match[0], rest))) return;
+  const single =
+    command.match(new RegExp(REVIEW_COMMAND.source, 'gm')).length === 1;
+  const rest = withoutRedirections(
+    command.slice(match.index + match[0].length),
+  ).split(/[;&|)\n]/)[0];
+  if (single && (markdownOnly(root) || nothingNew(root, match[0], rest)))
+    return;
 
   const marker = read(markerPath(root))?.toString().trim();
-  if (marker !== workingTree(root)) {
-    block(
-      'Blocked: the files as they are now have not been reviewed. Run the ' +
-        'cardan:cardan-reviewer agent as the cardan:review skill describes (load it with the Skill ' +
-        'tool when it is not in this session yet), or the cardan:plugin-reviewer agent for a change to plugins/, ' +
-        '.claude-plugin/, .claude/, CLAUDE.md or REVIEW.md alone; it records the reviewed state when it ' +
-        'finishes, and any change after that needs a new review. Only a change to documentation alone ' +
-        '(Markdown outside plugins/ and .claude/, other than CLAUDE.md and REVIEW.md), a PR from a branch with nothing uncommitted or unpushed, and a ' +
-        'push that sends only commits already on origin/main or origin/develop need none, each ' +
-        'as a command of its own. ' +
-        'Only when the user explicitly said to skip the review for this change, put ' +
-        'SKIP_REVIEW=1 in front of the command.',
-    );
-  }
+  const tree = workingTree(root);
+  if (marker === tree) return;
+  if (single && marker && releaseOnly(root, marker, tree)) return;
+
+  block(
+    'Blocked: the files as they are now have not been reviewed. Run the ' +
+      'cardan:cardan-reviewer agent as the cardan:review skill describes (load it with the Skill ' +
+      'tool when it is not in this session yet), or the cardan:plugin-reviewer agent for a change to plugins/, ' +
+      '.claude-plugin/, .claude/, CLAUDE.md or REVIEW.md alone; it records the reviewed state when it ' +
+      'finishes, and any change after that needs a new review. Only a change to documentation alone ' +
+      '(Markdown outside plugins/ and .claude/, other than CLAUDE.md and REVIEW.md), a release on top of reviewed files ' +
+      '(only the version in package.json, entries of the changelog page and documentation changed since the last review), ' +
+      'a PR from a branch with nothing uncommitted or unpushed, and a ' +
+      'push that sends only commits already on origin/main or origin/develop need none, each ' +
+      'as a command of its own. ' +
+      'Only when the user explicitly said to skip the review for this change, put ' +
+      'SKIP_REVIEW=1 in front of the command.',
+  );
 }
 
 function sessionRoot(input) {
   try {
-    return git(process.env.CLAUDE_PROJECT_DIR ?? input.cwd ?? process.cwd(), 'rev-parse', '--show-toplevel');
+    return git(
+      process.env.CLAUDE_PROJECT_DIR ?? input.cwd ?? process.cwd(),
+      'rev-parse',
+      '--show-toplevel',
+    );
   } catch {
     return undefined;
   }
@@ -332,9 +439,14 @@ function report(input) {
 
       const content = entry.message?.content;
       const parts = Array.isArray(content) ? content : [];
-      const handback = parts.find((part) => part.type === 'tool_use' && part.name === 'SubagentHandback');
+      const handback = parts.find(
+        (part) => part.type === 'tool_use' && part.name === 'SubagentHandback',
+      );
       if (handback) return String(handback.input?.message ?? '');
-      text ||= parts.filter((part) => part.type === 'text').map((part) => part.text).join('\n');
+      text ||= parts
+        .filter((part) => part.type === 'text')
+        .map((part) => part.text)
+        .join('\n');
     }
     if (Date.now() >= deadline) return text;
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250);
@@ -346,7 +458,9 @@ function mark() {
   if (!REVIEWER.test(input.agent_type ?? '')) return;
 
   const candidates = candidateRoots(input);
-  const names = [...report(input).matchAll(/^Reviewed repository: (.+)$/gm)].map((match) => match[1].trim());
+  const names = [
+    ...report(input).matchAll(/^Reviewed repository: (.+)$/gm),
+  ].map((match) => match[1].trim());
   if (!names.length) names.push(undefined);
 
   // Each repository once, however the reviewer spelled its path
@@ -360,13 +474,15 @@ function mark() {
     }
     if (!roots.has(root ?? named)) roots.set(root ?? named, { named, root });
   }
-  for (const { named, root } of roots.values()) record(input, candidates, named, root);
+  for (const { named, root } of roots.values())
+    record(input, candidates, named, root);
 }
 
 // Records one repository the reviewer named, if its files are as they were when the review started
 function record(input, candidates, named, root) {
   // Only the named repository's start state is used up: concurrent reviewers of others need theirs.
-  const startFile = root && candidates.includes(root) ? markerPath(root) + '-start' : undefined;
+  const startFile =
+    root && candidates.includes(root) ? markerPath(root) + '-start' : undefined;
   const started = startFile && read(startFile)?.toString().trim();
   if (startFile) rmSync(startFile, { force: true });
 
@@ -401,10 +517,16 @@ function record(input, candidates, named, root) {
 
 function guidelines() {
   const root = sessionRoot(readInput());
-  if (!root || (!existsSync(join(root, 'REVIEW.md')) && !repositoryName(root))) return;
+  if (!root || (!existsSync(join(root, 'REVIEW.md')) && !repositoryName(root)))
+    return;
 
-  const skill = readFileSync(join(PLUGIN_ROOT, 'skills', 'guidelines', 'SKILL.md'), 'utf8');
-  const text = skill.replace(/^---\n[\s\S]*?\n---\n/, '').replaceAll('${CLAUDE_PLUGIN_ROOT}', PLUGIN_ROOT);
+  const skill = readFileSync(
+    join(PLUGIN_ROOT, 'skills', 'guidelines', 'SKILL.md'),
+    'utf8',
+  );
+  const text = skill
+    .replace(/^---\n[\s\S]*?\n---\n/, '')
+    .replaceAll('${CLAUDE_PLUGIN_ROOT}', PLUGIN_ROOT);
   process.stdout.write(text.trim() + '\n');
 }
 
@@ -418,23 +540,44 @@ function head(root) {
 
 // What a re-review reads: the fixes since the last recorded review, untracked files included
 function delta() {
-  const root = git(resolve(process.argv[3] ?? '.'), 'rev-parse', '--show-toplevel');
+  const root = git(
+    resolve(process.argv[3] ?? '.'),
+    'rev-parse',
+    '--show-toplevel',
+  );
   const reviewed = read(markerPath(root))?.toString().trim();
   const first =
     "review the whole change as a first review, with the first round's diff command from your brief " +
     '(without one: git diff HEAD, plus the untracked files).';
 
-  if (!reviewed) return process.stdout.write(`No delta: no review is recorded for ${root}; ${first}\n`);
+  if (!reviewed)
+    return process.stdout.write(
+      `No delta: no review is recorded for ${root}; ${first}\n`,
+    );
   // Reviewed and then committed: not a review of a clean tree, whose fixes are still a delta
-  const reviewedAt = read(markerPath(root) + '-head')?.toString().trim();
-  if (reviewed === git(root, 'rev-parse', 'HEAD^{tree}') && reviewedAt !== head(root)) {
-    return process.stdout.write(`No delta: the last reviewed state of ${root} is committed, so what changed since is new work; ${first}\n`);
+  const reviewedAt = read(markerPath(root) + '-head')
+    ?.toString()
+    .trim();
+  if (
+    reviewed === git(root, 'rev-parse', 'HEAD^{tree}') &&
+    reviewedAt !== head(root)
+  ) {
+    return process.stdout.write(
+      `No delta: the last reviewed state of ${root} is committed, so what changed since is new work; ${first}\n`,
+    );
   }
   const tree = workingTree(root);
-  if (reviewed === tree) return process.stdout.write(`No delta: nothing in ${root} changed since the last review, so there is nothing to re-review and the earlier findings stand.\n`);
+  if (reviewed === tree)
+    return process.stdout.write(
+      `No delta: nothing in ${root} changed since the last review, so there is nothing to re-review and the earlier findings stand.\n`,
+    );
 
   process.stdout.write(
-    execFileSync('git', ['diff', reviewed, tree], { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }),
+    execFileSync('git', ['diff', reviewed, tree], {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: 256 * 1024 * 1024,
+    }),
   );
 }
 
@@ -449,7 +592,12 @@ function link() {
     const cwd = directoryAt(command, command.length, base);
     top = git(cwd, 'rev-parse', '--show-toplevel');
     gitDir = git(cwd, 'rev-parse', '--absolute-git-dir');
-    commonDir = git(cwd, 'rev-parse', '--path-format=absolute', '--git-common-dir');
+    commonDir = git(
+      cwd,
+      'rev-parse',
+      '--path-format=absolute',
+      '--git-common-dir',
+    );
   } catch {
     return;
   }
@@ -459,7 +607,12 @@ function link() {
   const layer = join(dirname(main), 'cardan-ui');
   const parent = dirname(top);
   const target = join(parent, 'cardan-ui');
-  if (main === layer || !parent.startsWith(main + '/') || !existsSync(join(layer, 'nuxt.config.ts'))) return;
+  if (
+    main === layer ||
+    !parent.startsWith(main + '/') ||
+    !existsSync(join(layer, 'nuxt.config.ts'))
+  )
+    return;
   if (lstatExists(target)) return;
   try {
     git(main, 'check-ignore', '-q', target);
@@ -488,7 +641,9 @@ try {
   else if (command === 'delta') delta();
   else if (command === 'link') link();
   else {
-    console.error('Usage: cardan-review.mjs gate | start | mark | guidelines | link | delta [repository]');
+    console.error(
+      'Usage: cardan-review.mjs gate | start | mark | guidelines | link | delta [repository]',
+    );
     process.exit(1);
   }
 } catch (error) {

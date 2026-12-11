@@ -18,7 +18,9 @@ import { loadNuxt, writeTypes } from 'nuxt/kit';
 const root = resolve(__dirname, '..');
 const project = resolve(root, '.cache/cardan-ui-types/project');
 const projectPlaywright = join(project, 'node_modules/@playwright/test');
-const layerPlaywright = realpathSync(join(root, 'node_modules/@playwright/test'));
+const layerPlaywright = realpathSync(
+  join(root, 'node_modules/@playwright/test'),
+);
 
 function writeProject() {
   rmSync(project, { recursive: true, force: true });
@@ -74,7 +76,9 @@ beforeAll(async () => {
   await nuxt.close();
 }, 60_000);
 
-afterAll(() => rmSync(resolve(project, '..'), { recursive: true, force: true }));
+afterAll(() =>
+  rmSync(resolve(project, '..'), { recursive: true, force: true }),
+);
 
 describe("a project's typecheck", () => {
   it("types the layer's browser helpers with the project's Playwright", () => {

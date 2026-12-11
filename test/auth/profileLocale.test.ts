@@ -351,9 +351,7 @@ describe('the profile language without config', () => {
   useScenario({ ...academy, cardanAuth: layerDefaults });
 
   it("reads no field of the layer's own", async () => {
-    const { default: layerConfig } = await import(
-      '../../auth/app/app.config'
-    );
+    const { default: layerConfig } = await import('../../auth/app/app.config');
     expect(layerConfig.cardanAuth).toEqual(layerDefaults);
     expect(
       (useAppConfig().cardanAuth as CardanAuthConfig).localeFields,

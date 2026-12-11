@@ -98,7 +98,7 @@ async function onSend() {
       <p class="demo-hint">
         Pick by what the action means, not by its look.
         <code>variant="primary"</code> is not the default: a plain
-        <code>{{ `<Button>` }}</code> is <code>secondary</code>.
+        <code>&lt;Button&gt;</code> is <code>secondary</code>.
       </p>
 
       <ul role="list" class="demo-grid buttons-variants">
@@ -225,44 +225,44 @@ async function onSend() {
 
         <h3>radius</h3>
         <div class="flex-wrapper">
-        <Button
-          radius="full"
-          size="xl"
-          icon="material-symbols:download-rounded"
-          label="Download"
-        />
-        <Button
-          radius="full"
-          size="xl"
-          icon-size="xxl"
-          icon="material-symbols:download-rounded"
-          hide-label
-          label="Download"
-        />
-        <Button
-          radius="md"
-          size="xl"
-          icon-size="xxxl"
-          icon="material-symbols:download-rounded"
-          hide-label
-          label="Download"
-        />
-        <Button
-          radius="sm"
-          size="lg"
-          icon-size="xxl"
-          icon="material-symbols:download-rounded"
-          hide-label
-          label="Download"
-        />
-        <Button
-          radius="xs"
-          size="sm"
-          icon-size="lg"
-          icon="material-symbols:download-rounded"
-          hide-label
-          label="Download"
-        />
+          <Button
+            radius="full"
+            size="xl"
+            icon="material-symbols:download-rounded"
+            label="Download"
+          />
+          <Button
+            radius="full"
+            size="xl"
+            icon-size="xxl"
+            icon="material-symbols:download-rounded"
+            hide-label
+            label="Download"
+          />
+          <Button
+            radius="md"
+            size="xl"
+            icon-size="xxxl"
+            icon="material-symbols:download-rounded"
+            hide-label
+            label="Download"
+          />
+          <Button
+            radius="sm"
+            size="lg"
+            icon-size="xxl"
+            icon="material-symbols:download-rounded"
+            hide-label
+            label="Download"
+          />
+          <Button
+            radius="xs"
+            size="sm"
+            icon-size="lg"
+            icon="material-symbols:download-rounded"
+            hide-label
+            label="Download"
+          />
         </div>
       </Card>
     </section>
@@ -276,20 +276,20 @@ async function onSend() {
 
       <Card>
         <div class="flex-wrapper">
-        <Button size="lg" loading label="Loading" />
-        <Button size="lg" loading label="Loading link" to="/" />
-        <Button size="lg" disabled label="Disabled button" />
-        <Button size="lg" aria-disabled label="Unavailable button" />
-        <Button size="lg" aria-disabled label="Unavailable link" to="/" />
-        <Button
-          size="lg"
-          disabled
-          label="Disabled link"
-          to="https://www.cardan.com"
-          icon-pos="end"
-          icon="material-symbols:open-in-new-rounded"
-        />
-        <CopyButton size="lg" text="Demo Text" />
+          <Button size="lg" loading label="Loading" />
+          <Button size="lg" loading label="Loading link" to="/" />
+          <Button size="lg" disabled label="Disabled button" />
+          <Button size="lg" aria-disabled label="Unavailable button" />
+          <Button size="lg" aria-disabled label="Unavailable link" to="/" />
+          <Button
+            size="lg"
+            disabled
+            label="Disabled link"
+            to="https://www.cardan.com"
+            icon-pos="end"
+            icon="material-symbols:open-in-new-rounded"
+          />
+          <CopyButton size="lg" text="Demo Text" />
         </div>
       </Card>
     </section>
@@ -299,8 +299,8 @@ async function onSend() {
       <p class="demo-hint">
         <code>disabled-tooltip-text</code> says why a button with
         <code>disabled</code> or <code>aria-disabled</code> is unavailable. The
-        tooltip shows on hover, on focus and on a press, and closes on Escape;
-        a screen reader reads the text as the button's description. The button
+        tooltip shows on hover, on focus and on a press, and closes on Escape; a
+        screen reader reads the text as the button's description. The button
         stays in the Tab order with either prop, since a natively disabled
         button takes no focus and no hover, so nobody could reach its tooltip.
         With <code>disabled</code> a press emits no <code>click</code>, with
@@ -336,7 +336,9 @@ async function onSend() {
 
       <Card>
         <ul class="buttons-notes">
-          <li>A submit button does not submit, also not on Enter in a field.</li>
+          <li>
+            A submit button does not submit, also not on Enter in a field.
+          </li>
           <li>An unavailable link keeps its href, but is not followed.</li>
           <li>
             A click, Enter or Space still emits <code>click</code>, so a press
@@ -344,25 +346,25 @@ async function onSend() {
           </li>
         </ul>
 
-      <Form @submit="sent = true">
-        <Input v-model="message" label="Message" />
-        <Checkbox v-model="agreed" label="I agree to the terms" />
-        <div class="flex-wrapper">
-          <Button
-            type="submit"
-            variant="primary"
-            label="Send"
-            :aria-disabled="!agreed"
-            aria-describedby="send-reason"
-            @click="onSend"
-          />
-          <p id="send-reason">
-            {{ agreed ? '' : 'Tick “I agree to the terms” to send.' }}
-          </p>
-        </div>
-        <p role="status">{{ sent ? 'Sent.' : sendStatus }}</p>
-      </Form>
-    </Card>
+        <Form @submit="sent = true">
+          <Input v-model="message" label="Message" />
+          <Checkbox v-model="agreed" label="I agree to the terms" />
+          <div class="flex-wrapper">
+            <Button
+              type="submit"
+              variant="primary"
+              label="Send"
+              :aria-disabled="!agreed"
+              aria-describedby="send-reason"
+              @click="onSend"
+            />
+            <p id="send-reason">
+              {{ agreed ? '' : 'Tick “I agree to the terms” to send.' }}
+            </p>
+          </div>
+          <p role="status">{{ sent ? 'Sent.' : sendStatus }}</p>
+        </Form>
+      </Card>
     </section>
 
     <section class="demo-section" aria-labelledby="buttons-current">
@@ -372,32 +374,32 @@ async function onSend() {
         One to the current page keeps that look and
         <code>aria-current="page"</code>. With <code>:exact="false"</code> a
         link is also the current one on the pages under it, with
-        <code>aria-current="true"</code>: the third link, to
-        <code>/</code>, is current here.
+        <code>aria-current="true"</code>: the third link, to <code>/</code>, is
+        current here.
       </p>
 
       <Card>
         <div class="flex-wrapper">
-        <Button
-          variant="sidebar"
-          to="/buttons"
-          icon="material-symbols:smart-button-rounded"
-          label="Buttons & Links"
-        />
-        <Button
-          variant="sidebar"
-          to="/buttons"
-          icon="material-symbols:smart-button-rounded"
-          label="Buttons & Links"
-          disabled
-        />
-        <Button
-          variant="sidebar"
-          to="/"
-          icon="material-symbols:home-outline-rounded"
-          label="Cardan UI"
-          :exact="false"
-        />
+          <Button
+            variant="sidebar"
+            to="/buttons"
+            icon="material-symbols:smart-button-rounded"
+            label="Buttons & Links"
+          />
+          <Button
+            variant="sidebar"
+            to="/buttons"
+            icon="material-symbols:smart-button-rounded"
+            label="Buttons & Links"
+            disabled
+          />
+          <Button
+            variant="sidebar"
+            to="/"
+            icon="material-symbols:home-outline-rounded"
+            label="Cardan UI"
+            :exact="false"
+          />
         </div>
       </Card>
     </section>

@@ -315,13 +315,16 @@ describe('responseStatus, isNetworkError and isRetryableError', () => {
     },
   );
 
-  it.each([408, 429, 500, 502, 503])('a %i answer may succeed later', (status) => {
-    const error = fetchError(status, null);
+  it.each([408, 429, 500, 502, 503])(
+    'a %i answer may succeed later',
+    (status) => {
+      const error = fetchError(status, null);
 
-    expect(responseStatus(error)).toBe(status);
-    expect(isNetworkError(error)).toBe(false);
-    expect(isRetryableError(error)).toBe(true);
-  });
+      expect(responseStatus(error)).toBe(status);
+      expect(isNetworkError(error)).toBe(false);
+      expect(isRetryableError(error)).toBe(true);
+    },
+  );
 
   it('reads the status of an error unwrapped by Nuxt', () => {
     expect(responseStatus(createError({ statusCode: 404 }))).toBe(404);
@@ -338,7 +341,12 @@ describe('responseStatus, isNetworkError and isRetryableError', () => {
   });
 
   it('an error that is no request failure is neither', () => {
-    for (const error of [new TypeError('x is undefined'), null, undefined, {}]) {
+    for (const error of [
+      new TypeError('x is undefined'),
+      null,
+      undefined,
+      {},
+    ]) {
       expect(responseStatus(error)).toBeUndefined();
       expect(isNetworkError(error)).toBe(false);
       expect(isRetryableError(error)).toBe(false);

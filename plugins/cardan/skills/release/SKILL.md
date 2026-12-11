@@ -70,27 +70,51 @@ projects. See changelog for details.`, without details: the changelog says what 
    cross-browser script uses the same version; bump it there, and in
    `plugins/cardan-browsers/.mcp.json`, when a newer `@playwright/mcp` is
    wanted.
-6. **Checks and review**: `pnpm run lint`, `pnpm run typecheck`,
-   `pnpm test`, and `pnpm test:browser` where `package.json` has that
-   script. Then `pnpm test:projects`, which runs the suites of each sibling
+6. **Checks**, after steps 1 to 5, so they run on the files the release
+   commits. In this order, since the two browser steps are the long ones
+   and never run side by side:
+   - `pnpm run lint`, `pnpm run typecheck` and `pnpm test`.
+   - `pnpm test:browser --if-changed`: it skips the suite when a full run
+     already passed on this code, as in the round of the fix just before,
+     and says so; the PR description repeats that line. What a release
+     writes does not count as a change (the version, the entries of the
+     changelog page, Markdown outside the playground), nor does the plugin,
+     so the sweep does not see the new changelog entries.
+     Only the script notes a pass: never write that note yourself.
+   - `pnpm test:projects` in the background, and while it runs the review
+     of step 7 when one is needed.
+
+   `pnpm test:projects` runs the suites of each sibling
    project against this checkout, one project at a time, each on the branch
    it is on after a `git fetch` (a failed fetch is reported, not fatal; the
    summary says how far each tested branch is behind); `--branch <name>` checks out the project branch that waits for
    this release where it exists, and switches back afterwards: its `test:layer`
    and, once that passes, its `test:browser` (Playwright, on the project's
-   own port), unless `--skip-browser` is given, which leaves the browser
-   suites out for a quick run. A project that is not checked out or has no
+   own port). It leaves the browser suites out by itself, and says so, when
+   nothing a project loads differs from `origin/main` (only the playground,
+   Markdown, the plugin and CI setup, or the version); `--browser` runs
+   them anyway, `--skip-browser` leaves them out for a quick run. A project that is not checked out or has no
    `test:layer`, a failed suite, or a branch it could not switch to, stops
    the release; `--skip <name>` leaves a project out on purpose, only when
    the user says so, and the PR description names it. It lists the unmerged local branches it did not
    test; one that waits for this release is tested with `--branch` before
    going on. A checkout with uncommitted changes is not switched: ask the
-   user to commit or stash them. Then the review of the `cardan:review` skill.
-7. **Pull request**: commit, push and open the PR against `main` with the
-   `cardan:pr-body` skill. Merge only when the user says so. After the
+   user to commit or stash them.
+7. **Review**: none, and no cross-browser check, when the fixes on the
+   branch were reviewed in this checkout and the release changes only the
+   version in `package.json`, entries of the changelog page and
+   documentation: the hook lets that commit and its push through (the
+   `cardan:review` skill's exceptions). When it blocks, something else
+   changed since the last review, such as a CLAUDE.md or a rule file from
+   step 4, or the fix was reviewed elsewhere: run the round of the
+   `cardan:review` skill, without running the suites of step 6 again, and
+   with its cross-browser check only after `pnpm test:projects` finished.
+8. **Pull request**: commit, push and open the PR against `main` with the
+   `cardan:pr-body` skill, whose "Local review" names the release commit as
+   not reviewed, by that exception. Merge only when the user says so. After the
    merge, the next work starts on a new branch named for what it holds,
    cut from `main`.
-8. **Notion**: after the merge, the issues on the release PR's `Notion:`
+9. **Notion**: after the merge, the issues on the release PR's `Notion:`
    line go live as the `cardan:notion-issue` skill's "The Notion issue
    follows the work" describes. A commit without a `Notion:` line leaves its issue off that
    line, so also query the Cardan UI Issues database
@@ -192,10 +216,11 @@ questions step 1 and the review round may raise.
 4. **The release's own pull requests**: the ones the project's CLAUDE.md
    lists for a release (see step 3 of "Release a project"), such as the
    version bump and the release notes. Write them from the PRs that
-   step 2 lists plus this one, which is not merged yet. Each goes through
-   its own review round, as in step 2: a version bump changes
-   `package.json`, which the review hook does not count as documentation;
-   release notes in Markdown alone need none.
+   step 2 lists plus this one, which is not merged yet. Neither needs a
+   review round when the work was reviewed in this checkout: the hook lets
+   through a change of only the `version` in `package.json` and
+   documentation since the last review (the `cardan:review` skill's
+   exceptions). When it blocks, run the round as in step 2.
 5. **Merge into develop**: ask the user once whether to merge the PRs into
    `develop`, this one and the version bump (a staging deploy, not
    production), and merge them the way the repository's history does (a

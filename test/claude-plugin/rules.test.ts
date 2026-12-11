@@ -9,7 +9,10 @@ const RULES = '.claude/rules';
 const files = readdirSync(RULES).filter((file) => file.endsWith('.md'));
 
 function paths(file: string) {
-  const [, frontmatter = ''] = /^---\npaths:\n([\s\S]*?)---\n/.exec(readFileSync(join(RULES, file), 'utf8')) ?? [];
+  const [, frontmatter = ''] =
+    /^---\npaths:\n([\s\S]*?)---\n/.exec(
+      readFileSync(join(RULES, file), 'utf8'),
+    ) ?? [];
   return frontmatter.split('\n').filter(Boolean);
 }
 
@@ -17,7 +20,9 @@ function paths(file: string) {
 function expand(pattern: string): string[] {
   const [group, names = ''] = /\{([^{}]+)\}/.exec(pattern) ?? [];
   if (!group) return [pattern];
-  return names.split(',').flatMap((name) => expand(pattern.replace(group, name)));
+  return names
+    .split(',')
+    .flatMap((name) => expand(pattern.replace(group, name)));
 }
 
 describe('.claude/rules', () => {
@@ -29,14 +34,16 @@ describe('.claude/rules', () => {
 
   it.each(files)('%s names only files that exist', (file) => {
     const patterns = paths(file).flatMap((line) => expand(line.slice(5, -1)));
-    for (const pattern of patterns) expect(globSync(pattern), pattern).not.toHaveLength(0);
+    for (const pattern of patterns)
+      expect(globSync(pattern), pattern).not.toHaveLength(0);
   });
 
   it('are all named in CLAUDE.md, in its list of families or by their path', () => {
     const claude = readFileSync('CLAUDE.md', 'utf8');
     for (const file of files) {
       const named =
-        claude.includes(`\`${file}\``) || claude.includes(`.claude/rules/${file}`);
+        claude.includes(`\`${file}\``) ||
+        claude.includes(`.claude/rules/${file}`);
       expect(named, file).toBe(true);
     }
   });
