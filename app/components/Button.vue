@@ -825,12 +825,8 @@ const emit = defineEmits<{
   }
 
   @media not (pointer: fine) {
-    .button-text {
-      text-decoration: underline;
-    }
-
     &.router-link-exact-active .button-text {
-      --button-underline-thickness: 3px;
+      text-decoration: underline;
       text-decoration-thickness: var(--button-underline-thickness);
     }
   }
@@ -910,11 +906,10 @@ const emit = defineEmits<{
   }
 
   @media (pointer: coarse) {
-    text-decoration: underline;
     text-underline-offset: 0.25em;
 
     &.router-link-exact-active {
-      --button-underline-thickness: 3px;
+      text-decoration: underline;
       text-decoration-thickness: var(--button-underline-thickness);
     }
   }
