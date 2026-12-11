@@ -2,7 +2,7 @@
   "name": "@cardan/ui",
   "type": "module",
   "packageManager": "pnpm@12.28.0",
-  "version": "2.8.2",
+  "version": "2.8.3",
   "main": "./nuxt.config.ts",
   "repository": {
     "type": "git",
