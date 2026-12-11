@@ -11,6 +11,17 @@ useHead({ title: 'Changelog' });
       release is in <code>MIGRATION.md</code>.
     </p>
 
+    <ChangelogEntry v="2.8.3" date="2026-12-11">
+      <ul>
+        <li>
+          Button: on a touch screen the <code>sidebar</code> and
+          <code>topbar</code> variants underline the current page only, with the
+          1.5px line a mouse gets. Every label was underlined there, the current
+          page with 3px (MIGRATION.md, 2.8.3).
+        </li>
+      </ul>
+    </ChangelogEntry>
+
     <ChangelogEntry v="2.8.2" date="2026-12-11">
       <ul>
         <li>
