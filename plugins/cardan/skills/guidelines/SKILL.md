@@ -13,7 +13,7 @@ first 2 KB. What only some work needs is in a skill of the plugin. Load it
 with the Skill tool when that work starts:
 
 - `cardan:review` before the first `git commit`, `git push` or `gh pr create` of a session.
-- `cardan:css` before you write or change CSS, a component's style block or a CSS variable.
+- `cardan:css` before you write or change CSS, a component's style block or a CSS variable, and before you add a button, link or other control to a template.
 - `cardan:notion-issue` when the work is for a Notion issue, when you write or update one, and once before the first task of a session that has the Notion connector on.
 - `cardan:project-tests` before you add or change a test, or the test setup, in a project that extends Cardan UI.
 - `cardan:workaround` before code reads a third-party dependency's private field or relies on behaviour it does not document.
