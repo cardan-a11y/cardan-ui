@@ -19,7 +19,7 @@
     "lint": "eslint .",
     "typecheck": "vue-tsc --noEmit -p .playground/.nuxt/tsconfig.app.json",
     "test": "vitest run",
-    "test:browser": "playwright test -c test/browser",
+    "test:browser": "node test/browser/run.mjs",
     "test:projects": "node test/projects.mjs",
     "format": "prettier . --write"
   },

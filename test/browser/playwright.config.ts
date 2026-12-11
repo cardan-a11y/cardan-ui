@@ -3,8 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 import { cardanPlaywrightConfig } from '../config/playwright';
 
 /**
- * The browser suite (`pnpm test:browser`): what happy-dom cannot show, in
- * Chromium against the built, server-rendered playground. serve.mjs builds
+ * The browser suite (`pnpm test:browser`, through run.mjs): what happy-dom
+ * cannot show, in Chromium against the built, server-rendered playground. serve.mjs builds
  * it next to `pnpm dev` and serves it on its own port. The shared parts are
  * in test/config/playwright.ts, which the projects use too.
  *

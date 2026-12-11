@@ -8,11 +8,14 @@
  * project's own port), prints each result per suite with its branch and how
  * far that branch is behind its upstream, names the unmerged local branches
  * it did not test, and exits non-zero when a suite failed, or a project is
- * not checked out or has no `test:layer`.
+ * not checked out or has no `test:layer`. It leaves the browser suites out by
+ * itself when nothing a project loads differs from `origin/main` here: only
+ * the playground, Markdown, the Claude Code and CI setup, or the version.
  *
- *   node test/projects.mjs [--skip-browser] [--branch <name>] [--skip <project>]… [folder, default ..]
+ *   node test/projects.mjs [--skip-browser | --browser] [--branch <name>] [--skip <project>]… [folder, default ..]
  *
  * --skip-browser     runs only the `test:layer` suites, for a quick run
+ * --browser          runs the browser suites whatever changed
  * --branch <name>    tests that branch in each project that has it: in the
  *                    worktree that holds it, wherever that is (also under
  *                    .claude/worktrees/), or checked out in the checkout and switched
@@ -29,6 +32,7 @@ const PROJECTS = JSON.parse(
 ).map(({ folder }) => folder);
 
 const SKIP_BROWSER = '--skip-browser';
+const BROWSER = '--browser';
 const BRANCH = '--branch';
 const SKIP = '--skip';
 
@@ -64,16 +68,14 @@ if (strange.length) {
   process.exit(2);
 }
 const unknown = args.filter(
-  (arg) => arg.startsWith('--') && arg !== SKIP_BROWSER,
+  (arg) => arg.startsWith('--') && arg !== SKIP_BROWSER && arg !== BROWSER,
 );
 if (unknown.length) {
   console.error(
-    `Unknown option ${unknown.join(', ')}; the options are ${SKIP_BROWSER}, ${BRANCH} <name> and ${SKIP} <project>`,
+    `Unknown option ${unknown.join(', ')}; the options are ${SKIP_BROWSER}, ${BROWSER}, ${BRANCH} <name> and ${SKIP} <project>`,
   );
   process.exit(2);
 }
-const skipBrowser = args.includes(SKIP_BROWSER);
-
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const folder = resolve(
   args.find((arg) => !arg.startsWith('--')) ?? join(root, '..'),
@@ -96,6 +98,48 @@ function git(dir, ...gitArgs) {
   });
   return status === 0 ? stdout.trim() : undefined;
 }
+
+const NOT_LOADED =
+  /^(plugins|\.claude|\.claude-plugin|\.github|\.playground)\/|\.md$/;
+
+function onlyUnloadedFilesDiffer() {
+  const changed = git(
+    root,
+    'diff',
+    '--name-only',
+    '--no-renames',
+    'origin/main',
+  );
+  const added = git(root, 'ls-files', '--others', '--exclude-standard');
+  if (changed === undefined || added === undefined) return false;
+
+  const files = `${changed}\n${added}`.split('\n').filter(Boolean);
+  return (
+    files.length > 0 &&
+    files.every((file) =>
+      file === 'package.json' ? versionOnly() : NOT_LOADED.test(file),
+    )
+  );
+}
+
+function versionOnly() {
+  const rest = (text) =>
+    JSON.stringify({ ...JSON.parse(text), version: undefined });
+  try {
+    return (
+      rest(git(root, 'show', 'origin/main:package.json')) ===
+      rest(readFileSync(join(root, 'package.json'), 'utf8'))
+    );
+  } catch {
+    return false;
+  }
+}
+
+const UNCHANGED = 'skipped (layer unchanged)';
+let skipBrowser;
+if (args.includes(SKIP_BROWSER)) skipBrowser = `skipped (${SKIP_BROWSER})`;
+else if (!args.includes(BROWSER) && onlyUnloadedFilesDiffer())
+  skipBrowser = UNCHANGED;
 
 const baseOf = (dir) =>
   ['origin/develop', 'origin/main'].find((ref) =>
@@ -240,7 +284,7 @@ function test(name, dir, fetched) {
 
   let browser;
   if (!has('test:browser')) browser = 'no suite';
-  else if (skipBrowser) browser = `skipped (${SKIP_BROWSER})`;
+  else if (skipBrowser) browser = skipBrowser;
   else if (layer === 'failed') browser = 'skipped (test:layer failed)';
   else browser = run(name, dir, 'test:browser');
 
@@ -306,6 +350,12 @@ console.log('');
 for (const { name, layer, browser, upstream } of results) {
   console.log(
     `${name.padEnd(width)}  test:layer: ${layer.padEnd(15)}  test:browser: ${browser.padEnd(15)}  ${upstream}`,
+  );
+}
+
+if (skipBrowser === UNCHANGED) {
+  console.log(
+    `\nBrowser suites left out: nothing a project loads differs from origin/main (${BROWSER} runs them).`,
   );
 }
 

@@ -17,7 +17,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
  * The review gate of the cardan Claude Code plugin
  * (plugins/cardan/hooks/cardan-review.mjs) lets through a push that sends
  * only commits already on origin/main or origin/develop, also with a
- * redirection after it, and blocks one that sends a new commit. A review the
+ * redirection after it, and blocks one that sends a new commit. A release
+ * (the version, changelog entries, documentation) on top of reviewed files
+ * needs no review of its own. A review the
  * reviewer names for a worktree of the session's repository counts, also one
  * under `.claude/worktrees/`, and every repository one review names. A
  * project worktree under `.claude/worktrees/` that git ignores gets
@@ -158,6 +160,96 @@ describe('cardan-review gate', () => {
     expect(marked.stderr.trim().split('\n')).toEqual([
       expect.stringContaining('changed while the review ran'),
     ]);
+  });
+
+  describe('a release on top of reviewed files', () => {
+    const CHANGELOG = '.playground/pages/changelog.vue';
+    const RELEASE = 'git commit -qam "Release 1.0.1"';
+    const page = (entries: string, lead = 'Release notes.') =>
+      `<template>\n  <p>${lead}</p>\n${entries}</template>\n`;
+    const entry = (version: string) =>
+      `  <ChangelogEntry v="${version}">\n    <li>Fix</li>\n  </ChangelogEntry>\n`;
+    const manifest = (version: string, scripts = {}) =>
+      JSON.stringify({ name: 'ui', version, scripts });
+
+    /** A reviewed fix, committed, with the files of release 1.0.0 */
+    beforeEach(() => {
+      mkdirSync(join(repo, '.playground/pages'), { recursive: true });
+      writeFileSync(join(repo, 'package.json'), manifest('1.0.0'));
+      writeFileSync(join(repo, CHANGELOG), page(entry('1.0.0')));
+      writeFileSync(join(repo, 'MIGRATION.md'), '# Upgrading\n');
+      writeFileSync(join(repo, 'app.ts'), 'export const fixed = true;\n');
+      const reviewer = { agent_type: 'cardan:cardan-reviewer', cwd: repo };
+      hook('start', reviewer);
+      hook('mark', {
+        ...reviewer,
+        last_assistant_message: `0 important\nReviewed repository: ${realpathSync(repo)}`,
+      });
+      git('add', '-A');
+      git('commit', '-qm', 'Fix');
+    });
+
+    function release() {
+      writeFileSync(join(repo, 'package.json'), manifest('1.0.1'));
+      writeFileSync(
+        join(repo, CHANGELOG),
+        page(entry('1.0.1') + entry('1.0.0')),
+      );
+      writeFileSync(
+        join(repo, 'MIGRATION.md'),
+        '# Upgrading\n\n1.0.1 needs nothing from projects.\n',
+      );
+    }
+
+    it('lets its commit and its push through without a review', () => {
+      release();
+      expect(gate(RELEASE)).toBe(0);
+      git('commit', '-qam', 'Release 1.0.1');
+      expect(gate('git push origin main')).toBe(0);
+    });
+
+    it.each([
+      [
+        'a file of the code',
+        () =>
+          writeFileSync(join(repo, 'app.ts'), 'export const more = true;\n'),
+      ],
+      [
+        'package.json beyond its version',
+        () =>
+          writeFileSync(
+            join(repo, 'package.json'),
+            manifest('1.0.1', { test: 'x' }),
+          ),
+      ],
+      [
+        'the changelog page outside its entries',
+        () =>
+          writeFileSync(
+            join(repo, CHANGELOG),
+            page(entry('1.0.1') + entry('1.0.0'), 'Other.'),
+          ),
+      ],
+      [
+        'an instruction file',
+        () => writeFileSync(join(repo, 'CLAUDE.md'), '# Rules\n'),
+      ],
+    ])('blocks it when it also changes %s', (_, change) => {
+      release();
+      change();
+      expect(gate(RELEASE)).toBe(2);
+    });
+
+    it('blocks it in a chain with another commit', () => {
+      release();
+      expect(gate(`${RELEASE} && git commit -qam More`)).toBe(2);
+    });
+
+    it('blocks it where no review is recorded', () => {
+      rmSync(join(repo, '.git/cardan-review'));
+      release();
+      expect(gate(RELEASE)).toBe(2);
+    });
   });
 
   it.each([

@@ -134,11 +134,57 @@ function markdownOnly(root) {
         .split('\n')
         .filter(Boolean)
         .forEach((file) => files.add(file));
-    add(git(root, 'diff', '--name-only', 'HEAD'));
+    add(git(root, 'diff', '--name-only', '--no-renames', 'HEAD'));
     add(git(root, 'ls-files', '--others', '--exclude-standard'));
     const remote = nearestRemote(root);
-    if (remote) add(git(root, 'diff', '--name-only', `${remote}...HEAD`));
+    if (remote)
+      add(git(root, 'diff', '--name-only', '--no-renames', `${remote}...HEAD`));
     return files.size > 0 && [...files].every(isDocumentation);
+  } catch {
+    return false;
+  }
+}
+
+function versionOnly(before, after) {
+  const rest = (text) =>
+    JSON.stringify({ ...JSON.parse(text), version: undefined });
+  return rest(before) === rest(after);
+}
+
+function entriesOnly(before, after) {
+  const rest = (text) =>
+    text.replace(/<ChangelogEntry\b[\s\S]*?<\/ChangelogEntry>\s*/g, '');
+  return rest(before) === rest(after);
+}
+
+const RELEASE_FILES = {
+  'package.json': versionOnly,
+  '.playground/pages/changelog.vue': entriesOnly,
+};
+
+function releaseOnly(root, reviewed, tree) {
+  try {
+    const files = git(
+      root,
+      'diff',
+      '--name-only',
+      '--no-renames',
+      reviewed,
+      tree,
+    )
+      .split('\n')
+      .filter(Boolean);
+    return (
+      files.length > 0 &&
+      files.every(
+        (file) =>
+          isDocumentation(file) ||
+          RELEASE_FILES[file]?.(
+            git(root, 'show', `${reviewed}:${file}`),
+            git(root, 'show', `${tree}:${file}`),
+          ),
+      )
+    );
   } catch {
     return false;
   }
@@ -153,7 +199,7 @@ function isSetup(file) {
 function setupOnly(root) {
   try {
     const files = [
-      ...git(root, 'diff', '--name-only', 'HEAD').split('\n'),
+      ...git(root, 'diff', '--name-only', '--no-renames', 'HEAD').split('\n'),
       ...git(root, 'ls-files', '--others', '--exclude-standard').split('\n'),
     ].filter(Boolean);
     return (
@@ -276,20 +322,24 @@ function gate() {
     return;
 
   const marker = read(markerPath(root))?.toString().trim();
-  if (marker !== workingTree(root)) {
-    block(
-      'Blocked: the files as they are now have not been reviewed. Run the ' +
-        'cardan:cardan-reviewer agent as the cardan:review skill describes (load it with the Skill ' +
-        'tool when it is not in this session yet), or the cardan:plugin-reviewer agent for a change to plugins/, ' +
-        '.claude-plugin/, .claude/, CLAUDE.md or REVIEW.md alone; it records the reviewed state when it ' +
-        'finishes, and any change after that needs a new review. Only a change to documentation alone ' +
-        '(Markdown outside plugins/ and .claude/, other than CLAUDE.md and REVIEW.md), a PR from a branch with nothing uncommitted or unpushed, and a ' +
-        'push that sends only commits already on origin/main or origin/develop need none, each ' +
-        'as a command of its own. ' +
-        'Only when the user explicitly said to skip the review for this change, put ' +
-        'SKIP_REVIEW=1 in front of the command.',
-    );
-  }
+  const tree = workingTree(root);
+  if (marker === tree) return;
+  if (single && marker && releaseOnly(root, marker, tree)) return;
+
+  block(
+    'Blocked: the files as they are now have not been reviewed. Run the ' +
+      'cardan:cardan-reviewer agent as the cardan:review skill describes (load it with the Skill ' +
+      'tool when it is not in this session yet), or the cardan:plugin-reviewer agent for a change to plugins/, ' +
+      '.claude-plugin/, .claude/, CLAUDE.md or REVIEW.md alone; it records the reviewed state when it ' +
+      'finishes, and any change after that needs a new review. Only a change to documentation alone ' +
+      '(Markdown outside plugins/ and .claude/, other than CLAUDE.md and REVIEW.md), a release on top of reviewed files ' +
+      '(only the version in package.json, entries of the changelog page and documentation changed since the last review), ' +
+      'a PR from a branch with nothing uncommitted or unpushed, and a ' +
+      'push that sends only commits already on origin/main or origin/develop need none, each ' +
+      'as a command of its own. ' +
+      'Only when the user explicitly said to skip the review for this change, put ' +
+      'SKIP_REVIEW=1 in front of the command.',
+  );
 }
 
 function sessionRoot(input) {
