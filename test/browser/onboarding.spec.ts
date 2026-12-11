@@ -103,6 +103,32 @@ test('the organisation step completed by keyboard: focus on the heading, then th
   await expect(page.getByText('Your organization is set up.')).toBeVisible();
 });
 
+test('focus stays on "Skip for now" when the organisation loads under it', async ({
+  page,
+}) => {
+  let answer = () => {};
+  const held = new Promise<void>((resolve) => (answer = resolve));
+  await page.route(/\/api\/v1\/organizations\/[^/]+$/, async (route) => {
+    await held;
+    await route.continue();
+  });
+
+  await open(page, 'Organization step');
+  const skip = organizationStep(page).getByRole('button', {
+    name: 'Skip for now',
+  });
+  await skip.focus();
+  await expect(
+    organizationStep(page).getByRole('button', { name: 'Save and finish' }),
+  ).toBeHidden();
+
+  answer();
+  await expect(
+    organizationStep(page).getByRole('button', { name: 'Save and finish' }),
+  ).toBeVisible();
+  await expect(skip).toBeFocused();
+});
+
 test('"Skip for now" closes the organisation step and gives focus back to the button', async ({
   page,
 }) => {
