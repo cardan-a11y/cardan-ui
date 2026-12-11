@@ -11,6 +11,44 @@ useHead({ title: 'Changelog' });
       release is in <code>MIGRATION.md</code>.
     </p>
 
+    <ChangelogEntry v="2.8.2" date="2026-12-11">
+      <ul>
+        <li>
+          New: Prose, one spacing rhythm for running text. It spaces its
+          children only above an element that follows another, in em, so the
+          first and last child add nothing to a card's padding. It takes
+          <code>font-size</code>, <code>as</code> (<code>ContentRenderer</code>
+          for Nuxt Content) and <code>trusted-html</code> for a CMS field
+          (MIGRATION.md, 2.8.2). The playground's <code>/prose</code> shows it.
+        </li>
+        <li>
+          MarkdownPreview takes the same rhythm, and has no <code>md</code>
+          default for <code>font-size</code>: without the prop it takes the size
+          around it; <code>--markdown-preview-font-size</code> is gone
+          (MIGRATION.md, 2.8.2).
+        </li>
+        <li>
+          MarkdownPreview and MarkdownEditor's preview: a quote that ends in a
+          paragraph starting with <code>-- </code> is a figure with that source,
+          an image with a title is a figure with the title as caption, and
+          <code>[[Ctrl]]</code> is a key (MIGRATION.md, 2.8.2).
+        </li>
+        <li>
+          Quotes are upright in medium weight instead of italic, easier to read
+          at length, with their marks around the whole quote (MIGRATION.md,
+          2.8.2).
+        </li>
+        <li>
+          List markers are Body grey in the <code>main.css</code> template, a
+          number in medium weight (MIGRATION.md, 2.8.2).
+        </li>
+        <li>
+          ThemeSelect: the options stay on one row in a narrow menu, also in
+          Dutch.
+        </li>
+      </ul>
+    </ChangelogEntry>
+
     <ChangelogEntry v="2.8.1" date="2026-12-10">
       <ul>
         <li>
