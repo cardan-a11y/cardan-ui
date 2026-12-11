@@ -99,7 +99,7 @@ const weightUses = [
   {
     name: 'Medium 500',
     token: '--font-weight-medium',
-    use: 'Labels, buttons and the smallest size, xxs. A little extra weight keeps small text legible.',
+    use: 'Labels, buttons, quotes and the smallest size, xxs. A little extra weight keeps small text legible, and sets a quote apart without italics.',
   },
   {
     name: 'SemiBold 600',
@@ -238,7 +238,11 @@ const text = ref(
       <h2 id="typography-elements">Text elements</h2>
       <p class="demo-hint">
         Styled by the tokens file, without a class. A list with
-        <code>role="list"</code> loses its markers and indent.
+        <code>role="list"</code> loses its markers and indent. A quote is
+        upright in Medium (<code>--font-weight-medium</code>), never italic: a
+        longer stretch of italic text is harder to read, most of all for
+        readers with dyslexia or low vision. The weight and the border at its
+        start set a quote apart instead.
       </p>
 
       <Card class="typography-elements">

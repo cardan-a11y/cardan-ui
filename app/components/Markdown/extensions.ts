@@ -283,3 +283,165 @@ export function imageHostsExtension(
     }
   });
 }
+
+/**
+ * An image alone in its paragraph, with a title, becomes a `<figure>` with the
+ * title as its `<figcaption>`; the alt text stays the image's own. Register
+ * after `imageHostsExtension`, so a blocked image gets no figure.
+ */
+export function figureExtension(md: MarkdownIt) {
+  md.core.ruler.push('figure', (state) => {
+    state.tokens.forEach((token, index) => {
+      const inline = state.tokens[index + 1];
+      const close = state.tokens[index + 2];
+      const [image, ...rest] = inline?.children ?? [];
+      const caption = image?.attrGet('title');
+
+      if (
+        token.type !== 'paragraph_open' ||
+        inline?.type !== 'inline' ||
+        close?.type !== 'paragraph_close' ||
+        image?.type !== 'image' ||
+        rest.length ||
+        !caption
+      ) {
+        return;
+      }
+
+      image.attrs = image.attrs?.filter(([name]) => name !== 'title') ?? null;
+
+      const text = new state.Token('text', '', 0);
+      text.content = String(caption);
+
+      const captionOpen = new state.Token('figcaption_open', 'figcaption', 1);
+      captionOpen.attrSet('class', 'markdown-caption');
+
+      inline.children = [
+        image,
+        captionOpen,
+        text,
+        new state.Token('figcaption_close', 'figcaption', -1),
+      ];
+      token.tag = 'figure';
+      token.hidden = false;
+      close.tag = 'figure';
+      close.hidden = false;
+    });
+  });
+}
+
+const KEY = /^\[\[([^[\]\n]+)\]\](?![([])/;
+
+/**
+ * `[[Ctrl]]` renders as `<kbd>Ctrl</kbd>`, as text only. Followed by `(` or
+ * `[` it stays a link, such as `[[1]](https://…)`.
+ */
+export function keyExtension(md: MarkdownIt) {
+  md.inline.ruler.before('link', 'key', (state, silent) => {
+    const match = KEY.exec(state.src.slice(state.pos));
+    const key = match?.[1]?.trim();
+
+    if (!match || !key) return false;
+
+    if (!silent) {
+      state.push('kbd_open', 'kbd', 1);
+      state.push('text', '', 0).content = key;
+      state.push('kbd_close', 'kbd', -1);
+    }
+
+    state.pos += match[0].length;
+
+    return true;
+  });
+}
+
+const SOURCE = '-- ';
+const PARAGRAPH_TOKENS = 3;
+
+/**
+ * A quote whose last paragraph starts with `-- ` becomes a
+ * `<figure class="markdown-quote">` with that paragraph, without the dashes,
+ * as its `<figcaption>`. A quote of only a source line stays a plain quote.
+ */
+export function quoteSourceExtension(md: MarkdownIt) {
+  md.core.ruler.push('quote_source', (state) => {
+    const tokens = state.tokens;
+    const opens: number[] = [];
+    const sourced = new Set<number>();
+
+    tokens.forEach((token, index) => {
+      if (token.type === 'blockquote_open') opens.push(index);
+      if (token.type !== 'blockquote_close') return;
+
+      const open = opens.pop()!;
+      const level = tokens[open]!.level + 1;
+      const start = index - PARAGRAPH_TOKENS;
+      const [first, inline, last] = tokens.slice(start, index);
+
+      if (
+        start > open + 1 &&
+        first?.type === 'paragraph_open' &&
+        first.level === level &&
+        inline?.type === 'inline' &&
+        inline.content.startsWith(SOURCE) &&
+        last?.type === 'paragraph_close'
+      ) {
+        sourced.add(open);
+      }
+    });
+
+    if (!sourced.size) return;
+
+    const result: typeof tokens = [];
+
+    const block = (type: string, tag: string, nesting: 1 | -1) => {
+      const token = new state.Token(type, tag, nesting);
+      token.block = true;
+      return token;
+    };
+
+    tokens.forEach((token, index) => {
+      if (sourced.has(index)) {
+        const figure = block('figure_open', 'figure', 1);
+        figure.attrSet('class', 'markdown-quote');
+        result.push(figure, token);
+        opens.push(index);
+        return;
+      }
+
+      if (token.type === 'blockquote_open') opens.push(index);
+
+      if (token.type === 'blockquote_close') {
+        const open = opens.pop()!;
+
+        if (!sourced.has(open)) {
+          result.push(token);
+          return;
+        }
+
+        const [, inline] = result.splice(-PARAGRAPH_TOKENS, PARAGRAPH_TOKENS);
+        const text = inline!.children?.[0];
+
+        if (text?.content.startsWith(SOURCE)) {
+          text.content = text.content.slice(SOURCE.length);
+        }
+
+        const caption = block('figcaption_open', 'figcaption', 1);
+        caption.attrSet('class', 'markdown-caption');
+
+        result.push(
+          token,
+          caption,
+          inline!,
+          block('figcaption_close', 'figcaption', -1),
+          block('figure_close', 'figure', -1),
+        );
+        return;
+      }
+
+      result.push(token);
+    });
+
+    state.tokens = result;
+  });
+}

@@ -5,9 +5,12 @@ import type { MarkdownIt } from 'markdown-it';
 import { attrs } from '@mdit/plugin-attrs';
 import { mark } from '@mdit/plugin-mark';
 import {
+  figureExtension,
   swatchExtension,
   imageHostsExtension,
   italicExtension,
+  keyExtension,
+  quoteSourceExtension,
   targetBlankExtension,
 } from './extensions';
 import { hljs } from './highlight';
@@ -97,8 +100,14 @@ if (!configured) {
       md.use(italicExtension);
       md.use(attrs, { allowed: SAFE_ATTRIBUTES });
       md.use(imageHostsExtension, { hosts: () => imageHostsOfLatestEditor() });
+      md.use(figureExtension);
+      md.use(keyExtension);
+      md.use(quoteSourceExtension);
       md.use(mark);
     },
+    // Its own figure takes the alt text as caption and wraps a blocked image
+    markdownItPlugins: (plugins) =>
+      plugins.filter(({ type }) => type !== 'image'),
     codeMirrorExtensions: (extensions) =>
       extensions.filter(({ type }) => type !== 'linkShortener'),
     editorExtensions: {

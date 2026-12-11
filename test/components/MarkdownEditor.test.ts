@@ -233,6 +233,58 @@ describe('MarkdownEditor', () => {
         ?.textContent,
     ).toContain('Pixel');
   });
+  it('shows quotes with a source, figures and keys in its preview as MarkdownPreview does', async () => {
+    await mountSuspended(MarkdownEditor, {
+      props: {
+        label: 'Answer',
+        preview: true,
+        modelValue: [
+          'Press [[Ctrl]]+[[A]].',
+          '',
+          `![A bar chart](${window.location.origin}/media/chart.png "Visitors per month")`,
+          '',
+          `![No title](${window.location.origin}/media/plain.png)`,
+          '',
+          '![Pixel](https://evil.example/track.png "A caption")',
+          '',
+          '> A quote',
+          '>',
+          '> -- A source',
+        ].join('\n'),
+      },
+      attachTo: document.body,
+    });
+
+    const preview = await vi.waitFor(() => {
+      const found = document.querySelector('.md-editor-preview');
+      expect(found?.textContent).toContain('A quote');
+      return found!;
+    });
+
+    expect(
+      [...preview.querySelectorAll('kbd')].map((kbd) => kbd.textContent),
+    ).toEqual(['Ctrl', 'A']);
+    const figures = [...preview.querySelectorAll('figure')];
+    expect(
+      figures.map(
+        (figure) => figure.querySelector(':scope > figcaption')?.textContent,
+      ),
+    ).toEqual(['Visitors per month', 'A source']);
+    expect(figures[0]!.querySelector('img')?.getAttribute('alt')).toBe(
+      'A bar chart',
+    );
+    expect(
+      figures[1]!.querySelector(':scope > blockquote')?.textContent?.trim(),
+    ).toBe('A quote');
+    expect(
+      preview.querySelector('img[alt="No title"]')?.closest('figure'),
+    ).toBeNull();
+    expect(
+      preview
+        .querySelector('a[href="https://evil.example/track.png"]')
+        ?.closest('figure'),
+    ).toBeNull();
+  });
 });
 
 describe('MarkdownEditor: disabled', () => {

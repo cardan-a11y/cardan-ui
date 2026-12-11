@@ -45,6 +45,66 @@ Removed: **`--color-secondary-hover`** leaves the template: no component reads i
 
 New: **the contrast check covers every `--color-*` token**. `contrastPairs()` in `test/browser/helpers.ts` also checks `--color-accent-text-hover` on the page and card backgrounds, text on `--color-secondary` (AuthPage's frame) and on `--color-ghost-hover-bg`, white on `--color-green` (Button's green variant), `--color-green` and `--color-black` as graphics on the page and card backgrounds, and `--color-red` on `--color-input-bg` (InputError's underline). `unpairedTokens(mainCss)` names a declared `--color-*` token that is in no pair and not in `contrastExceptions` (the translucent overlays, the categorical solids, `--color-scheme`). Nothing to do: the five projects' `main.css` passes the new pairs in both modes. A project that wants the completeness check runs `unpairedTokens()` on its own `main.css`, as the layer's `test/tokens.test.ts` does; it names `--color-secondary-hover` until the project deletes that token, and a token of the project's own until it is in a pair or in the `exceptions` it passes.
 
+### 2.8.2
+
+New: **quotes with a source, figures with a caption and keyboard keys in MarkdownPreview**, without `trusted`: a quote whose last paragraph starts with `-- ` is a `<figure>` with that line as its source, an image alone in its paragraph with a title (`![alt](src "caption")`) is a `<figure>` with the title as caption, and `[[Ctrl]]` is a `<kbd>`. Stored content changes only where a quote already ends in a paragraph that starts with `-- `, or a text has `[[…]]` that is not a link: those render as a source and a key now.
+
+Changed: **quotes are upright, in medium weight, with their marks around the whole quote**, and MarkdownPreview no longer styles a quote itself: it takes the template's `:where(blockquote)`. A project replaces the `:where(blockquote)` block in its `main.css` with this one (cardan-auditor-nuxt, cardan-all-access-nuxt, cardan-cms-nuxt and cardan-support-nuxt have the old block; cardan-academy-nuxt adds it). MarkdownPreview's keys take the template's `:where(kbd)`: cardan-academy-nuxt and cardan-cms-nuxt add that block, from the template, too.
+
+```css
+:where(blockquote) {
+  margin: 0;
+  border-inline-start: 3px solid var(--color-grey-light);
+  padding-inline-start: 1.35em;
+  quotes: '“' '”';
+  font-weight: var(--font-weight-medium);
+
+  > p {
+    margin-block-start: 0;
+    text-wrap: balance;
+    hanging-punctuation: first last;
+  }
+
+  > p:first-child::before,
+  > :is(ul, ol):first-child > li:first-child::before {
+    content: open-quote;
+  }
+
+  > p:last-child::after,
+  > :is(ul, ol):last-child > li:last-child::after {
+    content: close-quote;
+  }
+}
+```
+
+Check: a `<blockquote>` of the project's own that is no quote, such as a saved answer, now gets the border and medium weight; its own class resets them (cardan-academy-nuxt's ExamPractical).
+
+Changed: **list markers are Body grey** in the `main.css` template: a bullet and a number take `--color-grey-text`, a number in medium weight, where a bullet took the text's color and a number the accent. A project copies the two rules into its `main.css`:
+
+```css
+:where(ul) > li::marker {
+  color: var(--color-grey-text);
+}
+
+:where(ol) > li::marker {
+  color: var(--color-grey-text);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+```
+
+New: **Prose, one spacing rhythm for running text**. `<Prose>` spaces its children only above an element that follows another, in em: `0.35em` between list items, `1.25em` between paragraphs and other blocks, `0.75em` of a heading under it and `2em` of a heading above it, so the first and last child never add to the padding of a card, dialog or page. A `section` that starts with a heading is part of the flow. `font-size` sets the text's size, `as` the element or component it renders as (`:as="ContentRenderer"` for Nuxt Content). `trusted-html` takes the text as an HTML string in place of the slot, unsanitised, for a CMS field the team wrote. The playground's `/prose` shows it.
+
+Changed: **MarkdownPreview takes the same rhythm**: the space under a heading is now `0.75em` of the heading, list items are `0.35em` apart, and a MarkdownPreview right after a heading in Prose is that heading's text. A project removes the spacing it set on running text itself, on the branch that takes this release:
+
+- cardan-auditor-nuxt: `AuditReportIntro` renders in `<Prose font-size="lg">` with a `section` per part, and the `h2` margins of `.report-main-text` go; the first- and last-child resets on `.cardan-markdown-preview` in `main.css`, `ActivityMapper` and `CommentCard` go.
+- cardan-academy-nuxt: the table's bottom margin in `main.css` goes where it only served running text; check the chapter, quiz and exam pages and `QuizAnswer`'s explanation at 320px.
+- cardan-support-nuxt: the site-wide heading margins in `main.css` go, `ArticleMarkdown` renders `ContentRenderer` as Prose, and its accordion margin goes; check the changelog pages.
+- cardan-cms-nuxt: `PageBlockColumns` and `PageBlockFixedScroll` render their text in Prose and drop their first- and last-child resets.
+- cardan-all-access-nuxt: `ResultExplanationDialog`'s first-child reset goes if its text is in Prose.
+
+Changed: **MarkdownPreview has no `md` default for `font-size`**: without the prop it takes the size around it, as Prose does, so a MarkdownPreview in `<Prose font-size="lg">` is `lg` without repeating it. Both set `--prose-font-size`; `--markdown-preview-font-size` is gone. A project checks each block MarkdownPreview without `font-size` (cardan-auditor-nuxt and cardan-academy-nuxt have them): where the text around it is not `md` and the Markdown should be, it gets `font-size="md"`; inside Prose the repeated size goes.
+
 ### 2.8.1
 
 Changed: **the template's grey for borders and icons, `--color-grey-graphic`, is warmer**, as `--color-grey-text` became in 2.8: `var(--cardan-warm-grey-60)` (`#857b6f`, the warm grey's hue at the old lightness) in light mode and `var(--cardan-dark-text-50)` (`#7f7f7f`, a neutral grey) in dark mode, both instead of `--cardan-body-60` (`#7e7c81`), which the template no longer has. Each keeps 3:1 on the page, card and white surfaces, as before. A project pastes the two new primitives into its `main.css`, points `--color-grey-graphic` at them in both modes, and drops `--cardan-body-60` once nothing else reads it. Until then it keeps the cooler grey, which passes as well.
@@ -109,32 +169,3 @@ The account pages' labels are the layer's in every project: `user.profile` is "P
 The projects' CI job ([`.github/workflows/project.yml`](.github/workflows/project.yml)) builds for production after the tests: `pnpm run build`, or the script a project passes as `build-script`, so a missing package or an icon of a collection the project does not install shows before a deploy. The projects call `project.yml@main`, so this reaches each project's next run when the release merges, not at its next layer build. Once it is on `main`, and not before (a caller that passes an input `main` does not know fails its run): cardan-support-nuxt passes `build-script: generate`, as its deploy runs `pnpm generate`, and cardan-all-access-nuxt passes `build-script: ''`, as its own `build` job builds already. The other projects need nothing. The job builds Nitro's default preset, not Netlify's, so a failure only that preset shows still waits for the deploy, and a run with a `layer-ref` other than `main` skips the build.
 
 An error left in a field's `custom-error` from the attempt before shows again at the next submit of its Form that passes the browser's check, also after the user changed the value: a page that leaves the prop as it is no longer needs to switch it off and on. A page sets or clears the error in its submit handler, or clears it before the request, as `useApiAction()` and a page that empties its `errorData` already do. cardan-academy-nuxt removes `showAgain()` around `duplicatesShown` from `app/pages/checkout/participants.vue`. cardan-auditor-nuxt clears `createClientError` in `app/components/project/ProjectForm.vue` when the chosen client changes, or a failed create would show on the ComboBox again at the next valid submit of the project form. cardan-all-access-nuxt, cardan-cms-nuxt and cardan-support-nuxt use no `custom-error` and need nothing.
-
-### 2.7.1
-
-The `main.css` template has a default for `<hr>`: one thin line in `--color-grey-light`, which a component may recolour. AccountMenu's and MenuList's dividers and ProfileForm's rule are an `<hr>` without styles of their own, so without it they show the browser's inset border. A project whose `main.css` has no rule for `hr` copies this one. The four projects each have their own and need nothing; cardan-academy-nuxt's sets no `background-color` and colours the account menu's dividers in a stopgap on `.user-menu-popover`, which can go once its `hr` rule has the colour.
-
-```css
-:where(hr) {
-  width: 100%;
-  height: 1px;
-  border: 0;
-  background-color: var(--color-grey-light);
-}
-```
-
-Changed: **dates show in the reader's time zone**, no longer always in Amsterdam time. `formatDateTime()`, and `useDate()` past a day, format a moment in the zone of the reader's browser, and a `timeZone` in the Intl options is honoured again (2.7.0 ignored it), for a time that belongs to a place. A date without a time (`2026-11-10`, as a Laravel `date` column is sent) is that calendar day in every zone. A server cannot know the reader's zone: a server-rendered page is written in Europe/Amsterdam (`serverTimeZone`), hydrates in it, and its times move to the reader's zone once it has hydrated; a page the browser renders itself (`ssr: false`, a navigation) is in the reader's zone at once. The layer's plugin `time-zone.client.ts` does this through the ref `dateTimeZone`; a project sets nothing. `dateTimeZone`, `serverTimeZone`, `dateTimeOptions()` (the Intl options of a format, which DateTime reads) and `dateWithoutTime()` (the value when it is a day without a time) are new auto-imported names: a project util of the same name shadows the layer's. No project had one on its `main` at this release.
-
-- **Check the project's tests for a time of day**: a test that expects Amsterdam time now gets the zone of the machine, which is UTC in CI. Pin the zone in the test (`process.env.TZ` in vitest, `timezoneId` in Playwright) or compare a date without a time. cardan-academy-nuxt's `test/course/access.test.ts` builds its expected date with `timeZone: 'Europe/Amsterdam'`: it compares noon, the same day in both zones, so it still passes, and drops the option and its comment.
-- **Intl options that name only a time give only the time**: `formatDateTime(date, { hour: '2-digit', minute: '2-digit' }, locale)` is "18:30", where it was "10/11/2026, 18:30", as DateTime shows it. Add the date's fields to the options where the date is wanted. No project passed such options on its `main` at this release.
-- **Check each `timeZone` the project passes** to `formatDateTime()`: it was ignored and now applies. No project passed one on its `main` at this release.
-- **A date-time without an offset** (`2024-12-05 16:52:24`, cardan-auditor-api's `report_date`) is still read in the zone of whatever runs the code, so every reader sees the same clock time. Send a moment with its offset or `Z` for it to follow the reader.
-- **A moment at midnight UTC that means a day** (cardan-academy-api's `expires_at`, `2026-12-01T00:00:00Z`) shows as 30 November west of UTC. Send a date without a time where a day is meant, or pass `timeZone: 'Europe/Amsterdam'` at the call.
-
-New: **DateTime**, additive: `<DateTime :datetime="finding.created_at" format="datetime" />` shows the text of `formatDateTime()` in a `<time datetime>`, in the app's language, with the same named formats or Intl options (`format`, 'long' by default; of the options, those `<NuxtTime>` takes as props, which leaves out `fractionalSecondDigits`) and the same rule for a day without a time; it renders nothing for no date. A moment is Nuxt's `<NuxtTime>`: its `datetime` is the moment in UTC (`2026-11-10T23:30:00.000Z`), and on a server-rendered page an inline script writes the reader's own time before the page shows, so the time does not change after hydration as it does with `formatDateTime()` in a template. A day without a time is a plain `<time>` with the day as it was given (`datetime="2026-11-10"`) and no script: it is the same text for every reader.
-
-- **Optional**: a date in a template of a server-rendered page moves to DateTime. A text built in script, an attribute or a parameter of a translation stays with `formatDateTime()`.
-- **A project with a Content Security Policy checks one page with a DateTime** in a browser outside Amsterdam time (Playwright's `timezoneId`) before it adopts it: the inline script needs the nonce or hash nuxt-security gives a page's scripts (cardan-academy-nuxt, cardan-auditor-nuxt). Where it is blocked, the page hydrates with a mismatch. The layer's playground has no policy, so the layer's suite does not cover this.
-- A project's own component named `DateTime` shadows the layer's. No project had one on its `main` at this release.
-
-The rest of 2.7.1 needs nothing from projects. See changelog for details.

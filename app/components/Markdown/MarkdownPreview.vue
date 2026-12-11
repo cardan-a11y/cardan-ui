@@ -20,7 +20,7 @@ const {
   headingOffset = 0,
 } = defineProps<{
   content?: string;
-  /** `md` by default; an inline text takes the size around it. */
+  /** Without it the text takes the size around it, as in Prose. */
   fontSize?: FontSize;
   /** Inline markup only (emphasis, code, links), in a `<span>`. */
   inline?: boolean;
@@ -32,11 +32,8 @@ const {
   headingOffset?: number;
 }>();
 
-const size = computed(() => fontSize ?? (inline ? undefined : 'md'));
-
 const computedStyle = computed(() => ({
-  '--markdown-preview-font-size':
-    size.value && `var(--font-size-${size.value})`,
+  '--prose-font-size': fontSize ? `var(--font-size-${fontSize})` : 'initial',
 }));
 
 const { t } = useI18n();
@@ -114,11 +111,16 @@ watch(segments, highlightCode, { flush: 'post' });
   <div
     v-else-if="html !== undefined"
     ref="root"
-    class="cardan-markdown-preview"
+    class="cardan-markdown-preview cardan-prose-flow"
     :style="computedStyle"
     v-html="html"
   />
-  <div v-else ref="root" class="cardan-markdown-preview" :style="computedStyle">
+  <div
+    v-else
+    ref="root"
+    class="cardan-markdown-preview cardan-prose-flow"
+    :style="computedStyle"
+  >
     <template
       v-for="(segment, index) in segments"
       :key="segment.type === 'video' ? `${index}:${segment.url}` : index"
@@ -128,12 +130,18 @@ watch(segments, highlightCode, { flush: 'post' });
         :url="segment.url"
         loading="lazy"
       />
-      <div v-else class="markdown-chunk" v-html="segment.html" />
+      <div
+        v-else
+        class="markdown-chunk cardan-prose-flow"
+        v-html="segment.html"
+      />
     </template>
   </div>
 </template>
 
 <style>
+@import '../../assets/css/prose.css';
+
 .dark-mode {
   .cardan-markdown-preview {
     pre code {
@@ -143,13 +151,12 @@ watch(segments, highlightCode, { flush: 'post' });
 }
 
 .cardan-markdown-preview {
-  font-size: var(--markdown-preview-font-size, inherit);
+  font-size: var(--prose-font-size, inherit);
 
-  blockquote {
-    border-inline-start: 3px solid var(--color-secondary);
-    margin-inline-start: 0;
-    padding-inline-start: 1.5rem;
-    font-style: italic;
+  .markdown-caption {
+    margin-block-start: 0.5rem;
+    font-size: smaller;
+    color: var(--color-grey-text);
   }
 
   code {
@@ -174,25 +181,6 @@ watch(segments, highlightCode, { flush: 'post' });
 
     &.hljs {
       display: inline-block;
-    }
-  }
-
-  /* `:where`: the chunks between videos add no specificity */
-  &,
-  > :where(.markdown-chunk) {
-    > * + * {
-      margin-block-start: 1em;
-    }
-    > * + :is(h1, h2, h3, h4, h5, h6) {
-      margin-block-start: 2em;
-    }
-
-    > :first-child {
-      margin-block-start: 0;
-    }
-
-    > :last-child {
-      margin-block-end: 0;
     }
   }
 

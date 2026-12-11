@@ -323,3 +323,212 @@ describe('MarkdownPreview', () => {
     expect(wrapper.get('pre code').text()).toBe('plain');
   });
 });
+
+describe('MarkdownPreview: quotes, figures and keys', () => {
+  const origin = 'https://site.test';
+  const html = (content: string, inline = false) => {
+    const root = document.createElement('div');
+    root.innerHTML = renderMarkdown(content, { origin, inline });
+    return root;
+  };
+
+  it('gives a quote whose last paragraph starts with -- its source in a figcaption', async () => {
+    const wrapper = await mountSuspended(MarkdownPreview, {
+      props: {
+        content: [
+          '> Content is perceivable.',
+          '>',
+          '> - Text alternatives',
+          '>',
+          '> -- **W3C**, [WCAG 2.2](https://www.w3.org/TR/WCAG22/)',
+        ].join('\n'),
+      },
+      attachTo: document.body,
+    });
+
+    const figure = wrapper.get('figure');
+    expect(figure.get('blockquote').text()).toContain(
+      'Content is perceivable.',
+    );
+    expect(figure.get('blockquote li').text()).toBe('Text alternatives');
+    expect(figure.get('blockquote').text()).not.toContain('W3C');
+    expect(figure.get('figcaption').text()).toMatch(/^W3C, WCAG 2\.2/);
+    expect(figure.get('figcaption strong').text()).toBe('W3C');
+    expect(figure.get('figcaption a').attributes('href')).toBe(
+      'https://www.w3.org/TR/WCAG22/',
+    );
+    await expectNoViolations();
+  });
+
+  it('keeps a quote without a source line, or of only one, a plain quote', () => {
+    for (const content of [
+      '> Only a quote',
+      '> -- Only a source',
+      '> A line\n> -- in the same paragraph',
+      '> A quote\n>\n> - -- in a list',
+    ]) {
+      const root = html(content);
+      expect(root.querySelector('figure, figcaption')).toBeNull();
+      expect(root.querySelector('blockquote')).not.toBeNull();
+    }
+  });
+
+  it('gives a nested quote and the quote around it each their own source', () => {
+    const root = html(
+      [
+        '> Outer',
+        '>',
+        '> > Inner',
+        '> >',
+        '> > -- Inner source',
+        '>',
+        '> -- Outer source',
+      ].join('\n'),
+    );
+
+    const [outer, inner] = root.querySelectorAll('figure');
+    expect(outer?.querySelector(':scope > figcaption')?.textContent).toBe(
+      'Outer source',
+    );
+    expect(inner?.parentElement?.tagName).toBe('BLOCKQUOTE');
+    expect(inner?.querySelector(':scope > figcaption')?.textContent).toBe(
+      'Inner source',
+    );
+  });
+
+  it('gives an image alone in its paragraph its title as a caption, never its alt text', async () => {
+    const wrapper = await mountSuspended(MarkdownPreview, {
+      props: {
+        content: [
+          '![A bar chart](/media/chart.png "Visitors per month")',
+          '',
+          '![No title](/media/plain.png)',
+          '',
+          'Text and ![an image](/media/inline.png "In a sentence") together',
+        ].join('\n'),
+      },
+      attachTo: document.body,
+    });
+
+    const figures = wrapper.findAll('figure');
+    expect(figures).toHaveLength(1);
+    expect(figures[0]!.get('img').attributes()).toMatchObject({
+      src: '/media/chart.png',
+      alt: 'A bar chart',
+    });
+    expect(figures[0]!.get('img').attributes('title')).toBeUndefined();
+    expect(figures[0]!.get('figcaption').text()).toBe('Visitors per month');
+    expect(
+      wrapper.get('img[alt="No title"]').element.parentElement?.tagName,
+    ).toBe('P');
+    expect(
+      wrapper.get('img[alt="an image"]').element.parentElement?.tagName,
+    ).toBe('P');
+    await expectNoViolations();
+  });
+
+  it('gives a blocked image no figure: it stays a link', () => {
+    const root = html('![Pixel](https://evil.example/track.png "Caption")');
+
+    expect(root.querySelector('figure, figcaption, img')).toBeNull();
+    expect(
+      root.querySelector('a[href="https://evil.example/track.png"]')
+        ?.textContent,
+    ).toContain('Pixel');
+  });
+
+  it('renders [[Ctrl]]+[[A]] as keys, and [[1]](…) as a link', async () => {
+    const wrapper = await mountSuspended(MarkdownPreview, {
+      props: {
+        content:
+          'Press [[Ctrl]]+[[A]], see [[1]](https://example.com/note) and [[2]][ref].\n\n[ref]: https://example.com/ref',
+      },
+      attachTo: document.body,
+    });
+
+    expect(wrapper.findAll('kbd').map((kbd) => kbd.text())).toEqual([
+      'Ctrl',
+      'A',
+    ]);
+    expect(wrapper.get('p').text()).toContain('Press Ctrl+A,');
+    expect(wrapper.get('a[href="https://example.com/note"]').text()).toContain(
+      '[1]',
+    );
+    expect(wrapper.get('a[href="https://example.com/ref"]').text()).toContain(
+      '[2]',
+    );
+    await expectNoViolations();
+  });
+
+  it('keeps HTML in a caption and a key as text, trusted too', () => {
+    const content = [
+      '![Chart](/media/chart.png "<img src=x onerror=alert(1)>")',
+      '',
+      'Press [[<b onclick="alert(1)">Ctrl</b>]].',
+    ].join('\n');
+
+    for (const trusted of [false, true]) {
+      const root = document.createElement('div');
+      root.innerHTML = renderMarkdown(content, { origin, trusted });
+
+      expect(root.querySelectorAll('img')).toHaveLength(1);
+      expect(root.querySelector('b, [onerror], [onclick]')).toBeNull();
+      expect(root.querySelector('figure figcaption')?.textContent).toBe(
+        '<img src=x onerror=alert(1)>',
+      );
+      expect(root.querySelector('kbd')?.textContent).toBe(
+        '<b onclick="alert(1)">Ctrl</b>',
+      );
+    }
+  });
+
+  it('keeps HTML in a source line as text, as in the rest of the quote', () => {
+    const root = html('> A quote\n>\n> -- <script>alert(1)</script>');
+
+    expect(root.querySelector('script')).toBeNull();
+    expect(root.querySelector('blockquote + figcaption')?.textContent).toBe(
+      '<script>alert(1)</script>',
+    );
+  });
+
+  it('makes no figure or quote in an inline text, only keys', () => {
+    const root = html(
+      '[[Esc]] closes ![the dialog](/media/dialog.png "A caption")',
+      true,
+    );
+
+    expect(root.querySelector('figure, figcaption, p')).toBeNull();
+    expect(root.querySelector('kbd')?.textContent).toBe('Esc');
+    expect(root.querySelector('img')?.getAttribute('alt')).toBe('the dialog');
+  });
+
+  it('keeps a figure and a quote with a source next to a video in their own chunks', async () => {
+    onTestFinished(
+      registerEndpoint('/_cardan/video/youtube/dQw4w9WgXcQ', () => ({
+        title: 'Never Gonna Give You Up',
+        width: 480,
+        height: 270,
+      })),
+    );
+
+    const wrapper = await mountSuspended(MarkdownPreview, {
+      props: {
+        content: [
+          '![Chart](/media/chart.png "Visitors")',
+          '',
+          'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+          '',
+          '> A quote',
+          '>',
+          '> -- A source',
+        ].join('\n'),
+      },
+      attachTo: document.body,
+    });
+
+    const [before, after] = wrapper.findAll('.markdown-chunk');
+    expect(before!.get('figure figcaption').text()).toBe('Visitors');
+    expect(after!.get('figure > blockquote').text()).toBe('A quote');
+    expect(after!.get('figure > figcaption').text()).toBe('A source');
+  });
+});

@@ -163,6 +163,38 @@ for (const width of [320, 1280]) {
   });
 }
 
+test('in Dutch, in a 280px menu as the Academy sets it, the three themes share one row and keep each name on one line', async ({
+  page,
+}) => {
+  const { trigger, panel } = parts(page);
+  await trigger.click();
+  await panel.getByText('Nederlands').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
+  await expect(panel).toBeVisible();
+
+  await panel
+    .locator('.user-menu-content')
+    .evaluate((el) => (el.style.inlineSize = '280px'));
+  const themes = panel.getByRole('group', { name: 'Thema' }).getByRole('radio');
+  await expect(themes).toHaveCount(3);
+
+  const options = await themes.evaluateAll((radios) =>
+    radios.map((radio) => {
+      const label = (radio as HTMLInputElement).labels![0]!;
+      const text = document.createRange();
+      text.selectNodeContents(
+        [...label.childNodes].findLast((node) => node.textContent?.trim())!,
+      );
+      return {
+        top: label.getBoundingClientRect().top,
+        lines: text.getClientRects().length,
+      };
+    }),
+  );
+  expect(new Set(options.map((option) => option.top)).size).toBe(1);
+  expect(options.map((option) => option.lines)).toEqual([1, 1, 1]);
+});
+
 test('an item that closes it before its open event arrives leaves focus on the trigger, not in the closed panel', async ({
   page,
 }) => {

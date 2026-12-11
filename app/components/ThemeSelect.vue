@@ -190,7 +190,7 @@ const fieldValue = computed<string | number | boolean | undefined>({
 }
 
 .color-theme-option {
-  flex-grow: 1;
+  flex: 1 1 0;
 
   input[type='radio'] {
     position: absolute;
@@ -204,7 +204,7 @@ const fieldValue = computed<string | number | boolean | undefined>({
       align-items: center;
       padding-block: 0.35rem;
       padding-inline: 0.5rem;
-      min-width: 75px;
+      overflow-wrap: normal;
       justify-content: center;
       border: 1px solid var(--color-grey-light);
       border-radius: var(--radius-md);
