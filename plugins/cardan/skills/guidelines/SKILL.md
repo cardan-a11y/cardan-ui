@@ -14,7 +14,7 @@ with the Skill tool when that work starts:
 
 - `cardan:review` before the first `git commit`, `git push` or `gh pr create` of a session.
 - `cardan:css` before you write or change CSS, a component's style block or a CSS variable, and before you add a button, link or other control to a template.
-- `cardan:notion-issue` when the work is for a Notion issue, when you write or update one, and once before the first task of a session that has the Notion connector on.
+- `cardan:notion-issue` when the work is for a Notion issue, when you write or update one, and after this session merges into `main`.
 - `cardan:project-tests` before you add or change a test, or the test setup, in a project that extends Cardan UI.
 - `cardan:workaround` before code reads a third-party dependency's private field or relies on behaviour it does not document.
 - `cardan:dev-stack` before you start a dev server or an API, or open a project on localhost.
@@ -23,7 +23,7 @@ with the Skill tool when that work starts:
 
 - Each repository's CLAUDE.md says which branch work starts from and which branch a pull request targets; `/cardan:release` makes a release. A release, and `main` brought back into `develop`, needs no review: see the exceptions in `cardan:review`.
 - **Netlify skips a build** when a push changes only documentation, AI or CI setup: the `ignore` command in each project's `netlify.toml` lists those paths (`CLAUDE.md`, `REVIEW.md`, `AGENTS.md`, `README.md`, `MIGRATION.md`, `docs/`, `.claude/`, `.cursor/`, `.mcp.json`, `.github/`, `.env.example` where the project has one, and in cardan-ui `plugins/` and `.claude-plugin/`, but not its `README.md`, which the playground shows). A merge of only those does not deploy, and does not pick up a newer Cardan UI either. A new file or folder of that kind goes on the list in every project.
-- **The Notion issue follows the work**: a commit for a Notion issue has a line `Notion: <url>`, and the issue is updated after each commit or push. A session with the Notion connector on also sweeps, once before its first task, the issues of PRs merged into `main` in the last two weeks that are not Done. `cardan:notion-issue` says how, and how an issue is written.
+- **The Notion issue follows the work**: a commit for a Notion issue has a line `Notion: <url>`, and the issue is updated after each commit or push. A session that merges into `main`, and `/cardan:release`, also sweeps the issues of PRs merged into `main` in the last two weeks that are not Done. `cardan:notion-issue` says how, and how an issue is written.
 
 ## Review Before Commit, Push and PR
 
