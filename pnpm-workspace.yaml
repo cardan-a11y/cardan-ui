@@ -2,3 +2,10 @@ allowBuilds:
   esbuild: true
   unrs-resolver: false
   vue-demi: false
+
+# Patched version of a transitive package `pnpm audit` reports (build time
+# only); it goes once its parent asks for the patched version
+overrides:
+  # tar before 8.0.2 (GHSA-7c32-79xj-j3jp and 20 more), through nitropack >
+  # @vercel/nft > @mapbox/node-pre-gyp, which never unpacks an archive here
+  '@mapbox/node-pre-gyp>tar': ^8.0.2
