@@ -1,6 +1,6 @@
 ---
 name: css
-description: The CSS and design rules of the Cardan Nuxt projects and Cardan UI: class placement, the layer's tokens, contrast, motion, reflow, forced colors, focus outlines, running text in Prose, and which layer components, buttons and links a template uses. Load it before you write or change CSS, a component's style block, a class used for styling or a CSS variable, and before you add a button, link, number field, date field or other control to a template.
+description: The CSS and design rules of the Cardan Nuxt projects and Cardan UI: class placement, the layer's tokens, contrast, motion, layout shifts and loading flashes, reflow, forced colors, focus outlines, running text in Prose, and which layer components, buttons and links a template uses. Load it before you write or change CSS, a component's style block, a class used for styling or a CSS variable, and before you add a button, link, number field, date field or other control to a template.
 ---
 
 # CSS and design in a Cardan repository
@@ -26,6 +26,7 @@ description: The CSS and design rules of the Cardan Nuxt projects and Cardan UI:
 
 - A transition or animation takes its time from a `--duration-*` token, which drops to `0s` under `prefers-reduced-motion`; one that repeats endlessly (a spinner) is switched off there.
 - Nothing scrolls horizontally or loses content at 320px wide: no fixed widths or rows that cannot wrap. Text from a user or the API (a name, an address, a URL) gets `overflow-wrap: anywhere`.
+- Nothing on the page moves or flashes when data comes in, a request starts or ends, or a step changes. Text that shows only during a request (a live region's "Searching…", a note) stands under what the user works in or in space that is always kept, never above it: an empty region that gets text there pushes the content down and back. A line that waits for data keeps its place, or sits where its arrival moves nothing in view. A loading text that shows for a few frames is a flash: show it only when the answer is slow (after about 400 ms). Check it in the browser on a direct load and on every submit: the top of each element before, during and after the request.
 - A line, border or outline you hide is `transparent`, not `none`, so forced colors still draw it. An element only script focuses (`tabindex="-1"`) gets `outline: 1px solid transparent` on its own class: no ring, one in forced colors.
 
 ## Running text
