@@ -1,6 +1,6 @@
 ---
 name: css
-description: The CSS and design rules of the Cardan Nuxt projects and Cardan UI: class placement, the layer's tokens, contrast, motion, reflow, forced colors, focus outlines, running text in Prose, and which layer components, buttons and links a template uses. Load it before you write or change CSS, a component's style block, a class used for styling or a CSS variable, and before you add a button, link, number field or other control to a template.
+description: The CSS and design rules of the Cardan Nuxt projects and Cardan UI: class placement, the layer's tokens, contrast, motion, reflow, forced colors, focus outlines, running text in Prose, and which layer components, buttons and links a template uses. Load it before you write or change CSS, a component's style block, a class used for styling or a CSS variable, and before you add a button, link, number field, date field or other control to a template.
 ---
 
 # CSS and design in a Cardan repository
@@ -34,7 +34,7 @@ Running text (a CMS field, an article, Markdown outside a MarkdownPreview, which
 ## Components and buttons
 
 - A layer component (`Button`, `Chip`, `Card`, `Dialog`, `EmptyMessage`, `ErrorMessage`, …) before a raw equivalent; a gap in it is fixed in Cardan UI, not styled around.
-- In a project, a link is a `<Button variant="link">` or a `Button` with `to`, never a raw `<a>` or `<NuxtLink>` (the layer's own link components, such as Button, Breadcrumbs, MenuList and SkipLink, render one); a whole number is a `SpinButton`, never `type="number"`. An exception (a link whose `::after` must cover a card or a table cell, which Button's `position: relative` would hold to itself) says why in a comment.
+- In a project, a link is a `<Button variant="link">` or a `Button` with `to`, never a raw `<a>` or `<NuxtLink>` (the layer's own link components, such as Button, Breadcrumbs, MenuList and SkipLink, render one); a whole number is a `SpinButton`, never `type="number"`; a date is a `DatePicker`, never `type="date"` (the project adds `@vuepic/vue-datepicker` and `date-fns`, as Cardan UI's README lists under DatePicker). An exception (a link whose `::after` must cover a card or a table cell, which Button's `position: relative` would hold to itself) says why in a comment.
 - A form's submit and a page's main action are `primary`; a help action beside it is `secondary`.
 - An action that is not available now stays in view: `aria-disabled` with `disabled-tooltip-text`, which says why. A link or tab that is not there yet only dims (`disabled`), without a tooltip.
 - A target is at least 24×24px, or has that much space around it.
