@@ -465,6 +465,10 @@
   margin-block: 0;
 }
 
+:where(dt) {
+  font-weight: var(--font-weight-medium);
+}
+
 :where(dd) {
   margin-inline-start: 0;
 }
