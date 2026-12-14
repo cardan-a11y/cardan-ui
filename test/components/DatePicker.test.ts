@@ -177,14 +177,25 @@ describe('DatePicker', () => {
     ['nl', '15-03-2026'],
   ] as const)('shows the short date of %s and posts it as yyyy-MM-dd', async (language, shown) => {
     await useNuxtApp().$i18n.setLocale(language);
-    const wrapper = await mountPicker({ modelValue: new Date(2026, 2, 15), name: 'start' });
+    try {
+      const wrapper = await mountPicker({ modelValue: new Date(2026, 2, 15), name: 'start' });
 
-    expect(wrapper.get<HTMLInputElement>('input[role="combobox"]').element.value).toBe(shown);
-    expect(wrapper.get('input[type="hidden"]').attributes()).toMatchObject({
-      name: 'start',
-      value: '2026-03-15',
-    });
-    await useNuxtApp().$i18n.setLocale('en');
+      expect(wrapper.get<HTMLInputElement>('input[role="combobox"]').element.value).toBe(shown);
+      expect(wrapper.get('input[type="hidden"]').attributes()).toMatchObject({
+        name: 'start',
+        value: '2026-03-15',
+      });
+    } finally {
+      await useNuxtApp().$i18n.setLocale('en');
+    }
+  });
+
+  it('posts nothing when disabled', async () => {
+    const wrapper = await mountPicker({ modelValue: new Date(2026, 2, 15), name: 'start', disabled: true });
+    const form = document.createElement('form');
+    form.append(wrapper.get('input[type="hidden"]').element.cloneNode());
+
+    expect(new FormData(form).has('start')).toBe(false);
   });
 
   it('posts the date as its own input format when it gives one', async () => {
