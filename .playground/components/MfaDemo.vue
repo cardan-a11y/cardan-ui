@@ -19,7 +19,7 @@ const {
       until the new one is confirmed.
     </p>
 
-    <div class="mfa-demo-buttons">
+    <ButtonGroup class="mfa-demo-buttons">
       <Button
         variant="outline"
         size="lg"
@@ -51,7 +51,7 @@ const {
         label="Regenerate recovery codes"
         @click="openMfaRecoveryCodesDialog()"
       />
-    </div>
+    </ButtonGroup>
 
     <MfaDialog />
 
@@ -64,10 +64,7 @@ const {
 <style>
 .mfa-demo {
   .mfa-demo-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem;
+    --button-group-gap: 1rem;
     margin-block-start: 2rem;
   }
 }

@@ -196,7 +196,7 @@ const emit = defineEmits<{
     <div :class="['markdown-editor', customErrorActive && 'custom-error']">
       <div
         :id="`label-${id}`"
-        :class="['label', hideLabel && 'visuallyhidden']"
+        :class="['markdown-editor-label', hideLabel && 'visuallyhidden']"
         @click="focusEditor()"
       >
         <span>{{ label }}</span>
@@ -259,11 +259,12 @@ const emit = defineEmits<{
   transition-duration: var(--duration-sm);
 
   label,
-  .label {
+  .markdown-editor-label {
     display: inline-flex;
     gap: var(--flow-sm);
     min-height: 1.25rem;
     align-items: center;
+    line-height: var(--line-height-ui, 1.25);
     font-size: var(--font-size-sm);
     margin-block-end: var(--flow-xxs);
     color: var(--color-text);

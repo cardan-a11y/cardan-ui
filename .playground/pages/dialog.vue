@@ -102,7 +102,7 @@ function makeToast() {
           </li>
         </ul>
 
-        <div class="flex-wrapper">
+        <ButtonGroup>
           <Button
             label="Open dialog left"
             @click="
@@ -148,7 +148,7 @@ function makeToast() {
               }
             "
           />
-        </div>
+        </ButtonGroup>
       </Card>
     </section>
 
@@ -227,7 +227,7 @@ function makeToast() {
       </p>
 
       <Card>
-        <div class="flex-wrapper">
+        <ButtonGroup>
           <MobileMenu
             ref="menuRef"
             :list="menuList"
@@ -249,7 +249,7 @@ function makeToast() {
             position="inline-end"
             class="demo-mobile-menu"
           />
-        </div>
+        </ButtonGroup>
       </Card>
     </section>
 

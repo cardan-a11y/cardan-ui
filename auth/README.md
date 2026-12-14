@@ -269,7 +269,7 @@ The layer registers these pages. They render in your app's default layout, in th
 | `/two-factor-authentication` | The second factor at sign-in                                               |
 | `/mfa-setup`                 | Sets up MFA after sign-in, skippable unless the account requires MFA       |
 
-Give the frame a height from your layout so the form sits in the middle of the viewport, e.g. `.auth-page-content { min-height: calc(100svh - 72px - 80px); }`. To replace a page, create one at the same path in your app; render `<AuthPage>` in it to keep the frame. The password page is `pages/reset-password/[[token]].vue`, one page for both link shapes: replace it at that path, as a `pages/reset-password.vue` of your app would become its parent route.
+The frame centres the form in the viewport by itself: it is at least the viewport's height less the header (`--app-header-height`) and 5rem. A layout with more around the frame sets `--auth-page-min-height` in its `main.css`, e.g. `--auth-page-min-height: calc(100svh - var(--app-header-height) - 6rem);`; an app defines no class of the frame's for this. To replace a page, create one at the same path in your app; render `<AuthPage>` in it to keep the frame. The password page is `pages/reset-password/[[token]].vue`, one page for both link shapes: replace it at that path, as a `pages/reset-password.vue` of your app would become its parent route.
 
 Change the copy by overriding message keys in your app's locale files, e.g. `auth.login-description` or `auth.confirm-logout`.
 

@@ -389,6 +389,12 @@
   margin: 0;
 }
 
+:where(fieldset) {
+  border: none;
+  padding: 0;
+  margin-inline: 0;
+}
+
 :where(button) {
   font: inherit;
   color: inherit;

@@ -39,7 +39,7 @@ const formattedPrice = computed(() =>
     :class="['pricing-card', recommended && 'pricing-card--recommended']"
   >
     <div class="pricing-card-content">
-      <component :is="hTag" class="title-wrapper">
+      <component :is="hTag" class="pricing-card-title">
         <span class="title">{{ title }}</span>
 
         <Chip
@@ -111,7 +111,7 @@ const formattedPrice = computed(() =>
     background-color: var(--color-accent-bg);
   }
 
-  .title-wrapper {
+  .pricing-card-title {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;

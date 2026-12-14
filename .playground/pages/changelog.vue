@@ -11,6 +11,30 @@ useHead({ title: 'Changelog' });
       release is in <code>MIGRATION.md</code>.
     </p>
 
+    <ChangelogEntry v="2.9.0" date="2026-12-14">
+      <ul>
+        <li>
+          Auth layer: OrganizationOnboardingDialog keeps focus on "Skip for now"
+          when the organisation loads under it. The loading state had a button
+          of its own, which was removed with focus on it, so Enter did nothing
+          for a keyboard user.
+        </li>
+        <li>
+          New: ButtonGroup, a wrapping row of buttons with its own CSS, with
+          <code>align</code>, <code>grow</code> and <code>stack</code>.
+          MfaSettings and CookiesDialog use it, so their buttons stay in a row
+          in a project without <code>.button-group</code>; AuthPage sets its own
+          minimum height (<code>--auth-page-min-height</code>), PricingCard and
+          MarkdownEditor name their classes after themselves, and the template's
+          base reset has the <code>fieldset</code> reset. A new check,
+          <code>checkClasses()</code>, fails on a <code>main.css</code> without
+          <code>.visuallyhidden</code> or the reset, or that styles a class of a
+          layer component (MIGRATION.md, 2.9). The playground's
+          <code>/button-group</code> shows it.
+        </li>
+      </ul>
+    </ChangelogEntry>
+
     <ChangelogEntry v="2.8.3" date="2026-12-11">
       <ul>
         <li>

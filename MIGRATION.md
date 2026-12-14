@@ -14,6 +14,51 @@ Changed: **DatePicker shows the reader's language's short date** (`15-03-2026` i
 
 Changed: **a Button in Prose stands further from the text around it**: `2em` (`--prose-gap-control`, `--flow-xxl`) above a Button that follows a block of text, in the button's em, and above the block after it, in that block's, in place of the paragraph gap of `1.25em`. The `link` variant, text without a box, keeps the paragraph gap. Under a heading a Button keeps the heading's gap, and a heading after it the space before a section. A project that added a margin of its own to a button in running text removes it.
 
+New: **ButtonGroup**, a wrapping row of buttons with its own CSS: `align` (`start`, `end`, `between`), `grow` (the buttons share the width) and `stack` (full-width buttons in a column in a container narrower than 30rem), a `group` only with an `aria-label` or `aria-labelledby`, its gap in `--button-group-gap` (`var(--size-xs)` by default). MfaSettings and CookiesDialog use it and no longer carry the class `button-group`, so their buttons keep their row in a project whose `main.css` lacks `:where(.button-group)` (cardan-all-access-nuxt's MfaSettings stacked them). Check: a project rule on `.mfa-settings .button-group` or `.cookies-dialog .button-group` moves to `.mfa-settings-actions` or `.cookies-dialog-buttons`; none of the five has one. Nothing else to do: the template's `:where(.button-group)` stays until every project's own button rows use ButtonGroup.
+
+New: **the `fieldset` reset is part of the template's base reset**, as cardan-academy-nuxt and cardan-cms-nuxt each wrote it. cardan-all-access-nuxt, cardan-auditor-nuxt and cardan-support-nuxt paste it into their `main.css`, next to `:where(figure)`:
+
+```css
+:where(fieldset) {
+  border: none;
+  padding: 0;
+  margin-inline: 0;
+}
+```
+
+New: **the helper-class check**, `checkClasses()` in `test/tokens.ts`, next to `checkTokens()`. It fails when a `main.css` lacks a rule of `TEMPLATE_RULES`, the rules the layer's components rely on besides the tokens (`.visuallyhidden`, `box-sizing: border-box` on `*` and its pseudo-elements, the `button` reset's `font` and `color`, the `ul`/`ol[role='list']` reset and the `fieldset` reset), and when the `main.css` styles a class that a layer component's template uses, other than `.visuallyhidden`: a component that relies on it, or a project's global class that restyles a layer component. A project's look goes through the tokens and a component's custom properties instead, and the space around a component through a class of the project's own on it. A project runs it in its `test:layer` suite, next to its token test:
+
+```ts
+import {
+  checkClasses,
+  describeClassCheck,
+  reachableFiles,
+} from '#layer-test/tokens';
+
+it('has the template rules and restyles no class of a layer component it uses', () => {
+  const sources = [join(layer, 'app'), join(layer, 'auth')];
+  const result = checkClasses({
+    mainCss: join(project, 'app/assets/main.css'),
+    sources,
+    reachable: reachableFiles(join(project, 'app'), sources),
+  });
+
+  expect(describeClassCheck(result, layer)).toBe('');
+});
+```
+
+What it reports for each project's `main.css` on `origin/main`, against the components it uses:
+
+- cardan-all-access-nuxt: the `fieldset` reset; `.auth-page-content` (delete it: its value is AuthPage's default now).
+- cardan-auditor-nuxt: the `fieldset` reset; `.auth-page-content` (set `--auth-page-min-height: calc(100svh - var(--app-header-height) - 6rem)` instead); `.auth-page`'s `margin-block` (on the layout's element around the page instead); `.empty-message`'s and `.error-message`'s margins and `.card:has(table)`'s `max-width` (on a class of the project's own where each is used).
+- cardan-academy-nuxt: `.auth-page-content` (delete it); `.auth-page`'s `padding-inline` (on the layout's element around the page); `.video-player`'s `margin-block-end` (on a class of its own where it is used).
+- cardan-support-nuxt: the `fieldset` reset.
+- cardan-cms-nuxt: nothing.
+
+Changed: **AuthPage sets its own minimum height**, `--auth-page-min-height`, by default `calc(100svh - var(--app-header-height) - 5rem)`: the frame is centred in the viewport without a rule of the app's. An app no longer defines `.auth-page-content`; one whose layout has more around the frame sets the custom property in its `main.css`. An app's own `.auth-page-content { min-height }` ties with the frame's rule, so the stylesheets' order decides which applies: cardan-all-access-nuxt and cardan-academy-nuxt delete theirs, whose value is the default, and cardan-auditor-nuxt replaces its 6rem with the custom property, as the list above says.
+
+Changed: **PricingCard's title class is `pricing-card-title`** (was `title-wrapper`), so a project's global `.title-wrapper` (cardan-auditor-nuxt has one) no longer restyles it. None of the projects styles the old class inside a PricingCard. **MarkdownEditor's label class is `markdown-editor-label`** (was `label`, which the template's `.label` rule reached): cardan-auditor-nuxt's MarkdownWrapper renames `.markdown-editor .label` to `.markdown-editor .markdown-editor-label`, or its label loses its `0.25rem` margin.
+
 ## Upgrading to 2.8
 
 Changed: **Nuxt 4.7.1**. The layer is built and tested on `nuxt` `^4.7.1` and no longer adds its global types to the project's generated tsconfig, which a project's typecheck needed on Nuxt 4.6. Update `nuxt` to `^4.7.1` on the branch that takes this release. A link to the current route is now current in a vitest mount too (`aria-current="page"`): a project test that mounts a navigation at `/` with a link to `/` mounts it on the page it is for (`mountSuspended`'s `route` option). A server test that mocks `$fetch` at `#build/fetch.mjs` mocks `#build/fetch`, where 4.7 auto-imports it from (cardan-auditor-nuxt's `test/unit/serverAuth.test.ts`).

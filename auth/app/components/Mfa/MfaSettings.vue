@@ -95,7 +95,7 @@ const emit = defineEmits<{
       }}
     </p>
 
-    <div class="button-group">
+    <ButtonGroup class="mfa-settings-actions">
       <template v-if="mfaEnabled">
         <Button
           variant="secondary"
@@ -134,7 +134,7 @@ const emit = defineEmits<{
         :label="$t('mfa.enable')"
         @click="openMfaEnableDialog"
       />
-    </div>
+    </ButtonGroup>
 
     <MfaDialog :show-disable-result="!resetsMfa" @refresh="handleRefresh" />
 
@@ -172,13 +172,9 @@ const emit = defineEmits<{
     max-width: 67ch;
   }
 
-  .button-group {
-    gap: 1.5rem;
+  .mfa-settings-actions {
+    --button-group-gap: 1.5rem;
     margin-block-start: 1.5rem;
-
-    > .button {
-      flex-grow: 0;
-    }
   }
 }
 </style>

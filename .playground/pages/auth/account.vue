@@ -272,7 +272,7 @@ async function endSessionIn(seconds: number) {
           </li>
         </ul>
 
-        <div v-if="isAuthenticated" class="auth-demo-buttons">
+        <ButtonGroup v-if="isAuthenticated" class="auth-demo-buttons">
           <Button
             variant="outline"
             size="lg"
@@ -287,7 +287,7 @@ async function endSessionIn(seconds: number) {
             :loading="endingSession"
             @click="endSessionIn(10)"
           />
-        </div>
+        </ButtonGroup>
       </Card>
     </section>
   </div>
@@ -312,9 +312,7 @@ async function endSessionIn(seconds: number) {
   }
 
   .auth-demo-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
+    --button-group-gap: 1rem;
   }
 
   .auth-demo-form,

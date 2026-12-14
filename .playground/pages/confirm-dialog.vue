@@ -234,11 +234,11 @@ const confirmed = await confirm({
           </li>
         </ul>
 
-        <div class="flex-wrapper">
+        <ButtonGroup>
           <Button label="Delete the report" @click="askPlain" />
           <Button label="Archive the course (slow)" @click="askSlow" />
           <Button label="Delete the client (fails once)" @click="askFailing" />
-        </div>
+        </ButtonGroup>
 
         <p role="status" class="confirm-demo-result">{{ lastResult }}</p>
       </Card>
@@ -272,9 +272,9 @@ const confirmed = await confirm({
 
         <Switch v-model="autofocusChallenge" label="Start focus in the field" />
 
-        <div class="flex-wrapper">
+        <ButtonGroup>
           <Button label="Delete the project" @click="askChallenge" />
-        </div>
+        </ButtonGroup>
       </Card>
     </section>
 

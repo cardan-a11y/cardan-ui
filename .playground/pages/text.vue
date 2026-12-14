@@ -323,7 +323,7 @@ function makeToast({ stays = false } = {}) {
           </li>
         </ul>
 
-        <div class="flex-wrapper text-toast-actions" style="--flex-grow: 0">
+        <ButtonGroup class="text-toast-actions">
           <Button
             icon="material-symbols:timer-outline-rounded"
             variant="outline"
@@ -336,7 +336,7 @@ function makeToast({ stays = false } = {}) {
             label="Add Toast that stays"
             @click="makeToast({ stays: true })"
           />
-        </div>
+        </ButtonGroup>
 
         <Toast label="Success message in a toast notification" color="green" />
         <Toast label="Error message in a toast notification" color="red" />

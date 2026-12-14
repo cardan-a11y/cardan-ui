@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /**
  * The frame of the sign-in pages: the Cardan symbol, title, description, the
- * form and an optional footer. Give `.auth-page-content` a `min-height` from
- * your layout to centre it in the viewport.
+ * form and an optional footer, centred in a frame of at least
+ * `--auth-page-min-height`: the viewport less the header and 5rem by default.
+ * A project whose layout has more around it sets that in its `main.css`.
  */
 const { title = undefined, description = undefined } = defineProps<{
   /** The page's h1. Leave it out when the content brings its own. */
@@ -63,6 +64,10 @@ onMounted(() => {
   /* The password requirements on the page colour, set off from this frame's */
   --password-requirements-bg: var(--color-bg);
   display: grid;
+  min-height: var(
+    --auth-page-min-height,
+    calc(100svh - var(--app-header-height) - 5rem)
+  );
   /* At least 18rem where it fits, the full width below that, at most 28rem */
   grid-template-columns: minmax(min(18rem, 100%), 28rem);
   place-content: center;

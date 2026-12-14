@@ -474,7 +474,7 @@ async function handleSubmit(formData: FormData) {
         </div>
 
         <div class="form-bottom-row">
-          <div class="button-group">
+          <ButtonGroup grow>
             <Button
               type="submit"
               icon="material-symbols:check-rounded"
@@ -490,7 +490,7 @@ async function handleSubmit(formData: FormData) {
               :disabled="disabled"
               @click="draftDialog?.openDialog()"
             />
-          </div>
+          </ButtonGroup>
         </div>
 
         <p role="status">{{ draftStatus }}</p>

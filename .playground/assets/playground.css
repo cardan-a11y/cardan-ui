@@ -133,8 +133,8 @@ s {
   }
 }
 
-.auth-page-content {
-  min-height: calc(100svh - 10rem);
+:where(:root) {
+  --auth-page-min-height: calc(100svh - 10rem);
 }
 
 :where(.demo-eyebrow) {

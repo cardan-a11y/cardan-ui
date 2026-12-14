@@ -40,6 +40,7 @@ export const navGroups: { id: string; label: string; items: NavItem[] }[] = [
     label: 'Actions',
     items: [
       { id: 'buttons', to: '/buttons', label: 'Buttons & Links' },
+      { id: 'button-group', to: '/button-group', label: 'Button group' },
       { id: 'tooltip', to: '/tooltip', label: 'Tooltip & Popover' },
       { id: 'dialog', to: '/dialog', label: 'Modal Dialog' },
       { id: 'confirm-dialog', to: '/confirm-dialog', label: 'Confirm Dialog' },
