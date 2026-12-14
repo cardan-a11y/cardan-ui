@@ -6,7 +6,7 @@ import type {
   CalendarDay,
 } from '@vuepic/vue-datepicker';
 import { nl, enGB } from 'date-fns/locale';
-import { format } from 'date-fns';
+import { format, isValid, parse } from 'date-fns';
 import type { Day, Locale as DateFnsLocale } from 'date-fns';
 import type { StyleValue } from 'vue';
 import '@vuepic/vue-datepicker/dist/main.css';
@@ -31,8 +31,21 @@ const dateFnsLocales: Record<string, DateFnsLocale> = { nl, en: enGB };
 
 const computedLocale = computed(() => dateFnsLocales[locale.value] ?? enGB);
 
+const computedFormats = computed<Partial<FormatsConfig>>(() => {
+  const short = computedLocale.value.formatLong?.date({ width: 'short' }) ?? 'dd/MM/y';
+  return { input: short, preview: short, ...formats };
+});
+
+/** What a form posts under `name`: the date as `formats.input` when given, else `yyyy-MM-dd`, whatever the language shows */
+function postedValue(shown: string) {
+  const shownFormat = computedFormats.value.input;
+  if (!shown || formats?.input || typeof shownFormat !== 'string') return shown;
+  const date = parse(shown, shownFormat, new Date(), { locale: computedLocale.value });
+  return isValid(date) ? format(date, 'yyyy-MM-dd') : shown;
+}
+
 const {
-  formats = { input: 'yyyy-MM-dd', preview: 'yyyy-MM-dd' },
+  formats = undefined,
   enableTimePicker = false,
   showSelect = true,
   showCancel = true,
@@ -54,6 +67,7 @@ const {
   label,
 } = defineProps<{
   label: string;
+  /** By default the reader's language's short date: 15-03-2026 in Dutch, 15/03/2026 in English */
   formats?: Partial<FormatsConfig>;
   disabled?: boolean;
   required?: boolean;
@@ -269,7 +283,7 @@ const computedAriaLabels = computed(() => {
       :text-input="false"
       :timezone="utc ? 'utc' : undefined"
       :time-config="{ enableTimePicker: enableTimePicker }"
-      :formats="formats"
+      :formats="computedFormats"
       :input-attrs="libraryIconAndClearAttrs"
       :menu-id="menuId"
       :floating="{ strategy: 'fixed' }"
@@ -306,7 +320,6 @@ const computedAriaLabels = computed(() => {
         <input
           :id="inputId"
           :class="libraryInputClasses(isMenuOpen)"
-          :name="name"
           :value="value"
           :placeholder="placeholder()"
           :autocomplete="autocomplete"
@@ -332,6 +345,7 @@ const computedAriaLabels = computed(() => {
             onBlur();
           "
         />
+        <input v-if="name" type="hidden" :name="name" :value="postedValue(value)" />
       </template>
       <template #input-icon>
         <Icon name="material-symbols:calendar-month-outline-rounded" />

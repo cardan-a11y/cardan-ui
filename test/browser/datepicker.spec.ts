@@ -110,7 +110,7 @@ test('DatePicker: a day picked in the calendar fills the field, the clear button
   await page.getByRole('gridcell').filter({ hasText: /^15$/ }).first().click();
 
   await expect(combobox).toHaveAttribute('aria-expanded', 'false');
-  await expect(combobox).toHaveValue(/^\d{4}-\d{2}-15$/);
+  await expect(combobox).toHaveValue(/^15\/\d{2}\/\d{4}$/);
 
   await page.getByRole('button', { name: 'Clear' }).click();
   await expect(combobox).toHaveValue('');
@@ -122,9 +122,9 @@ test('DatePicker: text that arrives without a key, as from a paste or autofill, 
   await gotoHydrated(page, '/form');
   const combobox = page.getByRole('combobox', { name: 'DatePicker' });
 
-  await combobox.fill('2026-03-15');
+  await combobox.fill('15/03/2026');
   await combobox.blur();
-  await expect(combobox).toHaveValue('2026-03-15');
+  await expect(combobox).toHaveValue('15/03/2026');
 
   await combobox.click();
   await expect(
