@@ -31,7 +31,7 @@ description: The CSS and design rules of the Cardan Nuxt projects and Cardan UI:
 
 ## Running text
 
-Running text (a CMS field, an article, Markdown outside a MarkdownPreview, which has the same rhythm) goes in `<Prose>`, which spaces it; a project sets no margins of its own on that text or its headings, and no global margins on `h1` to `h6` other than a reset to 0. The space between a text block and what follows it goes on the block, not on its last element: Prose takes the margin off its last child.
+Running text (a CMS field, an article, Markdown outside a MarkdownPreview, which has the same rhythm) goes in `<Prose>`, which spaces it; a project sets no margins of its own on that text or its headings, and no global margins on `h1` to `h6` other than a reset to 0. The space between a text block and what follows it goes on the block, not on its last element: Prose takes the margin off its last child. The space between text and the button after it is flow space too: a button under a paragraph, a list or a form stands `--flow-xxl` from it (not the `link` variant, which is text; under a heading, the heading's gap). Prose does this itself (`--prose-gap-control`); outside Prose the button or its row of actions takes it as `margin-block-start`.
 
 ## Components and buttons
 
