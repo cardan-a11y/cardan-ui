@@ -131,42 +131,45 @@ function handleFilter() {
 
 <template>
   <div class="demo-page table-page">
-    <p class="demo-eyebrow">Data</p>
-    <div class="section-topbar">
-      <h1>Table</h1>
+    <PageHeader title="Table">
+      <template #before>
+        <p class="demo-eyebrow">Data</p>
+      </template>
 
-      <Popover icon="material-symbols:settings-rounded" :max-width="480">
-        <div class="popover-settings-content">
-          <h2>Props</h2>
+      <template #actions>
+        <Popover icon="material-symbols:settings-rounded" :max-width="480">
+          <div class="popover-settings-content">
+            <h2>Props</h2>
 
-          <div class="props-wrapper">
-            <Select
-              v-model="tableSize"
-              :options="tableSizes"
-              label="size"
-              size="sm"
-            />
-            <Select
-              v-model="tableFontSize"
-              :options="tableFontSizes"
-              label="fontSize"
-              size="sm"
-            />
-            <Switch v-model="loading" label="loading" />
-            <Switch v-model="skeleton" label="skeleton" />
+            <div class="props-wrapper">
+              <Select
+                v-model="tableSize"
+                :options="tableSizes"
+                label="size"
+                size="sm"
+              />
+              <Select
+                v-model="tableFontSize"
+                :options="tableFontSizes"
+                label="fontSize"
+                size="sm"
+              />
+              <Switch v-model="loading" label="loading" />
+              <Switch v-model="skeleton" label="skeleton" />
 
-            <code
-              >{{`<Table
-                size="${tableSize}"
-                font-size="${tableFontSize}"
-                :loading="${loading}"
-                :skeleton="${skeleton}"
-              />`}}</code
-            >
+              <code
+                >{{`<Table
+                  size="${tableSize}"
+                  font-size="${tableFontSize}"
+                  :loading="${loading}"
+                  :skeleton="${skeleton}"
+                />`}}</code
+              >
+            </div>
           </div>
-        </div>
-      </Popover>
-    </div>
+        </Popover>
+      </template>
+    </PageHeader>
     <p class="demo-lead">
       A
       <Button
@@ -201,8 +204,7 @@ function handleFilter() {
         pages passes the answer's <code>meta</code> (the global type
         <code>PaginationMeta</code>) in place of <code>last-page</code>:
         <code>&lt;Pagination v-model:page="page" :meta="users?.meta" /&gt;</code
-        >. The filter is a ComboBox with
-        <code>multiple</code>.
+        >. The filter is a ComboBox with <code>multiple</code>.
       </p>
 
       <Card>
@@ -251,7 +253,10 @@ function handleFilter() {
                 <Chip :label="sc.level" size="sm" color="accent" />
               </td>
               <td>
-                <Popover :label="`Actions for ${sc.number}`" :list="rowActions" />
+                <Popover
+                  :label="`Actions for ${sc.number}`"
+                  :list="rowActions"
+                />
               </td>
             </tr>
           </tbody>

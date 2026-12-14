@@ -54,26 +54,33 @@ const rules = [
 
     <div class="skeleton-columns">
       <section class="demo-section" aria-labelledby="skeleton-lines">
-        <div class="section-topbar">
-          <h2 id="skeleton-lines">Skeleton</h2>
+        <SectionHeader
+          id="skeleton-lines"
+          :level="2"
+          font-size="xxl"
+          title="Skeleton"
+        >
+          <template #actions>
+            <Popover icon="material-symbols:settings-rounded" :max-width="480">
+              <div class="popover-settings-content">
+                <h2>Props</h2>
 
-          <Popover icon="material-symbols:settings-rounded" :max-width="480">
-            <div class="popover-settings-content">
-              <h2>Props</h2>
+                <div class="props-wrapper">
+                  <Select
+                    v-model="skeletonAnimation"
+                    :options="skeletonAnimations"
+                    label="animation"
+                    size="sm"
+                  />
 
-              <div class="props-wrapper">
-                <Select
-                  v-model="skeletonAnimation"
-                  :options="skeletonAnimations"
-                  label="animation"
-                  size="sm"
-                />
-
-                <code>{{`<Skeleton animation="${skeletonAnimation}" />`}}</code>
+                  <code
+                    >{{`<Skeleton animation="${skeletonAnimation}" />`}}</code
+                  >
+                </div>
               </div>
-            </div>
-          </Popover>
-        </div>
+            </Popover>
+          </template>
+        </SectionHeader>
         <p class="demo-hint">
           <code>size</code> sets the height and <code>width</code> takes any CSS
           width, <code>100%</code> by default. <code>animation</code> is
@@ -202,14 +209,6 @@ const rules = [
 
 <style>
 .demo-page.skeleton-page {
-  .section-topbar {
-    margin-block-end: 0.5rem;
-
-    > h2 {
-      margin-block: 0;
-    }
-  }
-
   .popover-content {
     h2 {
       margin-block-end: 1rem;

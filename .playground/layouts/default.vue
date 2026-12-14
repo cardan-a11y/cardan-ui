@@ -45,10 +45,6 @@ main {
   padding-block: var(--app-padding-block);
 }
 
-.section-topbar {
-  align-items: center;
-}
-
 h2 {
   font-size: var(--font-size-xxl);
 }
@@ -93,14 +89,6 @@ h3 {
   /* The page's title, not a Dialog's: Dialog is not teleported */
   h1:not(:where(dialog h1)) {
     font-size: var(--font-size-xxxl);
-  }
-
-  .section-topbar {
-    flex-wrap: nowrap;
-
-    &:has(h1) {
-      margin-block-end: 1.5rem;
-    }
   }
 
   ul > li > ul {

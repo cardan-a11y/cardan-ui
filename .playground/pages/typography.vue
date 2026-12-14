@@ -72,13 +72,41 @@ const lineHeights = [
 ];
 
 const flow = [
-  { token: '--flow-xxs', value: '0.125em', use: 'A label to a field in the compact Markdown editor.' },
-  { token: '--flow-xs', value: '0.25em', use: 'A label to its field, an instruction to its field, the icon in a chip or an error line.' },
-  { token: '--flow-sm', value: '0.35em', use: 'A label or legend to its "required" chip or tooltip; list items in Prose.' },
-  { token: '--flow-md', value: '0.5em', use: 'An icon to its text in a button or a message; a small legend to its options.' },
-  { token: '--flow-lg', value: '0.75em', use: 'A heading to its text; a group legend to its options.' },
-  { token: '--flow-xl', value: '1.25em', use: 'Between paragraphs and other blocks.' },
-  { token: '--flow-xxl', value: '2em', use: 'Before a heading or a new section, such as a form after its intro.' },
+  {
+    token: '--flow-xxs',
+    value: '0.125em',
+    use: 'A label to a field in the compact Markdown editor.',
+  },
+  {
+    token: '--flow-xs',
+    value: '0.25em',
+    use: 'A label to its field, an instruction to its field, the icon in a chip or an error line.',
+  },
+  {
+    token: '--flow-sm',
+    value: '0.35em',
+    use: 'A label or legend to its "required" chip or tooltip; list items in Prose.',
+  },
+  {
+    token: '--flow-md',
+    value: '0.5em',
+    use: 'An icon to its text in a button or a message; a small legend to its options.',
+  },
+  {
+    token: '--flow-lg',
+    value: '0.75em',
+    use: 'A heading to its text; a group legend to its options.',
+  },
+  {
+    token: '--flow-xl',
+    value: '1.25em',
+    use: 'Between paragraphs and other blocks.',
+  },
+  {
+    token: '--flow-xxl',
+    value: '2em',
+    use: 'Before a heading or a new section, such as a form after its intro.',
+  },
 ];
 
 const rules = [
@@ -249,12 +277,12 @@ const text = ref(
       <p class="demo-hint">
         The space between a piece of text and what belongs to it: a label and
         its field, a heading and its paragraph, one block and the next. The
-        steps are in em, so they follow the font size of the element that
-        uses them: a margin of --flow-lg under a large heading is wider than
-        under a small legend, and every gap grows when someone enlarges the
-        text. Layout space between whole components, and the size of a
-        control, stay in rem: they follow the page, not one piece of text.
-        Prose reads the same steps for its rhythm.
+        steps are in em, so they follow the font size of the element that uses
+        them: a margin of --flow-lg under a large heading is wider than under a
+        small legend, and every gap grows when someone enlarges the text. Layout
+        space between whole components, and the size of a control, stay in rem:
+        they follow the page, not one piece of text. Prose reads the same steps
+        for its rhythm.
       </p>
 
       <ul role="list" class="demo-grid">
@@ -272,9 +300,9 @@ const text = ref(
         Styled by the tokens file, without a class. A list with
         <code>role="list"</code> loses its markers and indent. A quote is
         upright in Medium (<code>--font-weight-medium</code>), never italic: a
-        longer stretch of italic text is harder to read, most of all for
-        readers with dyslexia or low vision. The weight and the border at its
-        start set a quote apart instead.
+        longer stretch of italic text is harder to read, most of all for readers
+        with dyslexia or low vision. The weight and the border at its start set
+        a quote apart instead.
       </p>
 
       <Card class="typography-elements">
@@ -320,21 +348,26 @@ const text = ref(
     </section>
 
     <section class="demo-section" aria-labelledby="typography-ellipsis">
-      <div class="section-topbar">
-        <h2 id="typography-ellipsis">Ellipsis</h2>
+      <SectionHeader
+        id="typography-ellipsis"
+        :level="2"
+        font-size="xxl"
+        title="Ellipsis"
+      >
+        <template #actions>
+          <Popover icon="material-symbols:settings-rounded" :max-width="480">
+            <div class="popover-settings-content">
+              <h2>Props</h2>
 
-        <Popover icon="material-symbols:settings-rounded" :max-width="480">
-          <div class="popover-settings-content">
-            <h2>Props</h2>
-
-            <div class="props-wrapper">
-              <Input v-model.number="lines" type="number" label="lines" />
-              <Textarea v-model="text" label="text" />
-              <code>{{ `<Ellipsis :lines="${lines}"></Ellipsis>` }}</code>
+              <div class="props-wrapper">
+                <Input v-model.number="lines" type="number" label="lines" />
+                <Textarea v-model="text" label="text" />
+                <code>{{ `<Ellipsis :lines="${lines}"></Ellipsis>` }}</code>
+              </div>
             </div>
-          </div>
-        </Popover>
-      </div>
+          </Popover>
+        </template>
+      </SectionHeader>
 
       <p class="demo-hint">Cuts a text off after a number of lines.</p>
 
@@ -478,10 +511,6 @@ const text = ref(
     p {
       margin-block: 0;
     }
-  }
-
-  .section-topbar {
-    margin-block-end: 0.5rem;
   }
 }
 </style>

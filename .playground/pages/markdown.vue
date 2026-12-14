@@ -106,34 +106,35 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
     <section class="demo-section" aria-labelledby="markdown-preview">
       <h2 id="markdown-preview">Markdown Preview</h2>
       <p class="demo-hint">
-        <code>content</code> is the markdown. Without
-        <code>font-size</code> the text takes the size around it, as in Prose,
-        and <code>heading-offset</code> moves the
-        text’s own headings down: 1 turns <code>##</code> into an
-        <code>&lt;h3&gt;</code>.
+        <code>content</code> is the markdown. Without <code>font-size</code> the
+        text takes the size around it, as in Prose, and
+        <code>heading-offset</code> moves the text’s own headings down: 1 turns
+        <code>##</code> into an <code>&lt;h3&gt;</code>.
       </p>
 
       <Card>
-        <div class="section-topbar">
-          <h3>The demo text</h3>
+        <SectionHeader :level="3" title="The demo text">
+          <template #actions>
+            <Popover icon="material-symbols:settings-rounded">
+              <div class="popover-settings-content">
+                <h2 class="mbe-1">Props</h2>
 
-          <Popover icon="material-symbols:settings-rounded">
-            <div class="popover-settings-content">
-              <h2 class="mbe-1">Props</h2>
+                <div class="props-wrapper">
+                  <Select
+                    v-model="fontSize"
+                    :options="fontSizeOptions"
+                    label="fontSize"
+                    size="sm"
+                  />
 
-              <div class="props-wrapper">
-                <Select
-                  v-model="fontSize"
-                  :options="fontSizeOptions"
-                  label="fontSize"
-                  size="sm"
-                />
-
-                <code>{{`<MarkdownPreview :font-size="${fontSize}" />`}}</code>
+                  <code
+                    >{{`<MarkdownPreview :font-size="${fontSize}" />`}}</code
+                  >
+                </div>
               </div>
-            </div>
-          </Popover>
-        </div>
+            </Popover>
+          </template>
+        </SectionHeader>
 
         <MarkdownPreview :content="content" :font-size="fontSize" />
       </Card>
@@ -397,10 +398,6 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
 .demo-page.markdown {
   .card {
     margin-block-end: 0;
-  }
-
-  .section-topbar h3 {
-    margin-block: 0;
   }
 
   .markdown-demo-image {

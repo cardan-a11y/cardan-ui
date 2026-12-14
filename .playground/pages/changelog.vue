@@ -32,6 +32,15 @@ useHead({ title: 'Changelog' });
           layer component (MIGRATION.md, 2.9). The playground's
           <code>/button-group</code> shows it.
         </li>
+        <li>
+          New: PageHeader and SectionHeader, the title row of a page and of a
+          section, with the actions on the heading's top edge, a chip beside the
+          heading and not in its name, and the space under the header owned by
+          the component. They replace the projects' own PageHeader components
+          and <code>.section-topbar</code> and <code>.title-wrapper</code>,
+          which the playground no longer has (MIGRATION.md, 2.9). The
+          playground's <code>/page-header</code> shows them.
+        </li>
       </ul>
     </ChangelogEntry>
 
