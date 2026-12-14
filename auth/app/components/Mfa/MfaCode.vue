@@ -62,7 +62,7 @@ function keepDigits(event: Event) {
     text-align: center;
     margin-inline: auto;
     font-size: var(--font-size-md);
-    margin-block-end: 0.5rem;
+    margin-block-end: var(--flow-md);
     color: var(--color-text);
   }
 
@@ -78,7 +78,7 @@ function keepDigits(event: Event) {
 
   .error-wrapper {
     margin-inline: auto;
-    margin-block: 0.25rem 0.75rem;
+    margin-block: var(--flow-xs) var(--flow-lg);
 
     .error {
       font-size: var(--font-size-sm);

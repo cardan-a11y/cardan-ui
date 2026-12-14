@@ -180,7 +180,7 @@ defineExpose({ openDialog, closeDialog, isVisible });
   }
 
   .error-message {
-    margin-block-start: 1rem;
+    margin-block-start: var(--flow-xl);
   }
 
   .dialog-buttons {

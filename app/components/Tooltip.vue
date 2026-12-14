@@ -234,7 +234,7 @@ const { onPress, onFocusOut, unpark } = useFocusLeave({
 .tooltip-trigger-button {
   position: relative;
   display: flex;
-  gap: 0.35em;
+  gap: var(--flow-sm);
   align-items: center;
   justify-content: center;
   border: none;

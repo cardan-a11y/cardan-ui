@@ -86,7 +86,7 @@ const computedIconLabel = computed(() => {
   .callout-content {
     display: flex;
     align-items: flex-start;
-    gap: 0.75em;
+    gap: var(--flow-lg);
 
     .callout-icon-box {
       display: flex;

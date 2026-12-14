@@ -147,7 +147,7 @@ const emit = defineEmits<{
   .label-link {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--flow-md);
     text-decoration: none;
     font-size: var(--font-size-lg);
     text-underline-offset: 0.25em;

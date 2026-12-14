@@ -277,7 +277,7 @@ async function handleSubmit() {
   .organization-settings-error {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--flow-xs);
     margin: 0;
     color: var(--color-red-text);
     font-size: var(--font-size-xs);

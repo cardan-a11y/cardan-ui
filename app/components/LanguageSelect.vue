@@ -186,7 +186,7 @@ const fieldValue = computed<string | number | boolean | undefined>({
   legend {
     width: 100%;
     font-size: var(--font-size-xs);
-    margin-block-end: 0.5rem;
+    margin-block-end: var(--flow-md);
   }
 }
 

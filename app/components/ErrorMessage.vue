@@ -38,7 +38,7 @@ const messages = computed(() => apiErrorMessages(data));
 <style>
 .error-message {
   display: grid;
-  gap: 0.5rem;
+  gap: var(--flow-md);
   max-width: fit-content;
   padding-block: 0.75rem;
   padding-inline: 1rem;

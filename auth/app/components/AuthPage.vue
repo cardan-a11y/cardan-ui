@@ -103,7 +103,7 @@ onMounted(() => {
 
 .auth-page-description {
   margin-inline: auto;
-  margin-block-end: 2.5rem;
+  margin-block-end: var(--flow-xxl);
   text-align: center;
 }
 

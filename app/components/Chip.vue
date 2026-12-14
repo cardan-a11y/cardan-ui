@@ -66,7 +66,7 @@ const formattedLabel = computed(() =>
   align-items: center;
   justify-content: center;
   vertical-align: middle;
-  gap: 0.25em;
+  gap: var(--flow-xs);
   padding-inline: 0.5em;
   border-radius: var(--chip-radius, var(--radius-md));
   border: 1px solid transparent;

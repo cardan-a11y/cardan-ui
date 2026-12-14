@@ -278,6 +278,16 @@
   --size-xxs: 0.5rem;
   --size-xxxs: 0.25rem;
 
+  /* Space between text and what belongs to it, in em: it follows the font
+     size of the element that reads it */
+  --flow-xxs: 0.125em;
+  --flow-xs: 0.25em;
+  --flow-sm: 0.35em;
+  --flow-md: 0.5em;
+  --flow-lg: 0.75em;
+  --flow-xl: 1.25em;
+  --flow-xxl: 2em;
+
   --app-padding-inline: 0.75rem;
   --app-header-height: 3.5rem;
   --app-max-width: 1280px;

@@ -208,7 +208,7 @@ const emit = defineEmits<{
 
   .mfa-content {
     p {
-      margin-block-end: 2.5rem;
+      margin-block-end: var(--flow-xxl);
     }
   }
 }

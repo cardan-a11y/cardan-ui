@@ -216,7 +216,7 @@ onUnmounted(resetMfa);
 
   h2 {
     hyphens: none;
-    margin-block: 0 1.5rem;
+    margin-block: 0 var(--flow-lg);
     font-size: var(--font-size-lg);
   }
 
@@ -224,7 +224,7 @@ onUnmounted(resetMfa);
   > h1 {
     text-align: center;
     hyphens: none;
-    margin-block: 0 1.5rem;
+    margin-block: 0 var(--flow-lg);
   }
 
   .mfa-setup-heading {

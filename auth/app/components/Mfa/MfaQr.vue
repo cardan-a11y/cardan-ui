@@ -187,7 +187,7 @@ onMounted(() => getQrCode());
 
     .qr-code-heading {
       font-size: var(--font-size-md);
-      margin-block-end: 0.5rem;
+      margin-block-end: var(--flow-lg);
     }
 
     p {

@@ -212,7 +212,7 @@ const {
   label {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--flow-md);
     padding-block: 0.5rem;
     padding-inline: 1rem;
     border: 2px solid var(--color-grey-light);
@@ -235,7 +235,7 @@ const {
 
 .radio-wrapper .instruction {
   flex-basis: 100%;
-  margin-block: 0.25rem 0;
+  margin-block: var(--flow-xs) 0;
   padding-inline-start: 1.75rem;
   font-size: var(--font-size-xs);
   color: var(--color-grey-text);

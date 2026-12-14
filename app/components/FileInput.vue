@@ -580,11 +580,11 @@ function removeFile() {
   label,
   .label {
     display: inline-flex;
-    gap: 0.35rem;
+    gap: var(--flow-sm);
     min-height: 1.25rem;
     align-items: center;
     font-size: var(--font-size-sm);
-    margin-block-end: 0.25rem;
+    margin-block-end: var(--flow-xs);
     color: var(--color-text);
   }
 }
@@ -613,7 +613,7 @@ function removeFile() {
     font-weight: var(--font-weight-regular);
     color: var(--color-grey-text);
     display: grid;
-    gap: 0.25rem;
+    gap: var(--flow-xs);
   }
 
   .file-input-icon-wrapper {
@@ -643,11 +643,11 @@ function removeFile() {
 
 .file-preview {
   word-break: break-all;
-  margin-block: 0.75em;
+  margin-block: var(--flow-lg);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: 0.5em;
+  column-gap: var(--flow-md);
   font-size: var(--font-size-xs);
   color: var(--color-grey-text);
 

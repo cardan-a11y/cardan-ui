@@ -49,7 +49,7 @@ defineExpose({
   container-type: inline-size;
 
   .mfa-recovery-codes-description {
-    margin-block: 1rem 0;
+    margin-block: var(--flow-xl) 0;
   }
 }
 
@@ -57,7 +57,7 @@ defineExpose({
   margin-inline: auto;
 
   .mfa-recovery-codes-heading {
-    margin-block: 0 0.75rem;
+    margin-block: 0 var(--flow-lg);
     font-size: var(--font-size-md);
     /* Focused by script only; a ring in forced-colors mode still, as on AuthPage */
     outline: 1px solid transparent;

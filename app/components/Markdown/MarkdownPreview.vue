@@ -154,7 +154,7 @@ watch(segments, highlightCode, { flush: 'post' });
   font-size: var(--prose-font-size, inherit);
 
   .markdown-caption {
-    margin-block-start: 0.5rem;
+    margin-block-start: var(--flow-md);
     font-size: smaller;
     color: var(--color-grey-text);
   }

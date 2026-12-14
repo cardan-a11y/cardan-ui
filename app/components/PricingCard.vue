@@ -115,8 +115,8 @@ const formattedPrice = computed(() =>
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5em;
-    margin-block-end: 0.75rem;
+    gap: var(--flow-md);
+    margin-block-end: var(--flow-lg);
   }
 
   .title {
@@ -125,7 +125,7 @@ const formattedPrice = computed(() =>
 
   .description {
     margin-block-start: 0;
-    margin-block-end: 1.25rem;
+    margin-block-end: var(--flow-xl);
     font-size: var(--font-size-md);
 
     @container (min-width: 249px) {

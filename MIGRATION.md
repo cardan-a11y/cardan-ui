@@ -6,6 +6,10 @@ A release that needs nothing from projects has a one-line section that says so; 
 
 ## Upgrading to 2.9
 
+New: **the flow tokens `--flow-xxs` to `--flow-xxl`** (0.125em to 2em), the space between text and what belongs to it. The form components, Prose, MarkdownPreview and the auth and MFA screens read them, without a fallback: paste the block under `--size-xxxs` from the template into the project's `main.css`. A project rule that spaces text against its own text (a label, a heading, an intro) uses them too, in place of a rem value.
+
+Changed: **the spacing around text follows its font size.** The labels, instructions and errors of the form components are 0.5 to 1px tighter at 14px and 12px; the small legends of LanguageSelect and ThemeSelect are 6px from their options (was 8px), and a RadioGroup's legend 12px (was 8px), as CheckboxGroup's. In the auth and MFA screens a heading is 0.75em from its text (was 1.5rem in MfaSetup), an intro 2em from its form (was 2.5rem), the onboarding dialog's text 20px from what follows (was 24px) and the recovery codes' description 20px from the heading above (was 16px). ConfirmDialog's error is 17.5px from the text above (was 16px), and PricingCard's title and description margins follow the card's font size. Check: a screenshot test of a form, a sign-in page or a dialog.
+
 Changed: **DatePicker shows the reader's language's short date** (`15-03-2026` in Dutch, `15/03/2026` in English) in place of `yyyy-MM-dd`. A form still posts `yyyy-MM-dd` under its `name`, from a hidden input, and a `formats.input` of the project's own stays what is shown and posted, so `FormData` and the API need nothing. Check: a test that fills or reads the visible input in `yyyy-MM-dd` uses the language's format (All-Access's planner test).
 
 ## Upgrading to 2.8

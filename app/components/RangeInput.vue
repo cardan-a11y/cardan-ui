@@ -130,7 +130,7 @@ const computedAriaValuetext = computed(() => {
   width: var(--range-input-track-width);
 
   label {
-    margin-block-end: 0.5rem;
+    margin-block-end: var(--flow-md);
     color: var(--color-text);
   }
 }

@@ -309,7 +309,7 @@ async function handleSubmit() {
   }
 
   .organization-invite-refused-text {
-    margin-block: 0 0.5rem;
+    margin-block: 0 var(--flow-md);
   }
 
   .organization-invite-refused-list {

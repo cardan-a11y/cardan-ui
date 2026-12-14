@@ -158,7 +158,7 @@ const describedBy = computed(
 
   .instruction {
     flex-basis: 100%;
-    margin-block: 0.25rem 0;
+    margin-block: var(--flow-xs) 0;
     padding-inline-start: calc(var(--checkbox-size) + 0.5rem);
     font-size: var(--font-size-xs);
     color: var(--color-grey-text);

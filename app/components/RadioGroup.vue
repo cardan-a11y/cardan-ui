@@ -191,12 +191,12 @@ const { customErrorActive, clearCustomError, errorShown } = useCustomError(
 
 .radios-wrapper {
   legend {
-    margin-block-end: 0.5rem;
+    margin-block-end: var(--flow-lg);
   }
 
   legend {
     display: inline-flex;
-    gap: 0.35rem;
+    gap: var(--flow-sm);
     align-items: center;
     font-weight: var(--font-weight-semibold);
     font-size: var(--font-size-md);

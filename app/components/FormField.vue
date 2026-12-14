@@ -90,16 +90,16 @@ const {
   label,
   .label {
     display: inline-flex;
-    gap: 0.35rem;
+    gap: var(--flow-sm);
     min-height: 1.25rem;
     align-items: center;
     font-size: var(--font-size-sm);
-    margin-block-end: 0.25rem;
+    margin-block-end: var(--flow-xs);
     color: var(--color-text);
   }
 
   .instruction {
-    margin-block-start: 0.25rem;
+    margin-block-start: var(--flow-xs);
     margin-block-end: 0;
     font-size: var(--font-size-xs);
     color: var(--color-grey-text);

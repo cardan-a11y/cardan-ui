@@ -173,11 +173,11 @@ watch([hasSelection, message, () => required, () => options], applyValidity, {
 .checkboxes-wrapper {
   legend {
     display: inline-flex;
-    gap: 0.35rem;
+    gap: var(--flow-sm);
     align-items: center;
     font-weight: var(--font-weight-semibold);
     font-size: var(--font-size-md);
-    margin-block-end: 0.75rem;
+    margin-block-end: var(--flow-lg);
   }
 
   .checkbox-list {

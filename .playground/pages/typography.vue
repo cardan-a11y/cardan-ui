@@ -71,6 +71,16 @@ const lineHeights = [
   },
 ];
 
+const flow = [
+  { token: '--flow-xxs', value: '0.125em', use: 'A label to a field in the compact Markdown editor.' },
+  { token: '--flow-xs', value: '0.25em', use: 'A label to its field, an instruction to its field, the icon in a chip or an error line.' },
+  { token: '--flow-sm', value: '0.35em', use: 'A label or legend to its "required" chip or tooltip; list items in Prose.' },
+  { token: '--flow-md', value: '0.5em', use: 'An icon to its text in a button or a message; a small legend to its options.' },
+  { token: '--flow-lg', value: '0.75em', use: 'A heading to its text; a group legend to its options.' },
+  { token: '--flow-xl', value: '1.25em', use: 'Between paragraphs and other blocks.' },
+  { token: '--flow-xxl', value: '2em', use: 'Before a heading or a new section, such as a form after its intro.' },
+];
+
 const rules = [
   {
     title: 'One typeface',
@@ -227,6 +237,28 @@ const text = ref(
 
       <ul role="list" class="demo-grid">
         <li v-for="item in lineHeights" :key="item.token" class="demo-tile">
+          <code>{{ item.token }}</code>
+          <strong>{{ item.value }}</strong>
+          <span>{{ item.use }}</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="demo-section" aria-labelledby="typography-flow">
+      <h2 id="typography-flow">Flow</h2>
+      <p class="demo-hint">
+        The space between a piece of text and what belongs to it: a label and
+        its field, a heading and its paragraph, one block and the next. The
+        steps are in em, so they follow the font size of the element that
+        uses them: a margin of --flow-lg under a large heading is wider than
+        under a small legend, and every gap grows when someone enlarges the
+        text. Layout space between whole components, and the size of a
+        control, stay in rem: they follow the page, not one piece of text.
+        Prose reads the same steps for its rhythm.
+      </p>
+
+      <ul role="list" class="demo-grid">
+        <li v-for="item in flow" :key="item.token" class="demo-tile">
           <code>{{ item.token }}</code>
           <strong>{{ item.value }}</strong>
           <span>{{ item.use }}</span>

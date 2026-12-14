@@ -399,7 +399,7 @@ const emit = defineEmits<{
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5em;
+  gap: var(--flow-md);
   font-weight: var(--button-font-weight, var(--font-weight-medium));
   font-size: var(--button-font-size, var(--font-size-sm));
   color: var(--button-text-color);
