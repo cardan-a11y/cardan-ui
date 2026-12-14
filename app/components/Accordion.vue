@@ -179,10 +179,9 @@ defineExpose({ toggleAccordion });
   transition-property: color, border-color, outline-offset, outline-color;
   transition-duration: var(--duration-sm);
 
-  &:hover {
-    .accordion-arrow {
-      color: var(--color-accent-graphic);
-    }
+  &:hover,
+  &[aria-expanded='true'] {
+    color: var(--color-accent-text);
   }
 
   &:focus-visible {
