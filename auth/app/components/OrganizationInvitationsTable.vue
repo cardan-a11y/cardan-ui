@@ -35,7 +35,7 @@ const emit = defineEmits<{
 const { endpoints } = useCardanAuthConfig();
 const { client } = useAuth();
 const { t } = useI18n();
-const { roleText } = useMemberLabels(() => roleLabel);
+const { roleText, roleColor } = useMemberLabels(() => roleLabel);
 const { run } = useApiAction();
 
 const endpoint = computed(() =>
@@ -155,7 +155,12 @@ async function act(invitation: MemberInvitation, action: 'resend' | 'revoke') {
         <tr v-for="invitation in rows" :key="invitation.id">
           <th :id="emailId(invitation)" scope="row">{{ invitation.email }}</th>
 
-          <td><Chip color="purple" :label="roleText(invitation.role)" /></td>
+          <td>
+            <Chip
+              :color="roleColor(invitation.role)"
+              :label="roleText(invitation.role)"
+            />
+          </td>
 
           <td>{{ invitation.invited_by_name }}</td>
 

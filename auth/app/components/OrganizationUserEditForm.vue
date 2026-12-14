@@ -64,7 +64,7 @@ const { endpoints } = useCardanAuthConfig();
 const { client } = useAuth();
 const { t, locales } = useI18n();
 const { run, loading, errorData } = useApiAction();
-const { roleText, languageName } = useMemberLabels(() => roleLabel);
+const { roleText, roleColor, languageName } = useMemberLabels(() => roleLabel);
 
 const endpoint = computed(() =>
   memberPath(
@@ -282,7 +282,7 @@ async function handleSubmit() {
           :aria-describedby="`${rolesId}-fixed`"
         >
           <li v-for="role in rolesOf(member)" :key="role">
-            <Chip color="purple" :label="roleText(role)" />
+            <Chip :color="roleColor(role)" :label="roleText(role)" />
           </li>
         </ul>
         <p :id="`${rolesId}-fixed`" class="organization-user-form-fixed">

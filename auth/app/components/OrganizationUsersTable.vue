@@ -46,7 +46,7 @@ const slots = defineSlots<{
 
 const { endpoints } = useCardanAuthConfig();
 const { t } = useI18n();
-const { roleText, languageName } = useMemberLabels(() => roleLabel);
+const { roleText, roleColor, languageName } = useMemberLabels(() => roleLabel);
 
 const endpoint = computed(() =>
   organizationPath(endpoints.users, organization),
@@ -184,7 +184,7 @@ function mfaChip(user: OrganizationMember): {
           <td>
             <ul v-if="rolesOf(user).length" class="organization-users-chips">
               <li v-for="role in rolesOf(user)" :key="role">
-                <Chip color="purple" :label="roleText(role)" />
+                <Chip :color="roleColor(role)" :label="roleText(role)" />
               </li>
             </ul>
           </td>
