@@ -14,6 +14,7 @@ description: The CSS and design rules of the Cardan Nuxt projects and Cardan UI:
 ## Tokens
 
 - The CSS variables of Cardan UI for colors, spacing, radii, typography and durations: the semantic tokens (`--color-*`, `--size-*`, `--font-size-*`, `--radius-*`, `--duration-*`), never a hardcoded value or a `--cardan-*` primitive, which only the semantic tokens use.
+- Space between text and what belongs to it (a label and its field, a heading and its text, block to block) is a `--flow-*` token, in em; space between whole components and the size of a control stay in rem (`--size-*`).
 - A project's `main.css` is its own copy of Cardan UI's template, and the layer does not load the template: a token a component reads must be in that copy, or the styling silently breaks. When a Cardan UI release adds tokens or rules, its section in `MIGRATION.md` says what to copy.
 
 ## Contrast
