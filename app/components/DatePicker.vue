@@ -32,11 +32,10 @@ const dateFnsLocales: Record<string, DateFnsLocale> = { nl, en: enGB };
 const computedLocale = computed(() => dateFnsLocales[locale.value] ?? enGB);
 
 const computedFormats = computed<Partial<FormatsConfig>>(() => {
-  const short = computedLocale.value.formatLong?.date({ width: 'short' }) ?? 'dd/MM/y';
+  const short = computedLocale.value.formatLong!.date({ width: 'short' });
   return { input: short, preview: short, ...formats };
 });
 
-/** What a form posts under `name`: the date as `formats.input` when given, else `yyyy-MM-dd`, whatever the language shows */
 function postedValue(shown: string) {
   const shownFormat = computedFormats.value.input;
   if (!shown || formats?.input || typeof shownFormat !== 'string') return shown;
@@ -345,7 +344,7 @@ const computedAriaLabels = computed(() => {
             onBlur();
           "
         />
-        <input v-if="name" type="hidden" :name="name" :value="postedValue(value)" />
+        <input v-if="name" type="hidden" :name="name" :value="postedValue(value)" :disabled="disabled" />
       </template>
       <template #input-icon>
         <Icon name="material-symbols:calendar-month-outline-rounded" />
