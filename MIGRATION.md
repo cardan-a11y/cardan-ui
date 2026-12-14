@@ -4,6 +4,10 @@ This guide is for developers of projects that extend the layer. Each section say
 
 A release that needs nothing from projects has a one-line section that says so; what it changed is in the playground's changelog ([`.playground/pages/changelog.vue`](.playground/pages/changelog.vue)). The newest minor is at the top. Within a minor, its own notes come first, by topic, and its patch releases follow, newest first. The projects are kept up to date, so the file only holds the five most recent releases that ask something of them, with the one-line sections in between: each release that asks something removes the notes older than that. Older notes are in the history of this file (`git log -p MIGRATION.md`).
 
+## Upgrading to 2.9
+
+Changed: **DatePicker shows the reader's language's short date** (`15-03-2026` in Dutch, `15/03/2026` in English) in place of `yyyy-MM-dd`. A form still posts `yyyy-MM-dd` under its `name`, from a hidden input, and a `formats.input` of the project's own stays what is shown and posted, so `FormData` and the API need nothing. Check: a test that fills or reads the visible input in `yyyy-MM-dd` uses the language's format (All-Access's planner test).
+
 ## Upgrading to 2.8
 
 Changed: **Nuxt 4.7.1**. The layer is built and tested on `nuxt` `^4.7.1` and no longer adds its global types to the project's generated tsconfig, which a project's typecheck needed on Nuxt 4.6. Update `nuxt` to `^4.7.1` on the branch that takes this release. A link to the current route is now current in a vitest mount too (`aria-current="page"`): a project test that mounts a navigation at `/` with a link to `/` mounts it on the page it is for (`mountSuspended`'s `route` option). A server test that mocks `$fetch` at `#build/fetch.mjs` mocks `#build/fetch`, where 4.7 auto-imports it from (cardan-auditor-nuxt's `test/unit/serverAuth.test.ts`).

@@ -172,6 +172,31 @@ describe('DatePicker', () => {
     ]);
   });
 
+  it.each([
+    ['en', '15/03/2026'],
+    ['nl', '15-03-2026'],
+  ] as const)('shows the short date of %s and posts it as yyyy-MM-dd', async (language, shown) => {
+    await useNuxtApp().$i18n.setLocale(language);
+    const wrapper = await mountPicker({ modelValue: new Date(2026, 2, 15), name: 'start' });
+
+    expect(wrapper.get<HTMLInputElement>('input[role="combobox"]').element.value).toBe(shown);
+    expect(wrapper.get('input[type="hidden"]').attributes()).toMatchObject({
+      name: 'start',
+      value: '2026-03-15',
+    });
+    await useNuxtApp().$i18n.setLocale('en');
+  });
+
+  it('posts the date as its own input format when it gives one', async () => {
+    const wrapper = await mountPicker({
+      modelValue: new Date(2026, 2, 15),
+      name: 'start',
+      formats: { input: 'd MMMM yyyy' },
+    });
+
+    expect(wrapper.get<HTMLInputElement>('input[type="hidden"]').element.value).toBe('15 March 2026');
+  });
+
   // Its own describedBy(), not FormField's: the instruction stays with the error
   it('is described by its instruction and, after a failed submit, by the error', async () => {
     const wrapper = await mountInForm(() => [
