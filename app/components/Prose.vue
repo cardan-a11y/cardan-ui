@@ -17,8 +17,9 @@
  * ```
  *
  * The steps are custom properties: `--prose-gap-item` (`--flow-sm`),
- * `--prose-gap` (`--flow-xl`), `--prose-gap-heading` (`--flow-lg`) and
- * `--prose-gap-section` (`--flow-xxl`).
+ * `--prose-gap` (`--flow-xl`), `--prose-gap-heading` (`--flow-lg`),
+ * `--prose-gap-section` (`--flow-xxl`) and `--prose-gap-control`
+ * (`--flow-xxl`), the space around a Button between blocks of text.
  */
 import type { Component } from 'vue';
 

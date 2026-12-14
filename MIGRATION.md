@@ -12,6 +12,8 @@ Changed: **the spacing around text follows its font size.** The labels, instruct
 
 Changed: **DatePicker shows the reader's language's short date** (`15-03-2026` in Dutch, `15/03/2026` in English) in place of `yyyy-MM-dd`. A form still posts `yyyy-MM-dd` under its `name`, from a hidden input, and a `formats.input` of the project's own stays what is shown and posted, so `FormData` and the API need nothing. Check: a test that fills or reads the visible input in `yyyy-MM-dd` uses the language's format (All-Access's planner test).
 
+Changed: **a Button in Prose stands further from the text around it**: `2em` (`--prose-gap-control`, `--flow-xxl`) above a Button that follows a block of text, in the button's em, and above the block after it, in that block's, in place of the paragraph gap of `1.25em`. The `link` variant, text without a box, keeps the paragraph gap. Under a heading a Button keeps the heading's gap, and a heading after it the space before a section. A project that added a margin of its own to a button in running text removes it.
+
 ## Upgrading to 2.8
 
 Changed: **Nuxt 4.7.1**. The layer is built and tested on `nuxt` `^4.7.1` and no longer adds its global types to the project's generated tsconfig, which a project's typecheck needed on Nuxt 4.6. Update `nuxt` to `^4.7.1` on the branch that takes this release. A link to the current route is now current in a vitest mount too (`aria-current="page"`): a project test that mounts a navigation at `/` with a link to `/` mounts it on the page it is for (`mountSuspended`'s `route` option). A server test that mocks `$fetch` at `#build/fetch.mjs` mocks `#build/fetch`, where 4.7 auto-imports it from (cardan-auditor-nuxt's `test/unit/serverAuth.test.ts`).
