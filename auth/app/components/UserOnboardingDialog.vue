@@ -136,7 +136,7 @@ async function handleSaved(profile: { data: ProfileUser }) {
 
     <p :id="descriptionId">{{ $t('onboarding.user-description') }}</p>
 
-    <hr />
+    <Divider size-start="xxl" size-end="xl" />
 
     <ProfileForm
       :fields="shownFields"

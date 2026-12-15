@@ -258,6 +258,8 @@ body:has(.mobile-dialog[open]) {
     min-height: 100svh;
     align-content: start;
     padding-block: 4rem;
+    /* A Divider with bleed reaches past the side without padding: cut off, no scroll */
+    overflow-x: clip;
   }
 
   > :where(.vue-focus-loop) > :where(div) > :where(.dialog-content) {
@@ -278,6 +280,18 @@ body:has(.mobile-dialog[open]) {
   .mobile-nav {
     padding-inline: var(--mobile-menu-padding-inline);
   }
+}
+
+:where(.mobile-dialog-position--inline-start) {
+  --divider-bleed: calc(
+    var(--mobile-menu-padding-inline) + env(safe-area-inset-left)
+  );
+}
+
+:where(.mobile-dialog-position--inline-end) {
+  --divider-bleed: calc(
+    var(--mobile-menu-padding-inline) + env(safe-area-inset-right)
+  );
 }
 
 .mobile-dialog-position--inline-start {

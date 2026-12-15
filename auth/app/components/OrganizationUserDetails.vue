@@ -203,7 +203,7 @@ defineExpose({ confirmDelete, refresh: load });
           @update:model-value="saveActive"
         />
         <ErrorMessage :data="activeAction.errorData.value" />
-        <hr class="organization-user-divider" />
+        <Divider />
       </template>
 
       <OrganizationUserEditForm
@@ -249,11 +249,6 @@ defineExpose({ confirmDelete, refresh: load });
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 0.75rem;
-  }
-
-  .organization-user-divider {
-    margin-block: 0;
-    background-color: var(--color-grey-light);
   }
 }
 </style>

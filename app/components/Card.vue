@@ -35,6 +35,8 @@ const computedStyle = computed(() => ({
 
 <style>
 :where(.card) {
+  --divider-bleed: var(--card-padding-inline);
+
   position: relative;
   background-color: var(--card-background, var(--color-card-bg));
   border: var(--card-border-width, 1px) solid var(--card-border-color);
@@ -44,6 +46,8 @@ const computedStyle = computed(() => ({
 
   /* Not the custom properties: the inline style would win over them */
   @media (max-width: 479px) {
+    --divider-bleed: 1rem;
+
     padding-block: 1.25rem;
     padding-inline: 1rem;
   }

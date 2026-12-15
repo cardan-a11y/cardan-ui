@@ -30,6 +30,7 @@ export const navGroups: { id: string; label: string; items: NavItem[] }[] = [
     items: [
       { id: 'layout', to: '/layout', label: 'App layout' },
       { id: 'page-header', to: '/page-header', label: 'Page & section header' },
+      { id: 'divider', to: '/divider', label: 'Divider' },
       { id: 'error-page', to: '/error-page', label: 'Error page' },
       { id: 'breadcrumbs', to: '/breadcrumbs', label: 'Breadcrumbs' },
       { id: 'tabs', to: '/tabs', label: 'Tabs' },

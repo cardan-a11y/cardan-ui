@@ -562,7 +562,7 @@ async function handleSubmit(data: FormData) {
     <slot :error-for="errorFor" />
 
     <template v-if="shows('language') || shows('theme')">
-      <hr />
+      <Divider />
 
       <LanguageSelect
         v-if="shows('language') && localeField"
@@ -613,11 +613,6 @@ async function handleSubmit(data: FormData) {
     margin-inline-start: auto;
     max-width: max-content;
     min-width: 180px;
-  }
-
-  hr {
-    background-color: var(--color-grey-light);
-    margin-block: 0;
   }
 }
 </style>

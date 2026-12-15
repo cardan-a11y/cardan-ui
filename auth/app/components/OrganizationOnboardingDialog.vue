@@ -156,7 +156,7 @@ function handleClose() {
       }}
     </p>
 
-    <hr />
+    <Divider size-start="xxl" size-end="xl" />
 
     <Form class="organization-onboarding-form" @submit="handleSubmit">
       <template v-if="current">

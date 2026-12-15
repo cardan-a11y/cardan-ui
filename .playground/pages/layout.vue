@@ -21,6 +21,7 @@ const demoNav: MenuItem[] = [
     id: 'account',
     label: 'My account',
     icon: 'material-symbols:account-circle-outline',
+    group: 'account',
   },
 ];
 

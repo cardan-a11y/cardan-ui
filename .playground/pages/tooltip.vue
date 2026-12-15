@@ -22,6 +22,44 @@ const popoverActions = [
   },
 ];
 
+const showShare = ref(true);
+const groupedActions = computed<MenuItem[]>(() => [
+  {
+    id: 'edit',
+    label: $t('general.edit'),
+    icon: 'material-symbols:edit-outline-rounded',
+    group: 'change',
+  },
+  {
+    id: 'duplicate',
+    label: $t('general.duplicate'),
+    icon: 'material-symbols:content-copy-outline-rounded',
+    group: 'change',
+  },
+  ...(showShare.value
+    ? [
+        {
+          id: 'share',
+          label: 'Share',
+          icon: 'material-symbols:share-outline-rounded',
+          group: 'share',
+        },
+        {
+          id: 'download',
+          label: 'Download',
+          icon: 'material-symbols:download-rounded',
+          group: 'share',
+        },
+      ]
+    : []),
+  {
+    id: 'delete',
+    label: $t('general.delete'),
+    icon: 'material-symbols:delete-outline-rounded',
+    group: 'remove',
+  },
+]);
+
 const filterFrom = ref();
 
 const rules = [
@@ -259,6 +297,26 @@ const rules = [
               </div>
             </template>
           </Popover>
+        </div>
+
+        <p>
+          The items of a <code>list</code> can have a <code>group</code>: the
+          list draws a line where the group changes, never before the first
+          item or after the last, and a group whose items are all left out
+          leaves no double line. <code>divider: true</code> on an item is a line
+          after it, also never after the last item.
+        </p>
+
+        <div class="flex-wrapper">
+          <Popover
+            label="Grouped actions"
+            icon="material-symbols:more-horiz"
+            span="right"
+            button-variant="secondary"
+            :hide-label="false"
+            :list="groupedActions"
+          />
+          <Checkbox v-model="showShare" label="Share and Download" />
         </div>
 
         <p>

@@ -116,7 +116,7 @@ const emit = defineEmits<{
       <MfaDisableResult v-if="mfaStep === 6" />
     </div>
 
-    <hr class="mfa-dialog-divider" />
+    <Divider size-start="xl" />
 
     <template #buttons>
       <Button
@@ -180,12 +180,6 @@ const emit = defineEmits<{
      forced-colors mode still, as on AuthPage */
   .mfa-dialog-step {
     outline: 1px solid transparent;
-  }
-
-  .mfa-dialog-divider {
-    block-size: 1px;
-    background-color: var(--color-grey-light);
-    margin-block: 1.5rem 0;
   }
 
   .mfa-code-confirmation {

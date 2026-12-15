@@ -253,6 +253,10 @@ const emit = defineEmits<{
   }
 }
 
+:where(.popover-content-wrapper) {
+  --divider-bleed: 0px;
+}
+
 .popover-content-wrapper {
   position-area: var(--popover-placement, block-end);
   position-try-fallbacks:
@@ -290,6 +294,8 @@ const emit = defineEmits<{
   }
 
   .menu-list-nav {
+    --menu-list-divider-space: 0.5rem;
+
     padding: 0.25rem;
 
     .menu-list {
@@ -303,10 +309,6 @@ const emit = defineEmits<{
 
       + .menu-list-item {
         margin-block-start: 0.25rem;
-      }
-
-      hr {
-        margin-block: 0.5rem;
       }
     }
   }

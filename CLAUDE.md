@@ -32,7 +32,7 @@ One file per component in [app/components/](app/components/), auto-imported by f
 - `app-shell.md`: AppShell, AppHeader, AppSidebar, AppMain, SidebarLayout, the skip link's target, Tabs and NavTabs, `useScreenSize()`, `<html lang>`.
 - `formatting.md`: `useDate()`, `useNumber()`, `formatDateTime()`, DateTime.
 - `cookies.md`: CookiesDialog, `useCookiesDialog()`, GTM.
-- `page-patterns.md`: ButtonGroup, PageHeader, SectionHeader, DetailsList, DetailsItem, RowList, RowListItem, the layer components that replace the projects' helper classes, and the stretched link (Button `stretched` in a Card or a table cell).
+- `page-patterns.md`: ButtonGroup, PageHeader, SectionHeader, DetailsList, DetailsItem, RowList, RowListItem, Divider, the layer components that replace the projects' helper classes, and the stretched link (Button `stretched` in a Card or a table cell).
 - `logo.md`: CardanLogo. `accordion.md`: Accordion, AccordionDetails.
 
 What a session must know about a component goes in its family's file, or in a new file with `paths` that this list names, not here.

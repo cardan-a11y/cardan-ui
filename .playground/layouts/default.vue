@@ -164,9 +164,5 @@ h3 {
       gap: 1rem;
     }
   }
-
-  .demo-divider {
-    margin-block: 2rem;
-  }
 }
 </style>

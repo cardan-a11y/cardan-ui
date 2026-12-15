@@ -124,6 +124,10 @@ defineExpose({ hideMenu, focusMenu });
   anchor-scope: --user-menu;
 }
 
+:where(.user-menu-popover) {
+  --divider-bleed: 0px;
+}
+
 .user-menu-popover {
   position-anchor: --user-menu;
   position-area: block-end span-inline-start;

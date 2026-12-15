@@ -1,5 +1,19 @@
 <script setup lang="ts">
+/**
+ * A navigation with a list of links and buttons (no menu roles); an item
+ * with `items` is a list of its own in the same landmark, or a Popover in the
+ * `topbar` variant.
+ *
+ * A line separates two items where their `group` changes, or after an item
+ * with `divider: true`; never before the first item or after the last, so a
+ * list whose items a project filters needs no index arithmetic. A list in
+ * the list starts with a line of its own, also as the first item, unless the
+ * item before it ended with one. The line is an `hr` in the item, a separator. Its space is the variant's (none, 0.75rem
+ * in `sidebar`); `--menu-list-divider-space` sets it for a list, as Popover
+ * does.
+ */
 const {
+  list,
   buttonVariant = 'menu',
   buttonSize = 'md',
   hTag = 'h2',
@@ -29,6 +43,13 @@ const {
 
 const nested = inject(menuListNestedKey, false);
 provide(menuListNestedKey, true);
+
+function lineAfter(index: number) {
+  const item = list[index];
+  const next = list[index + 1];
+  if (!item || !next) return false;
+  return !!item.divider || item.group !== next.group;
+}
 
 function handleClick(item: MenuItem) {
   emit('click', item);
@@ -61,9 +82,16 @@ const emit = defineEmits<{
       <template v-else>{{ label }}</template>
     </component>
 
-    <ul role="list" :class="['menu-list', inline && 'menu-list--inline']">
+    <ul
+      role="list"
+      :class="[
+        'menu-list',
+        `menu-list--${buttonVariant}`,
+        inline && 'menu-list--inline',
+      ]"
+    >
       <li
-        v-for="item in list"
+        v-for="(item, index) in list"
         :key="'menu-list-item-' + item.id"
         class="menu-list-item"
       >
@@ -90,7 +118,7 @@ const emit = defineEmits<{
         </Popover>
 
         <template v-else-if="item.items?.length">
-          <hr />
+          <hr v-if="!lineAfter(index - 1)" />
 
           <MenuList
             :list="item.items"
@@ -130,7 +158,7 @@ const emit = defineEmits<{
 
         <slot name="menu-list-item" v-bind="{ item }" />
 
-        <hr v-if="item.divider" />
+        <hr v-if="lineAfter(index)" />
       </li>
     </ul>
   </component>
@@ -189,18 +217,16 @@ const emit = defineEmits<{
   }
 }
 
-.menu-list-item hr {
-  margin-block: 0;
+.menu-list > .menu-list-item > hr {
+  margin-block: var(--menu-list-divider-space, 0);
 }
 
-.menu-list-nav:has(.button-variant--sidebar) {
-  .menu-list-item {
-    margin-block-end: 0.5rem;
+.menu-list--sidebar > .menu-list-item > hr {
+  margin-block: var(--menu-list-divider-space, 0.75rem);
+}
 
-    hr {
-      margin-block: 0.75rem;
-    }
-  }
+.menu-list-nav:has(.button-variant--sidebar) .menu-list-item {
+  margin-block-end: 0.5rem;
 }
 
 /* --menu-list-gap: the space between the items of an inline list */

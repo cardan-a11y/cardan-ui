@@ -233,7 +233,7 @@ defineExpose({ submitting, error });
       </slot>
     </template>
 
-    <hr v-if="divider" />
+    <Divider v-if="divider" />
 
     <Button
       type="submit"
@@ -369,7 +369,7 @@ defineExpose({ submitting, error });
       </slot>
     </template>
 
-    <hr v-if="divider" />
+    <Divider v-if="divider" />
 
     <Button
       type="submit"
@@ -403,12 +403,6 @@ defineExpose({ submitting, error });
 .login-form {
   max-width: 21rem;
   margin-inline: auto;
-
-  > hr {
-    block-size: 1px;
-    background-color: var(--color-grey-light);
-    margin-block: 0;
-  }
 
   .login-form-heading {
     margin-block: 0;

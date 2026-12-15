@@ -11,7 +11,9 @@
  * `--app-sidebar-border-color`. The navigation keeps at least
  * `--app-sidebar-scrollbar-room` (0.75rem) at its inline end, where an overlay
  * scrollbar (macOS, phones) would cover its links; a wider
- * `--app-sidebar-padding-inline` holds it already.
+ * `--app-sidebar-padding-inline` holds it already. A Divider with `bleed`
+ * reaches through `--app-sidebar-padding-inline` (`--divider-bleed`): where
+ * the scrollbar room is the wider, it stops that much short of the end edge.
  */
 const {
   id = 'app-sidebar',
@@ -85,6 +87,10 @@ if (import.meta.server && collapsible) {
     top: var(--app-sidebar-top, 0px);
     height: calc(100dvh - var(--app-sidebar-top, 0px));
   }
+}
+
+:where(.app-sidebar) {
+  --divider-bleed: var(--app-sidebar-padding-inline, 0px);
 }
 
 .app-sidebar-header {

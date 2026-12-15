@@ -512,7 +512,7 @@ async function handleSubmit(formData: FormData) {
         </Form>
 
         <template v-if="raw">
-          <hr class="demo-divider" />
+          <Divider size="xxl" />
           <pre><code>{{ raw }}</code></pre>
         </template>
       </Card>
@@ -612,7 +612,7 @@ async function handleSubmit(formData: FormData) {
         <Card>
           <h3>In a menu</h3>
           <ThemeSelect />
-          <hr class="demo-divider" />
+          <Divider size="xxl" />
           <LanguageSelect />
         </Card>
 

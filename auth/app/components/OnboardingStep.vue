@@ -21,10 +21,6 @@ defineProps<{
 .onboarding-dialog {
   --dialog-max-width: 44rem;
 
-  hr {
-    background-color: var(--color-grey-bg);
-  }
-
   .onboarding-step {
     margin-block: 0.25rem 0;
     font-size: var(--font-size-sm);
@@ -37,10 +33,6 @@ defineProps<{
     > p {
       margin-block: 0 var(--flow-xl);
       max-width: 60ch;
-    }
-
-    > hr {
-      margin-block: 2rem 1.5rem;
     }
   }
 }

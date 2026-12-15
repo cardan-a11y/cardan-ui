@@ -115,22 +115,17 @@ defineExpose({ hideMenu, focusMenu });
           </span>
           <span v-if="shownEmail" class="user-email">{{ shownEmail }}</span>
         </div>
-        <hr />
       </template>
 
+      <Divider collapse />
       <ThemeSelect @change="saveChoice('theme', $event)" />
-      <hr />
-
-      <template v-if="language">
-        <LanguageSelect @change="saveChoice('locale', $event)" />
-        <hr />
-      </template>
+      <Divider collapse />
+      <LanguageSelect v-if="language" @change="saveChoice('locale', $event)" />
+      <Divider collapse />
 
       <nav :aria-label="$t('aria.user-menu')" class="account-menu-nav">
-        <template v-if="$slots.items">
-          <slot name="items" v-bind="{ hideMenu }" />
-          <hr />
-        </template>
+        <slot name="items" v-bind="{ hideMenu }" />
+        <Divider collapse />
 
         <MenuList
           :list="signOutItems"
@@ -145,11 +140,6 @@ defineExpose({ hideMenu, focusMenu });
 
 <style>
 .user-menu-popover {
-  .user-menu-content > hr,
-  .account-menu-nav > hr {
-    margin-block: 0;
-  }
-
   .account-menu-user {
     display: grid;
     row-gap: 0.25rem;

@@ -54,7 +54,7 @@ async function saveNewsletter(value?: boolean) {
       />
     </Form>
 
-    <hr class="demo-divider" />
+    <Divider size="xxl" />
 
     <h3>A switch that saves on change</h3>
     <p class="demo-hint">

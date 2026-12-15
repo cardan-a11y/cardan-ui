@@ -42,7 +42,7 @@ onMounted(() => {
         <slot />
 
         <template v-if="$slots.footer">
-          <hr />
+          <Divider size-start="xxl" size-end="md" class="auth-page-divider" />
 
           <p class="auth-page-footer">
             <slot name="footer" />
@@ -75,13 +75,9 @@ onMounted(() => {
   border-radius: var(--radius-xl);
   background-color: var(--color-secondary);
 
-  .auth-page-copy {
-    > hr {
-      block-size: 1px;
-      border: 0;
-      background-color: var(--color-card-bg);
-      margin-block: 2rem 1rem;
-    }
+  /* The frame is --color-secondary, the template line's colour in light mode */
+  .auth-page-divider {
+    background-color: var(--color-card-bg);
   }
 
   /* Its own title, or the h1 of the challenge or setup flow inside it */

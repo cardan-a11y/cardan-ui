@@ -95,6 +95,28 @@ useHead({ title: 'Changelog' });
           <code>/cards</code>, <code>/table</code> and <code>/buttons</code>
           show it.
         </li>
+        <li>
+          New: Divider, a line between two sections with the space around it
+          as a prop: <code>size</code> from <code>xs</code> (0.5rem) to
+          <code>xxl</code> (2rem), <code>size-start</code> and
+          <code>size-end</code> for one side, <code>bleed</code> to reach the
+          edges of a Card, Dialog, Popover, UserMenu, AppSidebar or MobileMenu
+          (<code>--divider-bleed</code>), and <code>decorative</code> for a line
+          that is only rhythm. With <code>collapse</code> a Divider that
+          separates nothing, as the first or last element or right after
+          another, is not drawn, so a parent puts <code>v-if</code> on its
+          sections alone. The auth layer and the playground use it in place of
+          their own <code>hr</code> margins and divider classes; AccountMenu's
+          lines no longer sit inside its optional blocks (MIGRATION.md, 2.9).
+          The playground's <code>/divider</code> shows it.
+        </li>
+        <li>
+          MenuList: an item's <code>group</code> draws a line where the group
+          changes, never before the first item or after the last, and
+          <code>divider: true</code> on the last item no longer draws one. The
+          line's space is MenuList's alone, per variant; Popover sets it with
+          <code>--menu-list-divider-space</code> (MIGRATION.md, 2.9).
+        </li>
       </ul>
     </ChangelogEntry>
 

@@ -145,7 +145,13 @@ declare global {
     tooltipLabel?: string;
     disabled?: boolean;
     loading?: boolean;
+    /** A line after this item; never after the last item of the list */
     divider?: boolean;
+    /**
+     * The items that belong together: MenuList draws a line where the group
+     * changes between two items, never before the first or after the last
+     */
+    group?: string;
     external?: boolean;
     download?: boolean;
     hideExternalIcon?: boolean;
@@ -216,6 +222,9 @@ declare global {
     | 'xxl'
     | 'xxxl'
     | 'xxxxl';
+
+  /** The space around a Divider, from 0.5rem (`xs`) to 2rem (`xxl`) */
+  type DividerSize = Extract<Size, 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl'>;
 
   type FontSize =
     'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl' | 'xxxxl';

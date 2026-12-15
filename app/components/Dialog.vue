@@ -255,6 +255,10 @@ html:has(.dialog[open]) {
   }
 }
 
+:where(.dialog) {
+  --divider-bleed: var(--dialog-padding-inline);
+}
+
 /* Zero specificity: `--dialog-max-width` on a dialog's class always wins */
 :where(.dialog-position--center) {
   --dialog-max-width: fit-content;
