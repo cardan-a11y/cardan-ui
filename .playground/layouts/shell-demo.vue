@@ -11,6 +11,8 @@ const hasSidebar = computed(
   () => arrangement.value === 'sidebar' || arrangement.value === 'centered',
 );
 
+const contained = computed(() => !route.meta.fullWidth);
+
 const showsBand = useState('shell-demo-band', () => true);
 
 const nav: MenuItem[] = shellArrangements.map((item) => ({
@@ -69,7 +71,7 @@ const nav: MenuItem[] = shellArrangements.map((item) => ({
       />
     </AppSidebar>
 
-    <AppMain class="shell-demo-main">
+    <AppMain :contained="contained">
       <slot />
     </AppMain>
 
@@ -85,6 +87,7 @@ const nav: MenuItem[] = shellArrangements.map((item) => ({
 .shell-demo {
   --app-sidebar-padding-inline: 0.75rem;
   --app-sidebar-padding-block: 0.75rem;
+  --main-padding-block: 2.5rem 5rem;
 
   .shell-demo-band {
     padding: 0.75rem var(--app-padding-inline);
@@ -102,10 +105,6 @@ const nav: MenuItem[] = shellArrangements.map((item) => ({
     margin-block-start: 2.5rem;
   }
 
-  .shell-demo-main {
-    padding-block: 2.5rem 5rem;
-  }
-
   .shell-demo-footer {
     padding: 2rem var(--app-padding-inline);
     border-block-start: 1px solid var(--color-grey-light);
@@ -114,14 +113,6 @@ const nav: MenuItem[] = shellArrangements.map((item) => ({
 
   .shell-demo-footer-text {
     margin: 0;
-  }
-}
-
-.shell-demo--sidebar,
-.shell-demo--stacked,
-.shell-demo--none {
-  .shell-demo-main {
-    padding-inline: var(--app-padding-inline);
   }
 }
 </style>

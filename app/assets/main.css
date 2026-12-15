@@ -296,6 +296,12 @@
     --app-padding-inline: 1.5rem;
   }
 
+  /* AppMain's content box (`contained`) and PageContainer; the block padding
+     takes one value or two (above, below) */
+  --content-max-width: 1280px;
+  --main-padding-inline: var(--app-padding-inline);
+  --main-padding-block: 2.5rem 4rem;
+
   /* Once per page, under a card; also in dark mode, where the brand book has
      a solid surface */
   --gradient-bg: linear-gradient(

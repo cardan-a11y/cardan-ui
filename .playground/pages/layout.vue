@@ -109,6 +109,19 @@ const mainExample = htmlFence(`<!-- A page with breadcrumbs at its top -->
   </template>
 </Tabs>`);
 
+const containedExample =
+  htmlFence(`<!-- app/layouts/default.vue, with const route = useRoute() -->
+<AppMain :contained="!route.meta.fullWidth">
+  <slot />
+</AppMain>
+
+<!-- A page with a full-width hero: definePageMeta({ fullWidth: true }) -->
+<div class="hero">
+  <PageContainer>…</PageContainer>
+</div>
+
+<PageContainer>…</PageContainer>`);
+
 const headerExample = htmlFence(`<AppHeader>
   <template #start>
     <MobileMenu :list="navList" />
@@ -277,6 +290,51 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
             <code>useSkipPast()</code>.
           </li>
         </ul>
+
+        <h3 class="layout-subheading">The content box</h3>
+
+        <ul class="layout-notes">
+          <li>
+            With <code>contained</code>, AppMain centres the page's content at
+            most <code>--content-max-width</code> wide, with
+            <code>--main-padding-inline</code> beside it and
+            <code>--main-padding-block</code> above and below it. That property
+            takes one value, or two for a different space above and below. The
+            three are set once, in the app's <code>main.css</code>; a page wraps
+            nothing and needs no class. This playground uses it.
+          </li>
+          <li>
+            The box is padding of <code>&lt;main&gt;</code> itself, so its focus
+            outline in forced colors still runs along main's edge.
+          </li>
+          <li>
+            In AppShell's <code>centered</code> layout the shell's own edges
+            already hold the content off the viewport's sides: there AppMain
+            adds no inline padding, only centring where main is wider than
+            <code>--content-max-width</code>.
+          </li>
+          <li>
+            Without <code>contained</code> AppMain sets no width and no padding,
+            as before 2.9.
+          </li>
+          <li>
+            A page with parts that run from edge to edge, such as a coloured
+            hero, turns the box off with
+            <code>definePageMeta({ fullWidth: true })</code>, which the layout
+            reads, and wraps each centred part in a <code>PageContainer</code>:
+            the same width and inline padding as the box, without the padding
+            above and below. No part reaches the edge with negative margins.
+          </li>
+        </ul>
+
+        <Button
+          variant="link"
+          to="/shell/full-width"
+          label="A page with full-width parts"
+          class="layout-full-width-link"
+        />
+
+        <MarkdownPreview :content="containedExample" class="layout-demo-code" />
 
         <Switch
           v-model="pageIsSkipTarget"
@@ -555,6 +613,14 @@ main:has(.layout-page) {
 
   .layout-notes {
     margin-block: 0 1.5rem;
+  }
+
+  .layout-subheading {
+    margin-block: 1.5rem 0.75rem;
+  }
+
+  .layout-full-width-link {
+    margin-block-end: 1rem;
   }
 
   .layout-shell-links {

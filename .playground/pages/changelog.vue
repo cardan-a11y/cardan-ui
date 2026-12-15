@@ -138,6 +138,20 @@ useHead({ title: 'Changelog' });
           edge, so all four sides of a focused <code>main</code> show in forced
           colors.
         </li>
+        <li>
+          New: AppMain's <code>contained</code>, the content box: the page's
+          content centred at most <code>--content-max-width</code> wide, with
+          <code>--main-padding-inline</code> beside it and
+          <code>--main-padding-block</code> above and below, three new tokens in
+          the template. Without it AppMain renders as before (MIGRATION.md,
+          2.9).
+        </li>
+        <li>
+          New: PageContainer, the same width and inline padding for each centred
+          part of a page with full-width parts, which turns the box off with
+          <code>definePageMeta({ fullWidth: true })</code>.
+          <code>/shell/full-width</code> shows it.
+        </li>
       </ul>
     </ChangelogEntry>
 

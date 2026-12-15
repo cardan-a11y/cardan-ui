@@ -4,8 +4,9 @@ import { gotoHydrated, sideScroll } from './helpers';
 
 /**
  * AppShell's `layout`, on the playground's `/shell/*` pages (the
- * `shell-demo` layout): where each arrangement puts its parts, AppBand, and
- * the outline of a focused `main` in forced colors.
+ * `shell-demo` layout): where each arrangement puts its parts, AppBand,
+ * AppMain's content box (`contained`) and PageContainer, and the outline of a
+ * focused `main` in forced colors.
  */
 
 type Box = { left: number; top: number; right: number; bottom: number };
@@ -156,6 +157,7 @@ test.describe('AppShell layout', () => {
     '/shell/sidebar',
     '/shell/centered',
     '/shell/stacked',
+    '/shell/full-width',
     '/buttons',
   ]) {
     test(`${path}: fits 320px without a horizontal scrollbar, and the skip link lands on main`, async ({
@@ -171,6 +173,116 @@ test.describe('AppShell layout', () => {
       ).toBeFocused();
       await page.keyboard.press('Enter');
       await expect(page.getByRole('main')).toBeFocused();
+    });
+  }
+});
+
+/** The template's --content-max-width, and the shell-demo layout's --main-padding-block */
+const CONTENT_MAX = 1280;
+const PADDING_TOP = 40;
+const PADDING_BOTTOM = 80;
+
+/** The page's content: main's first element, which spans its content box */
+const content = (page: Page) =>
+  page.getByRole('main').locator(':scope > *').first();
+
+test.describe('AppMain contained', () => {
+  for (const width of [1440, 1280]) {
+    test(`stacked at ${width}px: the content is centred, at most --content-max-width wide, with the block padding inside main`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await gotoHydrated(page, '/shell/stacked');
+      const viewport = await viewportWidth(page);
+      const [m, c] = await Promise.all(
+        [parts(page).main, content(page)].map(box),
+      );
+      const side = Math.max(
+        paddingInline(viewport),
+        (viewport - CONTENT_MAX) / 2,
+      );
+
+      expect(c!.left).toBeCloseTo(side, 0);
+      expect(c!.right).toBeCloseTo(viewport - side, 0);
+      expect(c!.right - c!.left).toBeLessThanOrEqual(CONTENT_MAX);
+      expect(c!.top - m!.top).toBeCloseTo(PADDING_TOP, 0);
+      expect(m!.bottom - c!.bottom).toBeCloseTo(PADDING_BOTTOM, 0);
+    });
+  }
+
+  test('stacked at 320px: the content reflows within --main-padding-inline, without a horizontal scrollbar', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await gotoHydrated(page, '/shell/stacked');
+    const c = await box(content(page));
+
+    expect(c.left).toBeCloseTo(12, 0);
+    expect(c.right).toBeCloseTo(308, 0);
+    expect(await sideScroll(page)).toBe(0);
+  });
+
+  test('sidebar: the content keeps --main-padding-inline beside the sidebar while main is narrower than the box', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await gotoHydrated(page, '/shell/sidebar');
+    const [m, c] = await Promise.all(
+      [parts(page).main, content(page)].map(box),
+    );
+
+    expect(m!.right - m!.left).toBeLessThan(CONTENT_MAX + 48);
+    expect(c!.left).toBeCloseTo(m!.left + 24, 0);
+    expect(c!.right).toBeCloseTo(m!.right - 24, 0);
+  });
+
+  for (const width of [1440, 600]) {
+    test(`centered at ${width}px: no inline padding on top of the shell's edges`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await gotoHydrated(page, '/shell/centered');
+      const [m, c] = await Promise.all(
+        [parts(page).main, content(page)].map(box),
+      );
+
+      expect(c!.left).toBeCloseTo(m!.left, 0);
+      expect(c!.right).toBeCloseTo(m!.right, 0);
+      expect(c!.top - m!.top).toBeCloseTo(PADDING_TOP, 0);
+    });
+  }
+
+  for (const width of [1440, 320]) {
+    test(`full width at ${width}px: without contained the parts run from edge to edge, and each PageContainer sits where a contained page's content does`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await gotoHydrated(page, '/shell/stacked');
+      const contained = await box(
+        page.getByRole('heading', { level: 1 }).first(),
+      );
+
+      await gotoHydrated(page, '/shell/full-width');
+      const viewport = await viewportWidth(page);
+      const [m, c] = await Promise.all(
+        [parts(page).main, content(page)].map(box),
+      );
+      expect(m!.left).toBe(0);
+      expect(m!.right).toBe(viewport);
+      expect(c!.top).toBeCloseTo(m!.top, 0);
+      const hero = await box(content(page).locator(':scope > *').first());
+      expect(hero.left).toBe(0);
+      expect(hero.right).toBe(viewport);
+
+      for (const heading of [
+        page.getByRole('heading', { level: 1 }),
+        page.getByRole('heading', { name: 'Principles' }),
+      ]) {
+        const b = await box(heading);
+        expect(b.left).toBeCloseTo(contained.left, 0);
+        expect(b.right).toBeCloseTo(contained.right, 0);
+      }
+      expect(await sideScroll(page)).toBe(0);
     });
   }
 });

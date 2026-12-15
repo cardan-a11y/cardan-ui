@@ -2,6 +2,7 @@
 const route = useRoute();
 
 const isAuthSubpage = computed(() => isAuthPage(route.path));
+const contained = computed(() => !route.meta.fullWidth);
 </script>
 
 <template>
@@ -12,7 +13,7 @@ const isAuthSubpage = computed(() => isAuthPage(route.path));
       <PlaygroundNav />
     </AppSidebar>
 
-    <AppMain>
+    <AppMain :contained="contained">
       <Button
         v-if="isAuthSubpage"
         variant="link"
@@ -33,6 +34,7 @@ const isAuthSubpage = computed(() => isAuthPage(route.path));
 :root {
   --app-header-height: 4rem;
   --app-padding-block: 2.5rem;
+  --main-padding-block: var(--app-padding-block);
 }
 
 main {
@@ -40,7 +42,6 @@ main {
   --error-page-padding-block: 0 5rem;
 
   container-type: inline-size;
-  padding-block: var(--app-padding-block);
 }
 
 h2 {
