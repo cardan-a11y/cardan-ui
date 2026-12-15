@@ -307,7 +307,7 @@ const usage = `<Prose font-size="lg">
   }
 
   .prose-compare {
-    --demo-column: 18rem;
+    --demo-column: 20rem;
     align-items: start;
   }
 }
