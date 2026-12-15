@@ -163,7 +163,7 @@ describe('AppMain', () => {
 
     // AppMain's tag is written before the page's setup runs
     expect(html.match(/id="main"/g)).toHaveLength(1);
-    expect(html).toMatch(/^<main id="main" tabindex="-1"/);
+    expect(html).toMatch(/^<main id="main"[^>]* tabindex="-1"/);
 
     const container = document.createElement('div');
     container.innerHTML = html;

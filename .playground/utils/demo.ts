@@ -105,3 +105,11 @@ export const navGroups: { id: string; label: string; items: NavItem[] }[] = [
 ];
 
 export const navList: MenuItem[] = navGroups.flatMap((group) => group.items);
+
+/** AppShell's arrangements, each on a page of the `shell-demo` layout */
+export const shellArrangements = [
+  { id: 'sidebar', to: '/shell/sidebar', label: 'Sidebar beside everything' },
+  { id: 'centered', to: '/shell/centered', label: 'Centred box' },
+  { id: 'stacked', to: '/shell/stacked', label: 'Stacked' },
+  { id: 'none', to: '/shell/none', label: 'Without layout' },
+] as const;

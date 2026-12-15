@@ -2,8 +2,8 @@
 /**
  * The app's header bar, sticky, with the page loading indicator. `start` holds
  * the menu button and logo, the default slot the navigation, `end` the far
- * side. A bar the app keeps sticky under it sets its height as
- * `--app-header-sticky-below` on `:root` while it sticks (MIGRATION.md, 2.5).
+ * side. A bar kept sticky under it, AppBand, sets its height as
+ * `--app-header-sticky-below` on `:root` while it sticks.
  * The look: `--app-header-bg`, `--app-header-border-color`,
  * `--app-header-max-width` and `--app-header-gap`.
  */

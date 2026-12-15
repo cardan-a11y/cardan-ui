@@ -5,27 +5,25 @@ const isAuthSubpage = computed(() => isAuthPage(route.path));
 </script>
 
 <template>
-  <AppShell>
+  <AppShell layout="centered" class="playground-shell">
     <TheHeader />
 
-    <div class="app-layout">
-      <AppSidebar>
-        <PlaygroundNav />
-      </AppSidebar>
+    <AppSidebar>
+      <PlaygroundNav />
+    </AppSidebar>
 
-      <AppMain>
-        <Button
-          v-if="isAuthSubpage"
-          variant="link"
-          to="/auth"
-          icon="material-symbols:arrow-left-alt-rounded"
-          label="Back to Auth UI"
-          class="auth-back-link"
-        />
+    <AppMain>
+      <Button
+        v-if="isAuthSubpage"
+        variant="link"
+        to="/auth"
+        icon="material-symbols:arrow-left-alt-rounded"
+        label="Back to Auth UI"
+        class="auth-back-link"
+      />
 
-        <slot />
-      </AppMain>
-    </div>
+      <slot />
+    </AppMain>
 
     <AuthHosts />
   </AppShell>
@@ -53,26 +51,12 @@ h3 {
   font-size: var(--font-size-lg);
 }
 
-.app-layout {
-  --app-sidebar-display: none;
-  --app-sidebar-top: calc(var(--app-header-height) + 1px);
+.playground-shell {
   --app-sidebar-width: max-content;
   --app-sidebar-padding-inline: 0px;
   --app-sidebar-padding-block: var(--app-padding-block);
   --app-sidebar-border-color: transparent;
-
-  padding-inline: var(--app-padding-inline);
-  max-width: var(--app-max-width);
-  margin-inline: auto;
-  min-height: calc(100dvh - var(--app-header-height) - 1px);
-
-  @media (min-width: 1024px) {
-    --app-sidebar-display: grid;
-
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 4rem;
-  }
+  --app-shell-sidebar-gap: 4rem;
 }
 
 .auth-back-link {

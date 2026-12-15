@@ -73,13 +73,27 @@ const htmlFence = (code: string) => ['```html', code, '```'].join('\n');
 
 const shellExample =
   htmlFence(`<!-- app/layouts/default.vue: also around the error page -->
-<AppShell>
+<AppShell layout="sidebar" sidebar-beside="md">
   <AppHeader>…</AppHeader>
+
+  <AppBand>
+    <PreviewBanner />
+  </AppBand>
+
+  <AppSidebar>…</AppSidebar>
 
   <AppMain>
     <slot />
   </AppMain>
+
+  <AuthHosts />
 </AppShell>`);
+
+const bandExample = htmlFence(`<AppBand>
+  <section v-if="preview" aria-label="Preview" class="preview-banner">
+    …
+  </section>
+</AppBand>`);
 
 const mainExample = htmlFence(`<!-- A page with breadcrumbs at its top -->
 <Breadcrumbs :items="trail" />
@@ -161,8 +175,8 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
     <section class="demo-section" aria-labelledby="layout-shell">
       <h2 id="layout-shell">AppShell</h2>
       <p class="demo-hint">
-        The wrapper around the header, the navigation and the pages. It has no
-        layout of its own.
+        The wrapper around the header, the navigation and the pages, and with
+        <code>layout</code> the grid they sit in.
       </p>
 
       <Card>
@@ -191,7 +205,44 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
           <li>
             The shell and the skip link's target take focus without a ring: they
             are no controls, and a ring around the whole page says nothing. In
-            forced colors they show an outline.
+            forced colors they show an outline, AppMain's just inside its own
+            edge, where neither the header nor the sidebar covers it.
+          </li>
+          <li>
+            Without <code>layout</code> the shell has no layout of its own: its
+            parts follow each other as blocks, as before 2.9. With it, the shell
+            is at least as tall as the viewport, and AppHeader, AppBand,
+            AppSidebar, AppMain and a <code>footer</code> element each take
+            their own place in it. Main takes the height that is left, so the
+            footer stays at the bottom of a short page. What else the layout
+            puts in the shell, such as dialogs and AuthHosts, takes no room.
+          </li>
+          <li>
+            <code>layout="sidebar"</code>: the sidebar runs the full height of
+            the viewport beside the header, the band, main and the footer.
+          </li>
+          <li>
+            <code>layout="centered"</code>: the header and the band run across
+            the viewport, and the sidebar sits beside main in a centred box of
+            <code>--app-max-width</code>, <code>--app-shell-sidebar-gap</code>
+            (2rem) from main, sticky under the header and the band. This
+            playground uses it.
+          </li>
+          <li>
+            <code>layout="stacked"</code>: header, band, main and footer, one
+            under the other, without a sidebar.
+          </li>
+          <li>
+            <code>sidebar-beside</code> is the viewport width from which the
+            sidebar shows: <code>md</code> (768px), <code>lg</code> (1024px, the
+            default) or <code>xl</code> (1280px). Below it the shell hides the
+            sidebar and the app's menu takes over.
+          </li>
+        </ul>
+
+        <ul role="list" class="layout-shell-links">
+          <li v-for="item in shellArrangements" :key="item.id">
+            <Button variant="link" :to="item.to" :label="item.label" />
           </li>
         </ul>
 
@@ -273,6 +324,41 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
       </Card>
     </section>
 
+    <section class="demo-section" aria-labelledby="layout-band">
+      <h2 id="layout-band">AppBand</h2>
+      <p class="demo-hint">
+        A bar under the header that sticks with it, such as a notice that the
+        user previews a course or works in a customer of a partner.
+      </p>
+
+      <Card>
+        <ul class="layout-notes">
+          <li>
+            It takes the band's place in the shell's layout, between the header
+            and main, and sticks under the header from 360px wide and 480px
+            high, as the header does.
+          </li>
+          <li>
+            While it sticks, its height is
+            <code>--app-header-sticky-below</code> on the root element: the
+            scroll padding, the sidebar and a sticky SidebarLayout panel make
+            room for it, so it covers no focused element. When the band is empty
+            or gone, the property is gone too.
+          </li>
+          <li>
+            Its content brings its own landmark and name, and may render
+            nothing: AppBand stays and takes no height.
+          </li>
+          <li>
+            The pages of the arrangements above each have one, with a switch to
+            take its content away.
+          </li>
+        </ul>
+
+        <MarkdownPreview :content="bandExample" class="layout-demo-code" />
+      </Card>
+    </section>
+
     <section class="demo-section" aria-labelledby="layout-sidebar">
       <h2 id="layout-sidebar">AppSidebar</h2>
       <p class="demo-hint">
@@ -287,7 +373,9 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
             The choice is kept in the browser (<code>useAppSidebar()</code>).
           </li>
           <li>
-            The app hides it where its menu takes over, with
+            In AppShell's <code>sidebar</code> and <code>centered</code> layouts
+            the shell hides it below <code>sidebar-beside</code>; without a
+            layout the app hides it where its menu takes over, with
             <code>--app-sidebar-display: none</code>.
           </li>
           <li>
@@ -467,6 +555,13 @@ main:has(.layout-page) {
 
   .layout-notes {
     margin-block: 0 1.5rem;
+  }
+
+  .layout-shell-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-block: 0 1rem;
   }
 
   .layout-skip-target {

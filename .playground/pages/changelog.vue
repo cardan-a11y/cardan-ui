@@ -72,8 +72,7 @@ useHead({ title: 'Changelog' });
           <code>--tabs-line-width</code>, <code>--tabs-line-color</code>,
           <code>--tabs-current-font-weight</code>). It replaces All-Access's
           <code>.tab-line</code> and the Auditor's <code>tab</code> Buttons
-          (MIGRATION.md, 2.9). The playground's <code>/nav-tabs</code> shows
-          it.
+          (MIGRATION.md, 2.9). The playground's <code>/nav-tabs</code> shows it.
         </li>
         <li>
           New: Tabs' <code>#label="{ tab }"</code> slot, in place of a tab's
@@ -96,8 +95,8 @@ useHead({ title: 'Changelog' });
           show it.
         </li>
         <li>
-          New: Divider, a line between two sections with the space around it
-          as a prop: <code>size</code> from <code>xs</code> (0.5rem) to
+          New: Divider, a line between two sections with the space around it as
+          a prop: <code>size</code> from <code>xs</code> (0.5rem) to
           <code>xxl</code> (2rem), <code>size-start</code> and
           <code>size-end</code> for one side, <code>bleed</code> to reach the
           edges of a Card, Dialog, Popover, UserMenu, AppSidebar or MobileMenu
@@ -116,6 +115,28 @@ useHead({ title: 'Changelog' });
           <code>divider: true</code> on the last item no longer draws one. The
           line's space is MenuList's alone, per variant; Popover sets it with
           <code>--menu-list-divider-space</code> (MIGRATION.md, 2.9).
+        </li>
+        <li>
+          New: AppShell's <code>layout</code>, the grid the header, the band,
+          the sidebar, <code>main</code> and a footer sit in, in place of each
+          project's own: <code>sidebar</code> (the sidebar at full height beside
+          the rest), <code>centered</code> (the sidebar beside main in a centred
+          box) or <code>stacked</code> (no sidebar), with
+          <code>sidebar-beside</code> for the width from which the sidebar
+          shows. The shell is at least as tall as the viewport and main takes
+          what is left. Without it nothing changes (MIGRATION.md, 2.9).
+          <code>/layout</code> and the <code>/shell</code> pages show it.
+        </li>
+        <li>
+          New: AppBand, a bar under the header that sticks with it and sets its
+          height as <code>--app-header-sticky-below</code> while it does, in
+          place of the script each project copied.
+        </li>
+        <li>
+          AppShell: its own outline, drawn in forced colors only, shows only
+          while it has focus, and AppMain draws its outline just inside its
+          edge, so all four sides of a focused <code>main</code> show in forced
+          colors.
         </li>
       </ul>
     </ChangelogEntry>
@@ -142,10 +163,11 @@ useHead({ title: 'Changelog' });
           (MIGRATION.md, 2.8.2). The playground's <code>/prose</code> shows it.
         </li>
         <li>
-          MarkdownPreview takes the same rhythm, and has no <code>md</code>
-          default for <code>font-size</code>: without the prop it takes the size
-          around it; <code>--markdown-preview-font-size</code> is gone
-          (MIGRATION.md, 2.8.2).
+          MarkdownPreview takes the same rhythm, and has no
+          <code>md</code> default for <code>font-size</code>: without the prop
+          it takes the size around it;
+          <code>--markdown-preview-font-size</code> is gone (MIGRATION.md,
+          2.8.2).
         </li>
         <li>
           MarkdownPreview and MarkdownEditor's preview: a quote that ends in a

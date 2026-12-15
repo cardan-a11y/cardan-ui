@@ -2,7 +2,14 @@ import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { defineComponent, h, nextTick } from 'vue';
 import type { VueWrapper } from '@vue/test-utils';
 import { mountSuspended } from '@nuxt/test-utils/runtime';
-import { AppHeader, AppShell, Dialog, MobileMenu } from '#components';
+import {
+  AppBand,
+  AppHeader,
+  AppMain,
+  AppShell,
+  Dialog,
+  MobileMenu,
+} from '#components';
 import {
   accessibleName,
   expectFocused,
@@ -386,6 +393,40 @@ describe('AppShell', () => {
     // Not left on the opener the dialog gave focus back to
     expectFocused(shell);
   });
+});
+
+describe('AppShell layout', () => {
+  for (const layout of ['sidebar', 'centered', 'stacked'] as const) {
+    it(`keeps its parts' roles and their order with layout="${layout}", the skip link first`, async () => {
+      const wrapper = await mountSuspended(AppShell, {
+        props: { layout, sidebarBeside: 'md' },
+        slots: {
+          default: () => [
+            h(AppHeader, null, { start: () => h('a', { href: '/' }, 'Home') }),
+            h(AppBand, null, () =>
+              h('section', { 'aria-label': 'Preview' }, 'A preview'),
+            ),
+            h('aside', { 'aria-label': 'Sidebar' }),
+            h(AppMain, null, () => h('h1', 'Page')),
+            h('footer', 'Footer'),
+          ],
+        },
+        attachTo: document.body,
+      });
+
+      const shell = shellOf(wrapper);
+      expect(
+        [...shell.querySelectorAll('header, section, aside, main, footer')].map(
+          (el) => roleOf(el),
+        ),
+      ).toEqual(['banner', 'region', 'complementary', 'main', 'contentinfo']);
+      expect(accessibleName(shell.querySelector('a')!)).toBe(
+        'Skip to main content',
+      );
+      expect(shell.getAttribute('tabindex')).toBe('-1');
+      await expectNoViolations();
+    });
+  }
 });
 
 describe('AppHeader', () => {
