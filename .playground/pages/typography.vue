@@ -321,13 +321,12 @@ const text = ref(
         </div>
 
         <div>
-          <h3>Definition list</h3>
-          <dl class="definition-list">
-            <template v-for="n in 3" :key="n">
-              <dt>Definition term</dt>
-              <dd>Definition description</dd>
-            </template>
-          </dl>
+          <h3>Details list</h3>
+          <DetailsList>
+            <DetailsItem v-for="n in 3" :key="n" term="Definition term">
+              Definition description
+            </DetailsItem>
+          </DetailsList>
         </div>
 
         <div>

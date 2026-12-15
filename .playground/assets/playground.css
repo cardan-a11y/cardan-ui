@@ -64,20 +64,6 @@
   margin-block: 0;
 }
 
-:where(.definition-list) {
-  display: grid;
-  column-gap: 1rem;
-  row-gap: 0.25rem;
-
-  @container (min-width: 360px) {
-    grid-template-columns: auto 1fr;
-  }
-
-  dt {
-    font-weight: var(--font-weight-medium);
-  }
-}
-
 :where(.flex-wrapper) {
   --gap: 0.5rem;
   --flex-grow: 1;

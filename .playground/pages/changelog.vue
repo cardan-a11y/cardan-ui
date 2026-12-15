@@ -41,6 +41,16 @@ useHead({ title: 'Changelog' });
           which the playground no longer has (MIGRATION.md, 2.9). The
           playground's <code>/page-header</code> shows them.
         </li>
+        <li>
+          New: DetailsList and DetailsItem, a list of labels with their values:
+          stacked in a narrow container and two columns where there is room,
+          with <code>font-size</code>, an <code>icon</code> before the term and
+          <code>term-hidden</code> for a term only screen readers read. They
+          replace the projects' <code>.details-list</code> and
+          <code>.definition-list</code>, which the playground no longer has
+          (MIGRATION.md, 2.9). The playground's <code>/details-list</code> shows
+          them.
+        </li>
       </ul>
     </ChangelogEntry>
 

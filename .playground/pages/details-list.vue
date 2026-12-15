@@ -1,0 +1,317 @@
+<script setup lang="ts">
+useHead({ title: 'Details list' });
+
+const rules = [
+  {
+    title: 'A component, not a class',
+    text: 'DetailsList and DetailsItem bring their own CSS, in place of the .details-list and .definition-list classes and the dl styles each project wrote itself.',
+  },
+  {
+    title: 'No layout prop',
+    text: 'Every list starts stacked, the term above the value, and becomes two columns where its container has room. The terms line up in one column.',
+  },
+  {
+    title: 'One term style',
+    text: 'The term is grey and one step smaller than the value, so the list goes on a neutral surface: the page, a card or a dialog, never a coloured tint.',
+  },
+  {
+    title: 'A hidden term is still read',
+    text: 'term-hidden keeps the term for screen readers only, for a value whose icon or look says what it is to the eye.',
+  },
+];
+
+const fontSizes: FontSize[] = [
+  'xxs',
+  'xs',
+  'sm',
+  'md',
+  'lg',
+  'xl',
+  'xxl',
+  'xxxl',
+  'xxxxl',
+];
+const fontSizeOptions = fontSizes.map((size) => ({ label: size, value: size }));
+const fontSize = ref<FontSize>('md');
+
+const longUrl =
+  'https://www.example.com/products/accessibility/reports/2026/annual-overview-of-every-finding-in-the-web-shop-and-its-checkout';
+</script>
+
+<template>
+  <div class="demo-page details-list-page">
+    <PageHeader title="Details list">
+      <template #before>
+        <p class="demo-eyebrow">Data</p>
+      </template>
+
+      <p>
+        DetailsList is a list of labels with their values, such as the details
+        of an audit, a product or a user. Each DetailsItem is one pair: a term
+        and its value.
+      </p>
+    </PageHeader>
+
+    <ul role="list" class="demo-grid demo-tips">
+      <li v-for="rule in rules" :key="rule.title" class="demo-tile">
+        <strong>{{ rule.title }}</strong>
+        <span>{{ rule.text }}</span>
+      </li>
+    </ul>
+
+    <section class="demo-section" aria-labelledby="details-list-example">
+      <SectionHeader
+        id="details-list-example"
+        :level="2"
+        font-size="xxl"
+        title="An audit’s details"
+      />
+      <p class="demo-hint">
+        The value is the content of a DetailsItem: a text, a Chip, a link, a
+        DateTime or a button. <code>term</code> sets the term, or the
+        <code>term</code> slot when it needs markup.
+      </p>
+
+      <Card>
+        <DetailsList>
+          <DetailsItem term="Type">
+            <Chip label="Full audit" color="blue" variant="soft" />
+          </DetailsItem>
+          <DetailsItem term="Standard">WCAG 2.2 AA</DetailsItem>
+          <DetailsItem term="Auditor">
+            <Button variant="link" to="/details-list" label="Anna de Vries" />
+          </DetailsItem>
+          <DetailsItem term="Start date">
+            <DateTime datetime="2026-03-12T09:00:00Z" />
+          </DetailsItem>
+          <DetailsItem>
+            <template #term>Report <i>(PDF)</i></template>
+            <Button variant="outline" size="sm" label="Download" />
+          </DetailsItem>
+        </DetailsList>
+      </Card>
+
+      <Card>
+        <pre><code>{{ `<DetailsList>
+  <DetailsItem term="Type"><Chip label="Full audit" /></DetailsItem>
+  <DetailsItem term="Start date"><DateTime :datetime="audit.start" /></DetailsItem>
+</DetailsList>` }}</code></pre>
+      </Card>
+    </section>
+
+    <section class="demo-section" aria-labelledby="details-list-width">
+      <SectionHeader
+        id="details-list-width"
+        :level="2"
+        font-size="xxl"
+        title="Stacked or in columns"
+      />
+      <p class="demo-hint">
+        A container query on the list decides: narrower than 20em, in the list’s
+        own font size, each term stands above its value; from 20em the terms and
+        the values are two columns. The term column is at most 40% of the list,
+        and a long term or value wraps, so nothing overflows at 320px.
+        <code>font-size</code> sets the size of the values, and the terms are
+        one step smaller.
+      </p>
+
+      <Select
+        v-model="fontSize"
+        :options="fontSizeOptions"
+        label="font-size"
+        size="sm"
+        class="details-list-size"
+      />
+
+      <div class="details-list-widths">
+        <section
+          v-for="width in ['narrow', 'wide']"
+          :key="width"
+          :class="['details-list-box', `details-list-box--${width}`]"
+          :aria-labelledby="`details-list-${width}`"
+        >
+          <SectionHeader
+            :id="`details-list-${width}`"
+            :level="3"
+            :title="`In a ${width} container`"
+          />
+
+          <DetailsList :font-size>
+            <DetailsItem term="Product">Web shop</DetailsItem>
+            <DetailsItem term="Address">{{ longUrl }}</DetailsItem>
+            <DetailsItem term="Accessibilitystatementpublicationdateandversion">
+              12 March 2026
+            </DetailsItem>
+          </DetailsList>
+        </section>
+      </div>
+    </section>
+
+    <section class="demo-section" aria-labelledby="details-list-small">
+      <SectionHeader
+        id="details-list-small"
+        :level="2"
+        font-size="xxl"
+        title="Small figures and icons"
+      />
+      <p class="demo-hint">
+        A list of figures beside the content takes a smaller
+        <code>font-size</code>. <code>icon</code> puts a decorative icon before
+        the term; with <code>term-hidden</code> the term is read by screen
+        readers only, and the icon says it to the eye.
+      </p>
+
+      <div class="demo-grid">
+        <Card>
+          <SectionHeader :level="3" title="Samples" />
+          <DetailsList font-size="sm">
+            <DetailsItem term="Structured">12 pages</DetailsItem>
+            <DetailsItem term="Random">8 pages</DetailsItem>
+            <DetailsItem term="Findings">143</DetailsItem>
+          </DetailsList>
+        </Card>
+
+        <Card>
+          <SectionHeader :level="3" title="Contact" />
+          <DetailsList font-size="xs">
+            <DetailsItem
+              term="Phone"
+              icon="material-symbols:call-outline-rounded"
+              term-hidden
+            >
+              <Button
+                variant="link"
+                to="tel:+31201234567"
+                label="+31 20 123 45 67"
+              />
+            </DetailsItem>
+            <DetailsItem
+              term="Email"
+              icon="material-symbols:mail-outline-rounded"
+              term-hidden
+            >
+              <Button
+                variant="link"
+                to="mailto:audits@example.com"
+                label="audits@example.com"
+              />
+            </DetailsItem>
+          </DetailsList>
+        </Card>
+      </div>
+    </section>
+
+    <section class="demo-section" aria-labelledby="details-list-grid">
+      <SectionHeader
+        id="details-list-grid"
+        :level="2"
+        font-size="xxl"
+        title="Several pairs per row"
+      />
+      <p class="demo-hint">
+        DetailsList has no layout prop. A card that shows its pairs stacked,
+        several to a row, puts DetailsItem children in a <code>dl</code> of its
+        own and sets the grid on that <code>dl</code>’s class: each pair keeps
+        the term above its value and the layer’s term style.
+      </p>
+
+      <Card>
+        <dl class="details-list-product">
+          <DetailsItem term="Type">Website</DetailsItem>
+          <DetailsItem term="Monitor">On</DetailsItem>
+          <DetailsItem term="Next scan">
+            <DateTime datetime="2026-12-20T06:00:00Z" />
+          </DetailsItem>
+          <DetailsItem term="Address" class="details-list-product-wide">
+            {{ longUrl }}
+          </DetailsItem>
+        </dl>
+      </Card>
+
+      <Card>
+        <pre><code>{{ `<dl class="product-card-details">
+  <DetailsItem term="Type">Website</DetailsItem>
+  …
+</dl>
+
+.product-card-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+}` }}</code></pre>
+      </Card>
+    </section>
+
+    <section class="demo-section" aria-labelledby="details-list-look">
+      <SectionHeader
+        id="details-list-look"
+        :level="2"
+        font-size="xxl"
+        title="Changing the look"
+      />
+      <p class="demo-hint">
+        A project sets the space between the pairs and between the columns in
+        its <code>main.css</code>: <code>--details-list-gap</code> is
+        <code>var(--flow-lg)</code> by default,
+        <code>--details-list-column-gap</code> <code>var(--flow-xl)</code>, both
+        in the em of the list’s font size.
+      </p>
+
+      <Card>
+        <pre><code>{{ `:root {
+  --details-list-gap: 1rem;
+  --details-list-column-gap: 2rem;
+}` }}</code></pre>
+      </Card>
+    </section>
+  </div>
+</template>
+
+<style>
+.demo-page.details-list-page {
+  .card {
+    margin-block-end: 1rem;
+  }
+
+  .details-list-size {
+    max-inline-size: 12rem;
+    margin-block-end: 1rem;
+  }
+
+  .details-list-widths {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .details-list-box {
+    border: 1px dashed var(--color-grey-light);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+  }
+
+  .details-list-box--narrow {
+    max-inline-size: 16rem;
+  }
+
+  .details-list-product {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+    gap: 0.75rem 1.5rem;
+    margin: 0;
+  }
+
+  .details-list-product-wide {
+    grid-column: 1 / -1;
+  }
+
+  pre {
+    margin: 0;
+    white-space: pre-wrap;
+  }
+
+  code {
+    overflow-wrap: anywhere;
+  }
+}
+</style>
