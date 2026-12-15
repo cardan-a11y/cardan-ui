@@ -62,6 +62,25 @@ useHead({ title: 'Changelog' });
           border per row (MIGRATION.md, 2.9). The playground's
           <code>/row-list</code> shows them.
         </li>
+        <li>
+          New: NavTabs, links to pages that look like Tabs: a
+          <code>nav</code> with a list of links, the current page marked with
+          <code>aria-current</code>, an item without <code>exact</code> also
+          current on the pages under it, and the skip link passing it. Tabs and
+          NavTabs share their CSS and its new custom properties
+          (<code>--tabs-gap</code>, <code>--tabs-padding-block</code>,
+          <code>--tabs-line-width</code>, <code>--tabs-line-color</code>,
+          <code>--tabs-current-font-weight</code>). It replaces All-Access's
+          <code>.tab-line</code> and the Auditor's <code>tab</code> Buttons
+          (MIGRATION.md, 2.9). The playground's <code>/nav-tabs</code> shows
+          it.
+        </li>
+        <li>
+          New: Tabs' <code>#label="{ tab }"</code> slot, in place of a tab's
+          icon and label, such as a Chip with a count; NavTabs has the same
+          slot. Without it Tabs renders as before. The playground's
+          <code>/tabs</code> shows it.
+        </li>
       </ul>
     </ChangelogEntry>
 

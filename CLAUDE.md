@@ -29,7 +29,7 @@ One file per component in [app/components/](app/components/), auto-imported by f
 - `combobox.md`: ComboBox, single and `multiple`.
 - `overlays.md`: Dialog, MobileMenu, Tooltip, Popover, UserMenu, FocusLoop, ConfirmDialog, `useDialog()`.
 - `feedback.md`: ErrorMessage and the helpers that read a failed request, EmptyMessage, Callout, the error page, `useToast()`, `useApiAction()`, `useResultsFocus()`, `useHashFocus()`, the shared types.
-- `app-shell.md`: AppShell, AppHeader, AppSidebar, AppMain, SidebarLayout, the skip link's target, `useScreenSize()`, `<html lang>`.
+- `app-shell.md`: AppShell, AppHeader, AppSidebar, AppMain, SidebarLayout, the skip link's target, Tabs and NavTabs, `useScreenSize()`, `<html lang>`.
 - `formatting.md`: `useDate()`, `useNumber()`, `formatDateTime()`, DateTime.
 - `cookies.md`: CookiesDialog, `useCookiesDialog()`, GTM.
 - `page-patterns.md`: ButtonGroup, PageHeader, SectionHeader, DetailsList, DetailsItem, RowList, RowListItem, the layer components that replace the projects' helper classes.

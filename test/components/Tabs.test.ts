@@ -226,6 +226,31 @@ describe('Tabs', () => {
     await expectNoViolations();
   });
 
+  it('names a tab, and its panel, by the text of its label slot', async () => {
+    const counts: Record<string, number> = { a: 12, b: 0, c: 3 };
+    const wrapper = await mountSuspended(Tabs, {
+      props: { tabs, modelValue: 'a', ariaLabel: 'Letters' },
+      slots: {
+        label: ({ tab }: { tab?: TabOption }) => [
+          `${tab!.label} `,
+          h('span', { class: 'count' }, String(counts[tab!.value])),
+        ],
+        a: () => h('p', 'Text of A'),
+      },
+      attachTo: document.body,
+    });
+
+    const all = wrapper.findAll('[role="tab"]');
+    expect(all.map((tab) => accessibleName(tab))).toEqual([
+      'A 12',
+      'B 0',
+      'C 3',
+    ]);
+    const panel = wrapper.get('[role="tabpanel"]:not([style*="none"])');
+    expect(accessibleName(panel)).toBe('A 12');
+    await expectNoViolations();
+  });
+
   it('selects a tab and moves focus to the open panel through its exposed functions', async () => {
     const { wrapper, selected } = await mountTabs();
     const exposed = wrapper.vm as unknown as {

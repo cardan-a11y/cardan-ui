@@ -33,6 +33,7 @@ export const navGroups: { id: string; label: string; items: NavItem[] }[] = [
       { id: 'error-page', to: '/error-page', label: 'Error page' },
       { id: 'breadcrumbs', to: '/breadcrumbs', label: 'Breadcrumbs' },
       { id: 'tabs', to: '/tabs', label: 'Tabs' },
+      { id: 'nav-tabs', to: '/nav-tabs', label: 'Nav tabs' },
       { id: 'accordion', to: '/accordion', label: 'Accordion' },
     ],
   },

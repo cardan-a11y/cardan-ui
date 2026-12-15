@@ -22,6 +22,28 @@ const tabs = [
 
 const activeTab = ref('a');
 
+const countTabs = [
+  { value: 'pages', label: 'Pages', count: 12 },
+  { value: 'pdfs', label: 'PDFs', count: 3 },
+  { value: 'videos', label: 'Videos', count: 0, disabled: true },
+];
+const countTab = ref('pages');
+const counts = Object.fromEntries(
+  countTabs.map((tab) => [tab.value, tab.count]),
+);
+
+// Not in the template, where Prettier would format it as HTML
+const labelSlot = [
+  '```html',
+  `<Tabs v-model="tab" :tabs="tabs" aria-label="Sample">
+  <template #label="{ tab }">
+    {{ tab.label }}
+    <Chip :label="counts[tab.value]" size="xs" />
+  </template>
+</Tabs>`,
+  '```',
+].join('\n');
+
 const tabsFontSize = ref<TabsSize>('sm');
 const tabsIconSize = ref<FontSize>('md');
 const tabsVariant = ref<TabsVariant>('default');
@@ -279,6 +301,57 @@ const tabsVariants: { value: TabsVariant; label: string }[] = [
         </Tabs>
       </Card>
     </section>
+
+    <section class="demo-section" aria-labelledby="tabs-label">
+      <SectionHeader
+        id="tabs-label"
+        :level="2"
+        font-size="xxl"
+        title="The label slot"
+      />
+      <p class="demo-hint">
+        <code>#label="{ tab }"</code> takes the place of a tab's icon and label
+        inside the tab, such as a Chip with a count. Its text is part of the
+        tab's name, and of its panel's: "Pages 12". Without the slot a tab shows
+        its <code>icon</code> and <code>label</code>.
+      </p>
+
+      <Card>
+        <Tabs v-model="countTab" :tabs="countTabs" aria-label="Sample">
+          <template #label="{ tab }">
+            {{ tab.label }}
+            <Chip :label="counts[tab.value]" size="xs" />
+          </template>
+
+          <template #pages>
+            <p class="tabs-count-panel">The twelve pages of the sample.</p>
+          </template>
+          <template #pdfs>
+            <p class="tabs-count-panel">The three PDFs of the sample.</p>
+          </template>
+        </Tabs>
+      </Card>
+
+      <Card class="tabs-label-code">
+        <MarkdownPreview :content="labelSlot" />
+      </Card>
+    </section>
+
+    <section class="demo-section" aria-labelledby="tabs-nav">
+      <SectionHeader
+        id="tabs-nav"
+        :level="2"
+        font-size="xxl"
+        title="Links to pages: NavTabs"
+      />
+      <p class="demo-hint">
+        Tabs switch panels on one page. A row of links to pages that looks like
+        Tabs is
+        <Button variant="link" to="/nav-tabs" label="NavTabs" />: a navigation
+        with the same variants, sizes and colours, from the same CSS, the
+        current page marked with <code>aria-current</code>, and no arrow keys.
+      </p>
+    </section>
   </div>
 </template>
 
@@ -291,6 +364,14 @@ const tabsVariants: { value: TabsVariant; label: string }[] = [
 
   .a11y-list {
     margin-block: 0;
+  }
+
+  .tabs-count-panel {
+    margin: 0;
+  }
+
+  .tabs-label-code {
+    margin-block-start: 1rem;
   }
 
   .overflow-content {

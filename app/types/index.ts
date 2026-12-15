@@ -107,6 +107,17 @@ declare global {
     icon?: string;
   };
 
+  /** A link of NavTabs: a tab of Tabs with a `to` in place of its value */
+  type NavTabItem = {
+    label: string;
+    to: RouteLocationRaw;
+    icon?: string;
+    /** Dimmed and not followed, such as a page that is not there yet */
+    disabled?: boolean;
+    /** Current on its own page only, not on the pages below its path */
+    exact?: boolean;
+  };
+
   /** An item of a Breadcrumbs trail; the last item is the current page and needs no `to` */
   type BreadcrumbItem = {
     label: string;
@@ -244,6 +255,8 @@ declare global {
 
   type InputSize = 'sm' | 'md' | 'lg';
   type TabsSize = 'xs' | 'sm' | 'md';
+  /** The colour of the current tab of Tabs and NavTabs */
+  type TabsColor = 'text' | 'green' | 'accent';
 
   type TableSize = 'xxs' | 'xs' | 'sm' | 'md' | 'lg';
 
