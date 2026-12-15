@@ -1,6 +1,6 @@
 import type { Locator } from '@playwright/test';
 import { expect, test } from './test';
-import { gotoHydrated, sideScroll } from './helpers';
+import { gotoHydrated, sideScroll, tabKey } from './helpers';
 
 /** The header's edges, its container's content edge and the element after it */
 function measure(heading: Locator, container: 'parent' | 'main') {
@@ -141,5 +141,47 @@ test.describe('SectionHeader', () => {
 
     expect(download.y).toBeGreaterThanOrEqual(box.y + box.height);
     expect(await sideScroll(page)).toBe(0);
+  });
+
+  test('with align-items center, centres its buttons on the heading', async ({
+    page,
+  }) => {
+    await gotoHydrated(page, '/page-header');
+    const heading = page.getByRole('heading', { name: 'Report of 12 March' });
+    const card = page.locator('section', { has: heading });
+    await card.getByRole('button', { name: 'Props' }).click();
+    await page.getByLabel('align-items').selectOption('center');
+    await page.keyboard.press('Escape');
+
+    const box = (await heading.boundingBox())!;
+    const download = (await card
+      .getByRole('button', { name: 'Download' })
+      .boundingBox())!;
+    expect(download.y + download.height / 2).toBeCloseTo(
+      box.y + box.height / 2,
+      0,
+    );
+  });
+
+  test('focus() moves focus to a focusable heading, after its before slot in the Tab order', async ({
+    page,
+  }) => {
+    await gotoHydrated(page, '/page-header');
+    const heading = page.getByRole('heading', { name: 'Report of 12 March' });
+    await page
+      .getByRole('button', { name: 'Move focus to the report' })
+      .click();
+    await expect(heading).toBeFocused();
+
+    await page.keyboard.press(tabKey(page, { reverse: true }));
+    await expect(
+      page.getByRole('link', { name: 'Link to the report of 12 March' }),
+    ).toBeFocused();
+    await page.keyboard.press(tabKey(page));
+    await expect(
+      page
+        .locator('section', { has: heading })
+        .getByRole('button', { name: 'Props' }),
+    ).toBeFocused();
   });
 });

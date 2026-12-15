@@ -22,9 +22,14 @@ const rules = [
 
 const showIcon = ref(false);
 const divider = ref(false);
+const titleSize = ref<FontSize>('xxl');
+const sizeOptions = (['lg', 'xl', 'xxl', 'xxxl'] as const).map((size) => ({
+  label: size,
+  value: size,
+}));
 const headerCode = computed(
   () =>
-    `<PageHeader${showIcon.value ? ' icon="…"' : ''}${divider.value ? ' divider' : ''} />`,
+    `<PageHeader${showIcon.value ? ' icon="…"' : ''}${titleSize.value === 'xxl' ? '' : ` font-size="${titleSize.value}"`}${divider.value ? ' divider' : ''} />`,
 );
 const reportLevel = ref<2 | 3 | 4>(3);
 const levelOptions = [
@@ -32,6 +37,12 @@ const levelOptions = [
   { label: 'h3', value: 3 },
   { label: 'h4', value: 4 },
 ];
+const reportAlign = ref<'start' | 'center'>('start');
+const alignOptions = [
+  { label: 'start', value: 'start' },
+  { label: 'center', value: 'center' },
+];
+const reportHeader = useTemplateRef<{ focus: () => void }>('reportHeader');
 
 const followers = [
   { id: 'markdown', label: 'a MarkdownPreview' },
@@ -47,6 +58,7 @@ const followers = [
       :icon="
         showIcon ? 'material-symbols:view-agenda-outline-rounded' : undefined
       "
+      :font-size="titleSize"
       :divider
     >
       <template #before>
@@ -70,6 +82,12 @@ const followers = [
 
             <div class="props-wrapper">
               <Checkbox v-model="showIcon" label="icon" />
+              <Select
+                v-model="titleSize"
+                :options="sizeOptions"
+                label="font-size"
+                size="sm"
+              />
               <Checkbox v-model="divider" label="divider" />
               <code>{{ headerCode }}</code>
             </div>
@@ -103,9 +121,9 @@ const followers = [
         <code>before</code> slot, the grey text its default slot, at most 67
         characters wide, and the buttons its <code>actions</code> slot, on the
         title’s top edge. When the row has no room, as at 320px, the actions go
-        under the title. The props button switches <code>icon</code> and
-        <code>divider</code>. The example page shows a PageHeader on a page of
-        its own, with <code>focusable</code>.
+        under the title. The props button switches <code>icon</code>,
+        <code>font-size</code> and <code>divider</code>. The example page shows
+        a PageHeader on a page of its own, with <code>focusable</code>.
       </p>
 
       <Card>
@@ -131,6 +149,15 @@ const followers = [
         the component’s <code>focus()</code> does so. <code>lang</code> marks a
         title in another language than the page’s.
       </p>
+
+      <p class="demo-hint">
+        <code>font-size</code> sets the size of the title, <code>xxl</code> by
+        default, for a page whose title must be larger, such as a landing page,
+        or smaller, such as a detail page. The size is set on the
+        <code>h1</code> itself, and the icon and the space beside it follow it,
+        so they keep their proportions at any size. The description under the
+        title keeps the size of the text around the header.
+      </p>
     </section>
 
     <section class="demo-section" aria-labelledby="page-header-section">
@@ -143,18 +170,46 @@ const followers = [
       <p class="demo-hint">
         <code>level</code> (2 to 6, required) picks the heading, and the size
         follows it: <code>xl</code> for an h2, <code>lg</code> for an h3,
-        <code>md</code> deeper. <code>font-size</code> sets another size. A Chip
-        goes in the <code>chip</code> slot, beside the heading and not in its
-        name; the actions go at the end of the row, and under the heading when
-        there is no room.
+        <code>md</code> deeper. <code>font-size</code> sets another size, on the
+        heading itself. A Chip goes in the <code>chip</code> slot, beside the
+        heading and not in its name; the space between them is half the
+        heading’s font size, so it grows with the heading. The actions go at the
+        end of the row, and under the heading when there is no room.
+      </p>
+
+      <p class="demo-hint">
+        The <code>before</code> slot holds what comes before the heading on its
+        line, such as the anchor link of the report below. It comes before the
+        heading in the page too, so a screen reader reads it and the Tab key
+        reaches it in the order the eye sees it, and it is not part of the
+        heading’s name. <code>align-items</code> places the chip and the actions
+        against the heading: <code>start</code>, the default, puts them on the
+        heading’s top edge, so a heading that wraps keeps them at its first
+        line; <code>center</code> centres them on the heading. The props button
+        of the report switches it.
       </p>
 
       <Card class="page-header-card">
         <SectionHeader
+          id="report-title"
+          ref="reportHeader"
           :level="reportLevel"
+          :align-items="reportAlign"
           title="Report of 12 March"
           icon="material-symbols:description-outline-rounded"
+          focusable
         >
+          <template #before>
+            <Button
+              variant="ghost"
+              size="xs"
+              icon="material-symbols:link-rounded"
+              to="#report-title"
+              label="Link to the report of 12 March"
+              hide-label
+            />
+          </template>
+
           <template #chip>
             <Chip label="Draft" color="orange" variant="soft" />
           </template>
@@ -175,6 +230,12 @@ const followers = [
                     label="level"
                     size="sm"
                   />
+                  <Select
+                    v-model="reportAlign"
+                    :options="alignOptions"
+                    label="align-items"
+                    size="sm"
+                  />
                 </div>
               </div>
             </Popover>
@@ -190,9 +251,36 @@ const followers = [
         <p>Twelve findings, three of them new since the last report.</p>
       </Card>
 
+      <p class="demo-hint">
+        <code>focusable</code> gives the heading <code>tabindex="-1"</code>, as
+        on PageHeader, so a page can move focus to a section, for instance after
+        an action that opens or loads it. The component’s
+        <code>focus()</code> does so. The heading then shows no focus ring, as
+        it is not a control, except in forced colors mode, where it gets a thin
+        outline.
+      </p>
+
+      <ButtonGroup class="page-header-focus">
+        <Button
+          variant="outline"
+          label="Move focus to the report"
+          @click="reportHeader?.focus()"
+        />
+      </ButtonGroup>
+
       <Card>
         <pre><code>{{ `<section aria-labelledby="report-title">
-  <SectionHeader id="report-title" :level="3" title="Report of 12 March">
+  <SectionHeader
+    id="report-title"
+    ref="reportHeader"
+    :level="3"
+    title="Report of 12 March"
+    align-items="center"
+    focusable
+  >
+    <template #before>
+      <Button to="#report-title" label="Link to the report" hide-label … />
+    </template>
     <template #chip><Chip label="Draft" /></template>
     <template #actions><Button label="Download" /></template>
   </SectionHeader>
@@ -255,10 +343,24 @@ const followers = [
         ButtonGroup’s <code>--button-group-gap</code>.
       </p>
 
+      <p class="demo-hint">
+        The weight of the titles is <code>--page-header-font-weight</code> and
+        <code>--section-header-font-weight</code>, both
+        <code>var(--font-weight-bold)</code> by default, as the template’s
+        headings. A project that keeps a weight of its own sets them once in its
+        <code>main.css</code>; neither is a token to copy from the template. The
+        size of a title is a prop, <code>font-size</code>, since it differs from
+        page to page. The space between PageHeader’s title and its description
+        is fixed, <code>var(--flow-md)</code> in the em of the description, the
+        same in every project.
+      </p>
+
       <Card>
         <pre><code>{{ `:root {
   --page-header-gap: 2rem;
+  --page-header-font-weight: var(--font-weight-semibold);
   --section-header-gap: 1rem;
+  --section-header-font-weight: var(--font-weight-semibold);
 }` }}</code></pre>
       </Card>
     </section>
@@ -268,6 +370,10 @@ const followers = [
 <style>
 .demo-page.page-header-page {
   .card {
+    margin-block-end: 1rem;
+  }
+
+  .page-header-focus {
     margin-block-end: 1rem;
   }
 

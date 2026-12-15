@@ -2,7 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { h } from 'vue';
 import { mountSuspended } from '@nuxt/test-utils/runtime';
 import { Button, Chip, SectionHeader } from '#components';
-import { accessibleName, expectNoViolations, roleOf } from '../a11y';
+import {
+  accessibleName,
+  expectFocused,
+  expectNoViolations,
+  roleOf,
+} from '../a11y';
 
 describe('SectionHeader', () => {
   it.each([2, 3, 4, 5, 6] as const)(
@@ -80,5 +85,43 @@ describe('SectionHeader', () => {
     expect(roleOf(section)).toBe('region');
     expect(accessibleName(section)).toBe('Findings');
     await expectNoViolations();
+  });
+
+  it('puts the before slot ahead of the heading, outside its name', async () => {
+    const wrapper = await mountSuspended(SectionHeader, {
+      props: { level: 3, title: 'Finding 4' },
+      slots: {
+        before: () => h('a', { href: '#finding-4' }, 'Link to finding 4'),
+      },
+      attachTo: document.body,
+    });
+
+    const heading = wrapper.get('h3').element;
+    const link = wrapper.get('a').element;
+    expect(accessibleName(heading)).toBe('Finding 4');
+    expect(heading.contains(link)).toBe(false);
+    expect(
+      link.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    await expectNoViolations();
+  });
+
+  it('is not in the tab order, and with focusable takes focus from the page', async () => {
+    const plain = await mountSuspended(SectionHeader, {
+      props: { level: 2, title: 'Findings' },
+      attachTo: document.body,
+    });
+    expect(plain.get('h2').attributes('tabindex')).toBeUndefined();
+    plain.unmount();
+
+    const wrapper = await mountSuspended(SectionHeader, {
+      props: { level: 2, title: 'Findings', focusable: true },
+      attachTo: document.body,
+    });
+    const heading = wrapper.get('h2');
+    expect(heading.attributes('tabindex')).toBe('-1');
+
+    (wrapper.vm as unknown as { focus: () => void }).focus();
+    expectFocused(heading.element);
   });
 });

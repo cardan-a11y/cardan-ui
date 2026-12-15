@@ -5,16 +5,23 @@
  *
  * - `level` picks the element, and the size follows it: `h2` `xl`, `h3`
  *   `lg`, `h4` and deeper `md`; `font-size` sets another
+ * - `before` slot: before the icon and the heading, on their line, outside
+ *   the heading (an anchor link)
  * - `chip` slot: beside the heading, outside it, so it is not part of the
  *   heading's name
- * - `actions` slot: at the end of the row, on the heading's top edge, in a
- *   ButtonGroup; under the heading when the row has no room
+ * - `actions` slot: at the end of the row, in a ButtonGroup; under the
+ *   heading when the row has no room
+ * - `align-items`: `start` (default) puts the chip and the actions on the
+ *   heading's top edge, `center` centres them on the heading
+ * - `focusable`: `tabindex="-1"` on the heading, for a page that moves focus
+ *   to it; `focus()` does so
  *
  * Attributes reach the heading (an `id` for the section's
  * `aria-labelledby`), `class` and `style` the wrapper. The heading has no
  * margin and what follows the header no top margin: the header owns the
- * space under it, `--section-header-gap` (`var(--flow-lg)` by default),
- * which a project sets in its `main.css`.
+ * space under it, `--section-header-gap` (`var(--flow-lg)` by default). A
+ * project sets the title's weight in its `main.css`,
+ * `--section-header-font-weight` (`var(--font-weight-bold)`).
  */
 import type { StyleValue } from 'vue';
 
@@ -25,20 +32,28 @@ const {
   title = undefined,
   icon = undefined,
   fontSize = undefined,
+  alignItems = 'start',
+  focusable = false,
 } = defineProps<{
   level: 2 | 3 | 4 | 5 | 6;
   title?: string;
   icon?: string;
   fontSize?: FontSize;
+  alignItems?: 'start' | 'center';
+  focusable?: boolean;
 }>();
 
 defineSlots<{
+  before?: () => unknown;
   title?: () => unknown;
   chip?: () => unknown;
   actions?: () => unknown;
 }>();
 
 const { attrs, controlAttrs } = useControlAttrs();
+const heading = useTemplateRef<HTMLHeadingElement>('heading');
+
+defineExpose({ focus: () => heading.value?.focus() });
 
 const size = computed(
   () => fontSize ?? (level === 2 ? 'xl' : level === 3 ? 'lg' : 'md'),
@@ -47,7 +62,11 @@ const size = computed(
 
 <template>
   <div
-    :class="['cardan-section-header', attrs.class]"
+    :class="[
+      'cardan-section-header',
+      { 'cardan-section-header--center': alignItems === 'center' },
+      attrs.class,
+    ]"
     :style="[
       { '--section-header-font-size': `var(--font-size-${size})` },
       attrs.style as StyleValue,
@@ -55,13 +74,19 @@ const size = computed(
   >
     <div class="cardan-section-header-title-line">
       <div class="cardan-section-header-heading">
+        <span v-if="$slots.before" class="cardan-section-header-before">
+          <slot name="before" />
+        </span>
+
         <span v-if="icon" class="cardan-section-header-icon">
           <Icon :name="icon" />
         </span>
 
         <component
           :is="`h${level}`"
+          ref="heading"
           v-bind="controlAttrs()"
+          :tabindex="focusable ? -1 : undefined"
           class="cardan-section-header-title"
         >
           <slot name="title">{{ title }}</slot>
@@ -96,37 +121,55 @@ const size = computed(
   justify-content: space-between;
   gap: var(--size-xs) var(--size-sm);
 
+  &.cardan-section-header--center,
+  &.cardan-section-header--center .cardan-section-header-title-line,
+  &.cardan-section-header--center .cardan-section-header-heading {
+    align-items: center;
+  }
+
   .cardan-section-header-title-line {
     display: flex;
     flex: 1 1 15rem;
     flex-wrap: wrap;
     align-items: flex-start;
-    gap: var(--flow-xs) var(--flow-md);
+    gap: calc(0.25 * var(--section-header-font-size))
+      calc(0.5 * var(--section-header-font-size));
     min-inline-size: 0;
-    font-size: var(--section-header-font-size);
-    line-height: var(--line-height-heading);
   }
 
   .cardan-section-header-heading {
     display: flex;
     align-items: flex-start;
-    gap: var(--flow-md);
+    gap: calc(0.5 * var(--section-header-font-size));
     min-inline-size: 0;
   }
 
+  .cardan-section-header-before,
   .cardan-section-header-icon,
   .cardan-section-header-chip {
     display: flex;
     align-items: center;
     flex-shrink: 0;
-    min-block-size: 1lh;
+    min-block-size: calc(
+      var(--line-height-heading) * var(--section-header-font-size)
+    );
+  }
+
+  .cardan-section-header-icon,
+  .cardan-section-header-title {
+    font-size: var(--section-header-font-size);
+    line-height: var(--line-height-heading);
   }
 
   .cardan-section-header-title {
     min-inline-size: 0;
     margin-block: 0;
-    font-size: inherit;
+    font-weight: var(--section-header-font-weight, var(--font-weight-bold));
     overflow-wrap: anywhere;
+
+    &[tabindex='-1']:focus {
+      outline: 1px solid transparent;
+    }
   }
 }
 </style>

@@ -4,9 +4,11 @@
  * optional decorative `icon` before it, the page's actions beside it.
  *
  * - `before` slot: a line above the title, such as a status or a way back
- * - default slot: the description under the title, grey, at most 67ch
+ * - default slot: the description under the title, `--flow-md` below it,
+ *   grey, at most 67ch
  * - `actions` slot: to the right of the title, on its top edge, in a
  *   ButtonGroup; under the title when the row has no room
+ * - `font-size`: the title's size, `xxl` by default; the icon follows it
  * - `divider`: a line under the header
  * - `focusable`: `tabindex="-1"` on the `h1`, for a page that moves focus to
  *   its title; `focus()` does so
@@ -15,8 +17,11 @@
  * `aria-live` for a title that counts results), `class` and `style` the
  * wrapper. The `h1` has no margin and what follows the header no top margin:
  * the header owns the space under it,
- * `--page-header-gap` (`var(--flow-xl)` by default), which a project sets in
- * its `main.css`. A heading here is interface, not running text in a Prose.
+ * `--page-header-gap` (`var(--flow-xl)` by default). A heading here is
+ * interface, not running text in a Prose.
+ *
+ * A project sets the title's weight in its `main.css`,
+ * `--page-header-font-weight` (`var(--font-weight-bold)`).
  */
 import type { StyleValue } from 'vue';
 
@@ -25,11 +30,13 @@ defineOptions({ inheritAttrs: false });
 const {
   title = undefined,
   icon = undefined,
+  fontSize = 'xxl',
   divider = false,
   focusable = false,
 } = defineProps<{
   title?: string;
   icon?: string;
+  fontSize?: FontSize;
   divider?: boolean;
   focusable?: boolean;
 }>();
@@ -54,7 +61,10 @@ defineExpose({ focus: () => heading.value?.focus() });
       { 'cardan-page-header--divider': divider },
       attrs.class,
     ]"
-    :style="attrs.style as StyleValue"
+    :style="[
+      { '--page-header-font-size': `var(--font-size-${fontSize})` },
+      attrs.style as StyleValue,
+    ]"
   >
     <div v-if="$slots.before" class="cardan-page-header-before">
       <slot name="before" />
@@ -136,8 +146,11 @@ defineExpose({ focus: () => heading.value?.focus() });
   .cardan-page-header-title-line {
     display: flex;
     align-items: flex-start;
-    gap: var(--flow-md);
-    font-size: var(--font-size-xxxl);
+  }
+
+  .cardan-page-header-icon,
+  .cardan-page-header-title {
+    font-size: var(--page-header-font-size);
     line-height: var(--line-height-heading);
   }
 
@@ -146,22 +159,23 @@ defineExpose({ focus: () => heading.value?.focus() });
     align-items: center;
     flex-shrink: 0;
     min-block-size: 1lh;
+    margin-inline-end: var(--flow-md);
   }
 
   .cardan-page-header-title {
     min-inline-size: 0;
     margin-block: 0;
-    font-size: inherit;
+    font-weight: var(--page-header-font-weight, var(--font-weight-bold));
     overflow-wrap: anywhere;
 
-    &[tabindex='-1'] {
+    &[tabindex='-1']:focus {
       outline: 1px solid transparent;
     }
   }
 
   .cardan-page-header-description {
     max-inline-size: 67ch;
-    margin-block-start: var(--flow-sm);
+    margin-block-start: var(--flow-md);
     color: var(--color-grey-text);
   }
 }

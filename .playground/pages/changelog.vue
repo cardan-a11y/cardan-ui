@@ -36,7 +36,11 @@ useHead({ title: 'Changelog' });
           New: PageHeader and SectionHeader, the title row of a page and of a
           section, with the actions on the heading's top edge, a chip beside the
           heading and not in its name, and the space under the header owned by
-          the component. They replace the projects' own PageHeader components
+          the component. Both take <code>font-size</code>, set on the heading
+          itself, and <code>focusable</code> with <code>focus()</code>;
+          SectionHeader has a <code>before</code> slot for an anchor link and
+          <code>align-items</code>. A project keeps its own title weight with a
+          custom property. They replace the projects' own PageHeader components
           and <code>.section-topbar</code> and <code>.title-wrapper</code>,
           which the playground no longer has (MIGRATION.md, 2.9). The
           playground's <code>/page-header</code> shows them.
