@@ -86,7 +86,7 @@ test.describe('DetailsList', () => {
   test('reads a hidden term beside its icon', async ({ page }) => {
     await gotoHydrated(page, '/details-list');
     const contact = page
-      .getByRole('heading', { name: 'Contact' })
+      .getByRole('heading', { name: 'Contact', exact: true })
       .locator('xpath=ancestor::*[.//dl][1]');
 
     const terms = contact.getByRole('term');
@@ -97,4 +97,59 @@ test.describe('DetailsList', () => {
       expect(node.name).toBe(name);
     }
   });
+
+  test('keeps an icon-only term beside its value where the other pairs stack', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await gotoHydrated(page, '/details-list');
+    const region = page.getByRole('region', { name: 'Team contact' });
+    const [team, ...icons] = await pairBoxes(region);
+
+    expect(team!.value.y).toBeGreaterThanOrEqual(
+      team!.term.y + team!.term.height,
+    );
+    expect(icons).toHaveLength(2);
+    for (const { term, value } of icons) {
+      expect(value.x).toBeGreaterThan(term.x + term.width);
+      expect(value.y).toBeLessThan(term.y + term.height);
+      expect(term.x).toBeCloseTo(team!.term.x, 0);
+    }
+    expect(icons[1]!.value.x).toBeCloseTo(icons[0]!.value.x, 0);
+  });
+
+  for (const width of [320, 1280]) {
+    test(`lists several values of one term under each other at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await gotoHydrated(page, '/details-list');
+      const item = page
+        .getByRole('heading', { name: 'Monitor', exact: true })
+        .locator('xpath=ancestor::*[.//dl][1]')
+        .getByRole('term')
+        .filter({ hasText: 'Start URLs' })
+        .locator('xpath=..');
+      const term = (await item.getByRole('term').boundingBox())!;
+      const values = item.getByRole('definition');
+      await expect(values).toHaveCount(3);
+      const boxes = await Promise.all(
+        [0, 1, 2].map(async (i) => (await values.nth(i).boundingBox())!),
+      );
+
+      const [first, ...rest] = boxes;
+      if (width === 320) {
+        expect(first!.y).toBeGreaterThanOrEqual(term.y + term.height);
+      } else {
+        expect(first!.x).toBeGreaterThan(term.x + term.width);
+        expect(first!.y).toBeLessThan(term.y + term.height);
+      }
+      let above = first!;
+      for (const box of rest) {
+        expect(box.x).toBeCloseTo(first!.x, 0);
+        expect(box.y).toBeGreaterThan(above.y + above.height);
+        above = box;
+      }
+    });
+  }
 });

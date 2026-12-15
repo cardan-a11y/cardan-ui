@@ -16,23 +16,30 @@ const rules = [
   },
   {
     title: 'A hidden term is still read',
-    text: 'term-hidden keeps the term for screen readers only, for a value whose icon or look says what it is to the eye.',
+    text: 'term-hidden keeps the term for screen readers only, for a value whose icon or look says what it is to the eye. An icon that stands for its term stays beside the value at every width.',
+  },
+  {
+    title: 'Several values, one term',
+    text: 'values gives one term several values, each a definition of its own, so a screen reader announces how many there are.',
   },
 ];
 
-const fontSizes: FontSize[] = [
-  'xxs',
-  'xs',
-  'sm',
-  'md',
-  'lg',
-  'xl',
-  'xxl',
-  'xxxl',
-  'xxxxl',
-];
+const fontSizes = ['xxs', 'xs', 'sm', 'md', 'lg', 'xl'] as const;
 const fontSizeOptions = fontSizes.map((size) => ({ label: size, value: size }));
-const fontSize = ref<FontSize>('md');
+const fontSize = ref<(typeof fontSizes)[number]>('md');
+
+const startUrls = [
+  'https://www.example.com',
+  'https://www.example.com/shop',
+  'https://help.example.com/contact',
+];
+const skipPaths = ['/admin', '/checkout/confirm'];
+
+const valuesCode = `<DetailsItem term="Start URLs" :values="monitor.start_urls" />
+
+<DetailsItem term="Skip" :values="monitor.deny_path_prefixes">
+  <template #value="{ value }"><code>{{ value }}</code></template>
+</DetailsItem>`;
 
 const longUrl =
   'https://www.example.com/products/accessibility/reports/2026/annual-overview-of-every-finding-in-the-web-shop-and-its-checkout';
@@ -111,8 +118,8 @@ const longUrl =
         own font size, each term stands above its value; from 20em the terms and
         the values are two columns. The term column is at most 40% of the list,
         and a long term or value wraps, so nothing overflows at 320px.
-        <code>font-size</code> sets the size of the values, and the terms are
-        one step smaller.
+        <code>font-size</code> sets the size of the values, from
+        <code>xxs</code> to <code>xl</code>, and the terms are one step smaller.
       </p>
 
       <Select
@@ -158,7 +165,10 @@ const longUrl =
         A list of figures beside the content takes a smaller
         <code>font-size</code>. <code>icon</code> puts a decorative icon before
         the term; with <code>term-hidden</code> the term is read by screen
-        readers only, and the icon says it to the eye.
+        readers only, and the icon says it to the eye. Such an item has no
+        visible term to put above its value, so its icon stays beside the value
+        at every width, also in a list too narrow for columns, where the other
+        pairs of the same list stack.
       </p>
 
       <div class="demo-grid">
@@ -199,6 +209,95 @@ const longUrl =
           </DetailsList>
         </Card>
       </div>
+    </section>
+
+    <section class="demo-section" aria-labelledby="details-list-icons">
+      <SectionHeader
+        id="details-list-icons"
+        :level="2"
+        font-size="xxl"
+        title="Icons in a narrow list"
+      />
+      <p class="demo-hint">
+        This list is narrower than 20em, so its ordinary pair stacks, the term
+        above the value. The phone number and the email address have an icon for
+        a term, and keep it beside them. Outside a DetailsList, in a
+        <code>dl</code> of a project’s own, an icon-only item does the same.
+      </p>
+
+      <section
+        class="details-list-box details-list-box--contact"
+        aria-labelledby="details-list-icons-team"
+      >
+        <SectionHeader
+          id="details-list-icons-team"
+          :level="3"
+          title="Team contact"
+        />
+        <DetailsList font-size="xs">
+          <DetailsItem term="Team">Accessibility team Amsterdam</DetailsItem>
+          <DetailsItem
+            term="Phone"
+            icon="material-symbols:call-outline-rounded"
+            term-hidden
+          >
+            <Button
+              variant="link"
+              to="tel:+31201234567"
+              label="+31 20 123 45 67"
+            />
+          </DetailsItem>
+          <DetailsItem
+            term="Email"
+            icon="material-symbols:mail-outline-rounded"
+            term-hidden
+          >
+            <Button
+              variant="link"
+              to="mailto:audits@example.com"
+              label="audits@example.com"
+            />
+          </DetailsItem>
+        </DetailsList>
+      </section>
+    </section>
+
+    <section class="demo-section" aria-labelledby="details-list-values">
+      <SectionHeader
+        id="details-list-values"
+        :level="2"
+        font-size="xxl"
+        title="Several values for one term"
+      />
+      <p class="demo-hint">
+        HTML lets one term have several definitions. <code>values</code> takes
+        an array and renders one <code>dd</code> for each item, as text, or
+        through the <code>value</code> slot when a value needs markup; the slot
+        gets the <code>value</code> and its <code>index</code>. In columns the
+        term stands beside the first value and the others line up under it;
+        stacked, they follow the term. The values of one term are closer
+        together than the pairs. An empty array renders no pair at all, so a
+        term without values never shows. <code>values</code> takes the place of
+        the content: a DetailsItem with both warns in development.
+      </p>
+
+      <Card>
+        <SectionHeader :level="3" title="Monitor" />
+        <DetailsList>
+          <DetailsItem term="Product">Web shop</DetailsItem>
+          <DetailsItem term="Start URLs" :values="startUrls" />
+          <DetailsItem term="Skip" :values="skipPaths">
+            <template #value="{ value }">
+              <code>{{ value }}</code>
+            </template>
+          </DetailsItem>
+          <DetailsItem term="Most pages">500</DetailsItem>
+        </DetailsList>
+      </Card>
+
+      <Card>
+        <pre><code>{{ valuesCode }}</code></pre>
+      </Card>
     </section>
 
     <section class="demo-section" aria-labelledby="details-list-grid">
@@ -292,6 +391,10 @@ const longUrl =
 
   .details-list-box--narrow {
     max-inline-size: 16rem;
+  }
+
+  .details-list-box--contact {
+    max-inline-size: 14rem;
   }
 
   .details-list-product {

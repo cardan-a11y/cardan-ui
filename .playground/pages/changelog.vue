@@ -20,6 +20,15 @@ useHead({ title: 'Changelog' });
           for a keyboard user.
         </li>
         <li>
+          Changed: a ghost Button hovers to
+          <code>--color-grey-light</code> (was <code>--color-grey-bg</code>),
+          and a current ghost Button has no hover background, so its accent text
+          never sits on the hover colour. ErrorMessage takes its outer space
+          from <code>--error-message-margin-block</code> and
+          <code>--error-message-margin-inline</code>, and DetailsList's
+          <code>font-size</code> goes from <code>xxs</code> to <code>xl</code>.
+        </li>
+        <li>
           New: ButtonGroup, a wrapping row of buttons with its own CSS, with
           <code>align</code>, <code>grow</code> and <code>stack</code>.
           MfaSettings and CookiesDialog use it, so their buttons stay in a row
@@ -37,20 +46,25 @@ useHead({ title: 'Changelog' });
           section, with the actions on the heading's top edge, a chip beside the
           heading and not in its name, and the space under the header owned by
           the component. Both take <code>font-size</code>, set on the heading
-          itself, and <code>focusable</code> with <code>focus()</code>;
-          SectionHeader has a <code>before</code> slot for an anchor link and
-          <code>align-items</code>. A project keeps its own title weight with a
-          custom property. They replace the projects' own PageHeader components
-          and <code>.section-topbar</code> and <code>.title-wrapper</code>,
-          which the playground no longer has (MIGRATION.md, 2.9). The
-          playground's <code>/page-header</code> shows them.
+          itself, <code>icon-size</code>, a <code>chip</code> slot,
+          <code>align-items</code> (<code>center</code> centres the chip and the
+          actions on the heading) and <code>focusable</code> with
+          <code>focus()</code>; SectionHeader has a <code>before</code> slot for
+          an anchor link. A project keeps its own title weight with a custom
+          property. They replace the projects' own PageHeader components and
+          <code>.section-topbar</code> and <code>.title-wrapper</code>, which
+          the playground no longer has (MIGRATION.md, 2.9). The playground's
+          <code>/page-header</code> shows them.
         </li>
         <li>
           New: DetailsList and DetailsItem, a list of labels with their values:
           stacked in a narrow container and two columns where there is room,
-          with <code>font-size</code>, an <code>icon</code> before the term and
-          <code>term-hidden</code> for a term only screen readers read. They
-          replace the projects' <code>.details-list</code> and
+          with <code>font-size</code>, an <code>icon</code> before the term,
+          <code>term-hidden</code> for a term only screen readers read (with an
+          icon, the icon stays beside the value at every width) and
+          <code>values</code> for several values of one term, one
+          <code>dd</code> each, with a <code>value</code> slot. They replace the
+          projects' <code>.details-list</code> and
           <code>.definition-list</code>, which the playground no longer has
           (MIGRATION.md, 2.9). The playground's <code>/details-list</code> shows
           them.

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T">
 /**
  * One label with its value in a DetailsList: a `div` with a `dt` and a `dd`.
  * The term comes from `term` or the `term` slot, the value is the content: a
@@ -6,29 +6,51 @@
  *
  * - `icon`: a decorative icon before the term
  * - `term-hidden`: the term only for screen readers, such as beside an icon
- *   that says it to the eye
+ *   that says it to the eye. With an `icon` there is no visible term to put
+ *   above the value, so the icon sits beside it at every width
+ * - `values`: several values for one term, one `dd` each, in place of the
+ *   content: each shown as text, or through the `value` slot (`{ value,
+ *   index }`). An empty array renders no pair
  *
  * Outside a DetailsList (in a `dl` of a project's own, such as a grid of
- * several pairs per row) the pair stays stacked; its term is `sm`.
+ * several pairs per row) the pair stays stacked, unless its term is an icon
+ * only; its term is `sm`.
  */
 const {
   term = undefined,
   icon = undefined,
   termHidden = false,
+  values = undefined,
 } = defineProps<{
   term?: string;
   icon?: string;
   termHidden?: boolean;
+  values?: readonly T[];
 }>();
 
 defineSlots<{
   term?: () => unknown;
   default?: () => unknown;
+  value?: (props: { value: T; index: number }) => unknown;
 }>();
+
+const slots = useSlots();
+
+if ((import.meta.dev || import.meta.test) && values && slots.default) {
+  console.warn(
+    '[DetailsItem] `values` replaces the content: put each value in the `value` slot',
+  );
+}
 </script>
 
 <template>
-  <div class="cardan-details-item">
+  <div
+    v-if="!values || values.length"
+    :class="[
+      'cardan-details-item',
+      { 'cardan-details-item--icon-term': termHidden && icon },
+    ]"
+  >
     <dt
       :class="[
         'cardan-details-item-term',
@@ -41,7 +63,16 @@ defineSlots<{
       </span>
     </dt>
 
-    <dd class="cardan-details-item-value">
+    <template v-if="values">
+      <dd
+        v-for="(value, index) in values"
+        :key="index"
+        class="cardan-details-item-value"
+      >
+        <slot name="value" :value :index>{{ value }}</slot>
+      </dd>
+    </template>
+    <dd v-else class="cardan-details-item-value">
       <slot />
     </dd>
   </div>
@@ -68,12 +99,27 @@ defineSlots<{
   .cardan-details-item-icon {
     flex-shrink: 0;
     align-self: center;
+    font-size: larger;
   }
 
   .cardan-details-item-value {
     min-inline-size: 0;
     margin: 0;
     overflow-wrap: anywhere;
+  }
+
+  .cardan-details-item-value + .cardan-details-item-value {
+    margin-block-start: calc(var(--flow-xs) - var(--flow-xxs));
+  }
+}
+
+.cardan-details-item--icon-term {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--flow-md);
+  align-items: baseline;
+
+  > .cardan-details-item-value {
+    grid-column: 2;
   }
 }
 </style>

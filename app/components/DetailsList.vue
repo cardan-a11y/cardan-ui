@@ -4,8 +4,11 @@
  * There is no layout prop: each pair is stacked (the term above the value)
  * and the list becomes two columns, terms lined up, once the list is 20em
  * wide, in its own font size. It takes the full width of its container.
+ * An icon-only term (DetailsItem `icon` with `term-hidden`) never stacks: its
+ * icon stays beside the value. A term with several `values` stands beside the
+ * first; the values are under each other.
  *
- * - `font-size`: the size of the values (`md` by default); the terms are one
+ * - `font-size`: the size of the values, `xxs` to `xl` (`md` by default); the terms are one
  *   step smaller, in `--color-grey-text`, so the list sits on a neutral
  *   surface (the page, a card, a dialog), never on a coloured tint
  *
@@ -15,25 +18,20 @@
  */
 import type { StyleValue } from 'vue';
 
+type DetailsFontSize = Extract<
+  FontSize,
+  'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'
+>;
+
 const { fontSize = 'md' } = defineProps<{
-  fontSize?: FontSize;
+  fontSize?: DetailsFontSize;
 }>();
 
 defineSlots<{
   default?: () => unknown;
 }>();
 
-const sizes: FontSize[] = [
-  'xxs',
-  'xs',
-  'sm',
-  'md',
-  'lg',
-  'xl',
-  'xxl',
-  'xxxl',
-  'xxxxl',
-];
+const sizes: DetailsFontSize[] = ['xxs', 'xs', 'sm', 'md', 'lg', 'xl'];
 
 const style = computed<StyleValue>(() => {
   const termSize = sizes[Math.max(sizes.indexOf(fontSize) - 1, 0)];
@@ -68,6 +66,7 @@ const style = computed<StyleValue>(() => {
   @container cardan-details-list (width >= 20em) {
     > .cardan-details-item {
       grid-template-columns: subgrid;
+      column-gap: normal;
       align-items: baseline;
 
       > .cardan-details-item-term {
