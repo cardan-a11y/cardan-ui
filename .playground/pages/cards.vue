@@ -32,6 +32,21 @@ const circles = [
   { tone: 'green-bg', label: 'Light green', title: 'Sector insights' },
 ];
 
+const linkCards = [
+  {
+    to: '/details-list',
+    title: 'Details list',
+    text: 'Labels with their values, in columns once there is room.',
+  },
+  {
+    to: '/row-list',
+    title: 'Row list',
+    text: 'Rows with a line between them, for a list in a card.',
+  },
+];
+
+const saved = ref(false);
+
 const tintedPosts = [
   {
     tone: 'accent-bg',
@@ -134,6 +149,68 @@ const tintedPosts = [
       </div>
 
       <pre><code>&lt;Card background-color="accent-bg" border-color="transparent" border-radius="xl"&gt;</code></pre>
+    </section>
+
+    <section class="demo-section" aria-labelledby="cards-link">
+      <h2 id="cards-link">A card that is one link</h2>
+      <p class="demo-hint">
+        The link sits in the heading, so the heading's text is its name, and
+        takes <code>stretched</code>: its target covers the card. The Card
+        notices it by itself (no prop): a click anywhere follows the link, the
+        card turns <code>--color-white</code> on hover and its focus ring goes
+        around the whole card. Another control in the card, such as the third
+        card's button, keeps its own click without a class. Text in such a card
+        cannot be selected with the pointer: a press on it is a press on the
+        link.
+      </p>
+
+      <ul role="list" class="demo-grid cards-links">
+        <Card is="li" v-for="card in linkCards" :key="card.to">
+          <h3>
+            <Button
+              :to="card.to"
+              :label="card.title"
+              variant="link"
+              font-weight="semibold"
+              stretched
+            />
+          </h3>
+          <p>{{ card.text }}</p>
+        </Card>
+
+        <Card is="li">
+          <h3 id="cards-link-page-header">
+            <Button
+              to="/page-header"
+              label="Page header"
+              variant="link"
+              font-weight="semibold"
+              stretched
+            />
+          </h3>
+          <p>The title row of a page, with its actions beside it.</p>
+          <Button
+            :label="saved ? 'Saved' : 'Save'"
+            :icon="
+              saved
+                ? 'material-symbols:bookmark-rounded'
+                : 'material-symbols:bookmark-outline-rounded'
+            "
+            size="sm"
+            aria-describedby="cards-link-page-header"
+            class="cards-end"
+            @click="saved = !saved"
+          />
+        </Card>
+      </ul>
+      <p role="status" class="cards-link-status">
+        {{ saved ? 'Page header is saved.' : '' }}
+      </p>
+
+      <pre><code>&lt;Card&gt;
+  &lt;h3&gt;&lt;Button to="/row-list" label="Row list" variant="link" stretched /&gt;&lt;/h3&gt;
+  &lt;p&gt;Rows with a line between them, for a list in a card.&lt;/p&gt;
+&lt;/Card&gt;</code></pre>
     </section>
 
     <section class="demo-section" aria-labelledby="cards-line">
@@ -282,6 +359,11 @@ const tintedPosts = [
 
   pre {
     margin-block: 1.5rem 0;
+  }
+
+  .cards-link-status {
+    margin-block: 0.75rem 0;
+    min-block-size: 1lh;
   }
 
   .cards-steps {

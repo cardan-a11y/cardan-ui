@@ -117,6 +117,16 @@ const rules = [
   },
 ];
 
+const linkRows = [
+  {
+    to: '/details-list',
+    name: 'Details list',
+    text: 'Labels with their values',
+  },
+  { to: '/row-list', name: 'Row list', text: 'Rows with a line between them' },
+  { to: '/nav-tabs', name: 'Nav tabs', text: 'Pages as a row of tabs' },
+];
+
 function handlePageChange(pageNumber: number) {
   const start = (pageNumber - 1) * pageSize.value;
   const end = start + pageSize.value;
@@ -272,6 +282,46 @@ function handleFilter() {
         />
       </Card>
     </section>
+
+    <section class="demo-section" aria-labelledby="table-links">
+      <h2 id="table-links">A cell that is one link</h2>
+      <p class="demo-hint">
+        A Button with <code>stretched</code> in a <code>th</code> or
+        <code>td</code> covers that cell, not the row: the cell notices it and
+        positions itself. Its focus ring is drawn inside the cell, where the
+        table's sideways scroll cannot cut it off. Another link or button in the
+        row keeps its own cell.
+      </p>
+
+      <Card>
+        <Table aria-label="Components">
+          <thead>
+            <tr>
+              <th scope="col">Component</th>
+              <th scope="col">What it is</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr v-for="row in linkRows" :key="row.to">
+              <th scope="row">
+                <Button
+                  :to="row.to"
+                  :label="row.name"
+                  variant="link"
+                  stretched
+                />
+              </th>
+              <td>{{ row.text }}</td>
+            </tr>
+          </tbody>
+        </Table>
+      </Card>
+
+      <pre><code>&lt;th scope="row"&gt;
+  &lt;Button to="/row-list" label="Row list" variant="link" stretched /&gt;
+&lt;/th&gt;</code></pre>
+    </section>
   </div>
 </template>
 
@@ -279,6 +329,10 @@ function handleFilter() {
 .demo-page.table-page {
   .card {
     margin-block-end: 0;
+  }
+
+  pre {
+    margin-block: 1.5rem 0;
   }
 
   .topbar-wrapper {

@@ -81,6 +81,20 @@ useHead({ title: 'Changelog' });
           slot. Without it Tabs renders as before. The playground's
           <code>/tabs</code> shows it.
         </li>
+        <li>
+          New: Button <code>stretched</code>, for a card or a table cell that is
+          one link: the link in the heading covers its Card or cell, so a click
+          anywhere follows it. A Card with one notices it by itself: one hover,
+          the focus ring around the whole card, also in forced colors, and any
+          other control in it keeps its own click; a cell positions itself, so
+          the link covers the cell and not the row. In development a stretched
+          link elsewhere warns. Without <code>stretched</code> Button renders as
+          before. It replaces <code>clickable-card</code>, All-Access's
+          <code>.clickable-cell</code> and the Auditor's
+          <code>.cell-with-link</code> (MIGRATION.md, 2.9). The playground's
+          <code>/cards</code>, <code>/table</code> and <code>/buttons</code>
+          show it.
+        </li>
       </ul>
     </ChangelogEntry>
 

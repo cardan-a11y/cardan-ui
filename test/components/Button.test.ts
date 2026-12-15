@@ -1,7 +1,7 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { computed, h, nextTick } from 'vue';
 import { mountSuspended } from '@nuxt/test-utils/runtime';
-import { Button, NuxtLink } from '#components';
+import { Button, Card, NuxtLink } from '#components';
 import {
   accessibleName,
   description,
@@ -11,6 +11,7 @@ import {
 } from '../a11y';
 import { mountInForm } from '../form';
 import { addRoutes, fakePopover } from '../dom';
+import { expectConsole } from '../console';
 
 addRoutes('/section', '/section/page', '/sect');
 
@@ -522,5 +523,64 @@ describe('Button', () => {
     expect(accessibleName(wrapper.get('button'))).toBe(
       'Download PDF Certificate',
     );
+  });
+
+  it('with stretched is still one link named by its label, and is ignored on a button', async () => {
+    const wrapper = await mountSuspended(
+      {
+        render: () =>
+          h(Card, null, () => [
+            h('h3', [
+              h(Button, { to: '/buttons', label: 'Buttons', stretched: true }),
+            ]),
+            h(Button, { label: 'Save', stretched: true }),
+          ]),
+      },
+      { attachTo: document.body },
+    );
+
+    const links = wrapper.findAll('a');
+    expect(links).toHaveLength(1);
+    expect(accessibleName(links[0]!)).toBe('Buttons');
+    expect(roleOf(wrapper.get('button'))).toBe('button');
+    await expectNoViolations();
+  });
+
+  it('warns in development when a stretched link covers neither a Card nor a table cell', async () => {
+    const stretched = () =>
+      h(Button, { to: '/buttons', label: 'Buttons', stretched: true });
+
+    expectConsole('warn', /a stretched link covers the page, not a Card/);
+    const loose = await mountSuspended(
+      { render: () => h('div', [h('h3', [stretched()])]) },
+      { attachTo: document.body },
+    );
+    loose.unmount();
+
+    expectConsole('warn', /a stretched link covers <div>, not a Card/);
+    const wrapped = await mountSuspended(
+      {
+        render: () =>
+          h(Card, null, () => [
+            h('div', { style: 'position: relative' }, [stretched()]),
+          ]),
+      },
+      { attachTo: document.body },
+    );
+    wrapped.unmount();
+
+    for (const render of [
+      () => h(Card, null, () => [h('h3', [stretched()])]),
+      () =>
+        h('table', [
+          h('tbody', [h('tr', [h('th', { scope: 'row' }, [stretched()])])]),
+        ]),
+    ]) {
+      const wrapper = await mountSuspended(
+        { render },
+        { attachTo: document.body },
+      );
+      wrapper.unmount();
+    }
   });
 });

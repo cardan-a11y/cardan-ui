@@ -75,6 +75,15 @@ const computedStyle = computed(() => ({
     padding: 0.5rem;
   }
 
+  :where(th, td):where(:has(.button--stretched)) {
+    --button-stretched-inset: 0;
+    --button-stretched-radius: 0;
+    /* Inside the cell, where the wrapper's scroll cannot cut the ring off */
+    --button-stretched-ring-offset: -2px;
+
+    position: relative;
+  }
+
   thead tr {
     border-color: var(--table-border-color);
     border-style: solid;

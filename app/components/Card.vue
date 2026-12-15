@@ -54,4 +54,32 @@ const computedStyle = computed(() => ({
     margin-block-start: 0;
   }
 }
+
+:where(.card:has(.button--stretched:not(:is(th, td) *))) {
+  --button-stretched-inset: calc(-1 * var(--card-border-width, 1px));
+  --button-stretched-radius: var(--card-radius, var(--radius-lg));
+  --button-stretched-ring-offset: 2px;
+
+  transition: background-color var(--duration-sm);
+
+  &:hover {
+    background-color: var(--color-white);
+  }
+
+  :where(
+    :is(
+      a[href],
+      button,
+      input,
+      select,
+      textarea,
+      summary,
+      label,
+      [tabindex]
+    ):not(.button--stretched)
+  ) {
+    position: relative;
+    z-index: 1;
+  }
+}
 </style>

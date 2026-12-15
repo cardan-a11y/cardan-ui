@@ -403,6 +403,38 @@ async function onSend() {
         </ButtonGroup>
       </Card>
     </section>
+
+    <section class="demo-section" aria-labelledby="buttons-stretched">
+      <h2 id="buttons-stretched">A link that is a whole card or cell</h2>
+      <p class="demo-hint">
+        With <code>stretched</code> a link (<code>to</code> or
+        <code>href</code>) gives up its own <code>position: relative</code>, and
+        its target covers the nearest positioned ancestor: a Card or a table
+        cell, which notice it and position themselves. Put it in the heading, so
+        the heading's text is its name. The ring goes around what it covers.
+        Elsewhere it warns in development. More on the
+        <NuxtLink to="/cards">Cards</NuxtLink> and
+        <NuxtLink to="/table">Table</NuxtLink> pages.
+      </p>
+
+      <Card class="buttons-stretched-card">
+        <h3>
+          <Button
+            to="/tabs"
+            label="Tabs"
+            variant="link"
+            font-weight="semibold"
+            stretched
+          />
+        </h3>
+        <p>Panels on one page, one at a time, with arrow keys between them.</p>
+      </Card>
+
+      <pre><code>&lt;Card&gt;
+  &lt;h3&gt;&lt;Button to="/tabs" label="Tabs" variant="link" stretched /&gt;&lt;/h3&gt;
+  &lt;p&gt;…&lt;/p&gt;
+&lt;/Card&gt;</code></pre>
+    </section>
   </div>
 </template>
 
@@ -448,6 +480,22 @@ async function onSend() {
 
   .buttons-notes {
     margin-block: 0 1.5rem;
+  }
+
+  .buttons-stretched-card {
+    max-inline-size: 24rem;
+
+    h3 {
+      margin-block-end: 0.5rem;
+    }
+
+    p {
+      margin-block: 0;
+    }
+  }
+
+  pre {
+    margin-block: 1.5rem 0;
   }
 }
 </style>

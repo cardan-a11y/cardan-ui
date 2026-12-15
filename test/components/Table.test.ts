@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
+import { h } from 'vue';
 import { mountSuspended } from '@nuxt/test-utils/runtime';
-import { Table } from '#components';
-import { accessibleName, expectNoViolations } from '../a11y';
+import { Button, Table } from '#components';
+import { accessibleName, expectNoViolations, roleOf } from '../a11y';
 
 const rows = `
   <thead><tr><th scope="col">Name</th><th scope="col">Score</th></tr></thead>
@@ -33,5 +34,37 @@ describe('Table', () => {
 
     await wrapper.setProps({ loading: false });
     expect(table.attributes('aria-busy')).toBeUndefined();
+  });
+
+  it('has a cell that is one link, named by its text, beside the other cells', async () => {
+    const wrapper = await mountSuspended(
+      {
+        render: () =>
+          h(Table, { ariaLabel: 'Components' }, () => [
+            h('tbody', [
+              h('tr', [
+                h('th', { scope: 'row' }, [
+                  h(Button, {
+                    to: '/row-list',
+                    label: 'Row list',
+                    variant: 'link',
+                    stretched: true,
+                  }),
+                ]),
+                h('td', 'Rows with a line between them'),
+              ]),
+            ]),
+          ]),
+      },
+      { attachTo: document.body },
+    );
+
+    const header = wrapper.get('th');
+    expect(roleOf(header)).toBe('rowheader');
+    expect(accessibleName(header)).toBe('Row list');
+    const link = header.get('a');
+    expect(accessibleName(link)).toBe('Row list');
+    expect(wrapper.get('td').find('a').exists()).toBe(false);
+    await expectNoViolations();
   });
 });

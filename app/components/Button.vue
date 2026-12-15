@@ -18,6 +18,7 @@ const {
   icon = undefined,
   download = undefined,
   hideExternalIcon = false,
+  stretched = false,
   loading = false,
   disabled = false,
   ariaDisabled = false,
@@ -79,6 +80,25 @@ const {
    */
   exact?: boolean;
   hideExternalIcon?: boolean;
+  /**
+   * For a link (`to` or `href`) that is a whole card or table cell: the link
+   * gives up its own `position: relative`, and its `::after` covers its
+   * nearest positioned ancestor, so a click anywhere on it follows the link.
+   * A Card or a `th`/`td` with one inside positions itself and draws the ring
+   * and hover; any other control in it stays clickable. Put the link in the
+   * heading, so the heading's text is its name:
+   *
+   * ```vue
+   * <Card>
+   *   <h3><Button to="/audits/12" label="Audit 12" variant="link" stretched /></h3>
+   *   <p>…</p>
+   * </Card>
+   * ```
+   *
+   * Text the link covers cannot be selected with the pointer. In development it
+   * warns when the ancestor it covers is not a Card or a table cell
+   */
+  stretched?: boolean;
   type?: 'button' | 'submit' | 'reset';
 }>();
 
@@ -153,6 +173,30 @@ const ariaCurrent = computed(() => {
 const showExternalIcon = computed(() => {
   return !hideExternalIcon && windowTarget.value === '_blank';
 });
+
+const isStretched = computed(() => stretched && !!(to || href));
+
+if (import.meta.dev || import.meta.test) {
+  onMounted(() => {
+    if (!isStretched.value) return;
+    const covered = coveredElement(buttonElement());
+    if (!covered?.matches('.card, th, td')) {
+      console.warn(
+        `[Button] a stretched link covers ${covered ? `<${covered.localName}>` : 'the page'}, not a Card or a table cell: put it in one, or leave out stretched`,
+      );
+    }
+  });
+}
+
+function coveredElement(link: HTMLElement | undefined) {
+  for (let el = link?.parentElement; el; el = el.parentElement) {
+    if (el.matches('.card, th, td')) return el;
+    if (el === document.body) return undefined;
+    const { position } = getComputedStyle(el);
+    if (position && position !== 'static') return el;
+  }
+  return undefined;
+}
 
 const tooltipId = useId();
 const tooltipRef = useTemplateRef<HTMLElement>('tooltip');
@@ -279,6 +323,7 @@ const emit = defineEmits<{
       isDisabledActive && 'router-link-active',
       (isDisabledCurrent || isCurrentSection) && 'router-link-exact-active',
       isCurrent && 'button--current',
+      isStretched && 'button--stretched',
     ]"
     :style="computedStyle"
     @click.capture="handleClick"
@@ -991,6 +1036,30 @@ const emit = defineEmits<{
 .button--icon-only {
   aspect-ratio: 1;
   padding: 0;
+}
+
+/* The ring is the ::after's, which a Card or a cell shapes, and only while
+   focused: a transparent outline at rest would show in forced colors */
+.button.button--stretched {
+  position: static;
+  outline-style: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: var(--button-stretched-inset, 0);
+    margin: 0;
+    min-width: 0;
+    min-height: 0;
+    max-width: none;
+    max-height: none;
+    border-radius: var(--button-stretched-radius, 0);
+    outline-offset: var(--button-stretched-ring-offset, 2px);
+  }
+
+  &:focus-visible::after {
+    outline: 2px solid var(--focus-color);
+  }
 }
 
 .button--has-tooltip {
