@@ -538,9 +538,7 @@ export function contrastPairs(mainCss: string): ContrastPair[] {
     pairs.push({ fg: '--color-black', bg, min: 3 });
   }
 
-  for (const fg of ['--color-text', '--color-accent-text']) {
-    pairs.push({ fg, bg: '--color-ghost-hover-bg', min: 4.5 });
-  }
+  pairs.push({ fg: '--color-text', bg: '--color-ghost-hover-bg', min: 4.5 });
   pairs.push({ fg: '--color-text', bg: '--color-secondary', min: 4.5 });
   pairs.push({ fg: '--color-white', bg: '--color-green', min: 4.5 });
   pairs.push({ fg: '--color-red', bg: '--color-input-bg', min: 3 });

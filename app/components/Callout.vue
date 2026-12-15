@@ -171,7 +171,7 @@ const computedIconLabel = computed(() => {
   }
 
   &.callout-color--blue {
-    --color-ghost-hover-bg: var(--color-grey-bg);
+    --color-ghost-hover-bg: var(--color-grey-light);
     border-color: var(--color-grey-light);
     color: var(--color-text);
 
