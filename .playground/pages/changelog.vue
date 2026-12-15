@@ -51,6 +51,17 @@ useHead({ title: 'Changelog' });
           (MIGRATION.md, 2.9). The playground's <code>/details-list</code> shows
           them.
         </li>
+        <li>
+          New: RowList and RowListItem, a list of rows with a 1px line in
+          <code>--card-border-color</code> between them: a <code>ul</code> or
+          <code>ol</code> that stays a list without markers, with
+          <code>lines="between"</code> for a list in a Card and
+          <code>lines="all"</code> for one on its own, and rows whose parts
+          wrap. They replace All-Access's <code>.row-list</code> and the lines
+          each project drew with an <code>hr</code>, a <code>div</code> or a
+          border per row (MIGRATION.md, 2.9). The playground's
+          <code>/row-list</code> shows them.
+        </li>
       </ul>
     </ChangelogEntry>
 
