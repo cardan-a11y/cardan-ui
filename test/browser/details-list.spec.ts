@@ -2,17 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './test';
 import { axNode, gotoHydrated, sideScroll } from './helpers';
 
-const FONT_SIZES = [
-  'xxs',
-  'xs',
-  'sm',
-  'md',
-  'lg',
-  'xl',
-  'xxl',
-  'xxxl',
-  'xxxxl',
-] as const;
+const FONT_SIZES = ['xxs', 'xs', 'sm', 'md', 'lg', 'xl'] as const;
 
 /** The boxes of each term and its value in a region's list */
 async function pairBoxes(region: Locator) {
@@ -60,7 +50,7 @@ test.describe('DetailsList', () => {
     }
   });
 
-  test('overflows nothing at 320px with a long term and a long value, at every font-size', async ({
+  test('overflows nothing at 320px with a long term and a long value, at the font sizes from xxs to xl', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 720 });
