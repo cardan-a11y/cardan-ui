@@ -5,6 +5,7 @@
  *
  * - `level` picks the element, and the size follows it: `h2` `xl`, `h3`
  *   `lg`, `h4` and deeper `md`; `font-size` sets another
+ * - `icon-size`: the icon's size, the title's when not set
  * - `before` slot: before the icon and the heading, on their line, outside
  *   the heading (an anchor link)
  * - `chip` slot: beside the heading, outside it, so it is not part of the
@@ -32,6 +33,7 @@ const {
   title = undefined,
   icon = undefined,
   fontSize = undefined,
+  iconSize = undefined,
   alignItems = 'start',
   focusable = false,
 } = defineProps<{
@@ -39,6 +41,7 @@ const {
   title?: string;
   icon?: string;
   fontSize?: FontSize;
+  iconSize?: FontSize;
   alignItems?: 'start' | 'center';
   focusable?: boolean;
 }>();
@@ -68,7 +71,11 @@ const size = computed(
       attrs.class,
     ]"
     :style="[
-      { '--section-header-font-size': `var(--font-size-${size})` },
+      {
+        '--section-header-font-size': `var(--font-size-${size})`,
+        '--section-header-icon-size':
+          iconSize && `var(--font-size-${iconSize})`,
+      },
       attrs.style as StyleValue,
     ]"
   >
@@ -115,6 +122,11 @@ const size = computed(
 }
 
 .cardan-section-header {
+  --section-header-line: max(
+    calc(var(--line-height-heading) * var(--section-header-font-size)),
+    var(--section-header-icon-size, 0px)
+  );
+
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -150,26 +162,35 @@ const size = computed(
     display: flex;
     align-items: center;
     flex-shrink: 0;
-    min-block-size: calc(
-      var(--line-height-heading) * var(--section-header-font-size)
-    );
+    min-block-size: var(--section-header-line);
   }
 
-  .cardan-section-header-icon,
-  .cardan-section-header-title {
-    font-size: var(--section-header-font-size);
-    line-height: var(--line-height-heading);
+  .cardan-section-header-icon {
+    font-size: var(--section-header-icon-size, var(--section-header-font-size));
   }
 
   .cardan-section-header-title {
     min-inline-size: 0;
-    margin-block: 0;
+    margin-block: calc(
+        (
+            var(--section-header-line) - var(--line-height-heading) *
+              var(--section-header-font-size)
+          ) /
+          2
+      )
+      0;
+    font-size: var(--section-header-font-size);
+    line-height: var(--line-height-heading);
     font-weight: var(--section-header-font-weight, var(--font-weight-bold));
     overflow-wrap: anywhere;
 
     &[tabindex='-1']:focus {
       outline: 1px solid transparent;
     }
+  }
+
+  &.cardan-section-header--center .cardan-section-header-title {
+    margin-block: 0;
   }
 }
 </style>

@@ -1,4 +1,4 @@
-import type { Locator } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './test';
 import { gotoHydrated, sideScroll, tabKey } from './helpers';
 
@@ -26,6 +26,11 @@ function measure(heading: Locator, container: 'parent' | 'main') {
         : null,
     };
   }, container);
+}
+
+/** A select of the open props popover; each header's popover has its own */
+function prop(page: Page, label: string) {
+  return page.getByLabel(label, { exact: true }).filter({ visible: true });
 }
 
 async function top(locator: Locator) {
@@ -89,6 +94,61 @@ test.describe('PageHeader', () => {
       expect(await sideScroll(page), route).toBe(0);
     }
   });
+
+  test('with align-items center, centres its buttons on the title and its description', async ({
+    page,
+  }) => {
+    await gotoHydrated(page, '/page-header');
+    await page
+      .getByRole('main')
+      .getByRole('button', { name: 'Props' })
+      .first()
+      .click();
+    await prop(page, 'align-items').selectOption('center');
+    await page.keyboard.press('Escape');
+
+    const title = (await page
+      .getByRole('heading', { level: 1 })
+      .boundingBox())!;
+    const description = (await page
+      .getByText('PageHeader is the title row of a page')
+      .boundingBox())!;
+    const action = (await page
+      .getByRole('link', { name: 'The example page' })
+      .boundingBox())!;
+    expect(action.y + action.height / 2).toBeCloseTo(
+      (title.y + description.y + description.height) / 2,
+      0,
+    );
+  });
+
+  test('with an icon-size taller than the title, centres the title’s first line on the icon', async ({
+    page,
+  }) => {
+    await gotoHydrated(page, '/page-header');
+    await page
+      .getByRole('main')
+      .getByRole('button', { name: 'Props' })
+      .first()
+      .click();
+    await page.getByRole('checkbox', { name: 'icon', exact: true }).check();
+    await prop(page, 'font-size').selectOption('lg');
+    await prop(page, 'icon-size').selectOption('xxxl');
+    await page.keyboard.press('Escape');
+
+    const heading = page.getByRole('heading', { level: 1 });
+    const title = (await heading.boundingBox())!;
+    const icon = (await heading
+      .locator('xpath=preceding-sibling::*[1]')
+      .boundingBox())!;
+    const lineHeight = await heading.evaluate((element) =>
+      parseFloat(getComputedStyle(element).lineHeight),
+    );
+
+    expect(icon.height).toBeGreaterThan(lineHeight);
+    expect(title.height).toBeCloseTo(lineHeight, 0);
+    expect(title.y + title.height / 2).toBeCloseTo(icon.y + icon.height / 2, 0);
+  });
 });
 
 test.describe('SectionHeader', () => {
@@ -150,7 +210,7 @@ test.describe('SectionHeader', () => {
     const heading = page.getByRole('heading', { name: 'Report of 12 March' });
     const card = page.locator('section', { has: heading });
     await card.getByRole('button', { name: 'Props' }).click();
-    await page.getByLabel('align-items').selectOption('center');
+    await prop(page, 'align-items').selectOption('center');
     await page.keyboard.press('Escape');
 
     const box = (await heading.boundingBox())!;

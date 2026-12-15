@@ -21,15 +21,25 @@ const rules = [
 ];
 
 const showIcon = ref(false);
+const showChip = ref(false);
 const divider = ref(false);
 const titleSize = ref<FontSize>('xxl');
+const headerIconSize = ref<FontSize | ''>('');
+const headerAlign = ref<'start' | 'center'>('start');
 const sizeOptions = (['lg', 'xl', 'xxl', 'xxxl'] as const).map((size) => ({
   label: size,
   value: size,
 }));
+const iconSizeOptions = [
+  { label: 'the title’s', value: '' },
+  ...(['md', 'lg', 'xl', 'xxl', 'xxxl'] as const).map((size) => ({
+    label: size,
+    value: size,
+  })),
+];
 const headerCode = computed(
   () =>
-    `<PageHeader${showIcon.value ? ' icon="…"' : ''}${titleSize.value === 'xxl' ? '' : ` font-size="${titleSize.value}"`}${divider.value ? ' divider' : ''} />`,
+    `<PageHeader${showIcon.value ? ' icon="…"' : ''}${headerIconSize.value ? ` icon-size="${headerIconSize.value}"` : ''}${titleSize.value === 'xxl' ? '' : ` font-size="${titleSize.value}"`}${headerAlign.value === 'center' ? ' align-items="center"' : ''}${divider.value ? ' divider' : ''} />`,
 );
 const reportLevel = ref<2 | 3 | 4>(3);
 const levelOptions = [
@@ -38,6 +48,7 @@ const levelOptions = [
   { label: 'h4', value: 4 },
 ];
 const reportAlign = ref<'start' | 'center'>('start');
+const reportIconSize = ref<FontSize | ''>('');
 const alignOptions = [
   { label: 'start', value: 'start' },
   { label: 'center', value: 'center' },
@@ -58,7 +69,9 @@ const followers = [
       :icon="
         showIcon ? 'material-symbols:view-agenda-outline-rounded' : undefined
       "
+      :icon-size="headerIconSize || undefined"
       :font-size="titleSize"
+      :align-items="headerAlign"
       :divider
     >
       <template #before>
@@ -70,6 +83,10 @@ const followers = [
         description under it and the page’s actions beside it. SectionHeader is
         the same row for a section, from h2 to h6.
       </p>
+
+      <template v-if="showChip" #chip>
+        <Chip label="Draft" color="orange" variant="soft" />
+      </template>
 
       <template #actions>
         <Popover
@@ -83,11 +100,24 @@ const followers = [
             <div class="props-wrapper">
               <Checkbox v-model="showIcon" label="icon" />
               <Select
+                v-model="headerIconSize"
+                :options="iconSizeOptions"
+                label="icon-size"
+                size="sm"
+              />
+              <Select
                 v-model="titleSize"
                 :options="sizeOptions"
                 label="font-size"
                 size="sm"
               />
+              <Select
+                v-model="headerAlign"
+                :options="alignOptions"
+                label="align-items"
+                size="sm"
+              />
+              <Checkbox v-model="showChip" label="chip slot" />
               <Checkbox v-model="divider" label="divider" />
               <code>{{ headerCode }}</code>
             </div>
@@ -122,14 +152,20 @@ const followers = [
         characters wide, and the buttons its <code>actions</code> slot, on the
         title’s top edge. When the row has no room, as at 320px, the actions go
         under the title. The props button switches <code>icon</code>,
-        <code>font-size</code> and <code>divider</code>. The example page shows
-        a PageHeader on a page of its own, with <code>focusable</code>.
+        <code>icon-size</code>, <code>font-size</code>,
+        <code>align-items</code>, the <code>chip</code> slot and
+        <code>divider</code>. The example page shows a PageHeader on a page of
+        its own, with <code>focusable</code>.
       </p>
 
       <Card>
         <pre><code>{{ `<PageHeader :title="audit.title" focusable divider>
   <template #before>
     <Chip label="In progress" />
+  </template>
+
+  <template #chip>
+    <Chip label="Anonymous" />
   </template>
 
   The audit of the website, against WCAG 2.2 AA.
@@ -157,6 +193,29 @@ const followers = [
         <code>h1</code> itself, and the icon and the space beside it follow it,
         so they keep their proportions at any size. The description under the
         title keeps the size of the text around the header.
+        <code>icon-size</code> gives the icon a size of its own, such as a 20px
+        icon beside an 18px title. The icon stays centred on the first line of
+        the title at any size: when it is taller than that line, the title moves
+        down to its middle.
+      </p>
+
+      <p class="demo-hint">
+        A Chip that belongs to the title, such as the status of a finding, goes
+        in the <code>chip</code> slot. It sits beside the <code>h1</code>, half
+        the title’s font size away, and under it when the line has no room. It
+        is outside the <code>h1</code>, so it is not part of the title’s name,
+        and a screen reader reads it right after the title.
+      </p>
+
+      <p class="demo-hint">
+        <code>align-items</code> places the chip and the actions against the
+        title. <code>start</code>, the default, puts them on the title’s top
+        edge, so a title that wraps keeps them at its first line.
+        <code>center</code> centres them on the title, for actions that are
+        taller than the title, such as a field to filter the page by. With a
+        description under the title, <code>center</code> centres the actions on
+        the title and the description together, as they form one block beside
+        the actions; the chip stays centred on the title.
       </p>
     </section>
 
@@ -171,10 +230,12 @@ const followers = [
         <code>level</code> (2 to 6, required) picks the heading, and the size
         follows it: <code>xl</code> for an h2, <code>lg</code> for an h3,
         <code>md</code> deeper. <code>font-size</code> sets another size, on the
-        heading itself. A Chip goes in the <code>chip</code> slot, beside the
-        heading and not in its name; the space between them is half the
-        heading’s font size, so it grows with the heading. The actions go at the
-        end of the row, and under the heading when there is no room.
+        heading itself, and <code>icon-size</code> gives the icon a size of its
+        own, centred on the heading’s first line as on PageHeader. A Chip goes
+        in the <code>chip</code> slot, beside the heading and not in its name;
+        the space between them is half the heading’s font size, so it grows with
+        the heading. The actions go at the end of the row, and under the heading
+        when there is no room.
       </p>
 
       <p class="demo-hint">
@@ -195,6 +256,7 @@ const followers = [
           ref="reportHeader"
           :level="reportLevel"
           :align-items="reportAlign"
+          :icon-size="reportIconSize || undefined"
           title="Report of 12 March"
           icon="material-symbols:description-outline-rounded"
           focusable
@@ -234,6 +296,12 @@ const followers = [
                     v-model="reportAlign"
                     :options="alignOptions"
                     label="align-items"
+                    size="sm"
+                  />
+                  <Select
+                    v-model="reportIconSize"
+                    :options="iconSizeOptions"
+                    label="icon-size"
                     size="sm"
                   />
                 </div>

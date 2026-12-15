@@ -36,6 +36,25 @@ describe('PageHeader', () => {
     await expectNoViolations();
   });
 
+  it('puts the chip after the h1, outside its name', async () => {
+    const wrapper = await mountSuspended(PageHeader, {
+      props: { title: 'Finding 4', alignItems: 'center' },
+      slots: {
+        chip: () => h(Chip, { label: 'Resolved' }),
+        actions: () => h(Button, { label: 'Edit' }),
+      },
+      attachTo: document.body,
+    });
+
+    const heading = wrapper.get('h1').element;
+    const text = wrapper.text();
+    expect(accessibleName(heading)).toBe('Finding 4');
+    expect(heading.textContent).not.toContain('Resolved');
+    expect(text.indexOf('Resolved')).toBeGreaterThan(text.indexOf('Finding 4'));
+    expect(text.indexOf('Resolved')).toBeLessThan(text.indexOf('Edit'));
+    await expectNoViolations();
+  });
+
   it('takes its title from the title slot', async () => {
     const wrapper = await mountSuspended(PageHeader, {
       slots: { title: () => ['Audit of ', h('i', 'example.com')] },
