@@ -8,7 +8,7 @@ const rules = [
   },
   {
     title: 'One line',
-    text: 'The line between the rows is 1px in --card-border-color, in every project. A Divider per item is not the way to draw it.',
+    text: 'The line between the rows is 1px in --color-grey-light, the same as a Divider’s, in every project and also in a Card with a coloured border. A Divider per item is not the way to draw it.',
   },
   {
     title: 'Between, or all',
@@ -46,6 +46,12 @@ const audits = [
     report: false,
   },
 ] as const;
+
+const failedChecks = [
+  'Images have a text alternative',
+  'Form fields have a label',
+  'Text has enough contrast',
+];
 
 const results = [
   {
@@ -135,6 +141,21 @@ const results = [
         </RowList>
       </Card>
 
+      <p class="demo-hint">
+        In a Card with a coloured border, such as a failed criterion, the line
+        stays <code>--color-grey-light</code>: it does not take the Card’s
+        <code>--card-border-color</code>.
+      </p>
+
+      <Card border-color="red" background-color="red-bg">
+        <SectionHeader :level="3" title="Failed checks" />
+        <RowList>
+          <RowListItem v-for="check in failedChecks" :key="check">
+            {{ check }}
+          </RowListItem>
+        </RowList>
+      </Card>
+
       <Card>
         <pre><code>{{ `<RowList is="ol">
   <RowListItem v-for="audit in audits" :key="audit.id">
@@ -184,17 +205,21 @@ const results = [
         title="Changing the look"
       />
       <p class="demo-hint">
-        A project sets a row’s block padding and the space between a row’s parts
-        in its <code>main.css</code>: <code>--row-list-padding</code> is
-        <code>var(--size-xs)</code> by default, <code>--row-list-gap</code>
+        A list sets a row’s block padding and the space between a row’s parts on
+        a class of the project’s own on the RowList:
+        <code>--row-list-padding</code> is <code>var(--size-xs)</code> by
+        default, one value for the space above and under each row, and
+        <code>--row-list-gap</code> is
         <code>var(--size-xs) var(--size-lg)</code> (between the lines a row
-        wraps into, and between its parts side by side). A list that needs other
-        values sets them on a class of its own. The line’s colour is
-        <code>--card-border-color</code>, the same as a Card’s border.
+        wraps into, and between its parts side by side). The line has no
+        property: it is 1px in <code>--color-grey-light</code>, the same as a
+        Divider’s, wherever the list sits.
       </p>
 
       <Card>
-        <pre><code>{{ `:root {
+        <pre><code>{{ `<RowList class="audit-rows">…</RowList>
+
+.audit-rows {
   --row-list-padding: 1rem;
   --row-list-gap: 0.5rem 1.5rem;
 }` }}</code></pre>

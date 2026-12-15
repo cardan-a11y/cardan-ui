@@ -8,7 +8,7 @@ const rules = [
   },
   {
     title: 'One look',
-    text: 'The line is the main.css template’s hr: 1px in --color-grey-light. Divider adds space and behaviour, no colour or thickness of its own.',
+    text: 'Divider draws its own line, 1px in --color-grey-light, the same as RowList’s, without the main.css template’s hr rule. A project sets no colour or thickness of its own.',
   },
   {
     title: 'A separator, or rhythm',

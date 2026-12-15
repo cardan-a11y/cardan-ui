@@ -61,6 +61,19 @@ test.describe('RowList', () => {
     expect(lines.spaceUnder).toBeGreaterThan(4);
   });
 
+  test('between, in a Card with a coloured border: the same lines', async ({
+    page,
+  }) => {
+    const list = section(page, 'In a card')
+      .getByRole('list')
+      .filter({ hasText: 'Form fields have a label' });
+    await expect(list.getByRole('listitem')).toHaveCount(3);
+    const lines = await linesOf(list);
+
+    expect(lines.above).toEqual([0, 1, 1]);
+    expect(lines.under).toBe(0);
+  });
+
   test('a row wraps at 320px, its button under the title, and nothing overflows', async ({
     page,
   }) => {

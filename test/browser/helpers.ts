@@ -602,6 +602,42 @@ export function contrastRatio(a: number[], b: number[]) {
 }
 
 /**
+ * The contrast of the first drawn line of `lines` (an `hr`) with the first
+ * opaque background behind it: its top border, or its background without one.
+ * Under `emulateMedia({ forcedColors: 'active' })` it shows whether forced
+ * colors still draw the line.
+ */
+export function lineContrast(lines: Locator): Promise<number> {
+  return lines
+    .evaluateAll((all) => {
+      const line = all.find((el) => el.getBoundingClientRect().height > 0);
+      if (!line) throw new Error('lineContrast: no drawn line');
+      const rgb = (color: string) =>
+        color
+          .match(/[\d.]+/g)!
+          .slice(0, 3)
+          .map(Number);
+      const opaque = (color: string) =>
+        !/rgba\(.*,\s*0\)$|transparent/.test(color);
+      const style = getComputedStyle(line);
+      const color =
+        parseFloat(style.borderTopWidth) > 0
+          ? style.borderTopColor
+          : style.backgroundColor;
+      let background = 'rgb(255, 255, 255)';
+      for (let n = line.parentElement; n; n = n.parentElement) {
+        const own = getComputedStyle(n).backgroundColor;
+        if (opaque(own)) {
+          background = own;
+          break;
+        }
+      }
+      return [rgb(color), rgb(background)];
+    })
+    .then(([line, background]) => contrastRatio(line!, background!));
+}
+
+/**
  * The contrast of a focused element's outline with the first opaque background
  * behind it, as painted: the outline's alpha and every ancestor's opacity count
  */

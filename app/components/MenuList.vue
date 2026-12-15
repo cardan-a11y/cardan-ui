@@ -8,9 +8,11 @@
  * with `divider: true`; never before the first item or after the last, so a
  * list whose items a project filters needs no index arithmetic. A list in
  * the list starts with a line of its own, also as the first item, unless the
- * item before it ended with one. The line is an `hr` in the item, a separator. Its space is the variant's (none, 0.75rem
- * in `sidebar`); `--menu-list-divider-space` sets it for a list, as Popover
- * does.
+ * item before it ended with one. The line is an `hr` in the item, a
+ * separator, drawn by MenuList itself (1px in `--color-grey-light`, a border,
+ * so forced colors draw it), not by the template's `:where(hr)`. Its space is
+ * the variant's (none, 0.75rem in `sidebar`); `--menu-list-divider-space` sets
+ * it for a list, as Popover does.
  */
 const {
   list,
@@ -118,7 +120,7 @@ const emit = defineEmits<{
         </Popover>
 
         <template v-else-if="item.items?.length">
-          <hr v-if="!lineAfter(index - 1)" />
+          <hr v-if="!lineAfter(index - 1)" class="menu-list-divider" />
 
           <MenuList
             :list="item.items"
@@ -158,7 +160,7 @@ const emit = defineEmits<{
 
         <slot name="menu-list-item" v-bind="{ item }" />
 
-        <hr v-if="lineAfter(index)" />
+        <hr v-if="lineAfter(index)" class="menu-list-divider" />
       </li>
     </ul>
   </component>
@@ -217,11 +219,19 @@ const emit = defineEmits<{
   }
 }
 
-.menu-list > .menu-list-item > hr {
+/* Three classes, so a project's `.x hr` does not reach it */
+.menu-list > .menu-list-item > .menu-list-divider {
+  inline-size: 100%;
+  block-size: 0;
   margin-block: var(--menu-list-divider-space, 0);
+  margin-inline: 0;
+  /* A border, not a background: forced colors paint a background over in
+     Canvas, which hid the line, and draw a border in CanvasText */
+  border: 0;
+  border-block-start: 1px solid var(--color-grey-light);
 }
 
-.menu-list--sidebar > .menu-list-item > hr {
+.menu-list--sidebar > .menu-list-item > .menu-list-divider {
   margin-block: var(--menu-list-divider-space, 0.75rem);
 }
 
@@ -288,7 +298,7 @@ const emit = defineEmits<{
         }
       }
 
-      hr {
+      .menu-list-divider {
         grid-column: span 2;
       }
     }

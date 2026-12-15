@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * A line between two sections: an `hr` with the space around it as a prop.
- * Its look (1px in `--color-grey-light`) is the `main.css` template's
- * `:where(hr)`; Divider adds the space and the behaviour.
+ * It draws its own line, 1px in `--color-grey-light`, and does not rely on
+ * the `main.css` template's `:where(hr)`, which stays for bare `hr`s.
  *
  * - `size`: the space above and below, `xs` 0.5rem, `sm` 0.75rem, `md` 1rem,
  *   `lg` 1.25rem, `xl` 1.5rem, `xxl` 2rem; none without it, as in a `gap`
@@ -76,8 +76,14 @@ const style = computed(() => {
 
 <style>
 .cardan-divider {
+  inline-size: 100%;
+  block-size: 0;
   margin-block: var(--divider-space-start, 0) var(--divider-space-end, 0);
   margin-inline: 0;
+  /* A border, not a background: forced colors paint a background over in
+     Canvas, which hid the line, and draw a border in CanvasText */
+  border: 0;
+  border-block-start: 1px solid var(--color-grey-light);
 }
 
 .cardan-divider--bleed {

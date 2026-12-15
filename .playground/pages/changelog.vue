@@ -71,13 +71,13 @@ useHead({ title: 'Changelog' });
         </li>
         <li>
           New: RowList and RowListItem, a list of rows with a 1px line in
-          <code>--card-border-color</code> between them: a <code>ul</code> or
-          <code>ol</code> that stays a list without markers, with
-          <code>lines="between"</code> for a list in a Card and
-          <code>lines="all"</code> for one on its own, and rows whose parts
-          wrap. They replace All-Access's <code>.row-list</code> and the lines
-          each project drew with an <code>hr</code>, a <code>div</code> or a
-          border per row (MIGRATION.md, 2.9). The playground's
+          <code>--color-grey-light</code> between them, also in a Card with a
+          coloured border: a <code>ul</code> or <code>ol</code> that stays a
+          list without markers, with <code>lines="between"</code> for a list in
+          a Card and <code>lines="all"</code> for one on its own, and rows whose
+          parts wrap. They replace All-Access's <code>.row-list</code> and the
+          lines each project drew with an <code>hr</code>, a <code>div</code> or
+          a border per row (MIGRATION.md, 2.9). The playground's
           <code>/row-list</code> shows them.
         </li>
         <li>
@@ -114,7 +114,9 @@ useHead({ title: 'Changelog' });
         </li>
         <li>
           New: Divider, a line between two sections with the space around it as
-          a prop: <code>size</code> from <code>xs</code> (0.5rem) to
+          a prop, which draws its own line, 1px in
+          <code>--color-grey-light</code>, also in forced colors:
+          <code>size</code> from <code>xs</code> (0.5rem) to
           <code>xxl</code> (2rem), <code>size-start</code> and
           <code>size-end</code> for one side, <code>bleed</code> to reach the
           edges of a Card, Dialog, Popover, UserMenu, AppSidebar or MobileMenu
@@ -133,6 +135,17 @@ useHead({ title: 'Changelog' });
           <code>divider: true</code> on the last item no longer draws one. The
           line's space is MenuList's alone, per variant; Popover sets it with
           <code>--menu-list-divider-space</code> (MIGRATION.md, 2.9).
+        </li>
+        <li>
+          Lines in forced colors: MenuList draws its own line, 1px in
+          <code>--color-grey-light</code> as a border, and the
+          <code>main.css</code> template's <code>:where(hr)</code> is a border
+          too, with the same box and look. A line drawn as a background
+          disappeared in forced colors, which paint every background in the
+          page's colour. Each project pastes the new <code>hr</code> rule into
+          its <code>main.css</code>, and a rule that recolours an
+          <code>hr</code> with <code>background-color</code> sets
+          <code>border-block-start-color</code> (MIGRATION.md, 2.9).
         </li>
         <li>
           New: AppShell's <code>layout</code>, the grid the header, the band,

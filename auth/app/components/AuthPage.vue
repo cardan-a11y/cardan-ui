@@ -75,9 +75,9 @@ onMounted(() => {
   border-radius: var(--radius-xl);
   background-color: var(--color-secondary);
 
-  /* The frame is --color-secondary, the template line's colour in light mode */
+  /* The frame is --color-secondary, the Divider's line colour in light mode */
   .auth-page-divider {
-    background-color: var(--color-card-bg);
+    border-block-start-color: var(--color-card-bg);
   }
 
   /* Its own title, or the h1 of the challenge or setup flow inside it */
