@@ -10,7 +10,14 @@ import { addRoutes, addToPage, fakePopover } from '../dom';
  * `menu` role, which is for application menus with arrow-key navigation. A
  * list in a list is a group inside the same landmark.
  */
-addRoutes('/dashboard', '/profile', '/billing');
+addRoutes(
+  '/dashboard',
+  '/profile',
+  '/billing',
+  '/products',
+  '/products/12',
+  '/account',
+);
 
 const list: MenuItem[] = [
   { id: 1, label: 'Dashboard', to: '/dashboard' },
@@ -155,6 +162,33 @@ describe('MenuList', () => {
     expect(onBilling).toHaveBeenCalledOnce();
     expect(wrapper.emitted('click')).toEqual([[billing]]);
     expect(popover.isOpen()).toBe(false);
+  });
+
+  it('marks an item current on the pages under its path only with exact: false', async () => {
+    const wrapper = await mountSuspended(MenuList, {
+      props: {
+        list: [
+          { id: 1, label: 'Products', to: '/products', exact: false },
+          { id: 2, label: 'Account', to: '/account' },
+        ],
+        ariaLabel: 'Main navigation',
+        buttonVariant: 'sidebar',
+      },
+      route: '/products/12',
+      attachTo: document.body,
+    });
+    const link = (name: string) =>
+      wrapper.findAll('a').find((a) => accessibleName(a) === name)!;
+
+    expect(link('Products').attributes('aria-current')).toBe('true');
+    expect(link('Account').attributes('aria-current')).toBeUndefined();
+    await expectNoViolations();
+
+    // Without the key, as every item before 2.9: its own page only
+    await wrapper.setProps({
+      list: [{ id: 1, label: 'Products', to: '/products' }],
+    });
+    expect(link('Products').attributes('aria-current')).toBeUndefined();
   });
 
   it('gives a disabled item in a list in a list its tooltip, named after the item', async () => {

@@ -43,7 +43,8 @@
   }
 }
 
-.mobile-dialog {
+/* The header's own menu: the demos on /dialog keep MobileMenu's padding */
+.mobile-dialog.left-menu {
   .dialog-content {
     padding-inline: var(--app-padding-inline);
   }

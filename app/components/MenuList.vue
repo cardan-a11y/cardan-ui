@@ -2,7 +2,11 @@
 /**
  * A navigation with a list of links and buttons (no menu roles); an item
  * with `items` is a list of its own in the same landmark, or a Popover in the
- * `topbar` variant.
+ * `topbar` variant. An item is current on its own page only; with
+ * `exact: false` also on the pages below its path, as a section's link
+ * (Button's `exact`). A `sidebar` item has Button's rounded focus ring, 2px
+ * outside it (AppSidebar keeps room for it); the other variants' rows run to
+ * their panel's edges and keep the ring inside them.
  *
  * A line separates two items where their `group` changes, or after an item
  * with `divider: true`; never before the first item or after the last, so a
@@ -151,6 +155,7 @@ const emit = defineEmits<{
           :external="item.external"
           :download="item.download"
           :hide-external-icon="item.hideExternalIcon"
+          :exact="item.exact"
           :size="buttonSize"
           :font-size="fontSize"
           :icon-size="iconSize"
@@ -206,7 +211,9 @@ const emit = defineEmits<{
 }
 
 .menu-list-item {
-  > .button {
+  /* A row that runs to its panel's edges (a Popover, UserMenu) keeps its ring
+     inside it; a sidebar item keeps Button's rounded ring outside it */
+  > .button:not(.button-variant--sidebar) {
     --button-radius: 0;
     outline-offset: -2px;
   }

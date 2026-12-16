@@ -187,6 +187,8 @@ html:has(.dialog[open]) {
 
   border-radius: 0;
   padding: 0;
+  /* The dialog scrolls: Tab brings a field into view with its focus ring, 2px outside it, and a little air */
+  scroll-padding-block: 0.5rem;
 
   color: var(--color-text);
   background-color: var(--color-dialog-bg);

@@ -451,6 +451,13 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
             The collapsed rail hides its scrollbar, so it keeps its own padding
             and its icons stay centered.
           </li>
+          <li>
+            A MenuList item is the current one only on its own page. An item
+            that leads to a section, such as Products with a page per product
+            under it, takes <code>exact: false</code>: it then stays current,
+            with <code>aria-current="true"</code>, on every page whose path
+            starts with its own.
+          </li>
         </ul>
 
         <div class="sidebar-demo">

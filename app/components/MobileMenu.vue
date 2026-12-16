@@ -242,6 +242,8 @@ body:has(.mobile-dialog[open]) {
 
   padding: 0;
   overscroll-behavior: contain;
+  /* The dialog scrolls: Tab brings a link into view with its focus ring, 2px outside it, and a little air */
+  scroll-padding-block: 0.5rem;
   min-height: 100dvh;
   width: 100%;
   max-width: var(--mobile-menu-width, 360px);
@@ -258,7 +260,7 @@ body:has(.mobile-dialog[open]) {
     min-height: 100svh;
     align-content: start;
     padding-block: 4rem;
-    /* A Divider with bleed reaches past the side without padding: cut off, no scroll */
+    /* A Divider with bleed reaches past the side with the ring's room only: cut off, no scroll */
     overflow-x: clip;
   }
 
@@ -292,6 +294,22 @@ body:has(.mobile-dialog[open]) {
   --divider-bleed: calc(
     var(--mobile-menu-padding-inline) + env(safe-area-inset-right)
   );
+}
+
+/* Room for a focus ring 2px outside a link that runs to the side without
+   padding, at the dialog's edge; no specificity, so a project's padding wins */
+:where(.mobile-dialog-position--inline-start)
+  > :where(.vue-focus-loop)
+  > :where(div)
+  > :where(.dialog-content) {
+  padding-inline-end: min(var(--mobile-menu-padding-inline), 0.25rem);
+}
+
+:where(.mobile-dialog-position--inline-end)
+  > :where(.vue-focus-loop)
+  > :where(div)
+  > :where(.dialog-content) {
+  padding-inline-start: min(var(--mobile-menu-padding-inline), 0.25rem);
 }
 
 .mobile-dialog-position--inline-start {

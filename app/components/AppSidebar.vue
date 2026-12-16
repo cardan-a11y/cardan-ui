@@ -11,9 +11,15 @@
  * `--app-sidebar-border-color`. The navigation keeps at least
  * `--app-sidebar-scrollbar-room` (0.75rem) at its inline end, where an overlay
  * scrollbar (macOS, phones) would cover its links; a wider
- * `--app-sidebar-padding-inline` holds it already. A Divider with `bleed`
- * reaches through `--app-sidebar-padding-inline` (`--divider-bleed`): where
- * the scrollbar room is the wider, it stops that much short of the end edge.
+ * `--app-sidebar-padding-inline` holds it already; at its start it keeps at
+ * least 0.25rem, so a focus ring 2px outside a link (a `sidebar` MenuList's)
+ * is not cut off. In the collapsed rail a `sidebar` Button is no wider than
+ * the rail inside that padding, so its ring fits too; its hidden label runs
+ * past its end and stays its name. The navigation scrolls on its own with
+ * `scroll-padding-block: 0.5rem`, so Tab brings a link into view with its
+ * ring. A Divider with `bleed` reaches through
+ * `--app-sidebar-padding-inline` (`--divider-bleed`): where that room is the
+ * wider, it stops that much short of the edge.
  */
 const {
   id = 'app-sidebar',
@@ -121,6 +127,11 @@ if (import.meta.server && collapsible) {
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* Tab scrolls a link into view with its focus ring, 2px outside it, and a little air */
+  scroll-padding-block: 0.5rem;
+  /* Room for a focus ring 2px outside a link at the start edge, which this
+     scroll container would cut off */
+  padding-inline-start: max(var(--app-sidebar-padding-inline, 0px), 0.25rem);
   padding-inline-end: max(
     var(--app-sidebar-padding-inline, 0px),
     var(--app-sidebar-scrollbar-room, 0.75rem)
@@ -176,12 +187,27 @@ if (import.meta.server && collapsible) {
   .app-sidebar-content {
     scrollbar-width: none;
     /* No scrollbar to make room for: the icons stay centred */
-    padding-inline-end: var(--app-sidebar-padding-inline, 0px);
+    padding-inline-end: max(var(--app-sidebar-padding-inline, 0px), 0.25rem);
 
     /* Not `display: none`: still the name of its link or button */
     .button-text {
       opacity: 0;
     }
   }
+}
+
+/* A folded item fits the rail, so its focus ring does; the column itself is
+   as wide as the header's logo. :where(): a project's own width wins */
+:where(
+  .app-sidebar.is-collapsed .app-sidebar-content .button-variant--sidebar,
+  :root.sidebar-collapsed-hint
+    .app-sidebar.is-collapsible
+    .app-sidebar-content
+    .button-variant--sidebar
+) {
+  max-inline-size: calc(
+    var(--app-sidebar-collapsed-width, 3.5rem) - 1px - 2 *
+      max(var(--app-sidebar-padding-inline, 0px), 0.25rem)
+  );
 }
 </style>

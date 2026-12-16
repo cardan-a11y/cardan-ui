@@ -235,7 +235,6 @@ function makeToast() {
             button-label="Open left menu"
             menu-button-size="lg"
             position="inline-start"
-            class="demo-mobile-menu"
           >
             <DemoCloseSequence dialog-key="demo-menu" />
           </MobileMenu>
@@ -247,7 +246,6 @@ function makeToast() {
             button-icon-pos="end"
             menu-button-size="lg"
             position="inline-end"
-            class="demo-mobile-menu"
           />
         </ButtonGroup>
       </Card>
@@ -419,12 +417,6 @@ function makeToast() {
 .demo-dialog {
   .dialog-content {
     padding: 1.5rem;
-  }
-}
-
-.demo-mobile-menu {
-  .dialog-content {
-    padding-inline: 1.5rem;
   }
 }
 

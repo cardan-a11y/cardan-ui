@@ -145,6 +145,8 @@ declare global {
     tooltipLabel?: string;
     disabled?: boolean;
     loading?: boolean;
+    /** Current on its own page only (the default); `false` also on the pages below its path */
+    exact?: boolean;
     /** A line after this item; never after the last item of the list */
     divider?: boolean;
     /**
