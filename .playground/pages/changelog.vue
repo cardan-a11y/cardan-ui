@@ -14,6 +14,18 @@ useHead({ title: 'Changelog' });
     <ChangelogEntry v="2.9.0" date="2026-12-14">
       <ul>
         <li>
+          New: an <code>end</code> slot on FormField and DatePicker for a
+          control beside the input, such as a Tooltip with help. It is centred
+          on the input, also when the label wraps or an error shows under it,
+          and follows the input in the focus order.
+        </li>
+        <li>
+          New in the auth layer: an <code>enabled</code> prop on MfaSettings,
+          for an API whose user payload names MFA otherwise than
+          <code>mfa_enabled</code>. Unset, it reads <code>mfa_enabled</code> as
+          before; the setup reminder always does.
+        </li>
+        <li>
           Auth layer: OrganizationOnboardingDialog keeps focus on "Skip for now"
           when the organisation loads under it. The loading state had a button
           of its own, which was removed with focus on it, so Enter did nothing
@@ -64,7 +76,8 @@ useHead({ title: 'Changelog' });
         </li>
         <li>
           New: DetailsList and DetailsItem, a list of labels with their values:
-          stacked in a narrow container and two columns where there is room,
+          stacked in a narrow container and two columns from a list width of
+          24em in its own font size (384px at <code>md</code>),
           with <code>font-size</code>, an <code>icon</code> before the term,
           <code>term-hidden</code> for a term only screen readers read (with an
           icon, the icon stays beside the value at every width) and
@@ -110,12 +123,13 @@ useHead({ title: 'Changelog' });
           one link: the link in the heading covers its Card or cell, so a click
           anywhere follows it. A Card with one notices it by itself: one hover,
           the focus ring around the whole card, also in forced colors, a
-          <code>link</code> link that reads as the title (no underline until the
-          card is hovered), icons that let the click through, and any other
-          control in it keeps its own click; a cell positions itself, so the
-          link covers the cell and not the row. In development a stretched link
-          elsewhere warns. Without <code>stretched</code> Button renders as
-          before. It replaces <code>clickable-card</code>, All-Access's
+          <code>link</code> link that reads as the title (no underline, also on
+          hover: the card's background is the feedback), icons that let the
+          click through, and any other control in it keeps its own click; a cell
+          positions itself, so the link covers the cell and not the row. In
+          development a stretched link elsewhere warns. Without
+          <code>stretched</code> Button renders as before. It replaces
+          <code>clickable-card</code>, All-Access's
           <code>.clickable-cell</code> and the Auditor's
           <code>.cell-with-link</code> (MIGRATION.md, 2.9). The playground's
           <code>/cards</code>, <code>/table</code> and <code>/buttons</code>

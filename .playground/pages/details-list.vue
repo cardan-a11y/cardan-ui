@@ -114,8 +114,8 @@ const longUrl =
         title="Stacked or in columns"
       />
       <p class="demo-hint">
-        A container query on the list decides: narrower than 20em, in the list’s
-        own font size, each term stands above its value; from 20em the terms and
+        A container query on the list decides: narrower than 24em, in the list’s
+        own font size, each term stands above its value; from 24em the terms and
         the values are two columns. The term column is at most 40% of the list,
         and a long term or value wraps, so nothing overflows at 320px.
         <code>font-size</code> sets the size of the values, from
@@ -219,7 +219,7 @@ const longUrl =
         title="Icons in a narrow list"
       />
       <p class="demo-hint">
-        This list is narrower than 20em, so its ordinary pair stacks, the term
+        This list is narrower than 24em, so its ordinary pair stacks, the term
         above the value. The phone number and the email address have an icon for
         a term, and keep it beside them. Outside a DetailsList, in a
         <code>dl</code> of a project’s own, an icon-only item does the same.
@@ -354,13 +354,75 @@ const longUrl =
         its <code>main.css</code>: <code>--details-list-gap</code> is
         <code>var(--flow-lg)</code> by default,
         <code>--details-list-column-gap</code> <code>var(--flow-xl)</code>, both
-        in the em of the list’s font size.
+        in the em of the list’s font size. Once the list is two columns, the
+        term column is <code>--details-list-term-column</code>,
+        <code>fit-content(40%)</code> by default: as wide as its longest term,
+        up to 40% of the list. A list whose terms must stay on one line sets
+        <code>fit-content(60%)</code> on a class of its own; two lists that must
+        share one value edge set the same fixed width, such as <code>60%</code>.
       </p>
 
       <Card>
         <pre><code>{{ `:root {
   --details-list-gap: 1rem;
   --details-list-column-gap: 2rem;
+}` }}</code></pre>
+      </Card>
+
+      <p class="demo-hint">
+        <code>term-font-size</code> gives the terms a size of their own, such as
+        the size of the values. <code>columns-from="20em"</code> makes the list
+        two columns from 20em (320px at <code>md</code>) in place of 24em, for
+        two lists side by side in a card. This box is 22em wide: without
+        <code>columns-from</code> its list would stack.
+      </p>
+
+      <Card>
+        <div class="details-list-box details-list-box--20em">
+          <DetailsList term-font-size="md" columns-from="20em">
+            <DetailsItem term="Audit type">WCAG 2.2 AA</DetailsItem>
+            <DetailsItem term="Version">1.0</DetailsItem>
+            <DetailsItem term="Language">Dutch</DetailsItem>
+          </DetailsList>
+        </div>
+      </Card>
+
+      <p class="demo-hint">
+        Two lists under a sub-heading, 25em wide, with
+        <code>--details-list-term-column: 60%</code>: every term stays on one
+        line (at the default 40% the longest would wrap), and the values of both
+        lists share one edge, where <code>fit-content()</code> would size each
+        list’s column to its own longest term.
+      </p>
+
+      <Card>
+        <section
+          class="details-list-box details-list-box--plan"
+          aria-labelledby="details-list-plan"
+        >
+          <SectionHeader
+            id="details-list-plan"
+            :level="3"
+            title="Subscription"
+          />
+          <DetailsList class="details-list-plan">
+            <DetailsItem term="Subscription type">Pro</DetailsItem>
+            <DetailsItem term="Remaining audits this calendar year">
+              12
+            </DetailsItem>
+          </DetailsList>
+          <SectionHeader
+            :level="4"
+            title="Features"
+            class="details-list-plan-features"
+          />
+          <DetailsList class="details-list-plan">
+            <DetailsItem term="Maximum file size">20 MB</DetailsItem>
+            <DetailsItem term="Notes">Yes</DetailsItem>
+          </DetailsList>
+        </section>
+        <pre><code>{{ `.details-list-plan {
+  --details-list-term-column: 60%;
 }` }}</code></pre>
       </Card>
     </section>
@@ -391,6 +453,23 @@ const longUrl =
 
   .details-list-box--narrow {
     max-inline-size: 16rem;
+  }
+
+  .details-list-box--20em {
+    max-inline-size: calc(22em + 2rem + 2px);
+  }
+
+  .details-list-box--plan {
+    max-inline-size: calc(25em + 2rem + 2px);
+    margin-block-end: 1rem;
+  }
+
+  .details-list-plan {
+    --details-list-term-column: 60%;
+  }
+
+  .details-list-plan-features {
+    margin-block-start: 1.5rem;
   }
 
   .details-list-box--contact {

@@ -244,4 +244,20 @@ test.describe('SectionHeader', () => {
         .getByRole('button', { name: 'Props' }),
     ).toBeFocused();
   });
+
+  test('in a narrow box, keeps a short heading beside its button only with --section-header-title-basis auto', async ({
+    page,
+  }) => {
+    await gotoHydrated(page, '/page-header');
+    const headings = page.getByRole('heading', { name: 'Attachments' });
+    const buttons = page.getByRole('button', { name: 'Upload file' });
+
+    const stacked = (await headings.nth(0).boundingBox())!;
+    expect(await top(buttons.nth(0))).toBeGreaterThan(
+      stacked.y + stacked.height,
+    );
+
+    const row = (await headings.nth(1).boundingBox())!;
+    expect(await top(buttons.nth(1))).toBeLessThan(row.y + row.height);
+  });
 });

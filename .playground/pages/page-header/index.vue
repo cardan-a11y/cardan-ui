@@ -423,6 +423,40 @@ const followers = [
         same in every project.
       </p>
 
+      <p class="demo-hint">
+        SectionHeader’s actions move under the title as soon as the title and
+        its chip cannot keep <code>--section-header-title-basis</code>
+        (<code>15rem</code>) beside them, so a long title does not squeeze its
+        buttons. In a narrow container, such as a sidebar card, a short title
+        then stacks while there is room for both. Setting the property to
+        <code>auto</code> on that header keeps the title and its button on one
+        row as long as they fit, and wraps the button only when they do not.
+        Both boxes below are as narrow as a sidebar card: the first uses the
+        default, the second <code>auto</code>.
+      </p>
+
+      <div class="page-header-narrow">
+        <div class="page-header-box">
+          <SectionHeader :level="2" title="Attachments" align-items="center">
+            <template #actions>
+              <Button label="Upload file" variant="outline" size="sm" />
+            </template>
+          </SectionHeader>
+        </div>
+        <div class="page-header-box">
+          <SectionHeader
+            :level="2"
+            title="Attachments"
+            align-items="center"
+            class="page-header-basis-auto"
+          >
+            <template #actions>
+              <Button label="Upload file" variant="outline" size="sm" />
+            </template>
+          </SectionHeader>
+        </div>
+      </div>
+
       <Card>
         <pre><code>{{ `:root {
   --page-header-gap: 2rem;
@@ -451,6 +485,17 @@ const followers = [
     border: 1px dashed var(--color-grey-light);
     border-radius: var(--radius-md);
     padding: 1rem;
+  }
+
+  .page-header-narrow {
+    display: grid;
+    gap: 1rem;
+    max-inline-size: 23rem;
+    margin-block-end: 1rem;
+  }
+
+  .page-header-basis-auto {
+    --section-header-title-basis: auto;
   }
 
   pre {

@@ -11,7 +11,9 @@
  * - `chip` slot: beside the heading, outside it, so it is not part of the
  *   heading's name
  * - `actions` slot: at the end of the row, in a ButtonGroup; under the
- *   heading when the row has no room
+ *   heading when the row has no room: the title and the chip claim
+ *   `--section-header-title-basis` (`15rem`) first; `auto` keeps the actions
+ *   beside a short title as long as both fit (a sidebar card)
  * - `align-items`: `start` (default) puts the chip and the actions on the
  *   heading's top edge, `center` centres them on the heading
  * - `focusable`: `tabindex="-1"` on the heading, for a page that moves focus
@@ -131,7 +133,7 @@ const size = computed(
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.75rem 1rem;
+  gap: 0.75rem;
 
   &.cardan-section-header--center,
   &.cardan-section-header--center .cardan-section-header-title-line,
@@ -141,7 +143,7 @@ const size = computed(
 
   .cardan-section-header-title-line {
     display: flex;
-    flex: 1 1 15rem;
+    flex: 1 1 var(--section-header-title-basis, 15rem);
     flex-wrap: wrap;
     align-items: flex-start;
     gap: calc(0.25 * var(--section-header-font-size))

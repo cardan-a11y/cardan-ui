@@ -7,7 +7,7 @@
  * - `icon`: a decorative icon before the term
  * - `term-hidden`: the term only for screen readers, such as beside an icon
  *   that says it to the eye. With an `icon` there is no visible term to put
- *   above the value, so the icon sits beside it at every width
+ *   above the value, so the icon sits beside it at every width, centred on its first line
  * - `values`: several values for one term, one `dd` each, in place of the
  *   content: each shown as text, or through the `value` slot (`{ value,
  *   index }`). An empty array renders no pair
@@ -116,7 +116,25 @@ if ((import.meta.dev || import.meta.test) && values && slots.default) {
 .cardan-details-item--icon-term {
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: var(--flow-md);
-  align-items: baseline;
+
+  /* Deviation from the list's baseline alignment: an icon's baseline is its
+     bottom edge, so the term is one line high with the icon centred in it */
+  > .cardan-details-item-term,
+  > .cardan-details-item-value {
+    align-self: start;
+  }
+
+  > .cardan-details-item-term {
+    align-items: center;
+    block-size: 1lh;
+    font-size: inherit;
+
+    .cardan-details-item-icon {
+      font-size: calc(
+        var(--details-list-term-font-size, var(--font-size-sm)) * 1.2
+      );
+    }
+  }
 
   > .cardan-details-item-value {
     grid-column: 2;

@@ -25,6 +25,39 @@ async function pairBoxes(region: Locator) {
 const widthRegion = (page: Page, width: 'narrow' | 'wide') =>
   page.getByRole('region', { name: `In a ${width} container` });
 
+/** The list of the demo with `term-font-size="md"` and `columns-from="20em"` */
+const twentyEmList = (page: Page) =>
+  page
+    .getByRole('term')
+    .filter({ hasText: 'Audit type' })
+    .locator('xpath=ancestor::dl[1]');
+
+/** A list's width in ems of its own font size */
+const widthInEm = (list: Locator) =>
+  list.evaluate(
+    (dl) =>
+      dl.getBoundingClientRect().width /
+      parseFloat(getComputedStyle(dl).fontSize),
+  );
+
+/** Whether a list's first term stands beside its value, at a width in its own ems (`undefined`: as it is) */
+async function inColumnsAt(list: Locator, em?: number) {
+  await list.evaluate((dl: HTMLElement, em) => {
+    dl.style.inlineSize = em === undefined ? '' : `${em}em`;
+  }, em);
+  const term = (await list.getByRole('term').first().boundingBox())!;
+  const value = (await list.getByRole('definition').first().boundingBox())!;
+  if (value.y >= term.y + term.height) {
+    expect(value.x).toBeCloseTo(term.x, 0);
+    return false;
+  }
+  expect(value.x).toBeGreaterThan(term.x + term.width);
+  return true;
+}
+
+const fontSizeOf = (element: Locator) =>
+  element.evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
+
 test.describe('DetailsList', () => {
   test('is stacked in a narrow container and in columns in a wide one', async ({
     page,
@@ -48,6 +81,78 @@ test.describe('DetailsList', () => {
       expect(term.x).toBeCloseTo(wide[0]!.term.x, 0);
       expect(value.x).toBeCloseTo(wide[0]!.value.x, 0);
     }
+  });
+
+  test('is in columns from 24em of its own font size', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await gotoHydrated(page, '/details-list');
+    const list = widthRegion(page, 'wide').locator('dl');
+
+    expect(await inColumnsAt(list, 23.9)).toBe(false);
+    expect(await inColumnsAt(list, 24)).toBe(true);
+  });
+
+  test('is in columns from 20em with columns-from="20em"', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await gotoHydrated(page, '/details-list');
+    const list = twentyEmList(page);
+
+    const em = await widthInEm(list);
+    expect(em).toBeGreaterThanOrEqual(20);
+    expect(em).toBeLessThan(24);
+    expect(await inColumnsAt(list)).toBe(true);
+    expect(await inColumnsAt(list, 19.9)).toBe(false);
+    expect(await inColumnsAt(list, 20)).toBe(true);
+  });
+
+  test('keeps its terms on one line and two lists on one value edge with --details-list-term-column', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await gotoHydrated(page, '/details-list');
+    const region = page.getByRole('region', {
+      name: 'Subscription',
+      exact: true,
+    });
+    const lists = region.locator('dl');
+    await expect(lists).toHaveCount(2);
+    const terms = region.getByRole('term');
+    const short = terms.filter({ hasText: 'Subscription type' });
+    const long = terms.filter({ hasText: 'calendar year' });
+    const height = async (term: Locator) => (await term.boundingBox())!.height;
+    const valueEdges = async () =>
+      (await pairBoxes(region)).map(({ value }) => value.x);
+
+    // The demo's `60%`: the longest term on one line, one value edge
+    expect(await height(long)).toBeCloseTo(await height(short), 0);
+    const [edge, ...edges] = await valueEdges();
+    for (const x of edges) expect(x).toBeCloseTo(edge!, 0);
+
+    // The default `fit-content(40%)`: it wraps, and each list sizes its own column
+    for (const list of await lists.all()) {
+      await list.evaluate((dl: HTMLElement) =>
+        dl.style.setProperty('--details-list-term-column', 'initial'),
+      );
+    }
+    expect(await height(long)).toBeGreaterThan((await height(short)) * 1.5);
+    const fitted = await valueEdges();
+    expect(fitted[2]!).toBeLessThan(fitted[0]! - 1);
+  });
+
+  test('sets its terms one step under the values, or at term-font-size', async ({
+    page,
+  }) => {
+    await gotoHydrated(page, '/details-list');
+
+    const plain = widthRegion(page, 'wide');
+    expect(await fontSizeOf(plain.getByRole('term').first())).toBeLessThan(
+      await fontSizeOf(plain.getByRole('definition').first()),
+    );
+
+    const matched = twentyEmList(page);
+    expect(await fontSizeOf(matched.getByRole('term').first())).toBe(
+      await fontSizeOf(matched.getByRole('definition').first()),
+    );
   });
 
   test('overflows nothing at 320px with a long term and a long value, at the font sizes from xxs to xl', async ({
