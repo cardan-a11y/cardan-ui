@@ -113,18 +113,18 @@
 
 .tabs-size--xs {
   .tablist {
-    gap: var(--tabs-gap, 1.5rem);
+    gap: var(--tabs-gap, var(--size-xxs) 1.5rem);
   }
 }
 
 .tabs-size--sm {
   .tablist {
-    gap: var(--tabs-gap, 2rem);
+    gap: var(--tabs-gap, var(--size-xxs) 2rem);
   }
 }
 
 .tabs-size--md {
   .tablist {
-    gap: var(--tabs-gap, 2.5rem);
+    gap: var(--tabs-gap, var(--size-xs) 2.5rem);
   }
 }

@@ -95,7 +95,9 @@ useHead({ title: 'Changelog' });
         <li>
           New: Tabs' <code>#label="{ tab }"</code> slot, in place of a tab's
           icon and label, such as a Chip with a count; NavTabs has the same
-          slot. Without it Tabs renders as before. The playground's
+          slot. Without it Tabs renders as before, but for a row that wraps: its
+          lines are now <code>--size-xxs</code> apart (<code>--size-xs</code> at
+          <code>md</code>), not the gap between its tabs. The playground's
           <code>/tabs</code> shows it.
         </li>
         <li>

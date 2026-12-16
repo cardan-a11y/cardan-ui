@@ -29,7 +29,7 @@ const labelSlot = [
 const properties = [
   '```css',
   `.product-tabs {
-  --tabs-gap: 0.25rem 1.5rem;
+  --tabs-gap: 0.5rem 1.5rem;
   --tabs-padding-block: 0.5rem;
   --tabs-line-width: 1.5px;
   --tabs-line-color: var(--card-border-color);
@@ -99,14 +99,16 @@ const properties = [
       <h3 id="nav-tabs-look">Changing the look</h3>
       <p class="demo-hint">
         Tabs and NavTabs read the same custom properties, which a project sets
-        on a class of its own on the component: <code>--tabs-gap</code> (the
-        row's gap, from <code>size</code>), <code>--tabs-padding-block</code> (a
-        tab's, <code>0 0.65rem</code>), <code>--tabs-line-width</code> (a tab's
-        line, 1px in <code>default</code> and 2px in <code>minimal</code>),
+        on a class of its own on the component: <code>--tabs-gap</code> (the gap
+        between the tabs, from <code>size</code>, and a smaller one between the
+        lines of a row that wraps; one value sets both),
+        <code>--tabs-padding-block</code> (a tab's, <code>0 0.65rem</code>),
+        <code>--tabs-line-width</code> (a tab's line, 1px in
+        <code>default</code> and 2px in <code>minimal</code>),
         <code>--tabs-line-color</code> (the lines at rest,
         <code>--color-grey-bg</code>) and
         <code>--tabs-current-font-weight</code> (medium). All-Access's line of
-        tabs is <code>minimal</code> with these:
+        tabs is <code>default</code> with these:
       </p>
 
       <Card>
