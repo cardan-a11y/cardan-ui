@@ -163,7 +163,7 @@ defineExpose({ focus: () => heading.value?.focus() });
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
-    gap: var(--size-xs) var(--size-sm);
+    gap: 0.75rem 1rem;
   }
 
   .cardan-page-header-block {

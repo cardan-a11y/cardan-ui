@@ -29,7 +29,7 @@ const labelSlot = [
 const properties = [
   '```css',
   `.product-tabs {
-  --tabs-gap: 0.5rem 1.5rem;
+  --tabs-gap: 1rem 1.5rem;
   --tabs-padding-block: 0.5rem;
   --tabs-line-width: 1.5px;
   --tabs-line-color: var(--card-border-color);

@@ -41,15 +41,13 @@ const {
   collapse?: boolean;
 }>();
 
-// The steps keep the margins the layer and the projects wrote by hand; the
-// --size-* tokens name the same values one step lower and have no 2rem
 const SPACE: Record<DividerSize, string> = {
-  xs: 'var(--size-xxs)',
-  sm: 'var(--size-xs)',
-  md: 'var(--size-sm)',
-  lg: 'var(--size-md)',
-  xl: 'var(--size-lg)',
-  xxl: 'calc(2 * var(--size-sm))',
+  xs: '0.5rem',
+  sm: '0.75rem',
+  md: '1rem',
+  lg: '1.25rem',
+  xl: '1.5rem',
+  xxl: '2rem',
 };
 
 const style = computed(() => {

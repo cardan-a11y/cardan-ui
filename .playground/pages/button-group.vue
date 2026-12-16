@@ -146,7 +146,7 @@ const aligns = ['start', 'end', 'between'] as const;
       <p class="demo-hint">
         A project sets the gap between the buttons with
         <code>--button-group-gap</code> in its <code>main.css</code>, or on a
-        class of its own on one group. It is <code>var(--size-xs)</code>
+        class of its own on one group. It is <code>0.75rem</code>
         (0.75rem) by default.
       </p>
 

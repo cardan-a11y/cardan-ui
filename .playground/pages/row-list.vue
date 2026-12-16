@@ -207,13 +207,12 @@ const results = [
       <p class="demo-hint">
         A list sets a row’s block padding and the space between a row’s parts on
         a class of the project’s own on the RowList:
-        <code>--row-list-padding</code> is <code>var(--size-xs)</code> by
-        default, one value for the space above and under each row, and
-        <code>--row-list-gap</code> is
-        <code>var(--size-xs) var(--size-lg)</code> (between the lines a row
-        wraps into, and between its parts side by side). The line has no
-        property: it is 1px in <code>--color-grey-light</code>, the same as a
-        Divider’s, wherever the list sits.
+        <code>--row-list-padding</code> is <code>0.75rem</code> by default, one
+        value for the space above and under each row, and
+        <code>--row-list-gap</code> is <code>0.75rem 1.5rem</code> (between the
+        lines a row wraps into, and between its parts side by side). The line
+        has no property: it is 1px in <code>--color-grey-light</code>, the same
+        as a Divider’s, wherever the list sits.
       </p>
 
       <Card>
@@ -246,7 +245,7 @@ const results = [
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--size-xs);
+    gap: 0.75rem;
   }
 
   .row-list-audit-title,

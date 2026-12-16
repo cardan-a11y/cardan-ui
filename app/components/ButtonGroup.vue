@@ -11,7 +11,7 @@
  *   one under the other; a stacked group takes its container's full width
  *
  * A project sets the gap in its `main.css` with `--button-group-gap`
- * (`var(--size-xs)` by default). It sets no outer margin of its own: a class
+ * (`0.75rem` by default). It sets no outer margin of its own: a class
  * of its own on the component sets `margin`, such as `--flow-xxl` under text.
  */
 const {
@@ -52,7 +52,7 @@ defineSlots<{
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--button-group-gap, var(--size-xs));
+  gap: var(--button-group-gap, 0.75rem);
 
   &.cardan-button-group--end {
     justify-content: flex-end;

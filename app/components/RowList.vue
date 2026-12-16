@@ -14,8 +14,8 @@
  *
  * This is the layer's one way to put lines between the items of a list: not
  * a Divider per item, nor a class. A project sets a row's block padding with
- * `--row-list-padding` (`var(--size-xs)`) and the space between a row's parts
- * with `--row-list-gap` (`var(--size-xs) var(--size-lg)`) on a class of its
+ * `--row-list-padding` (`0.75rem`) and the space between a row's parts
+ * with `--row-list-gap` (`0.75rem 1.5rem`) on a class of its
  * own on the RowList.
  */
 const { is = 'ul', lines = 'between' } = defineProps<{
