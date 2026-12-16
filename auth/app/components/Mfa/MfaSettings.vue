@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * MFA on or off and new recovery codes, for an account settings page, by the
- * payload's `mfa_enabled`. A user required to have MFA who switches it off goes
- * straight on to the setup page; with `cardanAuth.mfaReplace` they move to
+ * payload's `mfa_enabled` or the `enabled` prop. A user required to have MFA
+ * who switches it off goes straight on to the setup page; with `cardanAuth.mfaReplace` they move to
  * another app in the dialog instead. When a dialog closes with its button gone
  * (Enable became Disable), focus goes to the status line.
  */
@@ -10,7 +10,20 @@ const route = useRoute();
 const { loadingDisableMfa } = useMfa();
 const { mfaReplace } = useCardanAuthConfig();
 
-const { mfaEnabled, mfaRequired, mfaExempt } = useMfaSetupReminder();
+const { enabled = undefined } = defineProps<{
+  /**
+   * Whether MFA is on, for an API whose user payload names it otherwise
+   * (Auditor API's `2fa-status`); unset, the payload's `mfa_enabled`. Only
+   * this component reads it: the setup reminder keeps `mfa_enabled`. Derive
+   * it from `useAuth().user`, which the layer reads again after every change.
+   */
+  enabled?: boolean;
+}>();
+
+const reminder = useMfaSetupReminder();
+const { mfaRequired, mfaExempt } = reminder;
+const mfaEnabled = computed(() => enabled ?? reminder.mfaEnabled.value);
+
 const {
   openMfaEnableDialog,
   openMfaReplaceDialog,
@@ -145,9 +158,12 @@ const emit = defineEmits<{
 </template>
 
 <style>
+:where(.mfa-settings) {
+  margin-block-start: 2rem;
+}
+
 .mfa-settings {
   max-width: 600px;
-  margin-block-start: 2rem;
 
   .mfa-settings-status {
     display: flex;

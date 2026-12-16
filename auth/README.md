@@ -31,7 +31,7 @@ The submit buttons on the login form and sign-in challenge are `--font-size-md`,
 
 ### Overriding styles
 
-The layer's own class names are stable hooks you can restyle from your app: `.login-form`, `.mfa-dialog`, `.mfa-setup`, `.mfa-challenge-wrapper`, `.mfa-code-input`, `.mfa-recovery-codes-card`. The errors show in Cardan UI's ErrorMessage, `.error-message`, as everywhere else in your app. The password requirements box is a light tint of the surface it sits on; `--password-requirements-bg` on a container gives it another background (AuthPage sets `--color-bg`).
+The layer's own class names are stable hooks you can restyle from your app: `.login-form`, `.mfa-dialog`, `.mfa-setup`, `.mfa-challenge-wrapper`, `.mfa-code-input`, `.mfa-recovery-codes-card`. MfaSettings' space above it (`2rem`) sits in a `:where()`, so a class of your own on the component sets another. The errors show in Cardan UI's ErrorMessage, `.error-message`, as everywhere else in your app. The password requirements box is a light tint of the surface it sits on; `--password-requirements-bg` on a container gives it another background (AuthPage sets `--color-bg`).
 
 ## How to extend from Cardan Auth UI in your project
 
@@ -468,6 +468,8 @@ The buttons follow the [button variants](#button-variants) of your app config.
 ### Account settings for MFA
 
 `<MfaSettings />` shows whether MFA is on and offers to enable it, regenerate the recovery codes, or disable it, with the dialogs mounted for you, the password confirmation included. It says that lost recovery codes are replaced that way, and the recovery codes step of the setup says the codes are shown only this once. For an account that requires MFA (`mfa_required`, and not `mfa_exempt`), disabling becomes "set up MFA again": the dialog skips its "MFA is off" step and sends the user to `/mfa-setup`. An exempted account disables MFA like any other.
+
+Whether MFA is on comes from the user payload's `mfa_enabled`. When your API names it otherwise, pass it as `enabled`, derived from `useAuth().user`: `<MfaSettings :enabled="!!user?.data?.['2fa-status']" />`. The layer reads the identity again after MFA is turned on or off, before `refresh` fires, so the prop follows without a handler of your own. Only `MfaSettings` reads the prop: the [setup reminder](#setup-reminder) keeps reading `mfa_enabled`, and stays off for an API that does not send it.
 
 A dialog gives focus back to the button that opened it, but turning MFA on or off replaces that button: "Enable MFA" becomes "Regenerate recovery codes" and "Disable MFA", and back. When a dialog closes and its button is gone, `MfaSettings` moves focus to its status line, which names the new state ("Multi-factor authentication is enabled."), as Cardan UI's Pagination moves focus to its page text when the button pressed is gone. The status line takes focus from script only and shows no focus ring.
 
