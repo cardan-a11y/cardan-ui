@@ -266,6 +266,8 @@ const emit = defineEmits<{
     align-items: center;
     line-height: var(--line-height-ui, 1.25);
     font-size: var(--font-size-sm);
+    /* A field label's weight: the `div` misses `:where(label)` */
+    font-weight: var(--font-weight-medium);
     margin-block-end: var(--flow-xxs);
     color: var(--color-text);
   }
