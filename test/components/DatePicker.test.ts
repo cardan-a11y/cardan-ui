@@ -175,23 +175,35 @@ describe('DatePicker', () => {
   it.each([
     ['en', '15/03/2026'],
     ['nl', '15-03-2026'],
-  ] as const)('shows the short date of %s and posts it as yyyy-MM-dd', async (language, shown) => {
-    await useNuxtApp().$i18n.setLocale(language);
-    try {
-      const wrapper = await mountPicker({ modelValue: new Date(2026, 2, 15), name: 'start' });
+  ] as const)(
+    'shows the short date of %s and posts it as yyyy-MM-dd',
+    async (language, shown) => {
+      await useNuxtApp().$i18n.setLocale(language);
+      try {
+        const wrapper = await mountPicker({
+          modelValue: new Date(2026, 2, 15),
+          name: 'start',
+        });
 
-      expect(wrapper.get<HTMLInputElement>('input[role="combobox"]').element.value).toBe(shown);
-      expect(wrapper.get('input[type="hidden"]').attributes()).toMatchObject({
-        name: 'start',
-        value: '2026-03-15',
-      });
-    } finally {
-      await useNuxtApp().$i18n.setLocale('en');
-    }
-  });
+        expect(
+          wrapper.get<HTMLInputElement>('input[role="combobox"]').element.value,
+        ).toBe(shown);
+        expect(wrapper.get('input[type="hidden"]').attributes()).toMatchObject({
+          name: 'start',
+          value: '2026-03-15',
+        });
+      } finally {
+        await useNuxtApp().$i18n.setLocale('en');
+      }
+    },
+  );
 
   it('posts nothing when disabled', async () => {
-    const wrapper = await mountPicker({ modelValue: new Date(2026, 2, 15), name: 'start', disabled: true });
+    const wrapper = await mountPicker({
+      modelValue: new Date(2026, 2, 15),
+      name: 'start',
+      disabled: true,
+    });
     const form = document.createElement('form');
     form.append(wrapper.get('input[type="hidden"]').element.cloneNode());
 
@@ -205,7 +217,9 @@ describe('DatePicker', () => {
       formats: { input: 'd MMMM yyyy' },
     });
 
-    expect(wrapper.get<HTMLInputElement>('input[type="hidden"]').element.value).toBe('15 March 2026');
+    expect(
+      wrapper.get<HTMLInputElement>('input[type="hidden"]').element.value,
+    ).toBe('15 March 2026');
   });
 
   // Its own describedBy(), not FormField's: the instruction stays with the error
@@ -225,5 +239,25 @@ describe('DatePicker', () => {
     await nextTick();
 
     expect(description(input)).toBe('The first day Start is missing');
+  });
+
+  it('puts a control from the end slot after its input, in the focus order', async () => {
+    const wrapper = await mountSuspended(DatePicker, {
+      props: { label: 'Start', modelValue: null },
+      slots: { end: () => h('button', { type: 'button' }, 'Help') },
+      attachTo: document.body,
+    });
+    await nextTick();
+
+    const focusables: HTMLElement[] = Array.from(
+      wrapper.element.querySelectorAll('input:not([type=hidden]), button'),
+    );
+    const input = wrapper.get('input').element;
+    const help = focusables.find((el) => el.textContent === 'Help');
+    expect(help).toBeDefined();
+    expect(
+      input.compareDocumentPosition(help!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(accessibleName(input)).toBe('Start');
   });
 });

@@ -4,6 +4,8 @@
  * the default slot, the error text and the instruction. The field points its
  * control at `instruction-<id>` and, while it shows, `error-<id>`; the label
  * is `label-<id>` for a control that names itself with `aria-labelledby`.
+ * The `end` slot holds a control beside the field's, such as a Tooltip with
+ * help: centred on the control, after it in the focus order.
  */
 const {
   id,
@@ -52,7 +54,11 @@ const {
 
     <slot name="label" />
 
-    <slot />
+    <div v-if="$slots.end" class="form-field-control-row">
+      <slot />
+      <slot name="end" />
+    </div>
+    <slot v-else />
 
     <InputError
       v-if="errorText !== undefined"
@@ -96,6 +102,17 @@ const {
     font-size: var(--font-size-sm);
     margin-block-end: var(--flow-xs);
     color: var(--color-text);
+  }
+
+  .form-field-control-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    > :first-child {
+      flex: 1;
+      min-inline-size: 0;
+    }
   }
 
   .instruction {

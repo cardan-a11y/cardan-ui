@@ -19,6 +19,8 @@ import '@vuepic/vue-datepicker/dist/main.css';
  * An attribute goes to the date picker, `aria-describedby` and `placeholder` to
  * the input, `class` and `style` to the wrapper; `ariaLabels.input`, the
  * classes of `ui.input` and the `invalid` event do not reach the input.
+ * The `end` slot is FormField's: a control beside the input, such as a
+ * Tooltip with help.
  * test/browser/datepicker.spec.ts pins what the library does here.
  */
 defineOptions({ inheritAttrs: false });
@@ -350,6 +352,10 @@ const computedAriaLabels = computed(() => {
         <Icon name="material-symbols:calendar-month-outline-rounded" />
       </template>
     </VueDatePicker>
+
+    <template v-if="$slots.end" #end>
+      <slot name="end" />
+    </template>
   </FormField>
 </template>
 
