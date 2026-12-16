@@ -120,17 +120,13 @@ const computedStyle = computed(() => ({
   }
 }
 
-/* Deviation: the link is the card's title, underlined only on the card's hover
-   (forced colors keep it); not in :where(), to outrank Button's link rules */
+/* Deviation: the title link is never underlined, the card's hover is the feedback;
+   forced colors keep it. Not in :where(), to outrank Button's link rules */
 .card .button-variant--link.button--stretched:not(:is(th, td) *) {
   color: inherit;
 
   @media (forced-colors: none) {
     text-decoration-line: none;
   }
-}
-
-.card:hover .button-variant--link.button--stretched:not(:is(th, td) *) {
-  text-decoration-line: underline;
 }
 </style>

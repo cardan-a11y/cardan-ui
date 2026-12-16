@@ -159,13 +159,13 @@ const tintedPosts = [
         notices it by itself (no prop): a click anywhere follows the link, the
         card turns <code>--color-white</code> on hover and its focus ring goes
         around the whole card. A <code>link</code> link reads as the card's
-        title: the text's colour and no underline at rest, underlined while the
-        card is hovered (forced colors keep the underline, since they draw no
-        hover background). Another control in the card, such as the third card's
-        button, keeps its own click without a class, and an icon lets the click
-        through to the link, such as the last card's arrow. Text in such a card
-        cannot be selected with the pointer: a press on it is a press on the
-        link.
+        title: the text's colour and no underline, also on hover, where the
+        card's background is the feedback (forced colors keep the underline,
+        since they draw no hover background). Another control in the card, such
+        as the third card's button, keeps its own click without a class, and an
+        icon lets the click through to the link, such as the last card's arrow.
+        Text in such a card cannot be selected with the pointer: a press on it
+        is a press on the link.
       </p>
       <p class="demo-hint">
         The last card has <code>padding-block="0"</code> and

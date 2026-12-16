@@ -87,8 +87,8 @@ const {
    * A Card or a `th`/`td` with one inside positions itself and draws the ring
    * and hover; any other control in it stays clickable. In a Card (not in a
    * cell) a `link` link reads as the card's title: the text's colour and no
-   * underline at rest, underlined while the card is hovered (forced colors keep
-   * the underline), and an icon outside a control lets the click through to
+   * underline, also on hover, where the card's background is the feedback
+   * (forced colors keep the underline), and an icon outside a control lets the click through to
    * it. Put the link in the heading, so the heading's text is its name:
    *
    * ```vue
