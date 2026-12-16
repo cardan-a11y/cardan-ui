@@ -158,10 +158,20 @@ const tintedPosts = [
         takes <code>stretched</code>: its target covers the card. The Card
         notices it by itself (no prop): a click anywhere follows the link, the
         card turns <code>--color-white</code> on hover and its focus ring goes
-        around the whole card. Another control in the card, such as the third
-        card's button, keeps its own click without a class. Text in such a card
+        around the whole card. A <code>link</code> link reads as the card's
+        title: the text's colour and no underline at rest, underlined while the
+        card is hovered (forced colors keep the underline, since they draw no
+        hover background). Another control in the card, such as the third card's
+        button, keeps its own click without a class, and an icon lets the click
+        through to the link, such as the last card's arrow. Text in such a card
         cannot be selected with the pointer: a press on it is a press on the
         link.
+      </p>
+      <p class="demo-hint">
+        The last card has <code>padding-block="0"</code> and
+        <code>padding-inline="0"</code>, so its picture reaches the edges; a
+        padding prop holds at every width, where a Card without one takes 1rem
+        at the sides under 480px.
       </p>
 
       <ul role="list" class="demo-grid cards-links">
@@ -201,6 +211,28 @@ const tintedPosts = [
             class="cards-end"
             @click="saved = !saved"
           />
+        </Card>
+
+        <Card is="li" padding-block="0" padding-inline="0">
+          <div
+            class="cards-art brand-circle cards-art--accent-bg cards-link-art"
+          />
+          <div class="cards-link-body">
+            <h3>
+              <Button
+                to="/divider"
+                label="Divider"
+                variant="link"
+                font-weight="semibold"
+                stretched
+              />
+            </h3>
+            <p>A line between two sections, with the space around it.</p>
+            <Icon
+              name="material-symbols:arrow-forward-rounded"
+              class="cards-end cards-link-arrow"
+            />
+          </div>
         </Card>
       </ul>
       <p role="status" class="cards-link-status">
@@ -299,9 +331,6 @@ const tintedPosts = [
   }
 
   .card {
-    --card-padding-block: 1.75rem;
-    --card-padding-inline: 1.75rem;
-
     display: flex;
     flex-direction: column;
     align-items: start;
@@ -359,6 +388,30 @@ const tintedPosts = [
 
   pre {
     margin-block: 1.5rem 0;
+  }
+
+  .cards-art.cards-link-art {
+    align-self: stretch;
+    aspect-ratio: 16 / 9;
+    padding: 0;
+    border-start-start-radius: calc(var(--radius-lg) - 1px);
+    border-start-end-radius: calc(var(--radius-lg) - 1px);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .cards-link-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: start;
+    align-self: stretch;
+    gap: 0.75rem;
+    padding: 1.25rem;
+  }
+
+  .cards-link-arrow {
+    font-size: var(--font-size-xl);
   }
 
   .cards-link-status {

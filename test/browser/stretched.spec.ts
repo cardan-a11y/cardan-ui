@@ -110,6 +110,21 @@ test.describe('A card that is one link', () => {
     });
   }
 
+  test('an icon after the link lets the click through to it', async ({
+    page,
+  }) => {
+    const card = cards(page).getByRole('listitem').nth(3);
+    await expect(card.getByRole('link')).toHaveAccessibleName('Divider');
+    // @nuxt/icon's output, in the playground's CSS mask mode: a stacking context
+    const icon = card.locator('.iconify');
+    await icon.scrollIntoViewIfNeeded();
+    expect(await hits(icon)).toContain('Divider');
+
+    const box = (await icon.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page).toHaveURL(/\/divider$/);
+  });
+
   test('text in the card cannot be selected with the pointer: a drag on it is a drag on the link', async ({
     page,
   }) => {
@@ -129,6 +144,52 @@ test.describe('A card that is one link', () => {
     expect(await page.evaluate(() => String(getSelection()))).toBe('');
     await expect(page).toHaveURL(/\/cards$/);
   });
+});
+
+test.describe('Card padding', () => {
+  /** Where the box starts inside the card's border box, in whole pixels */
+  const inset = async (card: Locator, box: Locator) =>
+    box.evaluate(
+      (element, cardElement) => {
+        const outer = cardElement.getBoundingClientRect();
+        const inner = element.getBoundingClientRect();
+        return {
+          start: Math.round(inner.left - outer.left),
+          end: Math.round(outer.right - inner.right),
+          top: Math.round(inner.top - outer.top),
+        };
+      },
+      await card.elementHandle(),
+    );
+
+  for (const width of [320, 1280]) {
+    test(`a padding prop holds at ${width}px, the default sides are 1rem under 480px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await gotoHydrated(page, '/cards');
+      const items = page
+        .getByRole('region', { name: 'A card that is one link' })
+        .getByRole('listitem');
+
+      // padding 0: the picture meets the 1px border on three sides
+      const imageCard = items.nth(3);
+      const picture = imageCard.locator('.cards-link-art');
+      await picture.scrollIntoViewIfNeeded();
+      expect(await inset(imageCard, picture)).toEqual({
+        start: 1,
+        end: 1,
+        top: 1,
+      });
+
+      // No props: 1.25rem above, 1rem at the sides under 480px, 1.5rem wider
+      const plainCard = items.first();
+      const heading = plainCard.getByRole('heading', { level: 3 });
+      const { start, top } = await inset(plainCard, heading);
+      expect(top).toBe(21);
+      expect(start).toBe(width < 480 ? 17 : 25);
+    });
+  }
 });
 
 test.describe('A table cell that is one link', () => {

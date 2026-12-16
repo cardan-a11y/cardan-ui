@@ -109,15 +109,26 @@ useHead({ title: 'Changelog' });
           New: Button <code>stretched</code>, for a card or a table cell that is
           one link: the link in the heading covers its Card or cell, so a click
           anywhere follows it. A Card with one notices it by itself: one hover,
-          the focus ring around the whole card, also in forced colors, and any
-          other control in it keeps its own click; a cell positions itself, so
-          the link covers the cell and not the row. In development a stretched
-          link elsewhere warns. Without <code>stretched</code> Button renders as
+          the focus ring around the whole card, also in forced colors, a
+          <code>link</code> link that reads as the title (no underline until the
+          card is hovered), icons that let the click through, and any other
+          control in it keeps its own click; a cell positions itself, so the
+          link covers the cell and not the row. In development a stretched link
+          elsewhere warns. Without <code>stretched</code> Button renders as
           before. It replaces <code>clickable-card</code>, All-Access's
           <code>.clickable-cell</code> and the Auditor's
           <code>.cell-with-link</code> (MIGRATION.md, 2.9). The playground's
           <code>/cards</code>, <code>/table</code> and <code>/buttons</code>
           show it.
+        </li>
+        <li>
+          Changed: Card's <code>padding-block</code> and
+          <code>padding-inline</code> hold at every width. Under 480px a Card
+          took 1.25rem and 1rem whatever the props said; now only a Card
+          without <code>padding-inline</code> narrows its sides to 1rem there,
+          so a Card with <code>0</code> keeps an edge-to-edge image at 320px,
+          and a Divider's <code>bleed</code> follows the padding that applies
+          (MIGRATION.md, 2.9).
         </li>
         <li>
           New: Divider, a line between two sections with the space around it as
