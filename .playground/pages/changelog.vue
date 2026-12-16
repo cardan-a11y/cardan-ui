@@ -20,6 +20,12 @@ useHead({ title: 'Changelog' });
           for a keyboard user.
         </li>
         <li>
+          Fixed: a code block in MarkdownPreview has the size of a plain
+          <code>&lt;pre&gt;</code> again. The smaller size of inline code also
+          applied to it, which made it a step smaller than a code block outside
+          a MarkdownPreview.
+        </li>
+        <li>
           Changed: a ghost Button hovers to
           <code>--color-grey-light</code> (was <code>--color-grey-bg</code>),
           and a current ghost Button has no hover background, so its accent text

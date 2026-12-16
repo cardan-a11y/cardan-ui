@@ -178,6 +178,7 @@ watch(segments, highlightCode, { flush: 'post' });
 
   pre code {
     border: 1px solid transparent;
+    font-size: inherit;
 
     &.hljs {
       display: inline-block;
