@@ -14,6 +14,12 @@ useHead({ title: 'Changelog' });
     <ChangelogEntry v="2.9.0" date="2026-12-14">
       <ul>
         <li>
+          New: a <code>framed-images</code> prop on MarkdownPreview, which gives
+          every image in the text a frame of a fixed height, so nothing below it
+          moves when it loads. A large image shrinks to fit and a small one
+          keeps its own size. The playground's <code>/markdown</code> shows it.
+        </li>
+        <li>
           New: an <code>end</code> slot on FormField and DatePicker for a
           control beside the input, such as a Tooltip with help. It is centred
           on the input, also when the label wraps or an error shows under it,

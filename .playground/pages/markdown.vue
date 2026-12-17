@@ -56,6 +56,12 @@ const notations = [
   },
 ];
 
+const framed = [
+  'Which heading level fits the footer of this design?',
+  '',
+  '![The Cardan symbol, standing in for a design](/favicon.svg)',
+].join('\n');
+
 const grammars = [
   '| Fence | Grammar |',
   '| --- | --- |',
@@ -311,6 +317,47 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
           <li>
             In an <code>inline</code> text, such as a title, only keys work: it
             has no room for a figure or a quote.
+          </li>
+        </ul>
+      </Card>
+    </section>
+
+    <section class="demo-section" aria-labelledby="markdown-framed">
+      <h2 id="markdown-framed">Framed images</h2>
+      <p class="demo-hint">
+        A markdown image has no width and height, so whatever stands below it
+        moves down when it loads. With <code>framed-images</code> every image
+        gets a frame of a fixed height, so nothing moves. Use it where the
+        reader is about to press something below the image, such as the answers
+        to a question.
+      </p>
+
+      <Card>
+        <MarkdownPreview
+          :content="framed"
+          framed-images
+          data-case="framed-images"
+        />
+
+        <ul class="markdown-notes">
+          <li>
+            The frame is as wide as the text and as high as it is wide, with a
+            maximum of <code>18rem</code>, so what stands below it stays in view
+            on a laptop. The height does not depend on the screen, so zooming in
+            the browser enlarges the image.
+          </li>
+          <li>
+            The image is centred in the frame and shown whole: a large image
+            shrinks to fit, a small one keeps its own size. A wide, low image
+            therefore leaves empty space above and below it.
+          </li>
+          <li>
+            An image that does not load shows its alt text. An
+            <code>inline</code> text has no frame.
+          </li>
+          <li>
+            The frame applies to every image in the text, also one that stands
+            in a sentence. Leave the prop off for an article with small images.
           </li>
         </ul>
       </Card>
