@@ -12,7 +12,7 @@ const rules = [
   },
   {
     title: 'One term style',
-    text: 'The term is grey and one step smaller than the value, so the list goes on a neutral surface: the page, a card or a dialog, never a coloured tint.',
+    text: 'In columns the term looks the same as its value; stacked above the value it is grey, one step smaller and medium. Grey text needs a neutral surface, so the list goes on the page, in a card or in a dialog, never on a coloured tint.',
   },
   {
     title: 'A hidden term is still read',
@@ -40,6 +40,24 @@ const valuesCode = `<DetailsItem term="Start URLs" :values="monitor.start_urls" 
 <DetailsItem term="Skip" :values="monitor.deny_path_prefixes">
   <template #value="{ value }"><code>{{ value }}</code></template>
 </DetailsItem>`;
+
+const halvesCode = `.audit-details {
+  container-type: inline-size;
+
+  @container (width >= 40rem) {
+    .audit-details-list {
+      --details-list-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+
+    .audit-details-general {
+      --details-item-column: 1 / 3;
+    }
+
+    .audit-details-planning {
+      --details-item-column: 3 / 5;
+    }
+  }
+}`;
 
 const longUrl =
   'https://www.example.com/products/accessibility/reports/2026/annual-overview-of-every-finding-in-the-web-shop-and-its-checkout';
@@ -118,8 +136,10 @@ const longUrl =
         own font size, each term stands above its value; from 24em the terms and
         the values are two columns. The term column is at most 40% of the list,
         and a long term or value wraps, so nothing overflows at 320px.
-        <code>font-size</code> sets the size of the values, from
-        <code>xxs</code> to <code>xl</code>, and the terms are one step smaller.
+        <code>font-size</code> sets the size of the list, from
+        <code>xxs</code> to <code>xl</code>. In columns the terms look the same
+        as the values; stacked they are grey, one step smaller and medium, which
+        sets them apart from the value under them.
       </p>
 
       <Select
@@ -359,7 +379,7 @@ const longUrl =
         <code>fit-content(40%)</code> by default: as wide as its longest term,
         up to 40% of the list. A list whose terms must stay on one line sets
         <code>fit-content(60%)</code> on a class of its own; two lists that must
-        share one value edge set the same fixed width, such as <code>60%</code>.
+        share one value edge set the same fixed width, such as <code>65%</code>.
       </p>
 
       <Card>
@@ -370,16 +390,31 @@ const longUrl =
       </Card>
 
       <p class="demo-hint">
-        <code>term-font-size</code> gives the terms a size of their own, such as
-        the size of the values. <code>columns-from="20em"</code> makes the list
-        two columns from 20em (320px at <code>md</code>) in place of 24em, for
-        two lists side by side in a card. This box is 22em wide: without
-        <code>columns-from</code> its list would stack.
+        Stacked terms are always grey; in columns they have the normal text
+        colour. <code>term-color="grey"</code> makes them grey in columns too,
+        where the colour is then the only difference between a term and its
+        value. It also sets the colour of an icon that stands for its term,
+        which sits beside its value at every width.
+      </p>
+
+      <Card>
+        <SectionHeader :level="3" title="Grey terms" />
+        <DetailsList term-color="grey">
+          <DetailsItem term="Client">Example Ltd.</DetailsItem>
+          <DetailsItem term="Reviewer">Sam Jansen</DetailsItem>
+        </DetailsList>
+      </Card>
+
+      <p class="demo-hint">
+        <code>columns-from="20em"</code> makes the list two columns from 20em
+        (320px at <code>md</code>) in place of 24em, for two lists side by side
+        in a card. This box is 22em wide: without <code>columns-from</code> its
+        list would stack.
       </p>
 
       <Card>
         <div class="details-list-box details-list-box--20em">
-          <DetailsList term-font-size="md" columns-from="20em">
+          <DetailsList columns-from="20em">
             <DetailsItem term="Audit type">WCAG 2.2 AA</DetailsItem>
             <DetailsItem term="Version">1.0</DetailsItem>
             <DetailsItem term="Language">Dutch</DetailsItem>
@@ -389,7 +424,7 @@ const longUrl =
 
       <p class="demo-hint">
         Two lists under a sub-heading, 25em wide, with
-        <code>--details-list-term-column: 60%</code>: every term stays on one
+        <code>--details-list-term-column: 65%</code>: every term stays on one
         line (at the default 40% the longest would wrap), and the values of both
         lists share one edge, where <code>fit-content()</code> would size each
         list’s column to its own longest term.
@@ -422,8 +457,46 @@ const longUrl =
           </DetailsList>
         </section>
         <pre><code>{{ `.details-list-plan {
-  --details-list-term-column: 60%;
+  --details-list-term-column: 65%;
 }` }}</code></pre>
+      </Card>
+
+      <p class="demo-hint">
+        One list in two halves, such as an audit’s details beside its planning:
+        <code>--details-list-columns</code> replaces the list’s two tracks with
+        four, and <code>--details-item-column</code> on a class of each item
+        puts it in the first half (<code>1 / 3</code>) or the second (<code
+          >3 / 5</code
+        >). An item without it spans the whole row, and its value takes every
+        track after its term, as the description here. Both are set from a
+        container width of 40rem; under it the list is one half, and under 24em
+        it stacks. Neither property is inherited, so a list inside a value keeps
+        its own columns.
+      </p>
+
+      <Card class="details-list-halves-card">
+        <DetailsList class="details-list-halves">
+          <DetailsItem term="Standard" class="details-list-half-start">
+            WCAG 2.2 AA
+          </DetailsItem>
+          <DetailsItem term="Version" class="details-list-half-start">
+            1.0
+          </DetailsItem>
+          <DetailsItem term="Auditor" class="details-list-half-start">
+            Anna de Vries
+          </DetailsItem>
+          <DetailsItem term="Start date" class="details-list-half-end">
+            <DateTime datetime="2026-03-12T09:00:00Z" />
+          </DetailsItem>
+          <DetailsItem term="Due date" class="details-list-half-end">
+            <DateTime datetime="2026-04-09T09:00:00Z" />
+          </DetailsItem>
+          <DetailsItem term="Description">
+            The web shop and its checkout, on desktop and mobile, with the
+            account pages a customer reaches after signing in.
+          </DetailsItem>
+        </DetailsList>
+        <pre><code>{{ halvesCode }}</code></pre>
       </Card>
     </section>
   </div>
@@ -465,7 +538,7 @@ const longUrl =
   }
 
   .details-list-plan {
-    --details-list-term-column: 60%;
+    --details-list-term-column: 65%;
   }
 
   .details-list-plan-features {
@@ -474,6 +547,28 @@ const longUrl =
 
   .details-list-box--contact {
     max-inline-size: 14rem;
+  }
+
+  .details-list-halves-card {
+    container-type: inline-size;
+
+    pre {
+      margin-block-start: 1.5rem;
+    }
+  }
+
+  @container (width >= 40rem) {
+    .details-list-halves {
+      --details-list-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+
+    .details-list-half-start {
+      --details-item-column: 1 / 3;
+    }
+
+    .details-list-half-end {
+      --details-item-column: 3 / 5;
+    }
   }
 
   .details-list-product {

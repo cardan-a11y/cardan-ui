@@ -83,8 +83,11 @@ useHead({ title: 'Changelog' });
         <li>
           New: DetailsList and DetailsItem, a list of labels with their values:
           stacked in a narrow container and two columns from a list width of
-          24em in its own font size (384px at <code>md</code>),
-          with <code>font-size</code>, an <code>icon</code> before the term,
+          24em in its own font size (384px at <code>md</code>), with
+          <code>font-size</code>, <code>term-color="grey"</code> for terms that
+          are grey in columns too, an <code>icon</code> before the term,
+          <code>--details-list-columns</code> and
+          <code>--details-item-column</code> for one list in two halves,
           <code>term-hidden</code> for a term only screen readers read (with an
           icon, the icon stays beside the value at every width) and
           <code>values</code> for several values of one term, one
@@ -144,10 +147,10 @@ useHead({ title: 'Changelog' });
         <li>
           Changed: Card's <code>padding-block</code> and
           <code>padding-inline</code> hold at every width. Under 480px a Card
-          took 1.25rem and 1rem whatever the props said; now only a Card
-          without <code>padding-inline</code> narrows its sides to 1rem there,
-          so a Card with <code>0</code> keeps an edge-to-edge image at 320px,
-          and a Divider's <code>bleed</code> follows the padding that applies
+          took 1.25rem and 1rem whatever the props said; now only a Card without
+          <code>padding-inline</code> narrows its sides to 1rem there, so a Card
+          with <code>0</code> keeps an edge-to-edge image at 320px, and a
+          Divider's <code>bleed</code> follows the padding that applies
           (MIGRATION.md, 2.9).
         </li>
         <li>

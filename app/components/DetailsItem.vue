@@ -14,7 +14,7 @@
  *
  * Outside a DetailsList (in a `dl` of a project's own, such as a grid of
  * several pairs per row) the pair stays stacked, unless its term is an icon
- * only; its term is `sm`.
+ * only; its term is `sm` and grey.
  */
 const {
   term = undefined,
@@ -127,6 +127,7 @@ if ((import.meta.dev || import.meta.test) && values && slots.default) {
   > .cardan-details-item-term {
     align-items: center;
     block-size: 1lh;
+    color: var(--details-list-term-color, var(--color-text));
     font-size: inherit;
 
     .cardan-details-item-icon {

@@ -25,7 +25,7 @@ async function pairBoxes(region: Locator) {
 const widthRegion = (page: Page, width: 'narrow' | 'wide') =>
   page.getByRole('region', { name: `In a ${width} container` });
 
-/** The list of the demo with `term-font-size="md"` and `columns-from="20em"` */
+/** The list of the demo with `columns-from="20em"` */
 const twentyEmList = (page: Page) =>
   page
     .getByRole('term')
@@ -55,8 +55,22 @@ async function inColumnsAt(list: Locator, em?: number) {
   return true;
 }
 
-const fontSizeOf = (element: Locator) =>
-  element.evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
+/** The font size, weight and colour of a list's first term and first value */
+async function textStyles(list: Locator) {
+  const styleOf = (element: Locator) =>
+    element.evaluate((node) => {
+      const { color, fontSize, fontWeight } = getComputedStyle(node);
+      return {
+        color,
+        size: parseFloat(fontSize),
+        weight: Number(fontWeight),
+      };
+    });
+  return {
+    term: await styleOf(list.getByRole('term').first()),
+    value: await styleOf(list.getByRole('definition').first()),
+  };
+}
 
 test.describe('DetailsList', () => {
   test('is stacked in a narrow container and in columns in a wide one', async ({
@@ -123,7 +137,7 @@ test.describe('DetailsList', () => {
     const valueEdges = async () =>
       (await pairBoxes(region)).map(({ value }) => value.x);
 
-    // The demo's `60%`: the longest term on one line, one value edge
+    // The demo's `65%`: the longest term on one line, one value edge
     expect(await height(long)).toBeCloseTo(await height(short), 0);
     const [edge, ...edges] = await valueEdges();
     for (const x of edges) expect(x).toBeCloseTo(edge!, 0);
@@ -139,20 +153,74 @@ test.describe('DetailsList', () => {
     expect(fitted[2]!).toBeLessThan(fitted[0]! - 1);
   });
 
-  test('sets its terms one step under the values, or at term-font-size', async ({
+  test('gives its terms the look of the values in columns, grey, smaller and heavier when stacked', async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
     await gotoHydrated(page, '/details-list');
 
-    const plain = widthRegion(page, 'wide');
-    expect(await fontSizeOf(plain.getByRole('term').first())).toBeLessThan(
-      await fontSizeOf(plain.getByRole('definition').first()),
+    for (const list of [
+      widthRegion(page, 'wide').locator('dl'),
+      twentyEmList(page),
+    ]) {
+      expect(await inColumnsAt(list)).toBe(true);
+      const { term, value } = await textStyles(list);
+      expect(term).toEqual(value);
+    }
+
+    const stacked = await textStyles(widthRegion(page, 'narrow').locator('dl'));
+    expect(stacked.term.size).toBeLessThan(stacked.value.size);
+    expect(stacked.term.weight).toBeGreaterThan(stacked.value.weight);
+    expect(stacked.term.color).not.toBe(stacked.value.color);
+  });
+
+  test('changes only the colour of its terms in columns with term-color="grey"', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await gotoHydrated(page, '/details-list');
+    const list = page
+      .getByRole('term')
+      .filter({ hasText: 'Reviewer' })
+      .locator('xpath=ancestor::dl[1]');
+
+    expect(await inColumnsAt(list)).toBe(true);
+    const { term, value } = await textStyles(list);
+    expect(term.color).not.toBe(value.color);
+    expect({ ...term, color: value.color }).toEqual(value);
+  });
+
+  test('puts its items in two halves with --details-list-columns and --details-item-column', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await gotoHydrated(page, '/details-list');
+    const list = page
+      .getByRole('term')
+      .filter({ hasText: 'Due date' })
+      .locator('xpath=ancestor::dl[1]');
+    const [type, , auditor, start, due, description] = await pairBoxes(list);
+    const edge = await list.evaluate((dl) => dl.getBoundingClientRect().right);
+
+    expect(start!.term.y).toBeCloseTo(type!.term.y, 0);
+    expect(start!.term.x).toBeGreaterThan(type!.value.x);
+    expect(due!.term.x).toBeCloseTo(start!.term.x, 0);
+    expect(description!.term.x).toBeCloseTo(type!.term.x, 0);
+    expect(description!.term.y).toBeGreaterThan(
+      auditor!.value.y + auditor!.value.height,
+    );
+    expect(description!.value.x).toBeCloseTo(type!.value.x, 0);
+    expect(description!.value.x + description!.value.width).toBeCloseTo(
+      edge,
+      0,
     );
 
-    const matched = twentyEmList(page);
-    expect(await fontSizeOf(matched.getByRole('term').first())).toBe(
-      await fontSizeOf(matched.getByRole('definition').first()),
-    );
+    await page.setViewportSize({ width: 320, height: 800 });
+    const narrow = await pairBoxes(list);
+    for (const { term } of narrow) {
+      expect(term.x).toBeCloseTo(narrow[0]!.term.x, 0);
+    }
+    expect(await sideScroll(page)).toBe(0);
   });
 
   test('overflows nothing at 320px with a long term and a long value, at the font sizes from xxs to xl', async ({
