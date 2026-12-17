@@ -42,7 +42,7 @@ onMounted(() => {
         <slot />
 
         <template v-if="$slots.footer">
-          <Divider size-start="xxl" size-end="md" class="auth-page-divider" />
+          <Divider size-start="lg" size-end="lg" class="auth-page-divider" />
 
           <p class="auth-page-footer">
             <slot name="footer" />
@@ -111,9 +111,7 @@ onMounted(() => {
 .auth-page-footer {
   margin-block: 0;
   text-align: center;
-  font-weight: var(--font-weight-medium);
   font-size: var(--font-size-sm);
-  color: var(--color-grey-text);
 
   a:hover {
     color: var(--color-accent-text);
