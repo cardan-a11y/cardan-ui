@@ -21,7 +21,7 @@ Every rule in this layer styles with Cardan UI tokens, the colors, font sizes an
 
 `--color-text` · `--color-grey-text` · `--color-grey-light` · `--color-card-bg` · `--color-white` · `--color-red-text` · `--color-red-bg` · `--color-green-graphic` · `--font-size-xs|sm|md|lg|xxl|xxxxl` · `--font-weight-bold` · `--radius-sm|md`
 
-Cardan UI's `app/assets/main.css` is a template rather than an auto-loaded stylesheet: each app keeps its own palette and scale under those names, as it already does for Cardan UI components. If your app renders Cardan UI correctly, this layer inherits the same theming, dark mode included, with no extra CSS.
+Cardan UI's `app/assets/css/main.css` is a template rather than an auto-loaded stylesheet: each app keeps its own palette and scale under those names, as it already does for Cardan UI components. If your app renders Cardan UI correctly, this layer inherits the same theming, dark mode included, with no extra CSS.
 
 The dividers in `LoginForm` and the MFA dialogs are drawn as a 1px `--color-grey-light` line, so they don't depend on how your app resets `<hr>`.
 

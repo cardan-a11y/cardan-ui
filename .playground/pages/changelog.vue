@@ -14,6 +14,12 @@ useHead({ title: 'Changelog' });
     <ChangelogEntry v="2.9.0" date="2026-12-14">
       <ul>
         <li>
+          Moved: the <code>main.css</code> template is now
+          <code>app/assets/css/main.css</code>, next to the layer's other
+          stylesheets; each project moves its own copy to the same path
+          (MIGRATION.md, 2.9).
+        </li>
+        <li>
           New: a <code>framed-images</code> prop on MarkdownPreview, which gives
           every image in the text a frame of a fixed height, so nothing below it
           moves when it loads. A large image shrinks to fit and a small one

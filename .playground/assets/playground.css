@@ -1,4 +1,4 @@
-@import '../../app/assets/main.css';
+@import '../../app/assets/css/main.css';
 
 :where(.light-mode) {
   --popover-border-color: var(--card-border-color);

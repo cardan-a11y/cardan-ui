@@ -1,6 +1,6 @@
 # Upgrading Cardan UI
 
-This guide is for developers of projects that extend the layer. Each section says what a project must do or check for a release: new tokens for its `main.css`, renamed props or classes, modules or CSP hosts. The components read their design tokens from the project's own `main.css`, a copy of the template in [`app/assets/main.css`](app/assets/main.css), so a token a release adds has to be pasted there.
+This guide is for developers of projects that extend the layer. Each section says what a project must do or check for a release: new tokens for its `main.css`, renamed props or classes, modules or CSP hosts. The components read their design tokens from the project's own `main.css`, a copy of the template in [`app/assets/css/main.css`](app/assets/css/main.css), so a token a release adds has to be pasted there.
 
 A release that needs nothing from projects has a one-line section that says so; what it changed is in the playground's changelog ([`.playground/pages/changelog.vue`](.playground/pages/changelog.vue)). The newest minor is at the top. Within a minor, its own notes come first, by topic, and its patch releases follow, newest first. The projects are kept up to date, so the file only holds the five most recent releases that ask something of them, with the one-line sections in between: each release that asks something removes the notes older than that. Older notes are in the history of this file (`git log -p MIGRATION.md`).
 
@@ -24,6 +24,8 @@ New: **ButtonGroup**, a wrapping row of buttons with its own CSS: `align` (`star
 
 New in the auth layer: **an `enabled` prop on MfaSettings**, for an API whose user payload names MFA otherwise than `mfa_enabled`; unset, it reads `mfa_enabled` as before, and the setup reminder always does. cardan-auditor-nuxt passes its `2fa-status` and drops its copy, UserMfaSettings. Nothing to do for the other projects.
 
+Moved: **the template is `app/assets/css/main.css`**, next to the layer's other stylesheets. A project moves its own copy to the same path (its `css` in `nuxt.config.ts` or the `@import` that loads it, its token and contrast tests, its docs): `sourceFiles()` in `test/tokens.ts` skips `assets/css/main.css` alone, so a copy left at `app/assets/main.css` is scanned as a source.
+
 New: **the `fieldset` reset is part of the template's base reset**, as cardan-academy-nuxt and cardan-cms-nuxt each wrote it. cardan-all-access-nuxt, cardan-auditor-nuxt and cardan-support-nuxt paste it into their `main.css`, next to `:where(figure)`:
 
 ```css
@@ -46,7 +48,7 @@ import {
 it('has the template rules and restyles no class of a layer component it uses', () => {
   const sources = [join(layer, 'app'), join(layer, 'auth')];
   const result = checkClasses({
-    mainCss: join(project, 'app/assets/main.css'),
+    mainCss: join(project, 'app/assets/css/main.css'),
     sources,
     reachable: reachableFiles(join(project, 'app'), sources),
   });

@@ -26,7 +26,7 @@ export type TokenCheckResult = {
 
 const SOURCE_EXTENSIONS = new Set(['.vue', '.ts', '.js', '.mjs', '.css']);
 
-/** The source files under the folders, without tests, declarations and the template `assets/main.css` */
+/** The source files under the folders, without tests, declarations and the template `assets/css/main.css` */
 export function sourceFiles(folders: string[]): string[] {
   const files: string[] = [];
   const walk = (folder: string) => {
@@ -37,7 +37,7 @@ export function sourceFiles(folders: string[]): string[] {
       else if (
         SOURCE_EXTENSIONS.has(extname(entry.name)) &&
         !/\.(test|spec|d)\.[mc]?[jt]s$/.test(entry.name) &&
-        !path.endsWith(join('assets', 'main.css'))
+        !path.endsWith(join('assets', 'css', 'main.css'))
       ) {
         files.push(path);
       }

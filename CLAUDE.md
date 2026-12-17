@@ -43,7 +43,7 @@ The [auth/](auth/) directory is a separate, opt-in Nuxt layer (`@cardan/auth-ui`
 
 ## CSS variables
 
-All global CSS variables for color, spacing, typography, etc. are declared in [main.css](app/assets/main.css). The layer does not load this file: it is the Cardan template that each consuming project copies into its own `main.css` (a stylesheet shipped by the layer would add a render-blocking request). The playground imports it from [playground.css](.playground/assets/playground.css).
+All global CSS variables for color, spacing, typography, etc. are declared in [main.css](app/assets/css/main.css). The layer does not load this file: it is the Cardan template that each consuming project copies into its own `main.css` (a stylesheet shipped by the layer would add a render-blocking request). The playground imports it from [playground.css](.playground/assets/playground.css).
 
 - The `--cardan-*` primitives hold the brand palette; components never use them, only the semantic `--color-*` tokens do.
 - Custom properties that a component sets for itself, such as from a `fontSize` or `iconSize` prop, are prefixed with the component name (`--button-icon-size`, not `--icon-size`), so they don't leak into nested components.

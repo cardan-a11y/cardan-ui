@@ -26,12 +26,12 @@ in the projects that extend the layer:
   `prefers-reduced-motion` (use the `--duration-*` tokens, which collapse to
   `0s`).
 - Contrast: text below 4.5:1 or graphics and UI boundaries below 3:1, in
-  light **or** dark mode. Check both: the tokens in `app/assets/main.css`
+  light **or** dark mode. Check both: the tokens in `app/assets/css/main.css`
   have separate values under `.light-mode` and `.dark-mode`, and some are
   `color-mix()` values that need to be worked out.
 - Reflow: a component that scrolls horizontally or loses content at 320px
   wide.
-- A component that starts to depend on something in `app/assets/main.css`
+- A component that starts to depend on something in `app/assets/css/main.css`
   (a design token, a reset or another global rule) that is not defined
   there, or not listed in MIGRATION.md with a value that keeps the current
   look of existing projects. The layer does not load `main.css`: it is a

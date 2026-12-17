@@ -18,7 +18,7 @@ const authLayer = join(root, 'auth');
 describe('the main.css template', () => {
   it('declares every token the layer and the auth layer read without a fallback', () => {
     const result = checkTokens({
-      mainCss: join(layer, 'assets/main.css'),
+      mainCss: join(layer, 'assets/css/main.css'),
       sources: [layer, authLayer],
     });
 
@@ -26,7 +26,7 @@ describe('the main.css template', () => {
   });
 
   it('has every --color-* token in a contrast pair or the exception list', () => {
-    const mainCss = readFileSync(join(layer, 'assets/main.css'), 'utf8');
+    const mainCss = readFileSync(join(layer, 'assets/css/main.css'), 'utf8');
 
     expect(unpairedTokens(mainCss)).toEqual([]);
   });
@@ -38,7 +38,7 @@ describe('the main.css template', () => {
   });
 });
 
-const template = readFileSync(join(layer, 'assets/main.css'), 'utf8');
+const template = readFileSync(join(layer, 'assets/css/main.css'), 'utf8');
 
 /** A folder with a `main.css` and, under `components/`, the given components */
 function scratch(mainCss: string, components: Record<string, string> = {}) {
@@ -63,7 +63,7 @@ function without(selector: string) {
 describe('the helper-class check', () => {
   it('passes on the template with the layer and the auth layer', () => {
     const result = checkClasses({
-      mainCss: join(layer, 'assets/main.css'),
+      mainCss: join(layer, 'assets/css/main.css'),
       sources: [layer, authLayer],
     });
 
