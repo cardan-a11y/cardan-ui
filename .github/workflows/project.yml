@@ -53,19 +53,19 @@ jobs:
       # is on main. `layer-ref` lets such a branch try the layer's branch
       # meanwhile; it drops the input before it merges. The browser tests
       # run locally only
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           path: project
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           repository: cardan-a11y/cardan-ui
           ref: ${{ inputs.layer-ref }}
           path: cardan-ui
       # The pnpm version comes from packageManager in package.json
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: project/package.json
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24
           # One store for both installs below, so the second mostly links
@@ -112,7 +112,7 @@ jobs:
       group: cardan-ui-project-secrets-${{ github.repository }}-${{ github.ref }}
       cancel-in-progress: true
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0
       - name: Scan the history and the tree for secrets
