@@ -49,7 +49,7 @@ A comment is at most two lines; a public docblock as short as its consumer needs
 
 ## Tests in the projects
 
-A project that extends Cardan UI tests against the sibling checkout `../cardan-ui`, and its production build extends the layer's `main` on GitHub, so a change that needs a newer layer merges once that release is on `main`. That order is the standard way of working, not a question for the user: the final summary and the project's PR name the release it waits for. Always run `pnpm run typecheck`: a bare `nuxt typecheck` checks against the layer's `main` on GitHub. A defect a test finds is fixed, or left as a named `it.todo` or `test.fixme` with its cause, never tested around. The setup, the layer's helpers and its harness are in `cardan:project-tests`.
+A project that extends Cardan UI tests against the sibling checkout `../cardan-ui`, and its production build extends the layer's `main` on GitHub, so a change that needs a newer layer merges once that release is on `main`. That order is the standard way of working, not a question for the user: the final summary and the project's PR name the release it waits for. Always run `pnpm run typecheck`: a bare `nuxt typecheck` checks against the layer's `main` on GitHub. Run a browser spec with `pnpm test:browser <spec>` (in Cardan UI too), never a bare `playwright test`, which has no base URL. A defect a test finds is fixed, or left as a named `it.todo` or `test.fixme` with its cause, never tested around. The setup, the layer's helpers and its harness are in `cardan:project-tests`.
 
 ## Browser checks while you work
 
