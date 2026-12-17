@@ -13,8 +13,9 @@
  *   index }`). An empty array renders no pair
  *
  * Outside a DetailsList (in a `dl` of a project's own, such as a grid of
- * several pairs per row) the pair stays stacked, unless its term is an icon
- * only; its term is `sm` and grey.
+ * several pairs per row) the pair stays stacked and its term is `sm` and
+ * grey, unless its term is an icon only: that one stays beside the value,
+ * in the text colour and size.
  */
 const {
   term = undefined,

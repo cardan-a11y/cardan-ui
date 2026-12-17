@@ -32,6 +32,11 @@ useHead({ title: 'Changelog' });
           before; the setup reminder always does.
         </li>
         <li>
+          Auth layer: AuthPage's footer is in the text colour and weight, with
+          the same space above and below its divider. MarkdownEditor has a
+          little more space under its label (<code>--flow-xs</code>).
+        </li>
+        <li>
           Auth layer: OrganizationOnboardingDialog keeps focus on "Skip for now"
           when the organisation loads under it. The loading state had a button
           of its own, which was removed with focus on it, so Enter did nothing
