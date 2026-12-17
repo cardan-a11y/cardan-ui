@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * The cross-browser check of the review round (review skill, "Review Before Commit, Push and PR").
+ * The browser check of the review round (review skill, step 4; Chrome alone) and of the release
+ * (release skill, step 7; `--browsers all`, on this machine only: a cloud session runs Chrome alone).
  *
  *   node cross-browser.mjs <url> [--focus <css>] [--steps <key|click:<css>|hover:<css>,…>] [--snapshot <css>]
- *                          [--login <email>:<password>] [--login-url <url>] [--browsers <list>] [--headed]
+ *                          [--login <email>:<password>] [--login-url <url>] [--browsers <list|all>] [--headed]
  *
  * Playwright comes from the `@playwright/mcp` pinned in `.mcp.json`, so it uses the MCP server's browsers.
  */
@@ -73,7 +74,16 @@ const focus = option('--focus');
 const snapshot = option('--snapshot');
 const login = option('--login');
 const loginUrl = option('--login-url');
-const only = option('--browsers')?.toLowerCase().split(',');
+const cloud = process.env.CLAUDE_CODE_REMOTE === 'true';
+const requested = option('--browsers')?.toLowerCase() ?? 'chrome';
+const wanted =
+  requested === 'all' ? ['chrome', 'firefox', 'webkit'] : requested.split(',');
+const only = cloud ? wanted.filter((name) => name === 'chrome') : wanted;
+if (only.length < wanted.length)
+  console.log(
+    'Cloud session: Chrome only. Firefox and WebKit run in the release, on a machine of our own.\n',
+  );
+if (!only.length) process.exit(0);
 const steps = (
   option('--steps') ??
   option('--keys') ??
@@ -91,7 +101,7 @@ if (!url || unknown.length) {
       `Unknown argument: ${unknown.join(' ')} (each option and its value is an argument of its own)`,
     );
   console.error(
-    'Usage: node cross-browser.mjs <url> [--focus <css>] [--steps <step,step,…>] [--snapshot <css>] [--login <email>:<password>] [--login-url <url>] [--browsers <list>] [--headed]',
+    'Usage: node cross-browser.mjs <url> [--focus <css>] [--steps <step,step,…>] [--snapshot <css>] [--login <email>:<password>] [--login-url <url>] [--browsers <list|all>] [--headed]',
   );
   process.exit(1);
 }
@@ -342,7 +352,7 @@ async function inspect(name, browser) {
 
 const results = await Promise.all(
   Object.entries(BROWSERS)
-    .filter(([name]) => !only || only.includes(name.toLowerCase()))
+    .filter(([name]) => only.includes(name.toLowerCase()))
     .map(([name, launch]) => check(name, launch)),
 );
 

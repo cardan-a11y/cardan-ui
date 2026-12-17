@@ -27,7 +27,7 @@ with the Skill tool when that work starts:
 
 ## Review Before Commit, Push and PR
 
-Run a review **before every `git commit`, `git push` and `gh pr create`** in a Cardan repository. There is no review in GitHub Actions, so this local review is the only one. The plugin's hook blocks those commands until the `cardan:cardan-reviewer` agent, or the `cardan:plugin-reviewer` for a change to the Claude Code setup alone, has reviewed the files exactly as they are now; any change after that, a fix included, needs a new review. `cardan:review` has the round: the cases that need no review, the checks to run first, the reviewer's brief, the check in Chrome, Firefox and WebKit, what to do with the findings and the report to the user. Never review your own changes in your own context, never record the reviewed state yourself, and skip the review only when the user explicitly says to skip it for this change. Every commit is a review round, so commit a finished piece of work, not each step of it.
+Run a review **before every `git commit`, `git push` and `gh pr create`** in a Cardan repository. There is no review in GitHub Actions, so this local review is the only one. The plugin's hook blocks those commands until the `cardan:cardan-reviewer` agent, or the `cardan:plugin-reviewer` for a change to the Claude Code setup alone, has reviewed the files exactly as they are now; any change after that, a fix included, needs a new review. `cardan:review` has the round: the cases that need no review, the checks to run first, the reviewer's brief, the browser check in Chrome, what to do with the findings and the report to the user. Never review your own changes in your own context, never record the reviewed state yourself, and skip the review only when the user explicitly says to skip it for this change. Every commit is a review round, so commit a finished piece of work, not each step of it.
 
 ## Dependencies
 
@@ -53,7 +53,7 @@ A project that extends Cardan UI tests against the sibling checkout `../cardan-u
 
 ## Browser checks while you work
 
-- Check a change in the browser while you work on it: the plugin's `playwright` MCP server (Chrome) loads the dev server, walks a page with the keyboard, reads the console and screenshots at 320px. Firefox and WebKit join in the review round (`cardan:review`, step 4).
+- Check a change in the browser while you work on it: the plugin's `playwright` MCP server (Chrome) loads the dev server, walks a page with the keyboard, reads the console and screenshots at 320px. The review round runs its Chrome check (`cardan:review`, step 4); Firefox and WebKit run once per release, locally (`cardan:release`).
 - A browser check reads what it needs, not the whole page: `browser_snapshot` with `target` or `depth` for the element under test, `browser_evaluate` for a value, a screenshot only for layout.
 
 ---
