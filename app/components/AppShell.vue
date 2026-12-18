@@ -16,7 +16,8 @@
  * - `centered`: the header and the band across, the sidebar beside main in a
  *   centred box of `--app-max-width` with `--app-padding-inline` at its sides,
  *   the sidebar `--app-shell-sidebar-gap` (2rem) from main and sticky under
- *   the header and the band (`--app-sidebar-top`).
+ *   the header and the band (`--app-sidebar-top`), or at the top of the
+ *   viewport where the header does not stick (under 480px high).
  * - `stacked`: header, band, main and footer, without a sidebar.
  *
  * `sidebar-beside` is the viewport width from which the sidebar shows (`md`
@@ -145,10 +146,13 @@ useRouteFocus(shellRef);
 
 /* Custom properties at zero specificity, so a project's class on the shell
    sets its own */
-:where(.app-shell--centered) {
-  --app-sidebar-top: calc(
-    var(--app-header-height) + 1px + var(--app-header-sticky-below, 0px)
-  );
+/* AppHeader's condition for sticking: under it the sidebar sticks at the top */
+@media (min-width: 360px) and (min-height: 480px) {
+  :where(.app-shell--centered) {
+    --app-sidebar-top: calc(
+      var(--app-header-height) + 1px + var(--app-header-sticky-below, 0px)
+    );
+  }
 }
 
 :where(.app-shell--sidebar, .app-shell--centered) {

@@ -60,7 +60,7 @@ const rules = [
   },
   {
     title: 'One condition to stick',
-    text: 'Everything sticky shares AppHeader’s condition: 360px wide and 480px high.',
+    text: 'AppHeader, AppBand and a sticky SidebarLayout panel share one condition: 360px wide and 480px high. AppSidebar stands beside the page and sticks at every height.',
   },
 ];
 
@@ -428,6 +428,11 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
 
       <Card>
         <ul class="layout-notes">
+          <li>
+            It is as tall as the viewport at every height, also under 480px
+            high, where the header scrolls along. A navigation that is taller
+            than that room scrolls inside the sidebar, so no link is cut off.
+          </li>
           <li>
             With <code>collapsible</code> a button folds it to a rail of icons.
             The choice is kept in the browser (<code>useAppSidebar()</code>).

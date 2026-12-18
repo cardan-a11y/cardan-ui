@@ -14,6 +14,16 @@ useHead({ title: 'Changelog' });
     <ChangelogEntry v="2.9.0" date="2026-12-14">
       <ul>
         <li>
+          Fixed: AppSidebar sticks and scrolls its navigation on its own at
+          every viewport height. Under 480px high it scrolled along with the
+          page, as the header does, and had no scrollbar of its own: a
+          navigation taller than the viewport was cut off, and in Chrome the
+          mouse wheel over it did nothing. The header, AppBand and a sticky
+          SidebarLayout panel keep their condition; in the
+          <code>centered</code> layout the sidebar sticks at the top of the
+          viewport while the header does not stick.
+        </li>
+        <li>
           Changed: a row header in a Table's body (<code>tbody th</code>) is
           medium (500) where it was semibold (600), so a date or a name that
           names its row stands out less against the cells beside it. The

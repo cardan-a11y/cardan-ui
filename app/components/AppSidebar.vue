@@ -2,7 +2,8 @@
 /**
  * The app's sticky side navigation: a labelled `aside` with the logo or a
  * title in `header` and the navigation, which scrolls on its own, in the
- * default slot. `collapsible` adds a button that folds it to a rail of icons,
+ * default slot. It is as tall as the viewport at every height, also where
+ * the header no longer sticks (under 480px high). `collapsible` adds a button that folds it to a rail of icons,
  * a choice kept in the browser (`useAppSidebar()`); the app styles the rest
  * under `.app-sidebar.is-collapsed`. The app hides it with
  * `--app-sidebar-display: none` and sizes it with `--app-sidebar-top`,
@@ -88,7 +89,9 @@ if (import.meta.server && collapsible) {
   overflow-x: clip;
   transition: inline-size var(--duration-lg);
 
-  @media (min-width: 360px) and (min-height: 480px) {
+  /* No height condition, as the header has: the sidebar stands beside the
+     page, so on a low screen it takes no room from it and still scrolls */
+  @media (min-width: 360px) {
     position: sticky;
     top: var(--app-sidebar-top, 0px);
     height: calc(100dvh - var(--app-sidebar-top, 0px));

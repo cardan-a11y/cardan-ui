@@ -124,6 +124,28 @@ test.describe('AppShell layout', () => {
     });
   }
 
+  for (const path of ['/shell/sidebar', '/shell/centered']) {
+    test(`${path}: on a screen under 480px high the sidebar stays in view and scrolls its navigation to the last link`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1280, height: 200 });
+      await gotoHydrated(page, path);
+      const { sidebar } = parts(page);
+      const lastLink = sidebar.getByRole('link').last();
+
+      await page.evaluate(() => window.scrollTo(0, 400));
+      const s = await box(sidebar);
+      expect(s.top).toBeCloseTo(0, 0);
+      expect(s.bottom).toBeCloseTo(200, 0);
+      await expect(lastLink).not.toBeInViewport();
+
+      await sidebar.hover();
+      await page.mouse.wheel(0, 1000);
+      await expect(lastLink).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => window.scrollY)).toBe(400);
+    });
+  }
+
   // AppSidebar is as tall as the viewport under the header and the band, and
   // that height holds main's row: a footer under it adds its own height
   test.fixme('/shell/centered: main takes the height that is left, the footer ends at the bottom of a short page', async ({
