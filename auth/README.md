@@ -31,7 +31,7 @@ The submit buttons on the login form and sign-in challenge are `--font-size-md`,
 
 ### Overriding styles
 
-The layer's own class names are stable hooks you can restyle from your app: `.login-form`, `.mfa-dialog`, `.mfa-setup`, `.mfa-challenge-wrapper`, `.mfa-code-input`, `.mfa-recovery-codes-card`. MfaSettings' space above it (`2rem`) sits in a `:where()`, so a class of your own on the component sets another. The errors show in Cardan UI's ErrorMessage, `.error-message`, as everywhere else in your app. The password requirements box is a light tint of the surface it sits on; `--password-requirements-bg` on a container gives it another background (AuthPage sets `--color-bg`).
+The layer's own class names are stable hooks you can restyle from your app: `.login-form`, `.mfa-dialog`, `.mfa-setup`, `.mfa-challenge-wrapper`, `.mfa-code-input`, `.mfa-recovery-codes-card`. MfaSettings has no space above it, so it starts at the top of a card; a class of your own on the component adds space where a page needs it. The errors show in Cardan UI's ErrorMessage, `.error-message`, as everywhere else in your app. The password requirements box is a light tint of the surface it sits on; `--password-requirements-bg` on a container gives it another background (AuthPage sets `--color-bg`).
 
 ## How to extend from Cardan Auth UI in your project
 
