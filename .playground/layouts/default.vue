@@ -57,6 +57,7 @@ h3 {
   --app-sidebar-padding-inline: 0px;
   --app-sidebar-padding-block: var(--app-padding-block);
   --app-sidebar-border-color: transparent;
+  --app-sidebar-bg: transparent;
   --app-shell-sidebar-gap: var(--space-xxxxl);
 }
 

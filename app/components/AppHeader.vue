@@ -4,7 +4,7 @@
  * the menu button and logo, the default slot the navigation, `end` the far
  * side. A bar kept sticky under it, AppBand, sets its height as
  * `--app-header-sticky-below` on `:root` while it sticks.
- * The look: `--app-header-bg`, `--app-header-border-color`,
+ * The look: `--app-header-bg` (the card colour), `--app-header-border-color`,
  * `--app-header-max-width` and `--app-header-gap`.
  */
 </script>
@@ -34,7 +34,7 @@
   min-width: 0;
   border-block-end: 1px solid
     var(--app-header-border-color, var(--color-grey-bg));
-  background-color: var(--app-header-bg, var(--color-white));
+  background-color: var(--app-header-bg, var(--color-card-bg));
 
   @media (min-width: 360px) and (min-height: 480px) {
     position: sticky;

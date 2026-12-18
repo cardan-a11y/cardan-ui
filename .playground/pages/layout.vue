@@ -373,7 +373,8 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
           </li>
           <li>Its height is <code>--app-header-height</code> plus its line.</li>
           <li>
-            Its look: <code>--app-header-bg</code>,
+            Its look: <code>--app-header-bg</code>, the card colour
+            (<code>--color-card-bg</code>) by default,
             <code>--app-header-border-color</code>,
             <code>--app-header-max-width</code> and
             <code>--app-header-gap</code>.
@@ -432,6 +433,11 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
             It is as tall as the viewport at every height, also under 480px
             high, where the header scrolls along. A navigation that is taller
             than that room scrolls inside the sidebar, so no link is cut off.
+          </li>
+          <li>
+            Its background is the card colour (<code>--color-card-bg</code>), as
+            the header's; <code>--app-sidebar-bg</code> sets another, and
+            <code>transparent</code> shows the page behind it.
           </li>
           <li>
             With <code>collapsible</code> a button folds it to a rail of icons.

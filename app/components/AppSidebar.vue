@@ -9,7 +9,8 @@
  * `--app-sidebar-display: none` and sizes it with `--app-sidebar-top`,
  * `--app-sidebar-padding-inline`, `--app-sidebar-padding-block`,
  * `--app-sidebar-width`, `--app-sidebar-collapsed-width` and
- * `--app-sidebar-border-color`. The navigation keeps at least
+ * `--app-sidebar-border-color`, and colours it with `--app-sidebar-bg` (the
+ * card colour). The navigation keeps at least
  * `--app-sidebar-scrollbar-room` (0.75rem) at its inline end, where an overlay
  * scrollbar (macOS, phones) would cover its links; a wider
  * `--app-sidebar-padding-inline` holds it already; at its start it keeps at
@@ -86,6 +87,7 @@ if (import.meta.server && collapsible) {
   inline-size: var(--app-sidebar-width, 16.25rem);
   border-inline-end: 1px solid
     var(--app-sidebar-border-color, var(--color-grey-light));
+  background-color: var(--app-sidebar-bg, var(--color-card-bg));
   overflow-x: clip;
   transition: inline-size var(--duration-lg);
 

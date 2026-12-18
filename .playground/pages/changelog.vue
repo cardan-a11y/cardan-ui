@@ -229,6 +229,13 @@ useHead({ title: 'Changelog' });
               <code>xl</code>.
             </li>
             <li>
+              AppHeader and AppSidebar are the card colour
+              (<code>--color-card-bg</code>). The header was
+              <code>--color-white</code>, the sidebar had no background and
+              showed the page; <code>--app-header-bg</code> and the new
+              <code>--app-sidebar-bg</code> set another (MIGRATION.md, 2.9).
+            </li>
+            <li>
               Card's <code>padding-block</code> and
               <code>padding-inline</code> hold at every width. Under 480px a
               Card took 1.25rem and 1rem whatever the props said; now only a
