@@ -324,6 +324,11 @@ useHead({ title: 'Changelog' });
               always does.
             </li>
             <li>
+              MfaSettings has no space above it, so it starts at the top of a
+              Card; under a PageHeader the header's gap applies (MIGRATION.md,
+              2.9).
+            </li>
+            <li>
               AuthPage's footer is in the text colour and weight, with the same
               space above and below its divider. MarkdownEditor has a little
               more space under its label (<code>--flow-xs</code>).

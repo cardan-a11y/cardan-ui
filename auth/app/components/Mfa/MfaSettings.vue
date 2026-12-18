@@ -158,10 +158,6 @@ const emit = defineEmits<{
 </template>
 
 <style>
-:where(.mfa-settings) {
-  margin-block-start: var(--space-xxl);
-}
-
 .mfa-settings {
   max-width: 600px;
 
@@ -170,6 +166,7 @@ const emit = defineEmits<{
     align-items: center;
     gap: var(--space-xs);
     font-weight: var(--font-weight-medium);
+    margin-block-start: 0;
     color: var(--color-text);
     /* Focused by script only; a ring in forced-colors mode still, as on AuthPage */
     outline: 1px solid transparent;
