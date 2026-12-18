@@ -14,6 +14,12 @@ useHead({ title: 'Changelog' });
     <ChangelogEntry v="2.9.0" date="2026-12-14">
       <ul>
         <li>
+          Changed: a row header in a Table's body (<code>tbody th</code>) is
+          medium (500) where it was semibold (600), so a date or a name that
+          names its row stands out less against the cells beside it. The
+          column headers stay semibold.
+        </li>
+        <li>
           Changed: the space scale <code>--space-xxs</code> to
           <code>--space-xxxxl</code> (0.25rem to 4rem, <code>md</code> is 1rem)
           replaces <code>--size-*</code>. Every gap, margin and padding of the

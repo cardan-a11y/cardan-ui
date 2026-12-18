@@ -34,6 +34,8 @@ Fixed: **Tab and Shift+Tab leave MarkdownEditor**, as in every other field, also
 
 New: **`removeMarkdown(text)`**, the plain text of markdown for a title or a meta description (`app/utils/markdown.ts`). Nothing to do. cardan-academy-nuxt (`app/utils/markdown.ts`) and cardan-auditor-nuxt (`app/utils/sample.ts`) delete their own copy and its test when they move over; until then theirs takes precedence. Two differences: the layer's drops a fenced code block with its code, where theirs kept the code and its language tag (` ```js ` … became "js …"), and it keeps an underscore inside a word and an asterisk with a space on both sides, as CommonMark does (`report_final_v2.pdf` was `reportfinalv2.pdf`, `2 * 3 * 4` was `2 3 4`).
 
+Changed: **a row header in a Table's body is medium (500)**, was semibold (600); the column headers stay semibold. Nothing to do. Check: a screenshot test of a table with `<th scope="row">`.
+
 New in the auth layer: **`fetchDownload(url, fileName)`** (`auth/app/utils/download.ts`), a file fetched with the session's client and saved under the given name. It throws the client's error, with a JSON body that came as a blob parsed, so `extractApiError()` and `responseStatus()` read it; the loading state stays with the caller. Nothing to do. cardan-academy-nuxt's `useAttachmentDownload` and `useCertificateDownload` call it in place of their own fetch and blob parsing.
 
 New in the auth layer: **an `enabled` prop on MfaSettings**, for an API whose user payload names MFA otherwise than `mfa_enabled`; unset, it reads `mfa_enabled` as before, and the setup reminder always does. cardan-auditor-nuxt passes its `2fa-status` and drops its copy, UserMfaSettings. Nothing to do for the other projects.

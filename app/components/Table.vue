@@ -67,7 +67,7 @@ const computedStyle = computed(() => ({
   }
 
   tbody th {
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
   }
 
   th,
