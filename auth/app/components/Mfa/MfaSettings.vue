@@ -165,7 +165,7 @@ const emit = defineEmits<{
     display: flex;
     align-items: center;
     gap: var(--space-xs);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-semibold);
     margin-block-start: 0;
     color: var(--color-text);
     /* Focused by script only; a ring in forced-colors mode still, as on AuthPage */
