@@ -32,6 +32,8 @@ New: **an `end` slot on DatePicker** (FormField's) for a control beside the inpu
 
 New: **`framed-images` on MarkdownPreview**, for a text whose images must not move what stands below them: each image gets a frame as wide as the text and as high as it is wide, `18rem` at most. Off by default, so nothing changes without it. cardan-academy-nuxt sets it on the questions and explanations of its quizzes and exams.
 
+Changed: **inline code in MarkdownPreview has the size of the text around it** (was `smaller`). Nothing to do.
+
 New: **ButtonGroup**, a wrapping row of buttons with its own CSS: `align` (`start`, `end`, `between`), `grow` (the buttons share the width) and `stack` (full-width buttons in a column in a container narrower than 30rem), a `group` only with an `aria-label` or `aria-labelledby`, its gap in `--button-group-gap` (`0.75rem` by default). MfaSettings and CookiesDialog use it and no longer carry the class `button-group`, so their buttons keep their row in a project whose `main.css` lacks `:where(.button-group)` (cardan-all-access-nuxt's MfaSettings stacked them). Check: a project rule on `.mfa-settings .button-group` or `.cookies-dialog .button-group` moves to `.mfa-settings-actions` or `.cookies-dialog-buttons`; none of the five has one. Nothing else to do: the template's `:where(.button-group)` stays until every project's own button rows use ButtonGroup.
 
 Fixed: **Tab and Shift+Tab leave MarkdownEditor**, as in every other field, also in a Dialog, where Tab indented the text and kept focus in the editor. To indent with Tab, a user presses Ctrl+M (Alt+Shift+M on macOS), CodeMirror's own toggle. Nothing to do: cardan-auditor-nuxt's `audit-form.spec.ts` passes with it.

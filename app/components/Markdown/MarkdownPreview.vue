@@ -174,8 +174,6 @@ watch(segments, highlightCode, { flush: 'post' });
   }
 
   code {
-    font-size: smaller;
-
     &[data-color]::before {
       display: inline-block;
       content: '';

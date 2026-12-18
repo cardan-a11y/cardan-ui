@@ -275,10 +275,10 @@ useHead({ title: 'Changelog' });
               <code>/markdown</code> shows it, in a dialog too.
             </li>
             <li>
-              A code block in MarkdownPreview has the size of a plain
-              <code>&lt;pre&gt;</code> again. The smaller size of inline code
-              also applied to it, which made it a step smaller than a code block
-              outside a MarkdownPreview.
+              Code in MarkdownPreview, inline and in a block, has the size of
+              the text around it: inline code is no longer a step smaller, and
+              a code block has the size of a plain <code>&lt;pre&gt;</code>
+              again.
             </li>
             <li>
               Lines in forced colors: MenuList draws its own line, 1px in
