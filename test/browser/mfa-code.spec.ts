@@ -32,3 +32,22 @@ for (const [copied, kept] of [
     await expect(page.getByRole('button', { name: 'Sign in' })).toBeEnabled();
   });
 }
+
+for (const width of [1280, 320]) {
+  test(`six digits fit the field at ${width}px, the caret after the last`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const code = page.getByRole('textbox', { name: 'Confirmation code' });
+
+    await code.fill('000000');
+    await code.press('End');
+
+    expect(
+      await code.evaluate(
+        (field: HTMLInputElement) =>
+          field.scrollLeft === 0 && field.scrollWidth <= field.clientWidth,
+      ),
+    ).toBe(true);
+  });
+}

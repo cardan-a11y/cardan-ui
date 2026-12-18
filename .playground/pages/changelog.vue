@@ -61,8 +61,9 @@ useHead({ title: 'Changelog' });
               <code>focusable</code> with <code>focus()</code>; SectionHeader
               has a <code>before</code> slot for an anchor link and a
               description in its default slot,
-              <code>--section-header-description-gap</code> under the heading. A project keeps its own title weight with a custom
-              property. They replace the projects' own PageHeader components and
+              <code>--section-header-description-gap</code> under the heading. A
+              project keeps its own title weight with a custom property. They
+              replace the projects' own PageHeader components and
               <code>.section-topbar</code> and <code>.title-wrapper</code>,
               which the playground no longer has (MIGRATION.md, 2.9). The
               playground's <code>/page-header</code> shows them.
@@ -277,8 +278,8 @@ useHead({ title: 'Changelog' });
             </li>
             <li>
               Code in MarkdownPreview, inline and in a block, has the size of
-              the text around it: inline code is no longer a step smaller, and
-              a code block has the size of a plain <code>&lt;pre&gt;</code>
+              the text around it: inline code is no longer a step smaller, and a
+              code block has the size of a plain <code>&lt;pre&gt;</code>
               again.
             </li>
             <li>
@@ -339,6 +340,16 @@ useHead({ title: 'Changelog' });
               the organisation loads under it. The loading state had a button of
               its own, which was removed with focus on it, so Enter did nothing
               for a keyboard user.
+            </li>
+            <li>
+              MfaCode's field is six digits wide and centred, where it took the
+              width of its container, and shrinks with its font in a narrow
+              container: at 320px the sixth digit no longer scrolls out of the
+              field.
+            </li>
+            <li>
+              MfaChallenge: the "Use a recovery code" prompt has the text's
+              colour, no longer grey.
             </li>
           </ul>
         </li>

@@ -57,6 +57,8 @@ function keepDigits(event: Event) {
 .mfa-code-input {
   display: grid;
   margin-inline: auto;
+  inline-size: 100%;
+  container: mfa-code-input / inline-size;
 
   label {
     text-align: center;
@@ -66,12 +68,22 @@ function keepDigits(event: Event) {
     color: var(--color-text);
   }
 
+  /* Six tabular digits (`ch`), each with its spacing after it, so the same
+     goes before the first; in em, so the field shrinks with its font */
   input[type='text'] {
+    --mfa-code-spacing: 0.33em;
+    --mfa-code-caret: 0.1em;
+    display: block;
+    box-sizing: content-box;
+    margin-inline: auto;
+    inline-size: calc(
+      6ch + 6 * var(--mfa-code-spacing) + var(--mfa-code-caret)
+    );
     height: auto;
-    letter-spacing: 1rem;
-    padding-inline: var(--space-md);
+    letter-spacing: var(--mfa-code-spacing);
+    padding-inline: calc(2 * var(--mfa-code-spacing)) var(--mfa-code-spacing);
     padding-block: var(--space-xs);
-    font-size: var(--font-size-xxxxl);
+    font-size: min(var(--font-size-xxxxl), 13cqi);
     background-color: var(--color-card-bg);
     font-variant-numeric: tabular-nums;
   }

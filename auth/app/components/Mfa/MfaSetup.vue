@@ -240,10 +240,6 @@ onUnmounted(resetMfa);
     padding-inline: 0;
   }
 
-  .mfa-code-input {
-    width: 100%;
-  }
-
   .mfa-recovery-codes-description {
     margin-inline: auto;
     text-align: center;
