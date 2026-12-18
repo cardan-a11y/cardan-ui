@@ -250,6 +250,15 @@ const followers = [
         of the report switches it.
       </p>
 
+      <p class="demo-hint">
+        The default slot holds the section’s description, under the heading and
+        outside it, <code>--section-header-description-gap</code> under it
+        (<code>var(--flow-md)</code>, as PageHeader’s), in the colour of the
+        text around it. With a
+        description, <code>center</code> centres the actions on the heading and
+        the description together.
+      </p>
+
       <Card class="page-header-card">
         <SectionHeader
           id="report-title"
@@ -314,9 +323,14 @@ const followers = [
               label="Download"
             />
           </template>
+
+          <p>Twelve findings, three of them new since the last report.</p>
         </SectionHeader>
 
-        <p>Twelve findings, three of them new since the last report.</p>
+        <DetailsList>
+          <DetailsItem term="Pages">48</DetailsItem>
+          <DetailsItem term="Checked on">12 March 2026</DetailsItem>
+        </DetailsList>
       </Card>
 
       <p class="demo-hint">
@@ -351,6 +365,7 @@ const followers = [
     </template>
     <template #chip><Chip label="Draft" /></template>
     <template #actions><Button label="Download" /></template>
+    <p>Twelve findings, three of them new since the last report.</p>
   </SectionHeader>
   …
 </section>` }}</code></pre>
@@ -404,10 +419,9 @@ const followers = [
       />
       <p class="demo-hint">
         A project sets the space under the headers in its
-        <code>main.css</code>: <code>--page-header-gap</code> is
-        <code>var(--flow-xl)</code> by default,
-        <code>--section-header-gap</code> <code>var(--flow-lg)</code>, both in
-        the em of the text around the header. The gap between the buttons is
+        <code>main.css</code>: <code>--page-header-gap</code> and
+        <code>--section-header-gap</code> are both
+        <code>var(--flow-xl)</code> by default, in the em of the text around the header. The gap between the buttons is
         ButtonGroup’s <code>--button-group-gap</code>.
       </p>
 
@@ -420,7 +434,9 @@ const followers = [
         size of a title is a prop, <code>font-size</code>, since it differs from
         page to page. The space between PageHeader’s title and its description
         is fixed, <code>var(--flow-md)</code> in the em of the description, the
-        same in every project.
+        same in every project. The space between SectionHeader’s title and its
+        description is <code>--section-header-description-gap</code>, the same
+        <code>var(--flow-md)</code> by default.
       </p>
 
       <p class="demo-hint">

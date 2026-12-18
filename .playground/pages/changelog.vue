@@ -59,9 +59,10 @@ useHead({ title: 'Changelog' });
               >
               centres the chip and the actions on the heading) and
               <code>focusable</code> with <code>focus()</code>; SectionHeader
-              has a <code>before</code> slot for an anchor link. A project keeps
-              its own title weight with a custom property. They replace the
-              projects' own PageHeader components and
+              has a <code>before</code> slot for an anchor link and a
+              description in its default slot,
+              <code>--section-header-description-gap</code> under the heading. A project keeps its own title weight with a custom
+              property. They replace the projects' own PageHeader components and
               <code>.section-topbar</code> and <code>.title-wrapper</code>,
               which the playground no longer has (MIGRATION.md, 2.9). The
               playground's <code>/page-header</code> shows them.

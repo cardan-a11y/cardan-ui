@@ -106,6 +106,31 @@ describe('SectionHeader', () => {
     await expectNoViolations();
   });
 
+  it('puts the description under the heading, outside its name', async () => {
+    const wrapper = await mountSuspended(SectionHeader, {
+      props: { level: 2, title: 'Monitor' },
+      slots: {
+        default: () => h('p', 'The monitor checks on day 3 of each month.'),
+        actions: () => h(Button, { label: 'Check now' }),
+      },
+      attachTo: document.body,
+    });
+
+    const heading = wrapper.get('h2').element;
+    const description = wrapper.get('p').element;
+    expect(accessibleName(heading)).toBe('Monitor');
+    expect(heading.contains(description)).toBe(false);
+    expect(
+      heading.compareDocumentPosition(description) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      description.compareDocumentPosition(wrapper.get('button').element) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    await expectNoViolations();
+  });
+
   it('is not in the tab order, and with focusable takes focus from the page', async () => {
     const plain = await mountSuspended(SectionHeader, {
       props: { level: 2, title: 'Findings' },

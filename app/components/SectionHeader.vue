@@ -8,6 +8,9 @@
  * - `icon-size`: the icon's size, the title's when not set
  * - `before` slot: before the icon and the heading, on their line, outside
  *   the heading (an anchor link)
+ * - default slot: the description under the heading, outside it,
+ *   `--section-header-description-gap` below it (`var(--flow-md)`, as
+ *   PageHeader's), at most 67ch, in the text's own colour
  * - `chip` slot: beside the heading, outside it, so it is not part of the
  *   heading's name
  * - `actions` slot: at the end of the row, in a ButtonGroup; under the
@@ -15,14 +18,15 @@
  *   `--section-header-title-basis` (`15rem`) first; `auto` keeps the actions
  *   beside a short title as long as both fit (a sidebar card)
  * - `align-items`: `start` (default) puts the chip and the actions on the
- *   heading's top edge, `center` centres them on the heading
+ *   heading's top edge, `center` centres them on the heading; with a
+ *   description the actions centre on the heading and the description together
  * - `focusable`: `tabindex="-1"` on the heading, for a page that moves focus
  *   to it; `focus()` does so
  *
  * Attributes reach the heading (an `id` for the section's
  * `aria-labelledby`), `class` and `style` the wrapper. The heading has no
  * margin and what follows the header no top margin: the header owns the
- * space under it, `--section-header-gap` (`var(--flow-lg)` by default). A
+ * space under it, `--section-header-gap` (`var(--flow-xl)` by default). A
  * project sets the title's weight in its `main.css`,
  * `--section-header-font-weight` (`var(--font-weight-bold)`).
  */
@@ -49,6 +53,7 @@ const {
 }>();
 
 defineSlots<{
+  default?: () => unknown;
   before?: () => unknown;
   title?: () => unknown;
   chip?: () => unknown;
@@ -81,30 +86,36 @@ const size = computed(
       attrs.style as StyleValue,
     ]"
   >
-    <div class="cardan-section-header-title-line">
-      <div class="cardan-section-header-heading">
-        <span v-if="$slots.before" class="cardan-section-header-before">
-          <slot name="before" />
-        </span>
+    <div class="cardan-section-header-block">
+      <div class="cardan-section-header-title-line">
+        <div class="cardan-section-header-heading">
+          <span v-if="$slots.before" class="cardan-section-header-before">
+            <slot name="before" />
+          </span>
 
-        <span v-if="icon" class="cardan-section-header-icon">
-          <Icon :name="icon" />
-        </span>
+          <span v-if="icon" class="cardan-section-header-icon">
+            <Icon :name="icon" />
+          </span>
 
-        <component
-          :is="`h${level}`"
-          ref="heading"
-          v-bind="controlAttrs()"
-          :tabindex="focusable ? -1 : undefined"
-          class="cardan-section-header-title"
-        >
-          <slot name="title">{{ title }}</slot>
-        </component>
+          <component
+            :is="`h${level}`"
+            ref="heading"
+            v-bind="controlAttrs()"
+            :tabindex="focusable ? -1 : undefined"
+            class="cardan-section-header-title"
+          >
+            <slot name="title">{{ title }}</slot>
+          </component>
+        </div>
+
+        <span v-if="$slots.chip" class="cardan-section-header-chip">
+          <slot name="chip" />
+        </span>
       </div>
 
-      <span v-if="$slots.chip" class="cardan-section-header-chip">
-        <slot name="chip" />
-      </span>
+      <div v-if="$slots.default" class="cardan-section-header-description">
+        <slot />
+      </div>
     </div>
 
     <ButtonGroup v-if="$slots.actions" class="cardan-section-header-actions">
@@ -116,7 +127,7 @@ const size = computed(
 <style>
 /* Without specificity: a project's own margin wins in any stylesheet order */
 :where(.cardan-section-header) {
-  margin-block-end: var(--section-header-gap, var(--flow-lg));
+  margin-block-end: var(--section-header-gap, var(--flow-xl));
 }
 
 :where(.cardan-section-header + *) {
@@ -141,9 +152,13 @@ const size = computed(
     align-items: center;
   }
 
+  .cardan-section-header-block {
+    flex: 1 1 var(--section-header-title-basis, 15rem);
+    min-inline-size: 0;
+  }
+
   .cardan-section-header-title-line {
     display: flex;
-    flex: 1 1 var(--section-header-title-basis, 15rem);
     flex-wrap: wrap;
     align-items: flex-start;
     gap: calc(0.25 * var(--section-header-font-size))
@@ -193,6 +208,19 @@ const size = computed(
 
   &.cardan-section-header--center .cardan-section-header-title {
     margin-block: 0;
+  }
+
+  .cardan-section-header-description {
+    max-inline-size: 67ch;
+    margin-block-start: var(--section-header-description-gap, var(--flow-md));
+
+    > :first-child {
+      margin-block-start: 0;
+    }
+
+    > :last-child {
+      margin-block-end: 0;
+    }
   }
 }
 </style>
