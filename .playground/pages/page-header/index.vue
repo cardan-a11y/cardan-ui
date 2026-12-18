@@ -419,10 +419,9 @@ const followers = [
       />
       <p class="demo-hint">
         A project sets the space under the headers in its
-        <code>main.css</code>: <code>--page-header-gap</code> is
-        <code>var(--flow-xl)</code> and <code>--section-header-gap</code>
-        <code>var(--flow-lg)</code> by default, in the em of the text around
-        the header. The gap between the buttons is
+        <code>main.css</code>: <code>--page-header-gap</code> and
+        <code>--section-header-gap</code> are both <code>var(--flow-lg)</code>
+        by default, in the em of the text around the header. The gap between the buttons is
         ButtonGroup’s <code>--button-group-gap</code>.
       </p>
 

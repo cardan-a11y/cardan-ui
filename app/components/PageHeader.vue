@@ -23,7 +23,7 @@
  * `aria-live` for a title that counts results), `class` and `style` the
  * wrapper. The `h1` has no margin and what follows the header no top margin:
  * the header owns the space under it,
- * `--page-header-gap` (`var(--flow-xl)` by default). A heading here is
+ * `--page-header-gap` (`var(--flow-lg)` by default). A heading here is
  * interface, not running text in a Prose.
  *
  * A project sets the title's weight in its `main.css`,
@@ -125,7 +125,7 @@ defineExpose({ focus: () => heading.value?.focus() });
 <style>
 /* Without specificity: a project's own margin wins in any stylesheet order */
 :where(.cardan-page-header) {
-  margin-block-end: var(--page-header-gap, var(--flow-xl));
+  margin-block-end: var(--page-header-gap, var(--flow-lg));
 }
 
 :where(.cardan-page-header + *) {
@@ -139,7 +139,7 @@ defineExpose({ focus: () => heading.value?.focus() });
   );
 
   &.cardan-page-header--divider {
-    padding-block-end: var(--page-header-gap, var(--flow-xl));
+    padding-block-end: var(--page-header-gap, var(--flow-lg));
     border-block-end: 1px solid var(--color-grey-light);
   }
 
