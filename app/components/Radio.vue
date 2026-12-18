@@ -299,8 +299,8 @@ const {
     font-size: var(--font-size-sm);
   }
 
-  &:not(.disabled):hover {
-    border-color: var(--color-accent-graphic);
+  &:not(:has(:checked), .disabled):hover {
+    border-color: var(--color-grey-graphic);
   }
 
   &:has(:checked) {
