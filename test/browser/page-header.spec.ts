@@ -203,7 +203,7 @@ test.describe('SectionHeader', () => {
     expect(await sideScroll(page)).toBe(0);
   });
 
-  test('with align-items center, centres its buttons on the heading', async ({
+  test('with align-items center, centres its buttons on the heading and its description together', async ({
     page,
   }) => {
     await gotoHydrated(page, '/page-header');
@@ -213,14 +213,20 @@ test.describe('SectionHeader', () => {
     await prop(page, 'align-items').selectOption('center');
     await page.keyboard.press('Escape');
 
-    const box = (await heading.boundingBox())!;
+    const title = (await heading.boundingBox())!;
+    const description = (await card
+      .getByText('Twelve findings, three of them new since the last report.', {
+        exact: true,
+      })
+      .boundingBox())!;
     const download = (await card
       .getByRole('button', { name: 'Download' })
       .boundingBox())!;
-    expect(download.y + download.height / 2).toBeCloseTo(
-      box.y + box.height / 2,
-      0,
-    );
+    const offCentre =
+      download.y +
+      download.height / 2 -
+      (title.y + description.y + description.height) / 2;
+    expect(Math.abs(offCentre)).toBeLessThanOrEqual(1);
   });
 
   test('focus() moves focus to a focusable heading, after its before slot in the Tab order', async ({
