@@ -47,6 +47,13 @@ declare global {
     language?: string;
     /** The browser was offline when the request failed */
     offline?: boolean;
+    /**
+     * The first JSON:API error's `code`, why the API refused (`slot_unavailable`),
+     * for a page to act on; never shown. Absent without one, and in Laravel's shape.
+     */
+    code?: string;
+    /** The first JSON:API error's `meta` (`{ audit: '<uid>' }`), as the API sent it; absent without one */
+    meta?: Record<string, unknown>;
   };
 
   /** The options of `useApiAction().run()` */

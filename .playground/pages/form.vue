@@ -679,6 +679,19 @@ async function handleSubmit(formData: FormData) {
         wrong. <code>text</code> is the page's own text, shown before the API's
         messages.
       </p>
+      <p class="demo-hint">
+        <code>extractApiError()</code> turns what a failed request threw into
+        the box's <code>data</code>. When the API answers in the JSON:API shape,
+        it also keeps the first error's <code>code</code> and
+        <code>meta</code> exactly as the API sent them, such as
+        <code>code: 'slot_unavailable'</code> or
+        <code>meta: { audit: 'aud_01' }</code>. A page reads them to act on why
+        the API refused, for instance to reload the free times or to link to the
+        audit that already runs. ErrorMessage never shows them: the user reads
+        the message, and an answer with a code but no message shows that
+        something went wrong. Both are absent when the first error has none, and
+        in Laravel's shape, which has no code.
+      </p>
 
       <Card class="demo-error-messages">
         <h3>Laravel validation (422)</h3>

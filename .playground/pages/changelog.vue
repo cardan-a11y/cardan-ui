@@ -186,6 +186,14 @@ useHead({ title: 'Changelog' });
               an error page on such a route.
               <code>/shell/full-width</code> shows it.
             </li>
+            <li>
+              <code>code</code> and <code>meta</code> in what
+              <code>extractApiError()</code> answers: the first JSON:API error's
+              <code>code</code> and <code>meta</code>, as the API sent them, so
+              a page can act on why the API refused a request, such as an
+              appointment slot that was taken in the meantime. ErrorMessage does
+              not show them. The playground's <code>/form</code> describes them.
+            </li>
           </ul>
         </li>
         <li>

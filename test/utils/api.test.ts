@@ -135,6 +135,114 @@ describe('extractApiError', () => {
   });
 });
 
+describe("extractApiError: the first JSON:API error's code and meta", () => {
+  it('keeps the code and meta of a refusal next to its message', () => {
+    const data = extractApiError(
+      fetchError(
+        409,
+        {
+          errors: [
+            {
+              status: '409',
+              code: 'audit_already_requested',
+              title: 'Conflict',
+              detail: 'Er loopt al een audit.',
+              meta: { audit: 'aud_01' },
+            },
+            { status: '409', code: 'other', detail: 'Nog iets.' },
+          ],
+        },
+        { 'Content-Language': 'nl' },
+      ),
+    );
+
+    expect(data).toEqual({
+      message: 'Er loopt al een audit. Nog iets.',
+      language: 'nl',
+      code: 'audit_already_requested',
+      meta: { audit: 'aud_01' },
+    });
+  });
+
+  it('keeps a code without meta, also next to field errors', () => {
+    const data = extractApiError(
+      fetchError(422, {
+        errors: [
+          {
+            status: '422',
+            code: 'slot_unavailable',
+            detail: 'Dit tijdstip is niet meer vrij.',
+            source: { parameter: 'starts_at' },
+          },
+        ],
+      }),
+    );
+
+    expect(data).toEqual({
+      errors: { starts_at: ['Dit tijdstip is niet meer vrij.'] },
+      language: 'en',
+      code: 'slot_unavailable',
+    });
+    expect(data).not.toHaveProperty('meta');
+  });
+
+  it('has neither when the first error has none', () => {
+    const data = extractApiError(
+      fetchError(422, {
+        errors: [
+          { status: '422', detail: 'De winkelmand is leeg.', meta: [] },
+          { status: '422', code: 'later', detail: 'Kies een training.' },
+        ],
+      }),
+    );
+
+    expect(data).toEqual({
+      message: 'De winkelmand is leeg. Kies een training.',
+      language: 'en',
+    });
+  });
+
+  it("has neither in Laravel's shape", () => {
+    const data = extractApiError(
+      fetchError(422, {
+        message: 'The name field is required.',
+        code: 'validation',
+        errors: { name: ['The name field is required.'] },
+      }),
+    );
+
+    expect(data).not.toHaveProperty('code');
+    expect(data).not.toHaveProperty('meta');
+  });
+
+  it('reads them from the cause of a useAsyncData error', () => {
+    const cause = fetchError(409, {
+      errors: [
+        {
+          status: '409',
+          code: 'slot_unavailable',
+          detail: 'Bezet.',
+          meta: { slot: 's_1' },
+        },
+      ],
+    });
+    const data = extractApiError(
+      Object.assign(new Error('Wrapped'), { cause }),
+    );
+
+    expect(data.code).toBe('slot_unavailable');
+    expect(data.meta).toEqual({ slot: 's_1' });
+  });
+
+  it('keeps a code without a message, which ErrorMessage shows as a general error', () => {
+    expect(
+      extractApiError(
+        fetchError(409, { errors: [{ status: '409', code: 'locked' }] }),
+      ),
+    ).toEqual({ code: 'locked' });
+  });
+});
+
 describe('apiErrorMessages', () => {
   it('lists a message that several fields share once', () => {
     expect(
@@ -179,6 +287,14 @@ describe('extractApiError on what the backends send', () => {
         ],
       },
       language: 'nl',
+      // The first error's, the basket's
+      code: 'quote_refused',
+      meta: {
+        line: null,
+        reason: 'currency_mismatch',
+        refer_to_request: false,
+        type_line_id: null,
+      },
     });
     // The basket's error comes first, then the line's
     expect(apiErrorMessages(data)).toEqual(

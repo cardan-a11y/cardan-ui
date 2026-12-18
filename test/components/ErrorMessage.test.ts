@@ -44,6 +44,27 @@ describe('ErrorMessage', () => {
     expect(wrapper.get('ul').attributes('lang')).toBe('nl');
   });
 
+  it("shows a refusal's message, never its code or meta", async () => {
+    const wrapper = await mountSuspended(ErrorMessage, {
+      props: {
+        data: {
+          message: 'Dit tijdstip is niet meer vrij.',
+          language: 'nl',
+          code: 'slot_unavailable',
+          meta: { slot: 's_1' },
+        },
+      },
+    });
+    expect(wrapper.get('[role="alert"]').text()).toBe(
+      'Dit tijdstip is niet meer vrij.',
+    );
+
+    await wrapper.setProps({ data: { code: 'locked' } });
+    expect(wrapper.get('[role="alert"]').text()).toBe(
+      'Something went wrong. Please try again later.',
+    );
+  });
+
   it('tells offline from a server error without a message', async () => {
     const wrapper = await mountSuspended(ErrorMessage, {
       props: { data: {} },
