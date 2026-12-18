@@ -202,7 +202,6 @@ async function handleSubmit() {
         :options="localeOptions"
         :custom-error="errorFor('default_locale')"
         name="default_locale"
-        size="lg"
       />
 
       <div
