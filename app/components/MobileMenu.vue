@@ -237,13 +237,17 @@ body:has(.mobile-dialog[open]) {
   overflow: hidden;
 }
 
+/* The dialog scrolls: Tab brings a link into view with its focus ring, 2px outside it, and a little air.
+   No specificity: a project's own scroll-padding wins in any stylesheet order */
+:where(.mobile-dialog) {
+  scroll-padding-block: 0.5rem;
+}
+
 .mobile-dialog {
   --mobile-menu-padding-inline: var(--app-padding-inline);
 
   padding: 0;
   overscroll-behavior: contain;
-  /* The dialog scrolls: Tab brings a link into view with its focus ring, 2px outside it, and a little air */
-  scroll-padding-block: 0.5rem;
   min-height: 100dvh;
   width: 100%;
   max-width: var(--mobile-menu-width, 360px);

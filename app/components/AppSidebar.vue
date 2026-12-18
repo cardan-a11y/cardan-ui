@@ -122,13 +122,17 @@ if (import.meta.server && collapsible) {
   padding-inline: var(--app-sidebar-padding-inline, 0);
 }
 
+/* Tab scrolls a link into view with its focus ring, 2px outside it, and a little air.
+   No specificity: a project's own scroll-padding wins in any stylesheet order */
+:where(.app-sidebar-content) {
+  scroll-padding-block: 0.5rem;
+}
+
 .app-sidebar-content {
   grid-area: content;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* Tab scrolls a link into view with its focus ring, 2px outside it, and a little air */
-  scroll-padding-block: 0.5rem;
   /* Room for a focus ring 2px outside a link at the start edge, which this
      scroll container would cut off */
   padding-inline-start: max(var(--app-sidebar-padding-inline, 0px), 0.25rem);

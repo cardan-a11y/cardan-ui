@@ -179,6 +179,12 @@ html:has(.dialog[open]) {
   }
 }
 
+/* The dialog scrolls: Tab brings a field into view with its focus ring, 2px outside it, and a little air.
+   No specificity: a project's own scroll-padding, for a sticky part inside, wins in any stylesheet order */
+:where(.dialog) {
+  scroll-padding-block: 0.5rem;
+}
+
 .dialog {
   --color-dialog-border: var(--card-border-color);
   --dialog-padding-inline: 1.5rem;
@@ -187,8 +193,6 @@ html:has(.dialog[open]) {
 
   border-radius: 0;
   padding: 0;
-  /* The dialog scrolls: Tab brings a field into view with its focus ring, 2px outside it, and a little air */
-  scroll-padding-block: 0.5rem;
 
   color: var(--color-text);
   background-color: var(--color-dialog-bg);
