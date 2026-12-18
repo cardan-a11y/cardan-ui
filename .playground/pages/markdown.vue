@@ -6,6 +6,9 @@ useHead({ title: 'Markdown components' });
 const content = ref(md);
 // autofocus works on mount: the switch remounts the editor
 const editorAutofocus = ref(false);
+const editorDialogRef = useTemplateRef<DialogComponent>('editorDialog');
+const dialogContent = ref('A note in a **dialog**.');
+const dialogError = ref(false);
 
 const untrusted = [
   'A <b onclick="alert(1)">bold</b> word and <img src="x" onerror="alert(1)">.',
@@ -473,7 +476,43 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
           hide-label
         />
       </Card>
+
+      <p class="demo-hint">
+        The keyboard: <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> move
+        focus out of the text, as in every other field, also in a Dialog, where
+        <kbd>Escape</kbd> closes the dialog. To indent with <kbd>Tab</kbd>, a
+        user turns CodeMirror's tab-focus mode off with <kbd>Ctrl</kbd>+<kbd
+          >M</kbd
+        >
+        (<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> on macOS), and on again
+        with the same keys. The editor does not announce this shortcut yet.
+      </p>
+
+      <Card>
+        <Button
+          label="Open editor in a dialog"
+          @click="editorDialogRef?.openDialog()"
+        />
+      </Card>
     </section>
+
+    <Dialog
+      ref="editorDialog"
+      label="Edit a note"
+      class="markdown-editor-dialog"
+    >
+      <div class="markdown-editor-dialog-fields">
+        <Input label="Title" />
+        <Switch v-model="dialogError" label="custom-error" />
+        <MarkdownEditor
+          v-model="dialogContent"
+          label="Note"
+          :custom-error="
+            dialogError ? 'The note could not be saved.' : undefined
+          "
+        />
+      </div>
+    </Dialog>
   </div>
 </template>
 
@@ -527,5 +566,18 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
   .markdown-editor-switch {
     margin-block-end: 1rem;
   }
+}
+
+.markdown-editor-dialog {
+  --dialog-max-width: 600px;
+
+  .dialog-content {
+    padding: 1.5rem;
+  }
+}
+
+.markdown-editor-dialog-fields {
+  display: grid;
+  gap: 1rem;
 }
 </style>

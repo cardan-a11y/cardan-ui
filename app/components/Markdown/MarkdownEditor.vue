@@ -27,6 +27,12 @@ let imageHostsOfLatestEditor: () => readonly string[] = () => [];
 </script>
 
 <script setup lang="ts">
+/**
+ * A markdown field on md-editor-v3 (CodeMirror 6). Tab and Shift+Tab move
+ * focus out of the text, as in every other field: CodeMirror's tab-focus mode
+ * is on. Ctrl+M (Alt+Shift+M on macOS) toggles it, so Tab indents.
+ */
+
 const {
   id = useId(),
   preview = false,
@@ -155,18 +161,27 @@ const editorAttributes = computed<Record<string, string | undefined>>(() => ({
   'aria-invalid': errorShown.value ? 'true' : undefined,
 }));
 
+type EditorView = NonNullable<ReturnType<ExposeParam['getEditorView']>>;
+
+let viewInTabFocusMode: EditorView | undefined;
+
 function describeEditor(retry = true) {
   const editor = markdownEditorRef.value;
-  const textbox = editor?.getEditorView()?.contentDOM;
+  const view = editor?.getEditorView();
 
-  if (!textbox) {
+  if (!view) {
     if (editor && retry) nextTick(() => describeEditor(false));
     return;
   }
 
+  if (view !== viewInTabFocusMode) {
+    view.setTabFocusMode(true);
+    viewInTabFocusMode = view;
+  }
+
   for (const [name, value] of Object.entries(editorAttributes.value)) {
-    if (value) textbox.setAttribute(name, value);
-    else textbox.removeAttribute(name);
+    if (value) view.contentDOM.setAttribute(name, value);
+    else view.contentDOM.removeAttribute(name);
   }
 }
 

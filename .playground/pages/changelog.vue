@@ -14,6 +14,14 @@ useHead({ title: 'Changelog' });
     <ChangelogEntry v="2.9.0" date="2026-12-14">
       <ul>
         <li>
+          Fixed: Tab and Shift+Tab move focus out of MarkdownEditor, as in every
+          other field, also in a Dialog. Tab indented the text and kept focus in
+          the editor, so a keyboard user could not leave it. To indent with Tab,
+          Ctrl+M (Alt+Shift+M on macOS) switches CodeMirror's tab-focus mode off
+          and on. The playground's <code>/markdown</code> shows it, in a dialog
+          too.
+        </li>
+        <li>
           Moved: the <code>main.css</code> template is now
           <code>app/assets/css/main.css</code>, next to the layer's other
           stylesheets; each project moves its own copy to the same path
