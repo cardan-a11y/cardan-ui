@@ -105,9 +105,6 @@ const columns = computed(
       .length,
 );
 
-const rolesOf = (user: OrganizationMember) =>
-  user.roles ?? (user.role ? [user.role] : []);
-
 function mfaChip(user: OrganizationMember): {
   label: string;
   color: BaseColor;
@@ -193,8 +190,8 @@ function mfaChip(user: OrganizationMember): {
           <td>{{ user.email }}</td>
 
           <td>
-            <ul v-if="rolesOf(user).length" class="organization-users-chips">
-              <li v-for="role in rolesOf(user)" :key="role">
+            <ul v-if="rolesOfMember(user).length" class="organization-users-chips">
+              <li v-for="role in rolesOfMember(user)" :key="role">
                 <Chip :color="roleColor(role)" :label="roleText(role)" />
               </li>
             </ul>

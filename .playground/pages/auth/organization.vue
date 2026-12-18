@@ -130,7 +130,12 @@ async function handleDeleted() {
           which saves at once and turns back when the API refuses; All-Access
           leaves it off, as its API does not let a manager change it.
           <code>deletable</code> adds the delete button, which asks first in the
-          layout's confirm dialog. With <code>removal="account"</code>, the
+          layout's confirm dialog. When the app passes <code>roles</code>, the
+          roles this viewer may give, a member holding another role (an owner
+          seen by a manager on All-Access) has read-only roles and gets no
+          delete button either, as that API refuses to remove them; without
+          <code>roles</code>, as here and on the Academy, <code>deletable</code>
+          alone decides. With <code>removal="account"</code>, the
           default, it speaks of deleting the user, as the Academy's API removes
           the account; with <code>removal="membership"</code>, as here, it
           speaks of removing the member from the organization, which is what

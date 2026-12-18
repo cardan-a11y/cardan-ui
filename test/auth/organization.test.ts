@@ -609,6 +609,28 @@ describe('OrganizationInviteDialog', () => {
     await expectNoViolations();
   });
 
+  it('has Cancel and Send invitations in the dialog’s button row, the one submitting the form and Cancel closing', async () => {
+    const wrapper = await openInvite({
+      [INVITE]: () => ({ data: [invitation()], meta: { refused: [] } }),
+    });
+
+    const row = inviteDialog()!.querySelector('.dialog-buttons')!;
+    expect(
+      [...row.querySelectorAll('button')].map((button) =>
+        accessibleName(button),
+      ),
+    ).toEqual(['Cancel', 'Send invitations']);
+    const sendButton = buttonNamed(wrapper, 'Send invitations').element;
+    const form = wrapper.get<HTMLFormElement>('dialog form').element;
+    expect(form.contains(sendButton)).toBe(false);
+    expect((sendButton as HTMLButtonElement).form).toBe(form);
+    expect(sendButton.getAttribute('type')).toBe('submit');
+
+    await buttonNamed(wrapper, 'Cancel').trigger('click');
+    await vi.waitFor(() => expect(inviteDialog()?.open).toBe(false));
+    expect(requests(INVITE)).toEqual([]);
+  });
+
   it('describes each role by its role-instruction, and none without one', async () => {
     const wrapper = await openInvite(
       {},

@@ -305,6 +305,25 @@ describe('OrganizationUserDetails on the Academy’s API', () => {
     expect(toasts()).toEqual(['green: Grace Hopper was deleted.']);
   });
 
+  it('keeps the delete without a roles prop, also for a member with a role the form does not offer', async () => {
+    api({
+      [`GET ${MEMBER}`]: () => ({ data: member({ roles: ['teacher'] }) }),
+      [`DELETE ${MEMBER}`]: () => undefined,
+    });
+    const wrapper = await mountMember({ deletable: true });
+
+    expect(wrapper.find('input[name="roles"]').exists()).toBe(false);
+    buttonNamed('Delete user', wrapper.element).click();
+    await flushPromises();
+    buttonNamed(
+      'Delete user',
+      document.querySelector('[role="alertdialog"]')!,
+    ).click();
+    await flushPromises();
+
+    expect(requests(`DELETE ${MEMBER}`)).toHaveLength(1);
+  });
+
   it("keeps the dialog open with the API's reason when it refuses the delete", async () => {
     api({
       [`GET ${MEMBER}`]: () => ({ data: member() }),
@@ -433,6 +452,44 @@ describe('OrganizationUserDetails on All-Access’s API', () => {
     expect(toasts()).toContain(
       'green: Grace M. Hopper was removed from the organization.',
     );
+  });
+
+  it('offers no removal of an owner to a manager, whose roles the form shows read-only, and keeps the app’s actions', async () => {
+    useCardanAuthConfig().endpoints.users = ALL_ACCESS_USERS;
+    api({
+      [`GET ${ALL_ACCESS_MEMBER}`]: () => ({
+        data: member({ name: 'Grace Hopper', roles: ['owner'] }),
+      }),
+      [`DELETE ${ALL_ACCESS_MEMBER}`]: () => undefined,
+    });
+    const wrapper = await mount(
+      OrganizationUserDetails,
+      {
+        user: 'u-1',
+        organization: 'org-1',
+        fields: ['name', 'roles'],
+        roles: ALL_ACCESS_ROLES,
+        method: 'PATCH',
+        deletable: true,
+        removal: 'membership',
+      },
+      { actions: () => h('button', { type: 'button' }, 'Reset MFA') },
+    );
+
+    expect(wrapper.find('input[name="roles"]').exists()).toBe(false);
+    expect(
+      description(wrapper.get('.organization-user-form-chips').element),
+    ).toBe('This role cannot be changed here.');
+    expect(() =>
+      buttonNamed('Remove from organization', wrapper.element),
+    ).toThrow();
+    buttonNamed('Reset MFA', wrapper.element);
+
+    const details = wrapper.vm as unknown as {
+      confirmDelete: () => Promise<boolean>;
+    };
+    expect(await details.confirmDelete()).toBe(false);
+    expect(requests(`DELETE ${ALL_ACCESS_MEMBER}`)).toEqual([]);
   });
 
   it('shows its refusal of an own role on the roles', async () => {

@@ -154,6 +154,7 @@ const formError = computed<ApiErrorData | null>(() => {
   return Object.keys(rest).length ? { ...data, errors: rest } : null;
 });
 
+const formId = useId();
 const formRef = useTemplateRef<{ $el: HTMLFormElement }>('form');
 const refusedRef = useTemplateRef<{ $el: HTMLElement }>('refused');
 
@@ -244,7 +245,12 @@ async function handleSubmit() {
       </ul>
     </Callout>
 
-    <Form ref="form" class="organization-invite-form" @submit="handleSubmit">
+    <Form
+      :id="formId"
+      ref="form"
+      class="organization-invite-form"
+      @submit="handleSubmit"
+    >
       <Textarea
         v-model="emailsText"
         name="emails"
@@ -279,22 +285,20 @@ async function handleSubmit() {
       />
 
       <ErrorMessage :data="formError" />
-
-      <div class="organization-invite-buttons">
-        <Button
-          variant="ghost"
-          :label="$t('general.cancel')"
-          @click="close()"
-        />
-        <Button
-          variant="black"
-          type="submit"
-          icon="material-symbols:send-outline-rounded"
-          :label="$t('organization.send')"
-          :loading
-        />
-      </div>
     </Form>
+
+    <Divider size-start="xl" />
+
+    <template #buttons>
+      <Button
+        type="submit"
+        :form="formId"
+        variant="black"
+        icon="material-symbols:send-outline-rounded"
+        :label="$t('organization.send')"
+        :loading
+      />
+    </template>
   </Dialog>
 </template>
 
@@ -325,21 +329,8 @@ async function handleSubmit() {
     }
   }
 
-  .organization-invite-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--space-sm);
-
-    > .button {
-      flex: 1 1 auto;
-    }
-
-    @container (min-width: 30rem) {
-      > .button {
-        flex: 0 0 auto;
-      }
-    }
+  .dialog-buttons {
+    margin-block-start: var(--space-lg);
   }
 }
 </style>

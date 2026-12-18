@@ -39,3 +39,24 @@ export function invitationPath(
 ): string | undefined {
   return fill(endpoint, '{invitation}', invitation);
 }
+
+/** The roles OrganizationUserEditForm and OrganizationUserDetails offer without a `roles` prop */
+export const DEFAULT_MEMBER_ROLES = ['student', 'manager'];
+
+/** A member's roles: `roles`, or the single `role` of an older answer */
+export function rolesOfMember(member: OrganizationMember): string[] {
+  return member.roles ?? (member.role ? [member.role] : []);
+}
+
+/**
+ * Whether a manager who may give `roles` may change this member: none of
+ * their roles is outside it. Else OrganizationUserEditForm shows the roles
+ * read-only and OrganizationUserDetails offers no delete (an owner seen by a
+ * manager, whose change or removal the API refuses with 403).
+ */
+export function canEditMemberRoles(
+  member: OrganizationMember,
+  roles: readonly string[],
+): boolean {
+  return rolesOfMember(member).every((role) => roles.includes(role));
+}
