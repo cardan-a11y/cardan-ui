@@ -31,3 +31,9 @@ export function saveBlob(blob: Blob, fileName: string) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url));
 }
+
+/**
+ * `saveBlob` under a name no project uses. The auth layer calls this one: a
+ * project's own `saveBlob` would shadow the layer's by name.
+ */
+export const saveLayerBlob = saveBlob;

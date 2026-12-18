@@ -20,6 +20,19 @@ useHead({ title: 'Changelog' });
           (MIGRATION.md, 2.9).
         </li>
         <li>
+          New: <code>removeMarkdown(text)</code>, the plain text of markdown for
+          a page title or a meta description; a fenced code block goes with its
+          code. The playground's <code>/markdown</code> shows it.
+        </li>
+        <li>
+          New in the auth layer:
+          <code>fetchDownload(url, fileName)</code> fetches a file with the
+          session's client and saves it under the given name. A failure is
+          thrown with its status, and a JSON error that came as a blob is
+          parsed, so ErrorMessage shows its message in its own language. The
+          playground's <code>/auth/account</code> shows it.
+        </li>
+        <li>
           New: a <code>framed-images</code> prop on MarkdownPreview, which gives
           every image in the text a frame of a fixed height, so nothing below it
           moves when it loads. A large image shrinks to fit and a small one

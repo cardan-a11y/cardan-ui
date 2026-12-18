@@ -33,6 +33,16 @@ const video = [
   'A link with its own text stays a link: [the same video](https://youtube.com/watch?v=PGvgdZuQu6w).',
 ].join('\n');
 
+const plainSource = [
+  '## Getting *started*',
+  '',
+  '> Install the **layer**, then run `pnpm dev`. See [the README](/readme){lang=en}.',
+  '',
+  '```sh',
+  'pnpm add github:cardan-a11y/cardan-ui',
+  '```',
+].join('\n');
+
 const notations = [
   {
     id: 'markdown-quote',
@@ -377,6 +387,32 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
       </Card>
     </section>
 
+    <section class="demo-section" aria-labelledby="markdown-plain">
+      <h2 id="markdown-plain">Plain text</h2>
+      <p class="demo-hint">
+        <code>removeMarkdown(text)</code> gives the text of markdown without its
+        syntax, for a page title or a meta description. A fenced code block goes
+        with its code; inline code keeps its text. The result is text, not safe
+        HTML: never put it in <code>v-html</code> unescaped.
+      </p>
+
+      <Card>
+        <div class="markdown-cases">
+          <section aria-labelledby="markdown-plain-source">
+            <h3 id="markdown-plain-source">Markdown</h3>
+            <pre class="markdown-notation-source">{{ plainSource }}</pre>
+          </section>
+
+          <section aria-labelledby="markdown-plain-result">
+            <h3 id="markdown-plain-result"><code>removeMarkdown()</code></h3>
+            <p class="markdown-plain-result" data-case="plain">
+              {{ removeMarkdown(plainSource) }}
+            </p>
+          </section>
+        </div>
+      </Card>
+    </section>
+
     <section class="demo-section" aria-labelledby="markdown-highlighting">
       <h2 id="markdown-highlighting">Code highlighting</h2>
       <p class="demo-hint">
@@ -478,6 +514,10 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
     margin: 0;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+
+  .markdown-plain-result {
+    margin: 0;
   }
 
   .markdown-notes {

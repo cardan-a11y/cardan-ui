@@ -47,6 +47,15 @@ async function endSessionIn(seconds: number) {
   );
   if (result.ok) reloadNuxtApp({ force: true });
 }
+
+const download = useApiAction();
+const downloading = ref<string>();
+
+async function downloadFile(url: string, fileName: string) {
+  downloading.value = url;
+  await download.run(() => fetchDownload(url, fileName));
+  downloading.value = undefined;
+}
 </script>
 
 <template>
@@ -198,6 +207,59 @@ async function endSessionIn(seconds: number) {
 
       <Card>
         <OnboardingDemo heading-id="auth-onboarding" />
+      </Card>
+    </section>
+
+    <section class="demo-section" aria-labelledby="auth-download">
+      <h2 id="auth-download">Downloading a file in the session</h2>
+      <p class="demo-hint">
+        <code>fetchDownload(url, fileName)</code> fetches a file with the
+        session's client and saves it under the name the app gives it, since
+        CORS hides the API's <code>Content-Disposition</code>. A link would have
+        no session: the API answers it with a 401. A failure is thrown for the
+        app to show, here in an ErrorMessage through
+        <code>useApiAction()</code>, which also keeps the loading state.
+      </p>
+
+      <Card>
+        <ul class="a11y-list">
+          <li>
+            The first button saves a small text file; for a visitor the mock API
+            answers 401.
+          </li>
+          <li>
+            The second gets a 403 with a JSON body, which came as a blob:
+            <code>fetchDownload()</code> parses it, so the ErrorMessage shows
+            its message in its own language (Dutch, from
+            <code>Content-Language</code>). Nothing is saved.
+          </li>
+        </ul>
+
+        <ButtonGroup class="auth-demo-buttons">
+          <Button
+            variant="outline"
+            size="lg"
+            icon="material-symbols:download-rounded"
+            label="Download a file"
+            :loading="downloading === '/api/demo/downloads/file'"
+            @click="
+              downloadFile(
+                '/api/demo/downloads/file',
+                'cardan-ui-playground.txt',
+              )
+            "
+          />
+          <Button
+            variant="outline"
+            size="lg"
+            icon="material-symbols:download-rounded"
+            label="Download a refused file"
+            :loading="downloading === '/api/demo/downloads/refused'"
+            @click="downloadFile('/api/demo/downloads/refused', 'refused.txt')"
+          />
+        </ButtonGroup>
+
+        <ErrorMessage :data="download.errorData.value" />
       </Card>
     </section>
 

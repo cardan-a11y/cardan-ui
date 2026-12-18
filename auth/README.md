@@ -829,6 +829,27 @@ Every `useAuth().user` in your app is then typed against your own payload, with 
 | `useOnboarding()`       | The onboarding steps a user still needs, the skip and the completions, see [Onboarding](#profile-language-theme-and-onboarding)                                       |
 | `useSessionTimeout()`   | `state` (`active`, `warning`, `expired`), `secondsLeft`, `extending`, `errorData`, `extend()` and `end()` (shows the end, as after a 401), for `SessionTimeoutDialog` |
 
+### `fetchDownload()`
+
+`fetchDownload(url, fileName)` downloads a file the API serves only in the session, such as a certificate or course material: a plain link would have no session, and the API would answer it with a 401. It fetches `url` with the Sanctum client as a blob and saves it in the browser's downloads under `fileName`, with Cardan UI's `saveBlob()`. Your app names the file, because CORS hides the API's `Content-Disposition` header from the page.
+
+When the request fails, nothing is saved and the client's error is thrown, for your app to show the way it shows any failed request. Its status and headers are kept, and a JSON error body, which arrives as a blob too, is parsed first: `extractApiError()` gives its message and its language (`Content-Language`), and `responseStatus()` and `isUnauthenticated()` read the status. A body that is not JSON, such as a proxy's HTML error page, leaves an empty error with its status. The loading state, and ignoring a second click while a download runs, are up to your app; `useApiAction()` does both:
+
+```ts
+const { run, loading, errorData } = useApiAction();
+
+function downloadCertificate(certificate: Certificate) {
+  return run(() =>
+    fetchDownload(
+      certificate.download_url,
+      `certificate-${certificate.uid}.pdf`,
+    ),
+  );
+}
+```
+
+Show `errorData` in an ErrorMessage, or pass `{ errorToast: true }` to `run()` for a toast. The playground's `/auth/account` has a demo with a file and a refusal.
+
 ### `isAuthPage()`
 
 `isAuthPage(path)` says whether a path is a sign-in page, for what your app shows around those pages, such as a header without navigation. It knows the layer's pages, exported as `AUTH_PAGES` (`/login`, `/forgot-password`, `/reset-password` and the prefix `/reset-password/`, `/two-factor-authentication` and `/mfa-setup`), and the paths in your app's `cardanAuth.authPages`. It takes a path with or without its query and hash, and ignores a trailing slash, as nuxt-auth-sanctum does; an `authPages` entry that ends in `/` is a prefix, so `/invitations/` matches `/invitations/abc` but not `/invitations`.
