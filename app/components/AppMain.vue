@@ -13,7 +13,8 @@
  * `<main>` itself, so the page needs no wrapper. In AppShell's `centered`
  * layout the shell's own edges are the inline padding, so it adds none. A
  * layout turns it off for a page with full-width parts, from the route's
- * `fullWidth` meta, and that page wraps its centred parts in PageContainer.
+ * `fullWidth` meta (`usePageContained()`, which keeps the box for an error on
+ * that route), and that page wraps its centred parts in PageContainer.
  */
 const { contained = false } = defineProps<{
   contained?: boolean;

@@ -2,7 +2,7 @@
 const route = useRoute();
 
 const isAuthSubpage = computed(() => isAuthPage(route.path));
-const contained = computed(() => !route.meta.fullWidth);
+const contained = usePageContained();
 </script>
 
 <template>

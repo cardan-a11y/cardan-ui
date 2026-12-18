@@ -245,8 +245,9 @@ useHead({ title: 'Changelog' });
         <li>
           New: PageContainer, the same width and inline padding for each centred
           part of a page with full-width parts, which turns the box off with
-          <code>definePageMeta({ fullWidth: true })</code>.
-          <code>/shell/full-width</code> shows it.
+          <code>definePageMeta({ fullWidth: true })</code>. The layout reads
+          that with <code>usePageContained()</code>, which keeps the box for an
+          error page on such a route. <code>/shell/full-width</code> shows it.
         </li>
       </ul>
     </ChangelogEntry>

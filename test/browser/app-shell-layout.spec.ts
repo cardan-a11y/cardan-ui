@@ -285,6 +285,25 @@ test.describe('AppMain contained', () => {
       expect(await sideScroll(page)).toBe(0);
     });
   }
+
+  test('an error on a page with full-width parts keeps the content box (usePageContained)', async ({
+    page,
+    pageErrors,
+  }) => {
+    pageErrors.expect(/status of 404 .*\/shell\/full-width/);
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await gotoHydrated(page, '/shell/stacked');
+    const contained = await box(content(page));
+
+    await gotoHydrated(page, '/shell/full-width?status=404');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Page not found',
+    );
+    const error = await box(content(page));
+    expect(error.left).toBeCloseTo(contained.left, 0);
+    expect(error.right).toBeCloseTo(contained.right, 0);
+    expect(error.top).toBeCloseTo(contained.top, 0);
+  });
 });
 
 const stickyBelow = (page: Page) =>

@@ -338,7 +338,8 @@ declare module '#app' {
   interface PageMeta {
     /**
      * The page has parts from edge to edge: the layout renders AppMain without
-     * `contained`, and the page wraps its centred parts in PageContainer.
+     * `contained` (`usePageContained()`), and the page wraps its centred parts
+     * in PageContainer.
      */
     fullWidth?: boolean;
   }

@@ -5,6 +5,12 @@ definePageMeta({
   fullWidth: true,
 });
 
+// `?status=404` answers with that error page, which keeps the content box
+const route = useRoute();
+if (route.query.status) {
+  throw showError({ status: Number(route.query.status) });
+}
+
 useHead({ title: 'AppShell: A page with full-width parts' });
 
 const sections = ['Perceivable', 'Operable', 'Understandable', 'Robust'];

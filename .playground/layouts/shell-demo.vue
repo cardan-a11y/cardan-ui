@@ -11,7 +11,7 @@ const hasSidebar = computed(
   () => arrangement.value === 'sidebar' || arrangement.value === 'centered',
 );
 
-const contained = computed(() => !route.meta.fullWidth);
+const contained = usePageContained();
 
 const showsBand = useState('shell-demo-band', () => true);
 

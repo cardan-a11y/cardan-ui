@@ -110,8 +110,8 @@ const mainExample = htmlFence(`<!-- A page with breadcrumbs at its top -->
 </Tabs>`);
 
 const containedExample =
-  htmlFence(`<!-- app/layouts/default.vue, with const route = useRoute() -->
-<AppMain :contained="!route.meta.fullWidth">
+  htmlFence(`<!-- app/layouts/default.vue, with const contained = usePageContained() -->
+<AppMain :contained="contained">
   <slot />
 </AppMain>
 
@@ -321,7 +321,9 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
             A page with parts that run from edge to edge, such as a coloured
             hero, turns the box off with
             <code>definePageMeta({ fullWidth: true })</code>, which the layout
-            reads, and wraps each centred part in a <code>PageContainer</code>:
+            reads with <code>usePageContained()</code> (an error page on that
+            route keeps the box), and wraps each centred part in a
+            <code>PageContainer</code>:
             the same width and inline padding as the box, without the padding
             above and below. No part reaches the edge with negative margins.
           </li>
