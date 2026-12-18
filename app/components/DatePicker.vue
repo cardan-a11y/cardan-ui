@@ -197,6 +197,8 @@ function handleClose() {
   }
 }
 
+// vue-datepicker 14 stops Escape in its menu (allowStopPropagation frees every
+// key): captured until it bubbles, or a Dialog closes too (datepicker.spec.ts)
 function preventEscape(event: KeyboardEvent) {
   lastInputWasPointer = false;
   if (event.key === 'Escape' && isExpanded.value) {
@@ -212,12 +214,12 @@ function notePointer() {
 
 onMounted(() => {
   isMounted.value = true;
-  document.addEventListener('keydown', preventEscape);
+  document.addEventListener('keydown', preventEscape, true);
   document.addEventListener('pointerdown', notePointer, true);
 });
 
 onUnmounted(() => {
-  document.removeEventListener('keydown', preventEscape);
+  document.removeEventListener('keydown', preventEscape, true);
   document.removeEventListener('pointerdown', notePointer, true);
 });
 

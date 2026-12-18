@@ -156,6 +156,49 @@ test('DatePicker in a Dialog: Escape closes the calendar first, then the dialog'
   await expect(trigger).toBeFocused();
 });
 
+async function calendarOf(page: Page, combobox: Locator) {
+  return page.locator(`#${await combobox.getAttribute('aria-controls')}`);
+}
+
+const focusInCalendar = {
+  'Tab into the calendar': async (page: Page, combobox: Locator) => {
+    await combobox.focus();
+    await page.keyboard.press('Enter');
+    const calendar = await calendarOf(page, combobox);
+    await page.keyboard.press('Tab');
+    await expect(calendar).toBeFocused();
+  },
+  'a click on its month arrow': async (page: Page, combobox: Locator) => {
+    await combobox.click();
+    const calendar = await calendarOf(page, combobox);
+    await calendar.getByRole('button', { name: 'Next month' }).click();
+  },
+};
+
+for (const [way, focusCalendar] of Object.entries(focusInCalendar)) {
+  test(`DatePicker in a Dialog: Escape after ${way} closes the calendar first, then the dialog`, async ({
+    page,
+  }) => {
+    await gotoHydrated(page, '/dialog');
+    const trigger = page.getByRole('button', { name: 'Open dialog left' });
+    const dialog = page.getByRole('dialog', { name: 'Dialog title' });
+    const combobox = dialog.getByRole('combobox', { name: 'DatePicker' });
+
+    await trigger.click();
+    await expect(dialog).toBeVisible();
+    await focusCalendar(page, combobox);
+
+    await page.keyboard.press('Escape');
+    await expect(combobox).toHaveAttribute('aria-expanded', 'false');
+    await expect(dialog).toBeVisible();
+    await expect(combobox).toBeFocused();
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+}
+
 function coveredCorners(calendar: Locator) {
   return calendar.evaluate((el) => {
     const { left, right, top, bottom } = el.getBoundingClientRect();
