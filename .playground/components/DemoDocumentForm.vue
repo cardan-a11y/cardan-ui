@@ -50,7 +50,7 @@ function handleSubmit(data: FormData) {
 <style>
 .demo-document-form {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-md);
   max-width: 300px;
 
   h2 {

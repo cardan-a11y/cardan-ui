@@ -230,7 +230,7 @@ const results = [
 <style>
 .demo-page.row-list-page {
   .card {
-    margin-block-end: 1rem;
+    margin-block-end: var(--space-md);
   }
 
   .row-list-audit {
@@ -245,7 +245,7 @@ const results = [
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--space-sm);
   }
 
   .row-list-audit-title,
@@ -261,7 +261,7 @@ const results = [
   }
 
   .row-list-results {
-    margin-block-end: 1rem;
+    margin-block-end: var(--space-md);
   }
 
   .row-list-result {

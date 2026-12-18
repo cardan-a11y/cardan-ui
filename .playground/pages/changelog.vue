@@ -14,6 +14,21 @@ useHead({ title: 'Changelog' });
     <ChangelogEntry v="2.9.0" date="2026-12-14">
       <ul>
         <li>
+          Changed: the space scale <code>--space-xxs</code> to
+          <code>--space-xxxxl</code> (0.25rem to 4rem, <code>md</code> is 1rem)
+          replaces <code>--size-*</code>. Every gap, margin and padding of the
+          layer whose value is a step reads its token, also as the default of a
+          component's own property, and nothing changes on screen. Divider and
+          Spacer take a step by its name, so Spacer's <code>size</code> names
+          each move one step up (1rem is <code>md</code>, the default is
+          <code>lg</code>); Skeleton's <code>size</code> keeps its names and
+          heights, and is typed. <code>checkSpace()</code> in
+          <code>test/tokens.ts</code> fails on a plain rem value that equals a
+          step, and <code>test/space-tokens.mjs</code> rewrites them in a
+          project (MIGRATION.md, 2.9). The playground's
+          <code>/typography</code> shows the steps.
+        </li>
+        <li>
           Fixed: Tab and Shift+Tab move focus out of MarkdownEditor, as in every
           other field, also in a Dialog. Tab indented the text and kept focus in
           the editor, so a keyboard user could not leave it. To indent with Tab,
@@ -2531,8 +2546,8 @@ useHead({ title: 'Changelog' });
     }
 
     ul {
-      margin-block-end: 0.25rem;
-      padding-inline-start: 1rem;
+      margin-block-end: var(--space-xxs);
+      padding-inline-start: var(--space-md);
     }
   }
 }

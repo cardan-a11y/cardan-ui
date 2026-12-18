@@ -52,7 +52,7 @@ defineSlots<{
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--button-group-gap, 0.75rem);
+  gap: var(--button-group-gap, var(--space-sm));
 
   &.cardan-button-group--end {
     justify-content: flex-end;

@@ -164,12 +164,12 @@ const skipExample = [
 
   .card > code {
     display: block;
-    margin-block-start: 1rem;
+    margin-block-start: var(--space-md);
     overflow-wrap: anywhere;
   }
 
   .breadcrumbs-skip-code {
-    margin-block-end: 1rem;
+    margin-block-end: var(--space-md);
 
     pre {
       word-break: normal;

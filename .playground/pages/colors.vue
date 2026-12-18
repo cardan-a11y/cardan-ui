@@ -135,7 +135,10 @@ const groups: {
 const familyRoles = [
   { suffix: '', use: 'Solid fill: toast, button.' },
   { suffix: '-bg', use: 'Tinted surface.' },
-  { suffix: '-text', use: 'Text and icons that carry the color: a status, a link. On its tint too.' },
+  {
+    suffix: '-text',
+    use: 'Text and icons that carry the color: a status, a link. On its tint too.',
+  },
   { suffix: '-graphic', use: 'Icons and borders on a neutral surface.' },
 ];
 
@@ -457,8 +460,8 @@ const modes = ['light', 'dark'] as const;
   .colors-suffixes {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-    gap: 0.75rem 1.5rem;
-    margin-block-end: 1.5rem;
+    gap: var(--space-sm) var(--space-xl);
+    margin-block-end: var(--space-xl);
     font-size: var(--font-size-sm);
 
     code {
@@ -466,7 +469,7 @@ const modes = ['light', 'dark'] as const;
     }
 
     dd {
-      margin-block-start: 0.25rem;
+      margin-block-start: var(--space-xxs);
       color: var(--color-grey-text);
     }
   }
@@ -481,7 +484,7 @@ const modes = ['light', 'dark'] as const;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.5rem;
+      gap: var(--space-xs);
       min-block-size: 4rem;
       padding: 0.875rem 1.125rem;
       background-color: var(--family-bg);
@@ -499,7 +502,7 @@ const modes = ['light', 'dark'] as const;
 
     .colors-family-body {
       display: grid;
-      gap: 1rem;
+      gap: var(--space-md);
       padding: 1.125rem;
       font-size: var(--font-size-sm);
 
@@ -510,12 +513,12 @@ const modes = ['light', 'dark'] as const;
 
     .colors-family-roles {
       display: grid;
-      gap: 0.5rem;
+      gap: var(--space-xs);
 
       li {
         display: flex;
         align-items: center;
-        gap: 0.75rem;
+        gap: var(--space-sm);
       }
 
       code {
@@ -550,8 +553,8 @@ const modes = ['light', 'dark'] as const;
   .colors-shares-legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
-    margin-block-start: 1rem;
+    gap: var(--space-xs) var(--space-xl);
+    margin-block-start: var(--space-md);
     font-size: var(--font-size-sm);
 
     code {
@@ -562,13 +565,13 @@ const modes = ['light', 'dark'] as const;
   .colors-modes {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-    gap: 1rem;
+    gap: var(--space-md);
   }
 
   .colors-mode {
     display: grid;
-    gap: 0.75rem;
-    padding: 1rem;
+    gap: var(--space-sm);
+    padding: var(--space-md);
     border: 1px solid var(--card-border-color);
     border-radius: var(--radius-xl);
     background-color: var(--color-bg);
@@ -583,8 +586,8 @@ const modes = ['light', 'dark'] as const;
   .colors-mode-card {
     display: grid;
     justify-items: start;
-    gap: 0.5rem;
-    padding: 1.5rem;
+    gap: var(--space-xs);
+    padding: var(--space-xl);
     border-radius: var(--radius-lg);
     background-color: var(--color-card-bg);
 
@@ -599,7 +602,7 @@ const modes = ['light', 'dark'] as const;
   }
 
   .colors-gradient {
-    padding: 2.5rem 1rem;
+    padding: var(--space-xxxl) var(--space-md);
     border-radius: var(--radius-xl);
     background: var(--gradient-bg);
 

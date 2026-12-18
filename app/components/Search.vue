@@ -201,7 +201,7 @@ const emit = defineEmits<{
     }
 
     input[type='search'] {
-      padding-inline-end: 2rem;
+      padding-inline-end: var(--space-xxl);
     }
   }
 
@@ -212,7 +212,7 @@ const emit = defineEmits<{
     }
 
     input[type='search'] {
-      padding-inline-end: 2.5rem;
+      padding-inline-end: var(--space-xxxl);
     }
   }
 }

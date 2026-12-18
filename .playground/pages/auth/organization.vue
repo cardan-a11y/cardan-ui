@@ -239,7 +239,7 @@ async function handleDeleted() {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: var(--space-md);
   }
 }
 </style>

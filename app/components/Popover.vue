@@ -223,7 +223,7 @@ const emit = defineEmits<{
 .popover-trigger {
   flex-grow: 1;
   display: inline-flex;
-  gap: 0.25rem;
+  gap: var(--space-xxs);
   align-items: center;
   justify-content: center;
   white-space: nowrap;
@@ -294,9 +294,9 @@ const emit = defineEmits<{
   }
 
   .menu-list-nav {
-    --menu-list-divider-space: 0.5rem;
+    --menu-list-divider-space: var(--space-xs);
 
-    padding: 0.25rem;
+    padding: var(--space-xxs);
 
     .menu-list {
       min-width: 240px;
@@ -308,7 +308,7 @@ const emit = defineEmits<{
       }
 
       + .menu-list-item {
-        margin-block-start: 0.25rem;
+        margin-block-start: var(--space-xxs);
       }
     }
   }
@@ -316,7 +316,7 @@ const emit = defineEmits<{
 
 .popover-content-wrapper[data-placement='top'] {
   --popover-placement: block-start;
-  margin-block: 0.5rem;
+  margin-block: var(--space-xs);
 
   &:popover-open {
     @starting-style {
@@ -334,7 +334,7 @@ const emit = defineEmits<{
 
 .popover-content-wrapper[data-placement='bottom'] {
   --popover-placement: block-end;
-  margin-block: 0.5rem;
+  margin-block: var(--space-xs);
 
   &:popover-open {
     @starting-style {
@@ -352,7 +352,7 @@ const emit = defineEmits<{
 
 .popover-content-wrapper[data-placement='left'] {
   --popover-placement: inline-start;
-  margin-inline-end: 0.5rem;
+  margin-inline-end: var(--space-xs);
 
   &:popover-open {
     @starting-style {
@@ -370,7 +370,7 @@ const emit = defineEmits<{
 
 .popover-content-wrapper[data-placement='right'] {
   --popover-placement: inline-end;
-  margin-inline-start: 0.5rem;
+  margin-inline-start: var(--space-xs);
 
   &:popover-open {
     @starting-style {
@@ -467,10 +467,10 @@ const emit = defineEmits<{
   height: 1.5rem;
   min-width: 1.5rem;
   font-size: var(--popover-font-size, var(--font-size-sm));
-  padding-inline: 0.25rem;
+  padding-inline: var(--space-xxs);
 
   .popover-label {
-    padding-inline: 0.75rem;
+    padding-inline: var(--space-sm);
   }
 
   .iconify {
@@ -497,7 +497,7 @@ const emit = defineEmits<{
   height: 2.5rem;
   min-width: 2.5rem;
   font-size: var(--popover-font-size, var(--font-size-md));
-  padding-inline: 0.5rem;
+  padding-inline: var(--space-xs);
 
   .popover-label {
     padding-inline: 0.2rem;
@@ -512,7 +512,7 @@ const emit = defineEmits<{
   height: 2.75rem;
   min-width: 2.75rem;
   font-size: var(--popover-font-size, var(--font-size-md));
-  padding-inline: 0.5rem;
+  padding-inline: var(--space-xs);
 
   .popover-label {
     padding-inline: 0.2rem;
@@ -527,10 +527,10 @@ const emit = defineEmits<{
   height: 3rem;
   min-width: 3rem;
   font-size: var(--popover-font-size, var(--font-size-lg));
-  padding-inline: 0.75rem;
+  padding-inline: var(--space-sm);
 
   .popover-label {
-    padding-inline: 0.25rem;
+    padding-inline: var(--space-xxs);
   }
 
   .iconify {

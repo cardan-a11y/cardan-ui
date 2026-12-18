@@ -48,8 +48,8 @@ const computedStyle = computed(() => ({
      reset keeps a parent Card's from being inherited, and the default applies */
   --card-padding-block-prop: initial;
   --card-padding-inline-prop: initial;
-  --card-padding-block: var(--card-padding-block-prop, 1.25rem);
-  --card-padding-inline: var(--card-padding-inline-prop, 1.5rem);
+  --card-padding-block: var(--card-padding-block-prop, var(--space-lg));
+  --card-padding-inline: var(--card-padding-inline-prop, var(--space-xl));
   --divider-bleed: var(--card-padding-inline);
 
   position: relative;
@@ -61,7 +61,7 @@ const computedStyle = computed(() => ({
 
   /* Narrower sides only where no prop was given */
   @media (max-width: 479px) {
-    --card-padding-inline: var(--card-padding-inline-prop, 1rem);
+    --card-padding-inline: var(--card-padding-inline-prop, var(--space-md));
   }
 
   h1,

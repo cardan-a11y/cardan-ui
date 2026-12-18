@@ -129,11 +129,11 @@ function handleClose() {
 
   .password-confirmation-form {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-md);
   }
 
   .dialog-buttons {
-    margin-block-start: 1.25rem;
+    margin-block-start: var(--space-lg);
   }
 }
 </style>

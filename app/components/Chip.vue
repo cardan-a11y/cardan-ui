@@ -112,7 +112,7 @@ const formattedLabel = computed(() =>
 .chip-size--lg {
   font-size: var(--chip-font-size, var(--font-size-sm));
 
-  padding-block: 0.25rem;
+  padding-block: var(--space-xxs);
 }
 
 .chip-size--xl {
@@ -120,7 +120,7 @@ const formattedLabel = computed(() =>
   border-width: 2px;
   font-size: var(--chip-font-size, var(--font-size-md));
 
-  padding-block: 0.25rem;
+  padding-block: var(--space-xxs);
 }
 
 .chip-variant--flat {

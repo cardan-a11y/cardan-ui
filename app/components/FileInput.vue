@@ -606,10 +606,10 @@ function removeFile() {
   border-radius: var(--radius-lg);
   background-color: var(--color-input-bg);
   outline: 1px solid transparent;
-  padding-block: 2rem;
+  padding-block: var(--space-xxl);
 
   .button-text {
-    padding-inline: 1rem;
+    padding-inline: var(--space-md);
     font-weight: var(--font-weight-regular);
     color: var(--color-grey-text);
     display: grid;
@@ -619,7 +619,7 @@ function removeFile() {
   .file-input-icon-wrapper {
     display: grid;
     place-content: center;
-    margin-block-end: 1rem;
+    margin-block-end: var(--space-md);
     width: 3.5rem;
     height: 3.5rem;
     margin-inline: auto;
@@ -659,7 +659,7 @@ function removeFile() {
 .file-input {
   position: relative;
   display: grid;
-  margin-block-start: 0.25rem;
+  margin-block-start: var(--space-xxs);
 
   input[type='file'] {
     -webkit-tap-highlight-color: transparent;
@@ -740,9 +740,9 @@ function removeFile() {
 .file-input-shape--circle .file-input-button {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 0.5rem;
-  padding-inline-end: 1.25rem;
+  gap: var(--space-md);
+  padding: var(--space-xs);
+  padding-inline-end: var(--space-lg);
   border-radius: var(--radius-full);
 
   .file-input-icon-wrapper,

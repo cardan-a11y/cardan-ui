@@ -56,7 +56,7 @@
 .app-header-content {
   display: flex;
   align-items: center;
-  gap: var(--app-header-gap, 0.5rem);
+  gap: var(--app-header-gap, var(--space-xs));
   max-width: var(--app-header-max-width, var(--app-max-width));
   min-height: var(--app-header-height);
   margin-inline: auto;
@@ -66,7 +66,7 @@
 .app-header-end {
   display: flex;
   align-items: center;
-  gap: var(--app-header-gap, 0.5rem);
+  gap: var(--app-header-gap, var(--space-xs));
   margin-inline-start: auto;
 }
 </style>

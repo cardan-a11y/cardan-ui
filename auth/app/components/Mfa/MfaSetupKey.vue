@@ -45,7 +45,7 @@ const groupedKey = computed(
 <style>
 .mfa-setup-key {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-sm);
 
   .mfa-setup-key-heading {
     margin-block: 0;
@@ -57,7 +57,7 @@ const groupedKey = computed(
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem 1rem;
+    gap: var(--space-sm) var(--space-md);
   }
 
   .mfa-setup-key-value {

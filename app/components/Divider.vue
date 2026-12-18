@@ -4,9 +4,10 @@
  * It draws its own line, 1px in `--color-grey-light`, and does not rely on
  * the `main.css` template's `:where(hr)`, which stays for bare `hr`s.
  *
- * - `size`: the space above and below, `xs` 0.5rem, `sm` 0.75rem, `md` 1rem,
- *   `lg` 1.25rem, `xl` 1.5rem, `xxl` 2rem; none without it, as in a `gap`
- *   layout. `size-start` and `size-end` set one side, over `size`.
+ * - `size`: the space above and below, a step of the space scale from `xs`
+ *   (`--space-xs`, 0.5rem) to `xxl` (`--space-xxl`, 2rem); none without it,
+ *   as in a `gap` layout. `size-start` and `size-end` set one side, over
+ *   `size`.
  * - `bleed`: the line reaches the edges of its container, through its inline
  *   padding, which the container declares in `--divider-bleed` (Card, Dialog,
  *   Popover, UserMenu, AppSidebar and MobileMenu do; a project sets it on a
@@ -41,21 +42,12 @@ const {
   collapse?: boolean;
 }>();
 
-const SPACE: Record<DividerSize, string> = {
-  xs: '0.5rem',
-  sm: '0.75rem',
-  md: '1rem',
-  lg: '1.25rem',
-  xl: '1.5rem',
-  xxl: '2rem',
-};
-
 const style = computed(() => {
   const start = sizeStart ?? size;
   const end = sizeEnd ?? size;
   return {
-    '--divider-space-start': start && SPACE[start],
-    '--divider-space-end': end && SPACE[end],
+    '--divider-space-start': start && `var(--space-${start})`,
+    '--divider-space-end': end && `var(--space-${end})`,
   };
 });
 </script>

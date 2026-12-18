@@ -164,14 +164,14 @@ const aligns = ['start', 'end', 'between'] as const;
   .card {
     display: grid;
     align-content: start;
-    gap: 1rem;
+    gap: var(--space-md);
     margin-block-end: 0;
   }
 
   .demo-box {
     border: 1px dashed var(--color-grey-light);
     border-radius: var(--radius-md);
-    padding: 1rem;
+    padding: var(--space-md);
   }
 
   .button-group-narrow {

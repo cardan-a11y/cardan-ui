@@ -92,7 +92,7 @@ const valueText = computed(() =>
     overflow: hidden;
     display: block;
     width: 100%;
-    margin-block-start: 0.25rem;
+    margin-block-start: var(--space-xxs);
 
     &::after {
       content: '';

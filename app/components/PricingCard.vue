@@ -147,14 +147,14 @@ const formattedPrice = computed(() =>
 
   .feature-list {
     color: var(--color-text);
-    margin-block-start: 2.5rem;
+    margin-block-start: var(--space-xxxl);
     font-size: var(--font-size-xs);
 
     .list-item {
       display: grid;
       grid-template-columns: 1fr auto;
-      gap: 1rem;
-      margin-block-end: 0.75rem;
+      gap: var(--space-md);
+      margin-block-end: var(--space-sm);
 
       .iconify {
         font-size: var(--font-size-lg);
@@ -173,7 +173,7 @@ const formattedPrice = computed(() =>
 
   .button {
     width: 100%;
-    margin-block-start: 2.5rem;
+    margin-block-start: var(--space-xxxl);
     align-self: end;
   }
 }

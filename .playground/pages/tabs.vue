@@ -359,7 +359,7 @@ const tabsVariants: { value: TabsVariant; label: string }[] = [
 .demo-page.tabs {
   .card {
     margin-block-end: 0;
-    padding-inline-end: 4rem;
+    padding-inline-end: var(--space-xxxxl);
   }
 
   .a11y-list {
@@ -371,7 +371,7 @@ const tabsVariants: { value: TabsVariant; label: string }[] = [
   }
 
   .tabs-label-code {
-    margin-block-start: 1rem;
+    margin-block-start: var(--space-md);
   }
 
   .overflow-content {

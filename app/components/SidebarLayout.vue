@@ -139,7 +139,7 @@ const sideAttrs = computed(() => ({
   grid-template-columns:
     var(--sidebar-layout-beside)
     var(--sidebar-layout-tracks);
-  gap: var(--sidebar-layout-gap, 1.5rem);
+  gap: var(--sidebar-layout-gap, var(--space-xl));
 
   &.has-side {
     --sidebar-layout-tracks: minmax(0, 1fr)
@@ -177,13 +177,13 @@ const sideAttrs = computed(() => ({
 .sidebar-layout-main,
 .sidebar-layout-side {
   padding-block: var(--sidebar-layout-padding-start, 0)
-    var(--sidebar-layout-padding-end, 2.5rem);
+    var(--sidebar-layout-padding-end, var(--space-xxxl));
 }
 
 .sidebar-layout.has-side {
   > :first-child {
     padding-block-end: var(--sidebar-layout-beside)
-      var(--sidebar-layout-padding-end, 2.5rem);
+      var(--sidebar-layout-padding-end, var(--space-xxxl));
   }
 
   > :last-child {
@@ -210,9 +210,9 @@ const sideAttrs = computed(() => ({
     overscroll-behavior: contain;
     scrollbar-gutter: var(--sidebar-layout-scrollbar-gutter, auto);
     margin-inline: var(--sidebar-layout-beside)
-      calc(-1 * var(--sidebar-layout-outline-room, 0.25rem));
+      calc(-1 * var(--sidebar-layout-outline-room, var(--space-xxs)));
     padding-inline: var(--sidebar-layout-beside)
-      var(--sidebar-layout-outline-room, 0.25rem);
+      var(--sidebar-layout-outline-room, var(--space-xxs));
   }
 }
 

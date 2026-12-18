@@ -267,16 +267,16 @@
   --font-size-xs: 0.75rem;
   --font-size-xxs: 0.625rem;
 
-  --size-xxxxl: 12rem;
-  --size-xxxl: 8rem;
-  --size-xxl: 4rem;
-  --size-xl: 2.5rem;
-  --size-lg: 1.5rem;
-  --size-md: 1.25rem;
-  --size-sm: 1rem;
-  --size-xs: 0.75rem;
-  --size-xxs: 0.5rem;
-  --size-xxxs: 0.25rem;
+  /* Space between components (a gap, a margin, a padding), in rem */
+  --space-xxxxl: 4rem;
+  --space-xxxl: 2.5rem;
+  --space-xxl: 2rem;
+  --space-xl: 1.5rem;
+  --space-lg: 1.25rem;
+  --space-md: 1rem;
+  --space-sm: 0.75rem;
+  --space-xs: 0.5rem;
+  --space-xxs: 0.25rem;
 
   /* Space between text and what belongs to it, in em: it follows the font
      size of the element that reads it */
@@ -288,19 +288,19 @@
   --flow-xl: 1.25em;
   --flow-xxl: 2em;
 
-  --app-padding-inline: 0.75rem;
+  --app-padding-inline: var(--space-sm);
   --app-header-height: 3.5rem;
   --app-max-width: 1280px;
 
   @media (min-width: 480px) {
-    --app-padding-inline: 1.5rem;
+    --app-padding-inline: var(--space-xl);
   }
 
   /* AppMain's content box (`contained`) and PageContainer; the block padding
      takes one value or two (above, below) */
   --content-max-width: 1280px;
   --main-padding-inline: var(--app-padding-inline);
-  --main-padding-block: 2.5rem 4rem;
+  --main-padding-block: var(--space-xxxl) var(--space-xxxxl);
 
   /* Once per page, under a card; also in dark mode, where the brand book has
      a solid surface */
@@ -495,7 +495,7 @@
 
 :where(ol) {
   list-style-position: outside;
-  padding-inline-start: 1.5rem;
+  padding-inline-start: var(--space-xl);
 
   li > p {
     margin-block: 0rem 0.35rem;
@@ -504,7 +504,7 @@
 
 :where(ul) {
   list-style-position: outside;
-  padding-inline-start: 1.5rem;
+  padding-inline-start: var(--space-xl);
 
   li > p {
     margin-block: 0rem 0.35rem;
@@ -548,7 +548,7 @@
 :where(pre code) {
   border-radius: var(--radius-md);
   display: inline-block;
-  padding: 0.75rem 1rem;
+  padding: var(--space-sm) var(--space-md);
 }
 
 :where(address) {
@@ -583,7 +583,7 @@
 :where(.button-group) {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: var(--space-sm);
 
   > .button {
     flex-grow: 1;

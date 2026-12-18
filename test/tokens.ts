@@ -466,3 +466,109 @@ export function describeClassCheck(result: ClassCheckResult, root: string) {
     ),
   ].join('\n');
 }
+
+/** The steps of the space scale, `--space-*` in the `main.css` template */
+export const SPACE_STEPS: Record<string, string> = {
+  xxs: '0.25rem',
+  xs: '0.5rem',
+  sm: '0.75rem',
+  md: '1rem',
+  lg: '1.25rem',
+  xl: '1.5rem',
+  xxl: '2rem',
+  xxxl: '2.5rem',
+  xxxxl: '4rem',
+};
+
+const SPACE_DECLARATION =
+  /(?<![\w-])((?:row-|column-)?gap|(?:margin|padding)(?:-[a-z-]+)?|--[\w-]*(?:gap|padding|margin|space)[\w-]*)(\s*:\s*)([^;{}]+)/g;
+const REM = /(?<![\w.])(-?)(\d*\.?\d+)rem\b/g;
+const STEP_OF_REM = new Map(
+  Object.entries(SPACE_STEPS).map(([step, value]) => [parseFloat(value), step]),
+);
+
+/**
+ * A stylesheet with every plain rem value that equals a step of the scale,
+ * in a gap, a margin, a padding or a custom property named after one, as its
+ * `--space-*` token (a fallback in `var()` included), and the declarations
+ * that had one. A value off the scale stays as it is.
+ */
+export function spaceTokens(css: string): { css: string; plain: string[] } {
+  const plain: string[] = [];
+  const parts = css.split(/(\/\*[\s\S]*?\*\/)/);
+  const fixed = parts.map((part, index) =>
+    index % 2
+      ? part
+      : part.replace(
+          SPACE_DECLARATION,
+          (declaration, property: string, colon: string, value: string) => {
+            if (property.slice('--space-'.length) in SPACE_STEPS)
+              return declaration;
+            const tokens = value.replace(REM, (rem, minus: string, number) => {
+              const step = STEP_OF_REM.get(parseFloat(number));
+              if (!step) return rem;
+              return minus
+                ? `calc(var(--space-${step}) * -1)`
+                : `var(--space-${step})`;
+            });
+            if (tokens === value) return declaration;
+            plain.push(`${property}: ${value.replace(/\s+/g, ' ').trim()}`);
+            return property + colon + tokens;
+          },
+        ),
+  );
+  return { css: fixed.join(''), plain };
+}
+
+/** `spaceTokens()` for a file's text: a stylesheet whole, a `.vue` file in its style blocks, any other file not */
+export function spaceTokensIn(file: string, text: string) {
+  const plain: string[] = [];
+  if (file.endsWith('.css')) {
+    const result = spaceTokens(text);
+    return { text: result.css, plain: result.plain };
+  }
+  if (!file.endsWith('.vue')) return { text, plain };
+  const fixed = text.replace(
+    /(^<style\b[^>]*>)([\s\S]*?)(^<\/style>)/gm,
+    (_, open: string, css: string, close: string) => {
+      const result = spaceTokens(css);
+      plain.push(...result.plain);
+      return open + result.css + close;
+    },
+  );
+  return { text: fixed, plain };
+}
+
+export type SpaceCheckOptions = {
+  /** Folders whose `.css` files and `.vue` style blocks are checked */
+  sources: string[];
+  /** A `main.css` the folders leave out: the layer's template */
+  mainCss?: string;
+};
+
+/** The files with a declaration that has a plain rem value where a `--space-*` token is required */
+export type SpaceCheckResult = { file: string; plain: string[] }[];
+
+/**
+ * The space contract: a gap, margin or padding whose rem value equals a step
+ * of the scale is the `--space-*` token, in the layer and in a project's own
+ * CSS. Plain Node, so a project runs it on its own folders.
+ */
+export function checkSpace({
+  sources,
+  mainCss,
+}: SpaceCheckOptions): SpaceCheckResult {
+  return [...sourceFiles(sources), ...(mainCss ? [mainCss] : [])].flatMap(
+    (file) => {
+      const { plain } = spaceTokensIn(file, readFileSync(file, 'utf8'));
+      return plain.length ? [{ file, plain }] : [];
+    },
+  );
+}
+
+/** For a test's failure message, the files relative to the folder */
+export function describeSpace(result: SpaceCheckResult, root: string) {
+  return result
+    .map(({ file, plain }) => `${relative(root, file)}: ${plain.join('; ')}`)
+    .join('\n');
+}

@@ -33,7 +33,7 @@ const contained = usePageContained();
 <style>
 :root {
   --app-header-height: 4rem;
-  --app-padding-block: 2.5rem;
+  --app-padding-block: var(--space-xxxl);
   --main-padding-block: var(--app-padding-block);
 }
 
@@ -57,15 +57,15 @@ h3 {
   --app-sidebar-padding-inline: 0px;
   --app-sidebar-padding-block: var(--app-padding-block);
   --app-sidebar-border-color: transparent;
-  --app-shell-sidebar-gap: 4rem;
+  --app-shell-sidebar-gap: var(--space-xxxxl);
 }
 
 .auth-back-link {
-  margin-block-end: 1.5rem;
+  margin-block-end: var(--space-xl);
 }
 
 .demo-description {
-  margin-block-end: 4rem;
+  margin-block-end: var(--space-xxxxl);
 }
 
 .demo-page {
@@ -77,7 +77,7 @@ h3 {
   }
 
   ul > li > ul {
-    margin-block: 0.25rem;
+    margin-block: var(--space-xxs);
   }
 
   blockquote {
@@ -87,10 +87,10 @@ h3 {
   }
 
   .card-cols {
-    --gap: 1rem;
+    --gap: var(--space-md);
     display: flex;
     flex-wrap: wrap;
-    gap: 1.5rem;
+    gap: var(--space-xl);
 
     > * {
       flex-grow: 1;
@@ -120,7 +120,7 @@ h3 {
   }
 
   .card {
-    margin-block-end: 1.5rem;
+    margin-block-end: var(--space-xl);
   }
 
   p {
@@ -132,21 +132,21 @@ h3 {
   }
 
   .popover-settings-content {
-    padding: 1.5rem;
+    padding: var(--space-xl);
 
     h2 {
       font-size: var(--font-size-md);
       margin-block-start: 0;
-      margin-block-end: 0.5rem;
+      margin-block-end: var(--space-xs);
     }
 
     :has(+ h2) {
-      margin-block-end: 1.5rem;
+      margin-block-end: var(--space-xl);
     }
 
     .props-wrapper {
       display: grid;
-      gap: 1rem;
+      gap: var(--space-md);
     }
   }
 }

@@ -142,10 +142,10 @@ defineExpose({ hideMenu, focusMenu });
 .user-menu-popover {
   .account-menu-user {
     display: grid;
-    row-gap: 0.25rem;
+    row-gap: var(--space-xxs);
 
     .account-menu-after-name {
-      margin-inline-start: 0.5rem;
+      margin-inline-start: var(--space-xs);
     }
 
     .account-menu-after-name,

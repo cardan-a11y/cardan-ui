@@ -42,7 +42,7 @@ function skip(event: MouseEvent, href: string) {
   background-color: var(--color-white);
   color: var(--color-text);
   border-radius: 8px;
-  padding: 0.5rem 1rem;
+  padding: var(--space-xs) var(--space-md);
   transform: translateY(-100%);
   text-decoration-color: transparent;
   transition-property: color, background-color, transform;

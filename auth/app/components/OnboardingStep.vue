@@ -22,7 +22,7 @@ defineProps<{
   --dialog-max-width: 44rem;
 
   .onboarding-step {
-    margin-block: 0.25rem 0;
+    margin-block: var(--space-xxs) 0;
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
     color: var(--color-grey-text);

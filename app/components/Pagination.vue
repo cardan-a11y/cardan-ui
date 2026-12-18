@@ -137,9 +137,9 @@ function moveFocusOn() {
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: 1.5rem;
+  gap: var(--space-xl);
   align-items: center;
-  margin-block-start: 1rem;
+  margin-block-start: var(--space-md);
   justify-content: center;
 
   @media (min-width: 640px) {
@@ -150,13 +150,13 @@ function moveFocusOn() {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--space-xxs);
   }
 
   .current-page-wrapper {
     font-size: var(--font-size-sm);
     color: var(--color-grey-text);
-    margin-inline: 1rem;
+    margin-inline: var(--space-md);
     user-select: none;
     -webkit-user-select: none;
     /* Focused by script only; a ring in forced-colors mode still, as on AuthPage */
@@ -166,7 +166,7 @@ function moveFocusOn() {
   .pagination-page-size {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-xs);
 
     .select {
       font-size: var(--font-size-sm);

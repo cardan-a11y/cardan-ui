@@ -199,7 +199,7 @@ defineExpose({
 
   .tabpanel {
     display: grid;
-    padding-block-start: 1rem;
+    padding-block-start: var(--space-md);
   }
 }
 </style>

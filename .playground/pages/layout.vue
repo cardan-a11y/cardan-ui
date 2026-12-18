@@ -323,9 +323,9 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
             <code>definePageMeta({ fullWidth: true })</code>, which the layout
             reads with <code>usePageContained()</code> (an error page on that
             route keeps the box), and wraps each centred part in a
-            <code>PageContainer</code>:
-            the same width and inline padding as the box, without the padding
-            above and below. No part reaches the edge with negative margins.
+            <code>PageContainer</code>: the same width and inline padding as the
+            box, without the padding above and below. No part reaches the edge
+            with negative margins.
           </li>
         </ul>
 
@@ -621,27 +621,27 @@ main:has(.layout-page) {
   }
 
   .layout-notes {
-    margin-block: 0 1.5rem;
+    margin-block: 0 var(--space-xl);
   }
 
   .layout-subheading {
-    margin-block: 1.5rem 0.75rem;
+    margin-block: var(--space-xl) var(--space-sm);
   }
 
   .layout-full-width-link {
-    margin-block-end: 1rem;
+    margin-block-end: var(--space-md);
   }
 
   .layout-shell-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
-    margin-block: 0 1rem;
+    gap: var(--space-xs) var(--space-xl);
+    margin-block: 0 var(--space-md);
   }
 
   .layout-skip-target {
-    margin-block-start: 1rem;
-    padding: 1rem;
+    margin-block-start: var(--space-md);
+    padding: var(--space-md);
     border: 1px dashed var(--color-grey-light);
     border-radius: var(--radius-md);
 
@@ -651,7 +651,7 @@ main:has(.layout-page) {
   }
 
   .layout-demo-code {
-    margin-block-start: 1rem;
+    margin-block-start: var(--space-md);
 
     pre {
       word-break: normal;
@@ -661,13 +661,13 @@ main:has(.layout-page) {
   .sidebar-demo {
     --app-sidebar-display: grid;
     --app-sidebar-width: 16.25rem;
-    --app-sidebar-padding-inline: 0.75rem;
-    --app-sidebar-padding-block: 0.75rem;
+    --app-sidebar-padding-inline: var(--space-sm);
+    --app-sidebar-padding-block: var(--space-sm);
     --app-sidebar-border-color: var(--color-grey-light);
 
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    margin-block: 1.5rem;
+    margin-block: var(--space-xl);
     border: 1px solid var(--color-grey-light);
     border-radius: var(--radius-md);
     overflow: clip;
@@ -691,12 +691,12 @@ main:has(.layout-page) {
     }
 
     .menu-list-nav {
-      margin-block-start: 2.5rem;
+      margin-block-start: var(--space-xxxl);
     }
 
     /* Icons as wide as the fold button, to line up in the rail */
     .button-variant--sidebar {
-      gap: 0.25rem;
+      gap: var(--space-xxs);
 
       .iconify {
         inline-size: 2rem;
@@ -707,16 +707,16 @@ main:has(.layout-page) {
 
     .sidebar-demo-page {
       margin: 0;
-      padding: 1.5rem;
+      padding: var(--space-xl);
     }
   }
 
   .layout-demo {
     --sidebar-layout-side-width: 18rem;
-    --sidebar-layout-padding-start: 1.5rem;
+    --sidebar-layout-padding-start: var(--space-xl);
     --sidebar-layout-padding-end: 5rem;
 
-    margin-block-start: 1.5rem;
+    margin-block-start: var(--space-xl);
 
     > .sidebar-layout-main > .card:last-child {
       margin-block-end: 0;
@@ -728,14 +728,14 @@ main:has(.layout-page) {
 
     dl {
       display: grid;
-      gap: 0.5rem;
+      gap: var(--space-xs);
       margin: 0;
     }
 
     dl > div {
       display: flex;
       justify-content: space-between;
-      gap: 1rem;
+      gap: var(--space-md);
     }
 
     dd {
@@ -743,7 +743,7 @@ main:has(.layout-page) {
     }
 
     .layout-demo-total {
-      padding-block-start: 0.5rem;
+      padding-block-start: var(--space-xs);
       border-block-start: 1px solid var(--color-grey-light);
       font-weight: var(--font-weight-bold);
     }
@@ -751,7 +751,7 @@ main:has(.layout-page) {
 
   .layout-demo-side {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-md);
 
     .card {
       margin-block-end: 0;
@@ -759,13 +759,13 @@ main:has(.layout-page) {
 
     ul {
       display: grid;
-      gap: 0.5rem;
+      gap: var(--space-xs);
     }
   }
 
   .layout-demo-filters {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-md);
 
     h3 {
       margin: 0;

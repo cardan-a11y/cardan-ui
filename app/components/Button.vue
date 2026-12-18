@@ -489,7 +489,7 @@ const emit = defineEmits<{
 .button-size--xs {
   font-size: var(--button-font-size, var(--font-size-xs));
   min-height: 1.5rem;
-  padding-inline: 0.5rem;
+  padding-inline: var(--space-xs);
 
   .iconify {
     font-size: var(--button-icon-size, var(--font-size-sm));
@@ -499,7 +499,7 @@ const emit = defineEmits<{
 .button-size--xxs {
   font-size: var(--button-font-size, var(--font-size-xs));
   min-height: 1.25rem;
-  padding-inline: 0.25rem;
+  padding-inline: var(--space-xxs);
 
   /* Enlarge the click target to at least 24×24px (WCAG 2.5.8) */
   &::after {
@@ -531,7 +531,7 @@ const emit = defineEmits<{
 .button-size--md {
   font-size: var(--button-font-size, var(--font-size-md));
   min-height: 2.5rem;
-  padding-inline: 1rem;
+  padding-inline: var(--space-md);
 
   .iconify {
     font-size: var(--button-icon-size, larger);
@@ -541,7 +541,7 @@ const emit = defineEmits<{
 .button-size--lg {
   font-size: var(--button-font-size, var(--font-size-md));
   min-height: 2.75rem;
-  padding-inline: 1rem;
+  padding-inline: var(--space-md);
 
   .iconify {
     font-size: var(--button-icon-size, larger);
@@ -551,7 +551,7 @@ const emit = defineEmits<{
 .button-size--xl {
   font-size: var(--button-font-size, var(--font-size-lg));
   min-height: 3rem;
-  padding-inline: 1.25rem;
+  padding-inline: var(--space-lg);
 
   .iconify {
     font-size: var(--button-icon-size, larger);
@@ -561,7 +561,7 @@ const emit = defineEmits<{
 .button-size--xxl {
   font-size: var(--button-font-size, var(--font-size-md));
   min-height: 3.5rem;
-  padding-inline: 1.5rem;
+  padding-inline: var(--space-xl);
 
   .iconify {
     font-size: var(--button-icon-size, larger);
@@ -715,7 +715,7 @@ const emit = defineEmits<{
   --button-text-color: var(--color-text);
   --button-bg-color: transparent;
   border-radius: var(--radius-md) var(--radius-md) 0 0;
-  padding-block: 0.5rem 0.65rem;
+  padding-block: var(--space-xs) 0.65rem;
 
   &:not(:disabled, .disabled, .button--current):hover {
     background-color: var(--color-grey-bg);
@@ -807,7 +807,7 @@ const emit = defineEmits<{
   justify-content: space-between;
   --button-bg-color: transparent;
   white-space: nowrap;
-  gap: 1.5rem;
+  gap: var(--space-xl);
 
   &:has(> .iconify) {
     flex-direction: row-reverse;
@@ -848,7 +848,7 @@ const emit = defineEmits<{
 
 .button-variant--sidebar {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-xs);
   padding-inline: 0;
   font-weight: var(--button-font-weight, var(--font-weight-medium));
   justify-content: start;
@@ -1071,17 +1071,17 @@ const emit = defineEmits<{
 }
 
 .button-tooltip {
-  --button-tooltip-gap: 0.5rem;
+  --button-tooltip-gap: var(--space-xs);
 
   position-anchor: --button-tooltip;
   position-area: block-start;
   position-try-fallbacks: flip-block;
   inset: auto;
   margin-block: var(--button-tooltip-gap);
-  margin-inline: 0.5rem;
+  margin-inline: var(--space-xs);
   max-inline-size: min(20rem, calc(100vw - 1rem));
-  padding-block: 0.5rem;
-  padding-inline: 0.75rem;
+  padding-block: var(--space-xs);
+  padding-inline: var(--space-sm);
   overflow: visible;
   border: 1px solid var(--popover-border-color);
   border-radius: var(--radius-md);

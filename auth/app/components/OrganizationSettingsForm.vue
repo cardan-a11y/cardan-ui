@@ -261,7 +261,7 @@ async function handleSubmit() {
 
 <style>
 .organization-settings-form {
-  --row-gap: 1.5rem;
+  --row-gap: var(--space-xl);
 
   max-inline-size: var(--organization-settings-form-max-width, 600px);
 
@@ -271,7 +271,7 @@ async function handleSubmit() {
 
   .organization-settings-switch {
     display: grid;
-    gap: 0.25rem;
+    gap: var(--space-xxs);
   }
 
   .organization-settings-error {

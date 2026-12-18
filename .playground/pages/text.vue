@@ -366,7 +366,7 @@ function makeToast({ stays = false } = {}) {
     margin-block-end: 0;
 
     h3 {
-      margin-block: 1.5rem 0.75rem;
+      margin-block: var(--space-xl) var(--space-sm);
       font-size: var(--font-size-md);
 
       &:first-child {
@@ -378,7 +378,7 @@ function makeToast({ stays = false } = {}) {
   .chips-grid {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--space-xs);
 
     > * {
       max-inline-size: max-content;
@@ -387,16 +387,16 @@ function makeToast({ stays = false } = {}) {
 
   .callouts-grid {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-md);
     justify-content: start;
   }
 
   .text-notes {
-    margin-block: 0 1.5rem;
+    margin-block: 0 var(--space-xl);
   }
 
   .text-toast-actions {
-    margin-block-end: 1.5rem;
+    margin-block-end: var(--space-xl);
   }
 }
 </style>

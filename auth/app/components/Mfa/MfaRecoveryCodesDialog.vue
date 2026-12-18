@@ -78,12 +78,12 @@ async function handleGenerate() {
   --dialog-max-width: 480px;
 
   .dialog-buttons {
-    margin-block-start: 1.25rem;
+    margin-block-start: var(--space-lg);
     justify-content: space-between;
 
     .button {
       .button-text {
-        padding-block: 0.25rem;
+        padding-block: var(--space-xxs);
       }
     }
   }

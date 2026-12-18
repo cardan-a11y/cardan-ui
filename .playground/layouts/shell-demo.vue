@@ -85,12 +85,12 @@ const nav: MenuItem[] = shellArrangements.map((item) => ({
 
 <style>
 .shell-demo {
-  --app-sidebar-padding-inline: 0.75rem;
-  --app-sidebar-padding-block: 0.75rem;
-  --main-padding-block: 2.5rem 5rem;
+  --app-sidebar-padding-inline: var(--space-sm);
+  --app-sidebar-padding-block: var(--space-sm);
+  --main-padding-block: var(--space-xxxl) 5rem;
 
   .shell-demo-band {
-    padding: 0.75rem var(--app-padding-inline);
+    padding: var(--space-sm) var(--app-padding-inline);
     border-block-end: 1px solid var(--color-accent-graphic);
     background-color: var(--color-accent-bg);
     color: var(--color-text);
@@ -102,11 +102,11 @@ const nav: MenuItem[] = shellArrangements.map((item) => ({
   }
 
   .shell-demo-nav {
-    margin-block-start: 2.5rem;
+    margin-block-start: var(--space-xxxl);
   }
 
   .shell-demo-footer {
-    padding: 2rem var(--app-padding-inline);
+    padding: var(--space-xxl) var(--app-padding-inline);
     border-block-start: 1px solid var(--color-grey-light);
     background-color: var(--color-grey-bg);
   }

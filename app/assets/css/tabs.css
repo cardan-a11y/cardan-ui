@@ -13,7 +13,7 @@
     background: transparent;
     border: none;
     display: flex;
-    gap: 0.25rem;
+    gap: var(--space-xxs);
     text-align: center;
     align-items: center;
     justify-content: center;
@@ -113,18 +113,18 @@
 
 .tabs-size--xs {
   .tablist {
-    gap: var(--tabs-gap, 1rem 1.5rem);
+    gap: var(--tabs-gap, var(--space-md) var(--space-xl));
   }
 }
 
 .tabs-size--sm {
   .tablist {
-    gap: var(--tabs-gap, 1rem 2rem);
+    gap: var(--tabs-gap, var(--space-md) var(--space-xxl));
   }
 }
 
 .tabs-size--md {
   .tablist {
-    gap: var(--tabs-gap, 1.25rem 2.5rem);
+    gap: var(--tabs-gap, var(--space-lg) var(--space-xxxl));
   }
 }

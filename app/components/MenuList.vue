@@ -176,8 +176,8 @@ const emit = defineEmits<{
   font-weight: var(--font-weight-bold);
   font-size: var(--font-size-lg);
   color: var(--color-grey-text);
-  margin-block-start: 1.5rem;
-  margin-block-end: 1rem;
+  margin-block-start: var(--space-xl);
+  margin-block-end: var(--space-md);
 
   .label-link {
     display: flex;
@@ -239,11 +239,11 @@ const emit = defineEmits<{
 }
 
 .menu-list--sidebar > .menu-list-item > .menu-list-divider {
-  margin-block: var(--menu-list-divider-space, 0.75rem);
+  margin-block: var(--menu-list-divider-space, var(--space-sm));
 }
 
 .menu-list-nav:has(.button-variant--sidebar) .menu-list-item {
-  margin-block-end: 0.5rem;
+  margin-block-end: var(--space-xs);
 }
 
 /* --menu-list-gap: the space between the items of an inline list */
@@ -251,7 +251,7 @@ const emit = defineEmits<{
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--menu-list-gap, 1.5rem);
+  gap: var(--menu-list-gap, var(--space-xl));
 
   > .menu-list-item {
     display: inline-block;
@@ -278,7 +278,7 @@ const emit = defineEmits<{
       }
 
       > .button {
-        padding-inline-start: 0.5rem;
+        padding-inline-start: var(--space-xs);
 
         > .iconify {
           display: none;
@@ -294,7 +294,7 @@ const emit = defineEmits<{
       align-items: center;
 
       .tooltip-trigger-button {
-        margin-inline-end: calc(1.25em - 0.25rem);
+        margin-inline-end: calc(1.25em - var(--space-xxs));
       }
 
       > .button {

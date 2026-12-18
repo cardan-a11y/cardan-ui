@@ -100,7 +100,7 @@ const {
 
   label {
     font-size: var(--font-size-sm);
-    padding-inline-start: 0.5rem;
+    padding-inline-start: var(--space-xs);
   }
 
   input[type='radio'] {
@@ -157,8 +157,8 @@ const {
   border-radius: var(--radius-full);
   background-color: var(--color-input-bg);
   border: 1px solid var(--color-grey-graphic);
-  padding-block: 0.5rem;
-  padding-inline: 0.5rem 1rem;
+  padding-block: var(--space-xs);
+  padding-inline: var(--space-xs) var(--space-md);
 
   label {
     &::after {
@@ -213,8 +213,8 @@ const {
     display: inline-flex;
     align-items: center;
     gap: var(--flow-md);
-    padding-block: 0.5rem;
-    padding-inline: 1rem;
+    padding-block: var(--space-xs);
+    padding-inline: var(--space-md);
     border: 2px solid var(--color-grey-light);
     border-radius: var(--radius-md);
     background-color: var(--color-card-bg);
@@ -242,7 +242,7 @@ const {
 }
 
 .radio-variant--3d .instruction {
-  padding-inline-start: 2rem;
+  padding-inline-start: var(--space-xxl);
 }
 
 .radio-variant--tile .instruction {
@@ -258,10 +258,10 @@ const {
   display: grid;
   grid-template-columns: auto 1fr;
   align-content: start;
-  column-gap: 0.75rem;
-  row-gap: 0.5rem;
+  column-gap: var(--space-sm);
+  row-gap: var(--space-xs);
   block-size: 100%;
-  padding: 1.25rem;
+  padding: var(--space-lg);
   border: 1px solid var(--color-grey-light);
   border-radius: var(--radius-lg);
   background-color: var(--color-card-bg);

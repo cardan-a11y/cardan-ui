@@ -159,7 +159,7 @@ const emit = defineEmits<{
 
 <style>
 :where(.mfa-settings) {
-  margin-block-start: 2rem;
+  margin-block-start: var(--space-xxl);
 }
 
 .mfa-settings {
@@ -168,7 +168,7 @@ const emit = defineEmits<{
   .mfa-settings-status {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-xs);
     font-weight: var(--font-weight-medium);
     color: var(--color-text);
     /* Focused by script only; a ring in forced-colors mode still, as on AuthPage */
@@ -189,8 +189,8 @@ const emit = defineEmits<{
   }
 
   .mfa-settings-actions {
-    --button-group-gap: 1.5rem;
-    margin-block-start: 1.5rem;
+    --button-group-gap: var(--space-xl);
+    margin-block-start: var(--space-xl);
   }
 }
 </style>

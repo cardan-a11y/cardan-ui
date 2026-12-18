@@ -257,8 +257,8 @@ function makeToast() {
         The consent dialog of a site: Accept or Deny is stored in a cookie for a
         year, and a button such as this one opens it again. On a site it opens
         by itself until a choice is stored; here only from this button.
-        <NuxtLink to="/cookies">Cookie consent</NuxtLink> shows a first
-        visit, and what loads from Google when.
+        <NuxtLink to="/cookies">Cookie consent</NuxtLink> shows a first visit,
+        and what loads from Google when.
       </p>
 
       <Card>
@@ -406,7 +406,7 @@ function makeToast() {
   }
 
   .dialog-notes {
-    margin-block: 0 1.5rem;
+    margin-block: 0 var(--space-xl);
   }
 
   .a11y-list {
@@ -416,7 +416,7 @@ function makeToast() {
 
 .demo-dialog {
   .dialog-content {
-    padding: 1.5rem;
+    padding: var(--space-xl);
   }
 }
 

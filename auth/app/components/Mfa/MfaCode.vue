@@ -69,8 +69,8 @@ function keepDigits(event: Event) {
   input[type='text'] {
     height: auto;
     letter-spacing: 1rem;
-    padding-inline: 1rem;
-    padding-block: 0.5rem;
+    padding-inline: var(--space-md);
+    padding-block: var(--space-xs);
     font-size: var(--font-size-xxxxl);
     background-color: var(--color-card-bg);
     font-variant-numeric: tabular-nums;

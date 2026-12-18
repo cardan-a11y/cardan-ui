@@ -328,7 +328,7 @@ async function handleSubmit() {
 
   .organization-user-form-roles {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--space-xs);
   }
 
   .organization-user-form-roles-label {
@@ -338,7 +338,7 @@ async function handleSubmit() {
   .organization-user-form-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: var(--space-xxs);
     margin: 0;
     padding: 0;
     list-style: none;

@@ -187,7 +187,7 @@ async function playVideo() {
   figcaption {
     font-size: smaller;
     color: var(--color-grey-text);
-    padding-block-start: 1rem;
+    padding-block-start: var(--space-md);
   }
 
   button {
@@ -198,7 +198,7 @@ async function playVideo() {
     place-content: center;
     border-radius: var(--radius-full);
     position: absolute;
-    padding: 0.25rem;
+    padding: var(--space-xxs);
     cursor: pointer;
     scale: 0.94;
     transition: scale var(--duration-sm) ease-out;

@@ -196,7 +196,7 @@ const isAccordionOpen = ref(false);
 
   .details-wrapper,
   .accordion-wrapper {
-    margin-block-end: 1rem;
+    margin-block-end: var(--space-md);
 
     &:last-child {
       margin-block-end: 0;

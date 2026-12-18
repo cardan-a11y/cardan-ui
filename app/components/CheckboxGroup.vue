@@ -182,12 +182,12 @@ watch([hasSelection, message, () => required, () => options], applyValidity, {
 
   .checkbox-list {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--space-xs);
 
     &.inline {
       display: flex;
       flex-wrap: wrap;
-      column-gap: 1.5rem;
+      column-gap: var(--space-xl);
     }
   }
 }

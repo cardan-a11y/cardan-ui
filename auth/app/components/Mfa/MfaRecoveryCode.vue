@@ -39,7 +39,7 @@ const { mfaCredentials, mfaError, recoveryCodeInputRef } = useMfa();
 
   input[type='text'] {
     height: auto;
-    padding-block: 0.5rem;
+    padding-block: var(--space-xs);
     font-size: var(--font-size-lg);
     background-color: var(--color-card-bg);
   }

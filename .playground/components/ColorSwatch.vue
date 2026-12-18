@@ -70,7 +70,7 @@ useModeColors(() => {
   .color-swatch-sample--graphic {
     grid-auto-flow: column;
     justify-content: center;
-    gap: 0.75rem;
+    gap: var(--space-sm);
 
     &::before {
       content: '';
@@ -90,7 +90,7 @@ useModeColors(() => {
 
   .color-swatch-body {
     display: grid;
-    gap: 0.25rem;
+    gap: var(--space-xxs);
     padding: 0.875rem;
     font-size: var(--font-size-sm);
     line-height: var(--line-height-ui);

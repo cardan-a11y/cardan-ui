@@ -30,7 +30,7 @@
 
 <style>
 .the-header {
-  --app-header-gap: 0.75rem;
+  --app-header-gap: var(--space-sm);
 
   .mobile-menu-wrapper {
     @media (min-width: 1024px) {

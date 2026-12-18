@@ -255,7 +255,7 @@ function mfaChip(user: OrganizationMember): {
 <style>
 .organization-users {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-md);
 
   .organization-users-table {
     /* Focused by script only; a ring in forced-colors mode still, as on AuthPage */
@@ -269,7 +269,7 @@ function mfaChip(user: OrganizationMember): {
   .organization-users-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: var(--space-xxs);
     margin: 0;
     padding: 0;
     list-style: none;

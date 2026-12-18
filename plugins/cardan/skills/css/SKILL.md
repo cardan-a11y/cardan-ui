@@ -15,8 +15,8 @@ description: The CSS and design rules of the Cardan Nuxt projects and Cardan UI:
 
 ## Tokens
 
-- The CSS variables of Cardan UI for colors, radii, typography and durations (space in rem is the next line's exception): the semantic tokens (`--color-*`, `--font-size-*`, `--radius-*`, `--duration-*`), never a hardcoded value or a `--cardan-*` primitive, which only the semantic tokens use.
-- Space between text and what belongs to it (a label and its field, a heading and its text, block to block) is a `--flow-*` token, in em; space between whole components stays in rem, as a plain value for now: the `--size-*` tokens are Spacer's and Skeleton's until they are reworked.
+- The CSS variables of Cardan UI for colors, radii, typography, durations and space: the semantic tokens (`--color-*`, `--font-size-*`, `--radius-*`, `--duration-*`, `--space-*`, `--flow-*`), never a hardcoded value or a `--cardan-*` primitive, which only the semantic tokens use.
+- Space between text and what belongs to it (a label and its field, a heading and its text, block to block) is a `--flow-*` token, in em; space between whole components (a gap, a margin, a padding) is a `--space-*` token, in rem: `xxs` 0.25rem, `xs` 0.5rem, `sm` 0.75rem, `md` 1rem, `lg` 1.25rem, `xl` 1.5rem, `xxl` 2rem, `xxxl` 2.5rem, `xxxxl` 4rem. A gap, margin or padding whose rem value equals a step is the token, a default in `var()` included (`var(--button-group-gap, var(--space-sm))`); a value off the scale, such as the padding inside a control, stays a plain value. `checkSpace()` in Cardan UI's `test/tokens.ts` fails on a plain value that equals a step, and `node ../cardan-ui/test/space-tokens.mjs app app/assets/css/main.css` rewrites them.
 - A project's `main.css` is its own copy of Cardan UI's template, and the layer does not load the template: a token a component reads must be in that copy, or the styling silently breaks. When a Cardan UI release adds tokens or rules, its section in `MIGRATION.md` says what to copy.
 
 ## Contrast

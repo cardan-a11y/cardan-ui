@@ -38,7 +38,7 @@ const { locale, locales, setLocale } = useI18n();
 
   a {
     background-color: transparent;
-    padding-inline: 0.25rem;
+    padding-inline: var(--space-xxs);
     text-decoration: none;
 
     &.active {

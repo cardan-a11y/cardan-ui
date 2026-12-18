@@ -263,7 +263,7 @@ body:has(.mobile-dialog[open]) {
     display: grid;
     min-height: 100svh;
     align-content: start;
-    padding-block: 4rem;
+    padding-block: var(--space-xxxxl);
     /* A Divider with bleed reaches past the side with the ring's room only: cut off, no scroll */
     overflow-x: clip;
   }
@@ -278,8 +278,8 @@ body:has(.mobile-dialog[open]) {
     }
 
     > .nav-label {
-      margin-inline-start: 2rem;
-      margin-block-end: 1rem;
+      margin-inline-start: var(--space-xxl);
+      margin-block-end: var(--space-md);
     }
   }
 
@@ -306,14 +306,17 @@ body:has(.mobile-dialog[open]) {
   > :where(.vue-focus-loop)
   > :where(div)
   > :where(.dialog-content) {
-  padding-inline-end: min(var(--mobile-menu-padding-inline), 0.25rem);
+  padding-inline-end: min(var(--mobile-menu-padding-inline), var(--space-xxs));
 }
 
 :where(.mobile-dialog-position--inline-end)
   > :where(.vue-focus-loop)
   > :where(div)
   > :where(.dialog-content) {
-  padding-inline-start: min(var(--mobile-menu-padding-inline), 0.25rem);
+  padding-inline-start: min(
+    var(--mobile-menu-padding-inline),
+    var(--space-xxs)
+  );
 }
 
 .mobile-dialog-position--inline-start {

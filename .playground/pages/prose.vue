@@ -303,7 +303,7 @@ const usage = `<Prose font-size="lg">
 <style>
 .prose-page {
   .prose-size {
-    margin-block-end: 1.5rem;
+    margin-block-end: var(--space-xl);
   }
 
   .prose-compare {

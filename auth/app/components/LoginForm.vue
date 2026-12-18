@@ -442,7 +442,7 @@ defineExpose({ submitting, error });
   .button {
     &[type='submit'] {
       --button-font-size: var(--font-size-md);
-      margin-block-start: 0.25rem;
+      margin-block-start: var(--space-xxs);
       flex-basis: 100%;
     }
   }

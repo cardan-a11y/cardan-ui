@@ -728,27 +728,27 @@ async function handleSubmit(formData: FormData) {
     }
 
     section {
-      padding-block: 1rem;
+      padding-block: var(--space-md);
     }
   }
 
   .demo-error-messages [role='alert'] + h3 {
-    margin-block-start: 1.5rem;
+    margin-block-start: var(--space-xl);
   }
 
   .form-notes {
     max-inline-size: 44rem;
-    margin-block: 0 1.5rem;
+    margin-block: 0 var(--space-xl);
     color: var(--color-grey-text);
   }
 
   .form-documents {
-    margin-block-start: 1.5rem;
+    margin-block-start: var(--space-xl);
   }
 
   .form-language-theme {
     display: grid;
-    gap: 1.5rem;
+    gap: var(--space-xl);
   }
 
   .form-language-theme-values {
@@ -772,7 +772,7 @@ async function handleSubmit(formData: FormData) {
 .switches-list {
   display: flex;
   flex-wrap: wrap;
-  row-gap: 0.5rem;
-  column-gap: 1rem;
+  row-gap: var(--space-xs);
+  column-gap: var(--space-md);
 }
 </style>

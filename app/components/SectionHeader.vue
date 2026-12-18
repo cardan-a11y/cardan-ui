@@ -133,7 +133,7 @@ const size = computed(
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: var(--space-sm);
 
   &.cardan-section-header--center,
   &.cardan-section-header--center .cardan-section-header-title-line,

@@ -252,11 +252,11 @@ onUnmounted(resetMfa);
   .mfa-setup-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.5rem;
+    gap: var(--space-xl);
     /* Centred while the buttons wrap onto their own lines on small screens */
     justify-content: center;
-    margin-block-start: 1.5rem;
-    padding-block-start: 1.5rem;
+    margin-block-start: var(--space-xl);
+    padding-block-start: var(--space-xl);
     border-block-start: 1px solid var(--color-grey-light);
 
     > :only-child {

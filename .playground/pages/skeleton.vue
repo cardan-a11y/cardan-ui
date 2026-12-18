@@ -96,7 +96,7 @@ const rules = [
               <Skeleton :animation="skeletonAnimation" size="md" width="60px" />
               <Skeleton :animation="skeletonAnimation" size="md" width="70px" />
             </div>
-            <Spacer size="sm" />
+            <Spacer size="md" />
 
             <Skeleton :animation="skeletonAnimation" size="sm" width="90%" />
             <Skeleton :animation="skeletonAnimation" size="sm" />
@@ -104,10 +104,10 @@ const rules = [
             <Skeleton :animation="skeletonAnimation" size="sm" />
             <Skeleton :animation="skeletonAnimation" size="sm" width="60%" />
 
-            <Spacer size="md" />
+            <Spacer size="lg" />
             <Skeleton :animation="skeletonAnimation" size="sm" width="20%" />
 
-            <Spacer size="xxs" />
+            <Spacer size="xs" />
             <Skeleton :animation="skeletonAnimation" size="xs" width="90%" />
             <Skeleton :animation="skeletonAnimation" size="xs" width="95%" />
             <Skeleton :animation="skeletonAnimation" size="xs" width="50%" />
@@ -211,7 +211,7 @@ const rules = [
 .demo-page.skeleton-page {
   .popover-content {
     h2 {
-      margin-block-end: 1rem;
+      margin-block-end: var(--space-md);
     }
   }
 
@@ -222,7 +222,7 @@ const rules = [
   /* the circle variant beside the lines; subgrid lines up both cards */
   .skeleton-columns {
     display: grid;
-    column-gap: 2rem;
+    column-gap: var(--space-xxl);
 
     @container (min-width: 56rem) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -242,12 +242,12 @@ const rules = [
 
   .skeleton-wrapper {
     display: grid;
-    gap: 0.25rem;
+    gap: var(--space-xxs);
   }
 
   .circle-skeleton-wrapper {
     display: grid;
-    gap: 2rem;
+    gap: var(--space-xxl);
   }
 }
 </style>

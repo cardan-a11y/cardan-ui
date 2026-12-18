@@ -60,7 +60,8 @@ declare global {
   };
 
   /** What `useApiAction().run()` answers; a refused run has no `error` */
-  type ApiActionResult<T> = { ok: true; data: T } | { ok: false; error?: unknown };
+  type ApiActionResult<T> =
+    { ok: true; data: T } | { ok: false; error?: unknown };
 
   /** The `meta` of a page of a Laravel API's paged list; `from` and `to` are `null` on an empty page */
   type PaginationMeta = {
@@ -225,7 +226,13 @@ declare global {
     | 'xxxl'
     | 'xxxxl';
 
-  /** The space around a Divider, from 0.5rem (`xs`) to 2rem (`xxl`) */
+  /** A step of the space scale, `--space-xxs` (0.25rem) to `--space-xxxxl` (4rem) */
+  type SpaceSize = Exclude<Size, 'xxxs'>;
+
+  /** A Skeleton's height, 0.25rem (`xxxs`) to 12rem (`xxxxl`): not the space scale */
+  type SkeletonSize = Size;
+
+  /** The space around a Divider, `--space-xs` (0.5rem) to `--space-xxl` (2rem) */
   type DividerSize = Extract<Size, 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl'>;
 
   type FontSize =

@@ -138,7 +138,7 @@ const code = computed(
 <style>
 .demo-page.demo-nav-tabs {
   .demo-nav-tabs-content {
-    padding-block-start: 1.5rem;
+    padding-block-start: var(--space-xl);
   }
 
   .demo-nav-tabs-title {

@@ -64,9 +64,9 @@ function showServerError() {
     <p class="demo-eyebrow">Layout</p>
     <h1>Error page</h1>
     <p class="demo-lead">
-      What every app shows when a page cannot be shown: an address that does
-      not exist, a page the user may not see, or an error on the server or in
-      the browser. In the reader's language, with one way on.
+      What every app shows when a page cannot be shown: an address that does not
+      exist, a page the user may not see, or an error on the server or in the
+      browser. In the reader's language, with one way on.
     </p>
 
     <ul role="list" class="demo-grid demo-tips">
@@ -139,16 +139,16 @@ function showServerError() {
     <section class="demo-section" aria-labelledby="error-page-says">
       <h2 id="error-page-says">What it says</h2>
       <p class="demo-hint">
-        A heading and a short text for each kind of error, then the status
-        code, so a user can quote it to support.
+        A heading and a short text for each kind of error, then the status code,
+        so a user can quote it to support.
       </p>
 
       <Card>
         <ul class="error-page-demo-notes">
           <li>
-            Four kinds: a page that was not found (404 and 410), a page the
-            user has no access to (401 and 403), an error on the server (500
-            and up), and any other error.
+            Four kinds: a page that was not found (404 and 410), a page the user
+            has no access to (401 and 403), an error on the server (500 and up),
+            and any other error.
           </li>
           <li>
             The heading is also the document's title, which the project's
@@ -199,13 +199,13 @@ function showServerError() {
           </li>
           <li>
             Otherwise to the homepage, such as after a search engine or another
-            site sent the reader here, in the current language where the app
-            has a prefix per language.
+            site sent the reader here, in the current language where the app has
+            a prefix per language.
           </li>
           <li>
             After middleware refused a page with a non-fatal error, Nuxt stops
-            the navigation and the address stays on the page with the link:
-            back then shows that page again.
+            the navigation and the address stays on the page with the link: back
+            then shows that page again.
           </li>
         </ul>
 
@@ -218,16 +218,16 @@ function showServerError() {
           </li>
           <li>
             Going home loads the homepage from the server. With no page before
-            it, the visit has only just started, so nothing is lost, and
-            nothing left of the page that failed can catch up with the reader:
-            a page still waiting for its data would show its error again on the
-            next page once the data arrives.
+            it, the visit has only just started, so nothing is lost, and nothing
+            left of the page that failed can catch up with the reader: a page
+            still waiting for its data would show its error again on the next
+            page once the data arrives.
           </li>
           <li>
             For the same reason the skip link moves focus to the main content
             itself, without adding <code>#main</code> to the address. To the
-            router that would be a navigation, after which Nuxt clears the
-            error and renders the page that failed once more.
+            router that would be a navigation, after which Nuxt clears the error
+            and renders the page that failed once more.
           </li>
         </ul>
       </Card>
@@ -237,8 +237,8 @@ function showServerError() {
       <h2 id="error-page-layout">Focus and the layout</h2>
       <p class="demo-hint">
         The error page replaces <code>app.vue</code> entirely and shows its
-        content in the route's layout, so that layout must hold the app's
-        frame: AppShell, the header and <code>&lt;main&gt;</code>.
+        content in the route's layout, so that layout must hold the app's frame:
+        AppShell, the header and <code>&lt;main&gt;</code>.
       </p>
 
       <Card>
@@ -249,8 +249,8 @@ function showServerError() {
           </li>
           <li>
             On the error page <code>&lt;main&gt;</code> is the skip link's
-            target, <code>id="main"</code> with <code>tabindex="-1"</code>,
-            also in an app whose pages give it to their own content after their
+            target, <code>id="main"</code> with <code>tabindex="-1"</code>, also
+            in an app whose pages give it to their own content after their
             breadcrumbs.
           </li>
           <li>
@@ -261,9 +261,9 @@ function showServerError() {
           </li>
           <li>
             With the frame in the layout, the error page behaves as any page
-            after a navigation: AppShell announces its title and takes focus,
-            so the next Tab is the skip link, also when the error shows on the
-            page the user was on.
+            after a navigation: AppShell announces its title and takes focus, so
+            the next Tab is the skip link, also when the error shows on the page
+            the user was on.
           </li>
         </ul>
 
@@ -296,9 +296,9 @@ function showServerError() {
     <section class="demo-section" aria-labelledby="error-page-content">
       <h2 id="error-page-content">ErrorPageContent</h2>
       <p class="demo-hint">
-        The content of the error page as a component, for a page that answers
-        an error itself, such as a server-rendered page that answers 404 and
-        shows its "not found" text in its own layout.
+        The content of the error page as a component, for a page that answers an
+        error itself, such as a server-rendered page that answers 404 and shows
+        its "not found" text in its own layout.
       </p>
 
       <Card>
@@ -328,7 +328,7 @@ function showServerError() {
     margin-block-end: 0;
 
     h3 {
-      margin-block: 2rem 0.75rem;
+      margin-block: var(--space-xxl) var(--space-sm);
       font-size: var(--font-size-md);
 
       &:first-child {
@@ -338,7 +338,7 @@ function showServerError() {
   }
 
   .error-page-demo-notes {
-    margin-block: 0 1.5rem;
+    margin-block: 0 var(--space-xl);
 
     &:last-child {
       margin-block-end: 0;
@@ -347,12 +347,12 @@ function showServerError() {
 
   .error-page-demo-list {
     display: grid;
-    gap: 0.5rem;
-    margin-block-end: 1.5rem;
+    gap: var(--space-xs);
+    margin-block-end: var(--space-xl);
   }
 
   .error-page-demo-code {
-    margin-block: 1rem 0;
+    margin-block: var(--space-md) 0;
   }
 }
 </style>

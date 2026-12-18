@@ -69,12 +69,12 @@ const sections = [
   .shell-demo-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
-    margin-block: 0 1.5rem;
+    gap: var(--space-xs) var(--space-xl);
+    margin-block: 0 var(--space-xl);
   }
 
   .shell-demo-card {
-    margin-block-start: 1.5rem;
+    margin-block-start: var(--space-xl);
   }
 }
 </style>

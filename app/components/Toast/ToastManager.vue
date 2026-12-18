@@ -109,12 +109,12 @@ function lockHeight(element: Element) {
   display: inline-flex;
   align-items: center;
   flex-direction: column;
-  padding-inline: 0.75rem;
+  padding-inline: var(--space-sm);
 
   @media (min-width: 768px) {
     inset-inline: auto 0;
     width: auto;
-    padding-block-end: 1rem;
+    padding-block-end: var(--space-md);
     align-items: flex-end;
   }
 }

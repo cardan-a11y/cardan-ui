@@ -445,7 +445,7 @@ const tones = [
   }
 
   .grid-wrapper {
-    --gap: 1rem;
+    --gap: var(--space-md);
     display: grid;
     gap: var(--gap);
   }
@@ -474,7 +474,7 @@ const tones = [
     --demo-column: 16rem;
 
     .progress-meter-wrapper {
-      margin-block: 0.75rem 0.5rem;
+      margin-block: var(--space-sm) var(--space-xs);
     }
 
     code {
@@ -490,7 +490,7 @@ const tones = [
     .card {
       display: grid;
       align-content: start;
-      gap: 1rem;
+      gap: var(--space-md);
       padding: 1.75rem;
     }
 
@@ -500,7 +500,7 @@ const tones = [
     }
 
     h3 + p {
-      margin-block-start: -0.75rem;
+      margin-block-start: calc(var(--space-sm) * -1);
       font-size: var(--font-size-sm);
     }
   }
@@ -509,7 +509,7 @@ const tones = [
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 1.25rem;
+    gap: var(--space-lg);
 
     strong {
       display: block;
@@ -537,7 +537,7 @@ const tones = [
   .meter-legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
+    gap: var(--space-xs) var(--space-lg);
     font-size: var(--font-size-sm);
 
     li {
@@ -549,15 +549,15 @@ const tones = [
 
   .meter-figures {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--space-sm);
 
     div {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: baseline;
-      gap: 0 1rem;
-      padding-block-end: 0.75rem;
+      gap: 0 var(--space-md);
+      padding-block-end: var(--space-sm);
       border-block-end: 1px solid var(--color-grey-light);
 
       &:last-child {
@@ -588,13 +588,13 @@ const tones = [
     ul {
       display: grid;
       gap: 0.375rem;
-      margin-block-start: 0.75rem;
+      margin-block-start: var(--space-sm);
     }
 
     ul li {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: var(--space-xs);
     }
 
     .meter-dot {
@@ -605,7 +605,7 @@ const tones = [
   }
 
   pre {
-    margin-block: 1.5rem 0;
+    margin-block: var(--space-xl) 0;
   }
 }
 </style>

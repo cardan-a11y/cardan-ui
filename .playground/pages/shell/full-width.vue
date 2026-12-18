@@ -68,7 +68,7 @@ const sections = ['Perceivable', 'Operable', 'Understandable', 'Robust'];
   padding-block-end: 5rem;
 
   .full-width-page-hero {
-    padding-block: 2.5rem;
+    padding-block: var(--space-xxxl);
     background-color: var(--color-grey-bg);
   }
 
@@ -77,16 +77,16 @@ const sections = ['Perceivable', 'Operable', 'Understandable', 'Robust'];
   }
 
   .full-width-page-heading {
-    margin-block: 2.5rem 0;
+    margin-block: var(--space-xxxl) 0;
   }
 
   .full-width-page-card {
-    margin-block-start: 1.5rem;
+    margin-block-start: var(--space-xl);
   }
 
   .full-width-page-band {
-    margin-block-start: 2.5rem;
-    padding-block: 2rem;
+    margin-block-start: var(--space-xxxl);
+    padding-block: var(--space-xxl);
     border-block: 1px solid var(--color-grey-light);
     background-color: var(--color-grey-bg);
   }

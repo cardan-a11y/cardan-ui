@@ -303,7 +303,7 @@ async function handleSubmit() {
   --dialog-max-width: 36rem;
 
   .organization-invite-refused {
-    margin-block-end: 1.5rem;
+    margin-block-end: var(--space-xl);
     /* Focused by script only; a ring in forced-colors mode still, as on AuthPage */
     outline: 1px solid transparent;
   }
@@ -314,11 +314,11 @@ async function handleSubmit() {
 
   .organization-invite-refused-list {
     margin: 0;
-    padding-inline-start: 1.25rem;
+    padding-inline-start: var(--space-lg);
   }
 
   .organization-invite-form {
-    --row-gap: 1.5rem;
+    --row-gap: var(--space-xl);
 
     > * {
       inline-size: 100%;
@@ -329,7 +329,7 @@ async function handleSubmit() {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 0.75rem;
+    gap: var(--space-sm);
 
     > .button {
       flex: 1 1 auto;

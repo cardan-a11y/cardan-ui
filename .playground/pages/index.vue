@@ -30,9 +30,9 @@ useHead({ title: 'Getting Started' });
 
     display: grid;
     justify-items: start;
-    gap: 1rem;
+    gap: var(--space-md);
     margin-block-end: 3rem;
-    padding: 2.5rem 1.5rem 5rem;
+    padding: var(--space-xxxl) var(--space-xl) 5rem;
     border-radius: var(--radius-xl);
     background-color: var(--color-accent-bg);
 

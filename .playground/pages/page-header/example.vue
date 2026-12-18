@@ -66,8 +66,8 @@ const follows = computed(
 .demo-page.page-header-example {
   .page-header-example-nav {
     display: grid;
-    gap: 0.75rem;
-    margin-block-start: 4rem;
+    gap: var(--space-sm);
+    margin-block-start: var(--space-xxxxl);
   }
 }
 </style>

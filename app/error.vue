@@ -46,7 +46,10 @@ const text = computed(() => {
 
 <style>
 .error-page {
-  padding-block: var(--error-page-padding-block, 2.5rem 4rem);
+  padding-block: var(
+    --error-page-padding-block,
+    var(--space-xxxl) var(--space-xxxxl)
+  );
   padding-inline: var(--error-page-padding-inline, 0px);
 }
 </style>

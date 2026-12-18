@@ -465,11 +465,11 @@ const confirmed = await confirm({
   }
 
   pre {
-    margin-block: 0 1.5rem;
+    margin-block: 0 var(--space-xl);
   }
 
   .confirm-demo-notes {
-    margin-block: 0 1.5rem;
+    margin-block: 0 var(--space-xl);
   }
 
   .a11y-list {
@@ -482,8 +482,8 @@ const confirmed = await confirm({
 
   .confirm-demo-lists {
     display: grid;
-    gap: 1.5rem;
-    margin-block-end: 1.5rem;
+    gap: var(--space-xl);
+    margin-block-end: var(--space-xl);
 
     @media (min-width: 640px) {
       grid-template-columns: 1fr 1fr;
@@ -493,7 +493,7 @@ const confirmed = await confirm({
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem;
+      gap: var(--space-xs);
     }
   }
 }
@@ -509,7 +509,7 @@ const confirmed = await confirm({
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
+    gap: var(--space-xs);
   }
 }
 </style>

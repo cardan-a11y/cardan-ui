@@ -242,13 +242,13 @@ defineExpose({ confirmDelete, refresh: load });
 <style>
 .organization-user {
   display: grid;
-  gap: 1.5rem;
+  gap: var(--space-xl);
 
   .organization-user-actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 0.75rem;
+    gap: var(--space-sm);
   }
 }
 </style>

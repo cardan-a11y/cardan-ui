@@ -77,8 +77,8 @@ const computedIconLabel = computed(() => {
 <style>
 .callout-wrapper {
   display: inline-block;
-  padding-inline: 0.75rem;
-  padding-block: 0.5rem;
+  padding-inline: var(--space-sm);
+  padding-block: var(--space-xs);
   border: 1px solid transparent;
   border-radius: var(--callout-radius, var(--radius-md));
   font-size: var(--callout-font-size);

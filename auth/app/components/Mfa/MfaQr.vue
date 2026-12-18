@@ -85,14 +85,14 @@ onMounted(() => getQrCode());
 <style>
 .mfa-qr {
   display: grid;
-  gap: 1.25rem;
+  gap: var(--space-lg);
 
   .mfa-qr-toggle {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
-    padding-block: 0.75rem;
+    gap: var(--space-sm);
+    padding-block: var(--space-sm);
     font-weight: var(--font-weight-medium);
     font-size: var(--font-size-sm);
     cursor: pointer;
@@ -116,29 +116,29 @@ onMounted(() => getQrCode());
 
   .mfa-setup-key-details {
     border-radius: var(--radius-md);
-    padding-inline: 1rem;
+    padding-inline: var(--space-md);
     background-color: var(--color-bg);
 
     &[open] {
-      padding-block-end: 1rem;
+      padding-block-end: var(--space-md);
     }
   }
 
   &.is-handheld {
-    gap: 0.5rem;
+    gap: var(--space-xs);
     text-align: center;
 
     .mfa-qr-app-link {
       display: grid;
-      gap: 0.5rem;
+      gap: var(--space-xs);
 
       .button {
         justify-content: center;
         inline-size: 100%;
-        padding-inline: 0.25rem;
+        padding-inline: var(--space-xxs);
 
         .button-text {
-          padding-block: 0.5rem;
+          padding-block: var(--space-xs);
         }
       }
 
@@ -149,7 +149,7 @@ onMounted(() => getQrCode());
     }
 
     .mfa-qr-app-link {
-      margin-block-end: 0.75rem;
+      margin-block-end: var(--space-sm);
     }
 
     .mfa-setup-key-row {
@@ -163,15 +163,15 @@ onMounted(() => getQrCode());
     }
 
     .mfa-qr-code-wrapper {
-      margin-block-start: 0.5rem;
+      margin-block-start: var(--space-xs);
     }
   }
 }
 
 .mfa-qr-code-wrapper {
   display: grid;
-  padding: 1rem;
-  row-gap: 1.5rem;
+  padding: var(--space-md);
+  row-gap: var(--space-xl);
   column-gap: 1.75rem;
 
   @media (min-width: 480px) {

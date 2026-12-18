@@ -334,7 +334,7 @@ const tintedPosts = [
     display: flex;
     flex-direction: column;
     align-items: start;
-    gap: 0.75rem;
+    gap: var(--space-sm);
     margin-block-end: 0;
 
     h3,
@@ -352,11 +352,11 @@ const tintedPosts = [
 
     ul {
       display: grid;
-      gap: 0.5rem;
+      gap: var(--space-xs);
 
       li {
         display: flex;
-        gap: 0.5rem;
+        gap: var(--space-xs);
       }
 
       .iconify {
@@ -381,13 +381,13 @@ const tintedPosts = [
     }
 
     .cards-note {
-      padding-block-start: 0.5rem;
+      padding-block-start: var(--space-xs);
       font-size: var(--font-size-sm);
     }
   }
 
   pre {
-    margin-block: 1.5rem 0;
+    margin-block: var(--space-xl) 0;
   }
 
   .cards-art.cards-link-art {
@@ -406,8 +406,8 @@ const tintedPosts = [
     flex-direction: column;
     align-items: start;
     align-self: stretch;
-    gap: 0.75rem;
-    padding: 1.25rem;
+    gap: var(--space-sm);
+    padding: var(--space-lg);
   }
 
   .cards-link-arrow {
@@ -415,18 +415,18 @@ const tintedPosts = [
   }
 
   .cards-link-status {
-    margin-block: 0.75rem 0;
+    margin-block: var(--space-sm) 0;
     min-block-size: 1lh;
   }
 
   .cards-steps {
-    gap: 1.5rem;
+    gap: var(--space-xl);
 
     li {
       display: grid;
       align-content: start;
-      gap: 0.75rem;
-      padding-inline: 2rem 1.5rem;
+      gap: var(--space-sm);
+      padding-inline: var(--space-xxl) var(--space-xl);
       border-inline-start: 1px solid var(--color-grey-text);
     }
 
@@ -455,7 +455,7 @@ const tintedPosts = [
     flex-direction: column;
     gap: 0.375rem;
     aspect-ratio: 4 / 3;
-    padding: 1.5rem;
+    padding: var(--space-xl);
     border-radius: var(--radius-xl);
     background-color: var(--cards-art-bg);
     line-height: var(--line-height-heading);

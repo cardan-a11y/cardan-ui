@@ -279,55 +279,55 @@ const filterClient = ref<number | null>(null);
 
       <Card>
         <div class="combobox-demo">
-        <div class="demo-box">
-          <ComboBox v-model="topping" :options="toppings" label="Topping" />
+          <div class="demo-box">
+            <ComboBox v-model="topping" :options="toppings" label="Topping" />
 
-          <ComboBox
-            v-model="extraToppings"
-            multiple
-            :options="toppings"
-            label="Extra toppings"
-          />
+            <ComboBox
+              v-model="extraToppings"
+              multiple
+              :options="toppings"
+              label="Extra toppings"
+            />
 
-          <p class="fs-sm">
-            Values:
-            <code>{{ JSON.stringify(topping) }}</code> and
-            <code>{{ JSON.stringify(extraToppings) }}</code>
-          </p>
-        </div>
+            <p class="fs-sm">
+              Values:
+              <code>{{ JSON.stringify(topping) }}</code> and
+              <code>{{ JSON.stringify(extraToppings) }}</code>
+            </p>
+          </div>
 
-        <code
-          >{{ `<ComboBox
-            v-model="topping"
-            :options="toppings"
-            label="Topping"
-          />` }}</code
-        >
+          <code
+            >{{ `<ComboBox
+              v-model="topping"
+              :options="toppings"
+              label="Topping"
+            />` }}</code
+          >
 
-        <code
-          >{{ `<ComboBox
-            v-model="extraToppings"
-            multiple
-            :options="toppings"
-            label="Extra toppings"
-          />` }}</code
-        >
+          <code
+            >{{ `<ComboBox
+              v-model="extraToppings"
+              multiple
+              :options="toppings"
+              label="Extra toppings"
+            />` }}</code
+          >
         </div>
 
         <ul class="combobox-notes">
           <li>
-            For objects, <code>value-key</code> and <code>label-key</code> name the fields
-            that hold the value and the label: <code>value</code> and
+            For objects, <code>value-key</code> and <code>label-key</code> name
+            the fields that hold the value and the label: <code>value</code> and
             <code>label</code> by default.
           </li>
           <li>
             After a clear the value is <code>null</code>, with
-            <code>multiple</code> <code>[]</code>. The ticked values are in the order they
-            were ticked.
+            <code>multiple</code> <code>[]</code>. The ticked values are in the
+            order they were ticked.
           </li>
           <li>
-            <code>multiple</code> is read once, when the field is created, since it
-            decides the type of the value. In development a warning says so
+            <code>multiple</code> is read once, when the field is created, since
+            it decides the type of the value. In development a warning says so
             when it changes anyway, and when the value does not fit the mode.
           </li>
           <li>
@@ -340,8 +340,8 @@ const filterClient = ref<number | null>(null);
             ignoring case and diacritics: “jala” finds “Jalapeños”.
           </li>
           <li>
-            With <code>multiple</code>, a click on an option ticks or unticks it and
-            the list stays open, with focus where it was.
+            With <code>multiple</code>, a click on an option ticks or unticks it
+            and the list stays open, with focus where it was.
           </li>
         </ul>
       </Card>
@@ -451,21 +451,21 @@ const filterClient = ref<number | null>(null);
 
       <Card>
         <div class="combobox-demo">
-        <div class="demo-box">
-          <ComboBox v-model="amount" :options="amounts" label="Amount" />
+          <div class="demo-box">
+            <ComboBox v-model="amount" :options="amounts" label="Amount" />
 
-          <ComboBox
-            v-model="deleted"
-            :options="clients"
-            value-key="id"
-            label-key="name"
-            label="Client that was deleted"
-          />
+            <ComboBox
+              v-model="deleted"
+              :options="clients"
+              value-key="id"
+              label-key="name"
+              label="Client that was deleted"
+            />
 
-          <p class="fs-sm">
-            Values: <code>{{ JSON.stringify([amount, deleted]) }}</code>
-          </p>
-        </div>
+            <p class="fs-sm">
+              Values: <code>{{ JSON.stringify([amount, deleted]) }}</code>
+            </p>
+          </div>
         </div>
 
         <ul class="combobox-notes">
@@ -479,10 +479,10 @@ const filterClient = ref<number | null>(null);
             follows a filter does not reload in between.
           </li>
           <li>
-            With <code>multiple</code> the closed field shows the selection as its
-            value: the placeholder without a ticked option, its label with one,
-            and with more how many: “3 selected”. A screen reader reads that
-            text after the name of the field, which is the label alone.
+            With <code>multiple</code> the closed field shows the selection as
+            its value: the placeholder without a ticked option, its label with
+            one, and with more how many: “3 selected”. A screen reader reads
+            that text after the name of the field, which is the label alone.
           </li>
           <li>
             Focus selects that text, so typing replaces it with a search. While
@@ -490,14 +490,14 @@ const filterClient = ref<number | null>(null);
             also while it is filtered.
           </li>
           <li>
-            Empty is <code>null</code> or <code>undefined</code>, and nothing else:
-            <code>false</code> and <code>0</code> are values with a label and a clear
-            button.
+            Empty is <code>null</code> or <code>undefined</code>, and nothing
+            else: <code>false</code> and <code>0</code> are values with a label
+            and a clear button.
           </li>
           <li>
-            A value that has no option, such as a record that was deleted,
-            stays in the model, since ComboBox never changes a value by itself.
-            The field then shows “Unknown option”.
+            A value that has no option, such as a record that was deleted, stays
+            in the model, since ComboBox never changes a value by itself. The
+            field then shows “Unknown option”.
           </li>
         </ul>
       </Card>
@@ -512,47 +512,47 @@ const filterClient = ref<number | null>(null);
 
       <Card>
         <div class="combobox-demo">
-        <div class="demo-box">
-          <Form @submit="submitClient">
-            <ComboBox
-              v-model="formClient"
-              :options="clients"
-              value-key="id"
-              label-key="name"
-              name="client_id"
-              label="Client"
-              instruction="Type a few letters and press Enter to submit without picking."
-              required
-            />
+          <div class="demo-box">
+            <Form @submit="submitClient">
+              <ComboBox
+                v-model="formClient"
+                :options="clients"
+                value-key="id"
+                label-key="name"
+                name="client_id"
+                label="Client"
+                instruction="Type a few letters and press Enter to submit without picking."
+                required
+              />
 
-            <Button type="submit" label="Save" size="sm" />
-          </Form>
+              <Button type="submit" label="Save" size="sm" />
+            </Form>
 
-          <Form @submit="submitStatuses">
-            <ComboBox
-              v-model="formStatuses"
-              multiple
-              :options="statuses"
-              name="status"
-              label="Statuses to show"
-              required
-            />
+            <Form @submit="submitStatuses">
+              <ComboBox
+                v-model="formStatuses"
+                multiple
+                :options="statuses"
+                name="status"
+                label="Statuses to show"
+                required
+              />
 
-            <Button type="submit" label="Apply" size="sm" />
-          </Form>
+              <Button type="submit" label="Apply" size="sm" />
+            </Form>
 
-          <p role="status" class="fs-sm">
-            <template v-if="submitted">
-              Submitted: <code>{{ submitted }}</code>
-            </template>
-          </p>
-        </div>
+            <p role="status" class="fs-sm">
+              <template v-if="submitted">
+                Submitted: <code>{{ submitted }}</code>
+              </template>
+            </p>
+          </div>
         </div>
 
         <ul class="combobox-notes">
           <li>
-            With a <code>name</code>, a hidden input holds the value of the option,
-            and with <code>multiple</code> one holds each value, so the
+            With a <code>name</code>, a hidden input holds the value of the
+            option, and with <code>multiple</code> one holds each value, so the
             <code>FormData</code> of the form has the values and not the labels.
           </li>
           <li>
@@ -560,9 +560,9 @@ const filterClient = ref<number | null>(null);
             holds text that was not picked.
           </li>
           <li>
-            With <code>multiple</code>, <code>required</code> asks for one ticked option at
-            least, with the error of a CheckboxGroup: “Tick at least one
-            option”.
+            With <code>multiple</code>, <code>required</code> asks for one
+            ticked option at least, with the error of a CheckboxGroup: “Tick at
+            least one option”.
           </li>
         </ul>
       </Card>
@@ -571,66 +571,66 @@ const filterClient = ref<number | null>(null);
     <section class="demo-section" aria-labelledby="combobox-function">
       <h2 id="combobox-function">Options from a function</h2>
       <p class="demo-hint">
-        <code>options</code> can also be an async function. ComboBox asks it when the
-        field is first touched, on focus or when the pointer goes down on it,
-        and not when the page opens.
+        <code>options</code> can also be an async function. ComboBox asks it
+        when the field is first touched, on focus or when the pointer goes down
+        on it, and not when the page opens.
       </p>
 
       <Card>
         <div class="combobox-demo">
-        <div class="demo-box">
-          <ComboBox
-            v-model="loadedClient"
-            v-model:selected="loadedOption"
-            :options="loadClients"
-            :options-key="optionsKey"
-            value-key="id"
-            label-key="name"
-            label="Loaded client"
-          />
+          <div class="demo-box">
+            <ComboBox
+              v-model="loadedClient"
+              v-model:selected="loadedOption"
+              :options="loadClients"
+              :options-key="optionsKey"
+              value-key="id"
+              label-key="name"
+              label="Loaded client"
+            />
 
-          <ComboBox
-            v-model="findingIds"
-            multiple
-            :options="loadFindings"
-            :options-key="optionsKey"
-            value-key="id"
-            label-key="title"
-            label="Default findings"
-            placeholder="Choose findings"
-            instruction="The findings are added to every page of the test."
-          />
+            <ComboBox
+              v-model="findingIds"
+              multiple
+              :options="loadFindings"
+              :options-key="optionsKey"
+              value-key="id"
+              label-key="title"
+              label="Default findings"
+              placeholder="Choose findings"
+              instruction="The findings are added to every page of the test."
+            />
 
-          <RadioGroup
-            v-model="answer"
-            :options="answerOptions"
-            :inline="false"
-            label="The next request"
-          />
+            <RadioGroup
+              v-model="answer"
+              :options="answerOptions"
+              :inline="false"
+              label="The next request"
+            />
 
-          <Button
-            label="Change options-key"
-            variant="outline"
-            size="sm"
-            @click="optionsKey++"
-          />
+            <Button
+              label="Change options-key"
+              variant="outline"
+              size="sm"
+              @click="optionsKey++"
+            />
 
-          <p role="status" class="fs-sm">
-            Requests: {{ requests }}. Selected option:
-            <code>{{ JSON.stringify(loadedOption) }}</code>
-          </p>
-        </div>
+            <p role="status" class="fs-sm">
+              Requests: {{ requests }}. Selected option:
+              <code>{{ JSON.stringify(loadedOption) }}</code>
+            </p>
+          </div>
 
-        <code
-          >{{ `<ComboBox
-            v-model="clientId"
-            v-model:selected="client"
-            :options="loadClients"
-            value-key="id"
-            label-key="name"
-            label="Client"
-          />` }}</code
-        >
+          <code
+            >{{ `<ComboBox
+              v-model="clientId"
+              v-model:selected="client"
+              :options="loadClients"
+              value-key="id"
+              label-key="name"
+              label="Client"
+            />` }}</code
+          >
         </div>
 
         <ul class="combobox-notes">
@@ -640,19 +640,19 @@ const filterClient = ref<number | null>(null);
             exposed <code>refreshOptions()</code>.
           </li>
           <li>
-            <code>v-model:selected</code> holds the selected option itself, or with
-            <code>multiple</code> the ticked options. ComboBox writes it when you
-            pick, and reads it to show the label, so a field shows its value
-            without loading its list.
+            <code>v-model:selected</code> holds the selected option itself, or
+            with <code>multiple</code> the ticked options. ComboBox writes it
+            when you pick, and reads it to show the label, so a field shows its
+            value without loading its list.
           </li>
           <li>
-            The client here has it; the findings have only their values, so
-            they ask for their list at once.
+            The client here has it; the findings have only their values, so they
+            ask for their list at once.
           </li>
           <li>
             While the list loads, when it is empty, when nothing matches and
-            when the request failed, the list shows a text. A screen reader
-            gets the same text from a status element next to the field.
+            when the request failed, the list shows a text. A screen reader gets
+            the same text from a status element next to the field.
           </li>
         </ul>
       </Card>
@@ -662,54 +662,54 @@ const filterClient = ref<number | null>(null);
       <h2 id="combobox-server">Search on the server</h2>
       <p class="demo-hint">
         A list that is filtered in the browser has to be loaded whole. For a
-        list too long for that, <code>server-search</code> hands the search to the
-        function.
+        list too long for that, <code>server-search</code> hands the search to
+        the function.
       </p>
 
       <Card>
         <div class="combobox-demo">
-        <div class="demo-box">
-          <ComboBox
-            v-model="serverClient"
-            v-model:selected="serverOption"
-            :options="searchClients"
-            value-key="id"
-            label-key="name"
-            label="Client, searched on the server"
-            server-search
-          />
+          <div class="demo-box">
+            <ComboBox
+              v-model="serverClient"
+              v-model:selected="serverOption"
+              :options="searchClients"
+              value-key="id"
+              label-key="name"
+              label="Client, searched on the server"
+              server-search
+            />
 
-          <div role="status" class="fs-sm">
-            <p>
-              Value: <code>{{ JSON.stringify(serverClient) }}</code>
-            </p>
+            <div role="status" class="fs-sm">
+              <p>
+                Value: <code>{{ JSON.stringify(serverClient) }}</code>
+              </p>
 
-            <p v-if="serverRequests.length">Asked, the newest first:</p>
+              <p v-if="serverRequests.length">Asked, the newest first:</p>
 
-            <ul v-if="serverRequests.length">
-              <li v-for="(request, index) in serverRequests" :key="index">
-                <code>{{ request }}</code>
-              </li>
-            </ul>
+              <ul v-if="serverRequests.length">
+                <li v-for="(request, index) in serverRequests" :key="index">
+                  <code>{{ request }}</code>
+                </li>
+              </ul>
+            </div>
           </div>
-        </div>
 
-        <code
-          >{{ `<ComboBox
-            v-model="clientId"
-            v-model:selected="client"
-            :options="searchClients"
-            server-search
-            label="Client"
-          />` }}</code
-        >
+          <code
+            >{{ `<ComboBox
+              v-model="clientId"
+              v-model:selected="client"
+              :options="searchClients"
+              server-search
+              label="Client"
+            />` }}</code
+          >
         </div>
 
         <ul class="combobox-notes">
           <li>
-            <code>options(query, { signal, page })</code> is asked after a pause of
-            300 milliseconds in typing, and the request that typing overtook is
-            cancelled through the signal.
+            <code>options(query, { signal, page })</code> is asked after a pause
+            of 300 milliseconds in typing, and the request that typing overtook
+            is cancelled through the signal.
           </li>
           <li>
             What the function answers for an empty query is the list that shows
@@ -718,8 +718,8 @@ const filterClient = ref<number | null>(null);
           </li>
           <li>
             The function may answer one page and say that there is more:
-            <code>{ options, more }</code>. ComboBox asks for the next page when the
-            scroll or the highlight reaches the end of the list.
+            <code>{ options, more }</code>. ComboBox asks for the next page when
+            the scroll or the highlight reaches the end of the list.
           </li>
           <li>
             While there is more, Down Arrow on the last loaded option loads the
@@ -732,9 +732,9 @@ const filterClient = ref<number | null>(null);
             ComboBox warns about a value without it.
           </li>
           <li>
-            With <code>multiple</code>, <code>server-search</code> is ignored, with a
-            warning in development: a list too long to load whole needs a page
-            of its own, not a field.
+            With <code>multiple</code>, <code>server-search</code> is ignored,
+            with a warning in development: a list too long to load whole needs a
+            page of its own, not a field.
           </li>
         </ul>
       </Card>
@@ -743,91 +743,93 @@ const filterClient = ref<number | null>(null);
     <section class="demo-section" aria-labelledby="combobox-create">
       <h2 id="combobox-create">Creating an option</h2>
       <p class="demo-hint">
-        With <code>create-option</code>, ComboBox offers to create what you typed,
-        while no label is that text. It emits <code>create</code> with the text and
-        does nothing more: the page creates the record.
+        With <code>create-option</code>, ComboBox offers to create what you
+        typed, while no label is that text. It emits <code>create</code> with
+        the text and does nothing more: the page creates the record.
       </p>
 
       <Card>
         <div class="combobox-demo">
-        <div class="demo-box">
-          <ComboBox
-            v-model="createdClient"
-            :options="clientOptions"
-            value-key="id"
-            label-key="name"
-            label="Client, or a new one"
-            create-option
-            :create-text="(text: string) => `Create client “${text}”`"
-            :loading="clientCreator.state.loading"
-            :custom-error="clientCreator.state.error || undefined"
-            @create="clientCreator.create"
-          />
+          <div class="demo-box">
+            <ComboBox
+              v-model="createdClient"
+              :options="clientOptions"
+              value-key="id"
+              label-key="name"
+              label="Client, or a new one"
+              create-option
+              :create-text="(text: string) => `Create client “${text}”`"
+              :loading="clientCreator.state.loading"
+              :custom-error="clientCreator.state.error || undefined"
+              @create="clientCreator.create"
+            />
 
-          <ComboBox
-            v-model="tagIds"
-            multiple
-            :options="tags"
-            value-key="id"
-            label-key="name"
-            label="Tags"
-            create-option
-            :create-text="(text: string) => `Create tag “${text}”`"
-            :loading="tagCreator.state.loading"
-            :custom-error="tagCreator.state.error || undefined"
-            @create="tagCreator.create"
-          />
+            <ComboBox
+              v-model="tagIds"
+              multiple
+              :options="tags"
+              value-key="id"
+              label-key="name"
+              label="Tags"
+              create-option
+              :create-text="(text: string) => `Create tag “${text}”`"
+              :loading="tagCreator.state.loading"
+              :custom-error="tagCreator.state.error || undefined"
+              @create="tagCreator.create"
+            />
 
-          <p class="fs-sm">
-            Values:
-            <code>{{ JSON.stringify(createdClient) }}</code> and
-            <code>{{ JSON.stringify(tagIds) }}</code>
-          </p>
-        </div>
+            <p class="fs-sm">
+              Values:
+              <code>{{ JSON.stringify(createdClient) }}</code> and
+              <code>{{ JSON.stringify(tagIds) }}</code>
+            </p>
+          </div>
 
-        <code
-          >{{ `<ComboBox
-            v-model="client"
-            :options="clients"
-            value-key="id"
-            label-key="name"
-            :label="t('clients.heading')"
-            create-option
-            :create-text="(text) => t('clients.create', { text })"
-            :loading="isCreating"
-            :custom-error="createError"
-            @create="createClient"
-          />` }}</code
-        >
+          <code
+            >{{ `<ComboBox
+              v-model="client"
+              :options="clients"
+              value-key="id"
+              label-key="name"
+              :label="t('clients.heading')"
+              create-option
+              :create-text="(text) => t('clients.create', { text })"
+              :loading="isCreating"
+              :custom-error="createError"
+              @create="createClient"
+            />` }}</code
+          >
         </div>
 
         <ul class="combobox-notes">
           <li>
-            Case and the spaces around the text count as the same, diacritics
-            do not: “acme” is “Acme”, but “Oce” is not “Océ”.
+            Case and the spaces around the text count as the same, diacritics do
+            not: “acme” is “Acme”, but “Oce” is not “Océ”.
           </li>
           <li>
-            <code>create-text</code> is a function that gives the offer its text, for
-            a wording of the project's own, such as “Create client “Acme””.
+            <code>create-text</code> is a function that gives the offer its
+            text, for a wording of the project's own, such as “Create client
+            “Acme””.
           </li>
           <li>
             The offer needs the whole list, so it does not combine with
             <code>server-search</code>.
           </li>
           <li>
-            Without <code>multiple</code> the offer is the last option of the list.
-            It is never highlighted by itself, also when it is the only one, so
-            a typo followed by Enter creates nothing, and Tab never creates
-            either. With <code>multiple</code> it is a button after the list.
+            Without <code>multiple</code> the offer is the last option of the
+            list. It is never highlighted by itself, also when it is the only
+            one, so a typo followed by Enter creates nothing, and Tab never
+            creates either. With <code>multiple</code> it is a button after the
+            list.
           </li>
           <li>
             The page creates the record, adds it to the options and sets the
             value or adds to it, and meanwhile sets <code>loading</code>.
           </li>
           <li>
-            A failure shows in the field through <code>custom-error</code>, with the
-            text still there to correct. Type a name with “fail” in it to see
-            one.
+            A failure shows in the field through <code>custom-error</code>, with
+            the text still there to correct. Type a name with “fail” in it to
+            see one.
           </li>
         </ul>
       </Card>
@@ -836,29 +838,29 @@ const filterClient = ref<number | null>(null);
     <section class="demo-section" aria-labelledby="combobox-disabled">
       <h2 id="combobox-disabled">Disabled options</h2>
       <p class="demo-hint">
-        An option object whose <code>disabled</code> field is true, or the field that
-        <code>disabled-key</code> names, cannot be picked or ticked. It stays in the
-        list, dimmed, and the keyboard still reaches it.
+        An option object whose <code>disabled</code> field is true, or the field
+        that <code>disabled-key</code> names, cannot be picked or ticked. It
+        stays in the list, dimmed, and the keyboard still reaches it.
       </p>
 
       <Card>
         <div class="combobox-demo">
-        <div class="demo-box">
-          <ComboBox v-model="crust" :options="crusts" label="Crust" />
+          <div class="demo-box">
+            <ComboBox v-model="crust" :options="crusts" label="Crust" />
 
-          <ComboBox
-            v-model="columns"
-            multiple
-            :options="columnOptions"
-            label="Columns"
-          />
+            <ComboBox
+              v-model="columns"
+              multiple
+              :options="columnOptions"
+              label="Columns"
+            />
 
-          <p class="fs-sm">
-            Values:
-            <code>{{ JSON.stringify(crust) }}</code> and
-            <code>{{ JSON.stringify(columns) }}</code>
-          </p>
-        </div>
+            <p class="fs-sm">
+              Values:
+              <code>{{ JSON.stringify(crust) }}</code> and
+              <code>{{ JSON.stringify(columns) }}</code>
+            </p>
+          </div>
         </div>
 
         <ul class="combobox-notes">
@@ -869,18 +871,16 @@ const filterClient = ref<number | null>(null);
             people who cannot see it, which is why it is no native disabled
             checkbox.
           </li>
-          <li>
-            Enter, Space and a click leave the value as it was.
-          </li>
+          <li>Enter, Space and a click leave the value as it was.</li>
           <li>
             Say why it is unavailable in its label or in the field's
             instruction: an option has no description of its own.
           </li>
           <li>
             A value whose option is disabled, set by the page or disabled after
-            it was picked, keeps its label, passes <code>required</code> and goes
-            with the form; with <code>multiple</code> the clear button leaves it
-            ticked.
+            it was picked, keeps its label, passes <code>required</code> and
+            goes with the form; with <code>multiple</code> the clear button
+            leaves it ticked.
           </li>
         </ul>
       </Card>
@@ -889,71 +889,72 @@ const filterClient = ref<number | null>(null);
     <section class="demo-section" aria-labelledby="combobox-props">
       <h2 id="combobox-props">Props</h2>
       <p class="demo-hint">
-        ComboBox renders through FormField, like every field. The controls
-        in the demo set its Topping and Status fields.
+        ComboBox renders through FormField, like every field. The controls in
+        the demo set its Topping and Status fields.
       </p>
 
       <Card>
         <div class="combobox-demo">
-        <div class="demo-box">
-          <ComboBox
-            v-model="propsValue"
-            :options="toppings"
-            :size="size"
-            :required="required"
-            :disabled="disabled"
-            :can-clear="canClear"
-            :show-invalid="showInvalid"
-            :loading="loading"
-            :custom-error="
-              customError ? 'This topping is sold out.' : undefined
-            "
-            label="Topping"
-            placeholder="Choose a topping"
-            instruction="One topping per pizza."
-          />
+          <div class="demo-box">
+            <ComboBox
+              v-model="propsValue"
+              :options="toppings"
+              :size="size"
+              :required="required"
+              :disabled="disabled"
+              :can-clear="canClear"
+              :show-invalid="showInvalid"
+              :loading="loading"
+              :custom-error="
+                customError ? 'This topping is sold out.' : undefined
+              "
+              label="Topping"
+              placeholder="Choose a topping"
+              instruction="One topping per pizza."
+            />
 
-          <ComboBox
-            v-model="propsStatuses"
-            multiple
-            :options="statuses"
-            :size="size"
-            :required="required"
-            :disabled="disabled"
-            :can-clear="canClear"
-            :show-invalid="showInvalid"
-            :loading="loading"
-            :custom-error="
-              customError ? 'These statuses cannot be combined.' : undefined
-            "
-            label="Status"
-            placeholder="Every status"
-            instruction="Audits with one of these statuses are shown."
-          />
+            <ComboBox
+              v-model="propsStatuses"
+              multiple
+              :options="statuses"
+              :size="size"
+              :required="required"
+              :disabled="disabled"
+              :can-clear="canClear"
+              :show-invalid="showInvalid"
+              :loading="loading"
+              :custom-error="
+                customError ? 'These statuses cannot be combined.' : undefined
+              "
+              label="Status"
+              placeholder="Every status"
+              instruction="Audits with one of these statuses are shown."
+            />
 
-          <ComboBox
-            :options="[]"
-            label="Empty list"
-            no-options-text="No clients yet. Add one first."
-          />
+            <ComboBox
+              :options="[]"
+              label="Empty list"
+              no-options-text="No clients yet. Add one first."
+            />
 
-          <RadioGroup v-model="size" :options="sizes" label="size" />
+            <RadioGroup v-model="size" :options="sizes" label="size" />
 
-          <Switch v-model="required" label="required" />
-          <Switch v-model="disabled" label="disabled" />
-          <Switch v-model="canClear" label="can-clear" />
-          <Switch v-model="showInvalid" label="show-invalid" />
-          <Switch v-model="loading" label="loading" />
-          <Switch v-model="customError" label="custom-error" />
-        </div>
+            <Switch v-model="required" label="required" />
+            <Switch v-model="disabled" label="disabled" />
+            <Switch v-model="canClear" label="can-clear" />
+            <Switch v-model="showInvalid" label="show-invalid" />
+            <Switch v-model="loading" label="loading" />
+            <Switch v-model="customError" label="custom-error" />
+          </div>
         </div>
 
         <ul class="combobox-notes">
           <li>
-            <code>label</code>, <code>hide-label</code>, <code>instruction</code>,
-            <code>required</code>, <code>disabled</code>, <code>size</code>,
-            <code>placeholder</code>, <code>show-invalid</code> and
-            <code>custom-error</code> work as they do on Input.
+            <code>label</code>, <code>hide-label</code>,
+            <code>instruction</code>, <code>required</code>,
+            <code>disabled</code>, <code>size</code>, <code>placeholder</code>,
+            <code>show-invalid</code> and <code>custom-error</code> work as they
+            do on Input.
           </li>
           <li>
             An attribute goes to the text field, and <code>class</code> and
@@ -966,8 +967,8 @@ const filterClient = ref<number | null>(null);
             emptying it puts the label back.
           </li>
           <li>
-            <code>loading</code> shows the spinner, and <code>no-options-text</code> is the
-            text of an empty list.
+            <code>loading</code> shows the spinner, and
+            <code>no-options-text</code> is the text of an empty list.
           </li>
         </ul>
       </Card>
@@ -983,58 +984,58 @@ const filterClient = ref<number | null>(null);
 
       <Card>
         <div class="combobox-demo">
-        <div class="demo-box clipping">
-          <ComboBox
-            :options="clients"
-            value-key="id"
-            label-key="name"
-            label="In a container that clips"
-          />
-        </div>
-
-        <div class="demo-box">
-          <Button
-            label="Open dialog"
-            variant="outline"
-            size="sm"
-            @click="dialogRef?.openDialog()"
-          />
-
-          <Popover label="Filters" :max-width="320">
-            <div class="popover-filter">
-              <ComboBox
-                v-model="filterClient"
-                :options="clients"
-                value-key="id"
-                label-key="name"
-                label="Filter by client"
-                size="sm"
-              />
-            </div>
-          </Popover>
-        </div>
-
-        <Dialog ref="dialog" label="Choose a client and findings">
-          <div class="dialog-fields">
+          <div class="demo-box clipping">
             <ComboBox
-              v-model="dialogClient"
               :options="clients"
               value-key="id"
               label-key="name"
-              label="Client in a dialog"
-            />
-
-            <ComboBox
-              v-model="dialogFindings"
-              multiple
-              :options="findings"
-              value-key="id"
-              label-key="title"
-              label="Default findings"
-              placeholder="Choose findings"
+              label="In a container that clips"
             />
           </div>
-        </Dialog>
+
+          <div class="demo-box">
+            <Button
+              label="Open dialog"
+              variant="outline"
+              size="sm"
+              @click="dialogRef?.openDialog()"
+            />
+
+            <Popover label="Filters" :max-width="320">
+              <div class="popover-filter">
+                <ComboBox
+                  v-model="filterClient"
+                  :options="clients"
+                  value-key="id"
+                  label-key="name"
+                  label="Filter by client"
+                  size="sm"
+                />
+              </div>
+            </Popover>
+          </div>
+
+          <Dialog ref="dialog" label="Choose a client and findings">
+            <div class="dialog-fields">
+              <ComboBox
+                v-model="dialogClient"
+                :options="clients"
+                value-key="id"
+                label-key="name"
+                label="Client in a dialog"
+              />
+
+              <ComboBox
+                v-model="dialogFindings"
+                multiple
+                :options="findings"
+                value-key="id"
+                label-key="title"
+                label="Default findings"
+                placeholder="Choose findings"
+              />
+            </div>
+          </Dialog>
         </div>
 
         <ul class="combobox-notes">
@@ -1087,7 +1088,7 @@ const filterClient = ref<number | null>(null);
   .card {
     display: grid;
     align-content: start;
-    gap: 1.5rem;
+    gap: var(--space-xl);
     margin-block-end: 0;
 
     @container (min-width: 56rem) {
@@ -1098,13 +1099,13 @@ const filterClient = ref<number | null>(null);
 
   .combobox-demo {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-md);
     min-inline-size: 0;
   }
 
   .combobox-notes {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--space-xs);
     margin-block: 0;
     color: var(--color-grey-text);
     font-size: var(--font-size-sm);
@@ -1113,25 +1114,25 @@ const filterClient = ref<number | null>(null);
   .combobox-keys {
     --demo-column: 18rem;
     grid-column: 1 / -1;
-    gap: 1.5rem 2rem;
+    gap: var(--space-xl) var(--space-xxl);
     font-size: var(--font-size-sm);
 
     h3 {
-      margin-block: 0 0.75rem;
+      margin-block: 0 var(--space-sm);
       font-size: var(--font-size-md);
     }
 
     ul {
       display: grid;
-      gap: 0.5rem;
+      gap: var(--space-xs);
       margin-block: 0;
     }
   }
 
   .demo-box {
     display: grid;
-    gap: 1rem;
-    padding: 1rem;
+    gap: var(--space-md);
+    padding: var(--space-md);
     border: 1px dashed var(--color-grey-light);
     border-radius: var(--radius-md);
 
@@ -1162,13 +1163,13 @@ const filterClient = ref<number | null>(null);
   .popover-filter {
     inline-size: 16rem;
     max-inline-size: 100%;
-    padding: 1rem;
+    padding: var(--space-md);
   }
 
   .dialog-fields {
     display: grid;
-    gap: 1rem;
-    padding: 1rem;
+    gap: var(--space-md);
+    padding: var(--space-md);
   }
 
   code {

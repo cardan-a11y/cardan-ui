@@ -301,10 +301,10 @@ const rules = [
 
         <p>
           The items of a <code>list</code> can have a <code>group</code>: the
-          list draws a line where the group changes, never before the first
-          item or after the last, and a group whose items are all left out
-          leaves no double line. <code>divider: true</code> on an item is a line
-          after it, also never after the last item.
+          list draws a line where the group changes, never before the first item
+          or after the last, and a group whose items are all left out leaves no
+          double line. <code>divider: true</code> on an item is a line after it,
+          also never after the last item.
         </p>
 
         <div class="flex-wrapper">
@@ -388,17 +388,17 @@ const rules = [
 .demo-page.tooltip-page {
   .card {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-md);
     margin-block-end: 0;
 
     h3 {
-      margin-block: 1rem 0.75rem;
+      margin-block: var(--space-md) var(--space-sm);
       font-size: var(--font-size-md);
     }
   }
 
   .flex-wrapper {
-    gap: 1.5rem;
+    gap: var(--space-xl);
   }
 
   .a11y-list {
@@ -406,7 +406,7 @@ const rules = [
   }
 
   .tooltip-popover-content {
-    padding: 1rem 1.5rem;
+    padding: var(--space-md) var(--space-xl);
   }
 
   .tooltip-spacer {

@@ -107,7 +107,7 @@ const {
   .form-field-control-row {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-xs);
 
     > :first-child {
       flex: 1;

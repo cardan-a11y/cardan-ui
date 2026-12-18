@@ -53,7 +53,7 @@ async function closeOpenClose() {
 .demo-close-sequence {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-block-start: 1rem;
+  gap: var(--space-xs);
+  margin-block-start: var(--space-md);
 }
 </style>

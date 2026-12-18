@@ -51,7 +51,6 @@ const vimeoPrivate = ref('https://vimeo.com/706156113/91b6e7682f');
         </Card>
       </div>
     </section>
-
   </div>
 </template>
 
@@ -64,7 +63,7 @@ const vimeoPrivate = ref('https://vimeo.com/706156113/91b6e7682f');
   .card {
     display: grid;
     align-content: start;
-    gap: 1rem;
+    gap: var(--space-md);
     margin-block-end: 0;
 
     h3 {

@@ -27,7 +27,7 @@ const { id = undefined, errorText = undefined } = defineProps<{
     gap: var(--flow-xs);
     color: var(--color-red-text);
     font-size: var(--font-size-xs);
-    padding-block-start: 0.25rem;
+    padding-block-start: var(--space-xxs);
   }
 
   .iconify {

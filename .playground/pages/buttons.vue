@@ -444,7 +444,7 @@ async function onSend() {
     margin-block-end: 0;
 
     h3 {
-      margin-block: 2rem 0.75rem;
+      margin-block: var(--space-xxl) var(--space-sm);
       font-size: var(--font-size-md);
 
       &:first-child {
@@ -457,7 +457,7 @@ async function onSend() {
     --demo-column: 11rem;
 
     .demo-tile {
-      gap: 0.75rem;
+      gap: var(--space-sm);
     }
 
     .buttons-sample {
@@ -465,7 +465,7 @@ async function onSend() {
       place-items: center;
       min-block-size: 5rem;
       margin: -1.125rem -1.125rem 0;
-      padding: 1rem;
+      padding: var(--space-md);
       border-block-end: 1px solid var(--card-border-color);
       border-start-start-radius: inherit;
       border-start-end-radius: inherit;
@@ -479,14 +479,14 @@ async function onSend() {
   }
 
   .buttons-notes {
-    margin-block: 0 1.5rem;
+    margin-block: 0 var(--space-xl);
   }
 
   .buttons-stretched-card {
     max-inline-size: 24rem;
 
     h3 {
-      margin-block-end: 0.5rem;
+      margin-block-end: var(--space-xs);
     }
 
     p {
@@ -495,7 +495,7 @@ async function onSend() {
   }
 
   pre {
-    margin-block: 1.5rem 0;
+    margin-block: var(--space-xl) 0;
   }
 }
 </style>

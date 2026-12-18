@@ -332,15 +332,15 @@ function handleFilter() {
   }
 
   pre {
-    margin-block: 1.5rem 0;
+    margin-block: var(--space-xl) 0;
   }
 
   .topbar-wrapper {
-    margin-block: 0.5rem 1rem;
+    margin-block: var(--space-xs) var(--space-md);
     display: flex;
     flex-wrap: wrap;
     align-items: end;
-    gap: 0.5rem;
+    gap: var(--space-xs);
 
     .search-form {
       flex-grow: 9;

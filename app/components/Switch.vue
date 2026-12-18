@@ -79,7 +79,7 @@ const computedAriaDescribedby = computed(
 .switch-button {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-xs);
   max-width: max-content;
   min-block-size: 1.5rem;
   -webkit-tap-highlight-color: transparent;

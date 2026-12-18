@@ -529,20 +529,20 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
 
   .markdown-cases {
     display: grid;
-    gap: 1.5rem;
+    gap: var(--space-xl);
 
     @media (min-width: 768px) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     h3 {
-      margin-block: 0 0.5rem;
+      margin-block: 0 var(--space-xs);
       font-size: var(--font-size-md);
     }
   }
 
   .markdown-notation + .markdown-notation {
-    margin-block-start: 1.5rem;
+    margin-block-start: var(--space-xl);
   }
 
   .markdown-notation-result img {
@@ -560,11 +560,11 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
   }
 
   .markdown-notes {
-    margin-block: 1.5rem 0;
+    margin-block: var(--space-xl) 0;
   }
 
   .markdown-editor-switch {
-    margin-block-end: 1rem;
+    margin-block-end: var(--space-md);
   }
 }
 
@@ -572,12 +572,12 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
   --dialog-max-width: 600px;
 
   .dialog-content {
-    padding: 1.5rem;
+    padding: var(--space-xl);
   }
 }
 
 .markdown-editor-dialog-fields {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-md);
 }
 </style>

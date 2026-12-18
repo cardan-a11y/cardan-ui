@@ -23,9 +23,9 @@ defineSlots<{
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--row-list-gap, 0.75rem 1.5rem);
+  gap: var(--row-list-gap, var(--space-sm) var(--space-xl));
   min-inline-size: 0;
-  padding-block: var(--row-list-padding, 0.75rem);
+  padding-block: var(--row-list-padding, var(--space-sm));
   overflow-wrap: anywhere;
 }
 </style>

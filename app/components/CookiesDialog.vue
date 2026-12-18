@@ -192,7 +192,7 @@ onUnmounted(() => {
   --dialog-padding-block-end: 0;
 
   .dialog-header-wrapper {
-    padding-inline-end: calc(var(--dialog-padding-inline) + 1.5rem);
+    padding-inline-end: calc(var(--dialog-padding-inline) + var(--space-xl));
   }
 
   .cookies-dialog-content {
@@ -202,7 +202,7 @@ onUnmounted(() => {
     margin-inline: auto;
     justify-content: center;
     text-align: center;
-    row-gap: 2rem;
+    row-gap: var(--space-xxl);
     column-gap: 3rem;
 
     p {
@@ -210,7 +210,7 @@ onUnmounted(() => {
     }
 
     .cookies-dialog-buttons {
-      --button-group-gap: 1rem;
+      --button-group-gap: var(--space-md);
     }
   }
 

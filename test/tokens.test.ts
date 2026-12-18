@@ -5,10 +5,15 @@ import { describe, it, expect } from 'vitest';
 import { unpairedTokens } from './browser/helpers';
 import {
   TEMPLATE_RULES,
+  SPACE_STEPS,
   checkClasses,
+  checkSpace,
   checkTokens,
   describeClassCheck,
   describeMissing,
+  describeSpace,
+  spaceTokens,
+  spaceTokensIn,
 } from './tokens';
 
 const root = resolve(__dirname, '..');
@@ -182,5 +187,86 @@ describe('the helper-class check', () => {
     expect(result.reliedOn).toEqual([
       { file: join(dir, 'components/Pricing.vue'), classes: ['title-wrapper'] },
     ]);
+  });
+});
+
+describe('the space check', () => {
+  it('passes on the layer, the auth layer, the playground and the template', () => {
+    const result = checkSpace({
+      sources: [layer, authLayer, join(root, '.playground')],
+      mainCss: join(layer, 'assets/css/main.css'),
+    });
+
+    expect(describeSpace(result, root)).toBe('');
+  });
+
+  it('has every step of the scale in the template, with its value', () => {
+    const declared = Object.fromEntries(
+      [...template.matchAll(/--space-(\w+):\s*([\d.]+rem);/g)].map(
+        ([, step, value]) => [step, value],
+      ),
+    );
+
+    expect(declared).toEqual(SPACE_STEPS);
+  });
+
+  it('fails on a gap, margin or padding with a plain rem value that equals a step', () => {
+    const dir = scratch('.page { gap: 1rem; }', {
+      'Panel.vue': `<template><div class="panel" style="gap: 1rem" /></template>
+
+<style>
+.panel {
+  margin-block: 0 2rem;
+  padding-inline-start: 0.75rem;
+  row-gap: var(--space-md);
+}
+</style>`,
+    });
+    const result = checkSpace({ sources: [dir] });
+
+    expect(describeSpace(result, dir)).toBe(
+      'components/Panel.vue: margin-block: 0 2rem; padding-inline-start: 0.75rem\n' +
+        'main.css: gap: 1rem',
+    );
+  });
+
+  it("fails on a plain step as the default of a component's own property, and as its value", () => {
+    const { css, plain } = spaceTokens(
+      '.group { gap: var(--group-gap, 0.75rem 1.5rem); --card-padding-block: 1.25rem; }',
+    );
+
+    expect(plain).toEqual([
+      'gap: var(--group-gap, 0.75rem 1.5rem)',
+      '--card-padding-block: 1.25rem',
+    ]);
+    expect(css).toBe(
+      '.group { gap: var(--group-gap, var(--space-sm) var(--space-xl)); --card-padding-block: var(--space-lg); }',
+    );
+  });
+
+  it('leaves a value off the scale, another unit, another property and a comment', () => {
+    const css =
+      '.control { padding: 0.35rem 0.65rem; margin: 1em 16px; inline-size: 2rem; scroll-padding-block-start: 4rem; /* gap: 1rem */ }';
+
+    expect(spaceTokens(css)).toEqual({ css, plain: [] });
+  });
+
+  it('rewrites a negative step as the token times -1', () => {
+    expect(spaceTokens('.bleed { margin-inline: -0.5rem; }').css).toBe(
+      '.bleed { margin-inline: calc(var(--space-xs) * -1); }',
+    );
+  });
+
+  it("leaves the scale's own declarations", () => {
+    const css = ':root { --space-md: 1rem; --space-xxxxl: 4rem; }';
+
+    expect(spaceTokens(css)).toEqual({ css, plain: [] });
+  });
+
+  it('reads a .vue file in its style blocks only, and no script', () => {
+    const vue = "<script setup>\nconst gap = 'gap: 1rem';\n</script>\n";
+
+    expect(spaceTokensIn('Panel.vue', vue)).toEqual({ text: vue, plain: [] });
+    expect(spaceTokensIn('panel.ts', '`gap: 1rem;`').plain).toEqual([]);
   });
 });

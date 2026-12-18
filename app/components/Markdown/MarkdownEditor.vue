@@ -304,11 +304,11 @@ const emit = defineEmits<{
   }
   ol {
     list-style-position: outside !important;
-    padding-inline-start: 2rem !important;
+    padding-inline-start: var(--space-xxl) !important;
   }
   ul {
     list-style-position: outside !important;
-    padding-inline-start: 1.25rem !important;
+    padding-inline-start: var(--space-lg) !important;
   }
 
   &.default-theme {
@@ -319,7 +319,7 @@ const emit = defineEmits<{
         margin: 0 !important;
         > ul,
         > ol {
-          margin-block-end: 0.5rem !important;
+          margin-block-end: var(--space-xs) !important;
         }
       }
     }
@@ -352,7 +352,7 @@ const emit = defineEmits<{
       border: 1px solid var(--color-card-bg);
       border-radius: var(--radius-full);
       vertical-align: middle;
-      margin-inline-end: 0.25rem;
+      margin-inline-end: var(--space-xxs);
       margin-block-start: -2px;
       background-color: var(--markdown-swatch-color);
     }

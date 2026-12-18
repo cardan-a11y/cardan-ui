@@ -184,7 +184,7 @@ watch(segments, highlightCode, { flush: 'post' });
       border: 1px solid var(--color-card-bg);
       border-radius: var(--radius-full);
       vertical-align: middle;
-      margin-inline-end: 0.25rem;
+      margin-inline-end: var(--space-xxs);
       margin-block-start: -2px;
       background-color: var(--markdown-swatch-color);
     }
@@ -215,7 +215,7 @@ watch(segments, highlightCode, { flush: 'post' });
 
   th,
   td {
-    padding: 0.5rem;
+    padding: var(--space-xs);
     border: 1px solid var(--color-grey-light);
     text-align: start;
   }

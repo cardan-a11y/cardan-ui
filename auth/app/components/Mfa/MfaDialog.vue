@@ -186,7 +186,7 @@ const emit = defineEmits<{
     min-height: 200px;
 
     .mfa-code-input {
-      margin-block-start: 1.5rem;
+      margin-block-start: var(--space-xl);
     }
   }
 
@@ -197,7 +197,7 @@ const emit = defineEmits<{
   }
 
   .dialog-buttons {
-    margin-block-start: 1.25rem;
+    margin-block-start: var(--space-lg);
   }
 
   .mfa-content {

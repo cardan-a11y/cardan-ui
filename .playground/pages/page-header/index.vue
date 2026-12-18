@@ -472,11 +472,11 @@ const followers = [
 <style>
 .demo-page.page-header-page {
   .card {
-    margin-block-end: 1rem;
+    margin-block-end: var(--space-md);
   }
 
   .page-header-focus {
-    margin-block-end: 1rem;
+    margin-block-end: var(--space-md);
   }
 
   .page-header-box {
@@ -484,14 +484,14 @@ const followers = [
     flex-direction: column;
     border: 1px dashed var(--color-grey-light);
     border-radius: var(--radius-md);
-    padding: 1rem;
+    padding: var(--space-md);
   }
 
   .page-header-narrow {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-md);
     max-inline-size: 23rem;
-    margin-block-end: 1rem;
+    margin-block-end: var(--space-md);
   }
 
   .page-header-basis-auto {

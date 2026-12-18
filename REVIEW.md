@@ -118,8 +118,10 @@ happens.
   durations. Exceptions: the fixed artwork colors in `CardanLogo` and in
   LanguageSelect's flags, the black video area in `VideoPlayer` and the hue
   slider in `RangeInput`.
-  Space in rem is a plain value for now (`gap: 1rem`): the `--size-*` tokens
-  are Spacer's and Skeleton's until they are reworked.
+  A gap, margin or padding whose rem value equals a step of the space scale
+  is the `--space-*` token (`gap: var(--space-md)`), a default in `var()`
+  included; a value off the scale stays a plain value. Space between text
+  and what belongs to it is a `--flow-*` token.
 - No chain that papers over a renamed token:
   `var(--new-token, var(--old-token))`. A bare read is preferred, not
   required: a default in `var()` that makes sense, such as

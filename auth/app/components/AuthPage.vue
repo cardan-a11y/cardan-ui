@@ -71,7 +71,7 @@ onMounted(() => {
   /* At least 18rem where it fits, the full width below that, at most 28rem */
   grid-template-columns: minmax(min(18rem, 100%), 28rem);
   place-content: center;
-  padding: 2rem;
+  padding: var(--space-xxl);
   border-radius: var(--radius-xl);
   background-color: var(--color-secondary);
 
@@ -92,7 +92,7 @@ onMounted(() => {
   width: 3rem;
   height: 3rem;
   margin-inline: auto;
-  margin-block-end: 1.5rem;
+  margin-block-end: var(--space-xl);
   border-radius: var(--radius-lg);
   background-color: var(--color-white);
 }

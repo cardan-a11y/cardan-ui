@@ -505,23 +505,23 @@ const longUrl =
 <style>
 .demo-page.details-list-page {
   .card {
-    margin-block-end: 1rem;
+    margin-block-end: var(--space-md);
   }
 
   .details-list-size {
     max-inline-size: 12rem;
-    margin-block-end: 1rem;
+    margin-block-end: var(--space-md);
   }
 
   .details-list-widths {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-md);
   }
 
   .details-list-box {
     border: 1px dashed var(--color-grey-light);
     border-radius: var(--radius-md);
-    padding: 1rem;
+    padding: var(--space-md);
   }
 
   .details-list-box--narrow {
@@ -534,7 +534,7 @@ const longUrl =
 
   .details-list-box--plan {
     max-inline-size: calc(25em + 2rem + 2px);
-    margin-block-end: 1rem;
+    margin-block-end: var(--space-md);
   }
 
   .details-list-plan {
@@ -542,7 +542,7 @@ const longUrl =
   }
 
   .details-list-plan-features {
-    margin-block-start: 1.5rem;
+    margin-block-start: var(--space-xl);
   }
 
   .details-list-box--contact {
@@ -553,7 +553,7 @@ const longUrl =
     container-type: inline-size;
 
     pre {
-      margin-block-start: 1.5rem;
+      margin-block-start: var(--space-xl);
     }
   }
 
@@ -574,7 +574,7 @@ const longUrl =
   .details-list-product {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
-    gap: 0.75rem 1.5rem;
+    gap: var(--space-sm) var(--space-xl);
     margin: 0;
   }
 

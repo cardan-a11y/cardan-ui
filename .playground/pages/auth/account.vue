@@ -362,19 +362,19 @@ async function downloadFile(url: string, fileName: string) {
   }
 
   .auth-demo-callout {
-    margin-block-end: 2rem;
+    margin-block-end: var(--space-xxl);
   }
 
   .a11y-list {
     margin-block: 0;
 
     &:has(+ .button, + .auth-demo-buttons) {
-      margin-block-end: 1.5rem;
+      margin-block-end: var(--space-xl);
     }
   }
 
   .auth-demo-buttons {
-    --button-group-gap: 1rem;
+    --button-group-gap: var(--space-md);
   }
 
   .auth-demo-form,

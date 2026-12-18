@@ -41,7 +41,9 @@ const computedFormats = computed<Partial<FormatsConfig>>(() => {
 function postedValue(shown: string) {
   const shownFormat = computedFormats.value.input;
   if (!shown || formats?.input || typeof shownFormat !== 'string') return shown;
-  const date = parse(shown, shownFormat, new Date(), { locale: computedLocale.value });
+  const date = parse(shown, shownFormat, new Date(), {
+    locale: computedLocale.value,
+  });
   return isValid(date) ? format(date, 'yyyy-MM-dd') : shown;
 }
 
@@ -346,7 +348,13 @@ const computedAriaLabels = computed(() => {
             onBlur();
           "
         />
-        <input v-if="name" type="hidden" :name="name" :value="postedValue(value)" :disabled="disabled" />
+        <input
+          v-if="name"
+          type="hidden"
+          :name="name"
+          :value="postedValue(value)"
+          :disabled="disabled"
+        />
       </template>
       <template #input-icon>
         <Icon name="material-symbols:calendar-month-outline-rounded" />
@@ -412,7 +420,7 @@ const computedAriaLabels = computed(() => {
 
   &::after {
     content: attr(aria-label);
-    margin-inline-start: 0.5rem;
+    margin-inline-start: var(--space-xs);
   }
 }
 
@@ -428,7 +436,7 @@ const computedAriaLabels = computed(() => {
 }
 .dp--input-icon {
   display: flex;
-  margin-inline-start: 0.5rem;
+  margin-inline-start: var(--space-xs);
 
   .iconify {
     width: 20px;

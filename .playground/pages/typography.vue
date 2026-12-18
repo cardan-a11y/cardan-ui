@@ -109,6 +109,50 @@ const flow = [
   },
 ];
 
+const space = [
+  {
+    token: '--space-xxs',
+    value: '0.25rem',
+    use: 'An icon button to its neighbour; the room an outline needs.',
+  },
+  {
+    token: '--space-xs',
+    value: '0.5rem',
+    use: 'The items of a toolbar or a chip row.',
+  },
+  {
+    token: '--space-sm',
+    value: '0.75rem',
+    use: 'The buttons of a ButtonGroup; the rows of a RowList; the page padding on a phone.',
+  },
+  {
+    token: '--space-md',
+    value: '1rem',
+    use: 'The default gap: the fields of a form, the cards of a small grid.',
+  },
+  { token: '--space-lg', value: '1.25rem', use: "A Card's block padding." },
+  {
+    token: '--space-xl',
+    value: '1.5rem',
+    use: "A Card's inline padding; the columns of a grid; the page padding from 480px.",
+  },
+  {
+    token: '--space-xxl',
+    value: '2rem',
+    use: 'A sidebar to the content beside it; two sections of a page.',
+  },
+  {
+    token: '--space-xxxl',
+    value: '2.5rem',
+    use: "The space above a page's content.",
+  },
+  {
+    token: '--space-xxxxl',
+    value: '4rem',
+    use: "The space under a page's content.",
+  },
+];
+
 const rules = [
   {
     title: 'One typeface',
@@ -280,13 +324,37 @@ const text = ref(
         steps are in em, so they follow the font size of the element that uses
         them: a margin of --flow-lg under a large heading is wider than under a
         small legend, and every gap grows when someone enlarges the text. Layout
-        space between whole components, and the size of a control, stay in rem:
-        they follow the page, not one piece of text. Prose reads the same steps
-        for its rhythm.
+        space between whole components is a step of the space scale below, in
+        rem: it follows the page, not one piece of text. Prose reads the same
+        steps for its rhythm.
       </p>
 
       <ul role="list" class="demo-grid">
         <li v-for="item in flow" :key="item.token" class="demo-tile">
+          <code>{{ item.token }}</code>
+          <strong>{{ item.value }}</strong>
+          <span>{{ item.use }}</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="demo-section" aria-labelledby="typography-space">
+      <h2 id="typography-space">Space</h2>
+      <p class="demo-hint">
+        The space between whole components: a gap, a margin or a padding. The
+        steps are in rem, so they follow the page and not one piece of text. A
+        gap, margin or padding whose value is one of these steps is written as
+        the token, also as the default of a component's own property:
+        <code>gap: var(--button-group-gap, var(--space-sm))</code>. A value
+        between two steps, such as the padding that fits a control around its
+        text, stays a plain value. Divider and Spacer take a step by its name:
+        <code>size="md"</code> is <code>--space-md</code>. Skeleton's
+        <code>size</code> is a height with names of its own, not a step of this
+        scale.
+      </p>
+
+      <ul role="list" class="demo-grid">
+        <li v-for="item in space" :key="item.token" class="demo-tile">
           <code>{{ item.token }}</code>
           <strong>{{ item.value }}</strong>
           <span>{{ item.use }}</span>
@@ -383,9 +451,9 @@ const text = ref(
 .typography-page {
   .typography-specimen {
     display: grid;
-    gap: 1.5rem 3rem;
+    gap: var(--space-xl) 3rem;
     align-items: center;
-    margin-block-end: 1rem;
+    margin-block-end: var(--space-md);
     padding: 1.75rem;
     border: 1px solid var(--card-border-color);
     border-radius: var(--radius-xl);
@@ -393,11 +461,11 @@ const text = ref(
 
     @container (min-width: 720px) {
       grid-template-columns: auto 1fr;
-      padding: 2.5rem;
+      padding: var(--space-xxxl);
     }
 
     p {
-      margin-block: 0 1.5rem;
+      margin-block: 0 var(--space-xl);
       font-size: var(--font-size-lg);
       overflow-wrap: anywhere;
     }
@@ -415,7 +483,7 @@ const text = ref(
 
   .typography-grade {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--space-xs);
     font-size: var(--font-size-sm);
 
     p {
@@ -425,7 +493,7 @@ const text = ref(
     > span {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: var(--space-xs);
       color: var(--color-text);
       font-size: var(--font-size-lg);
       font-weight: var(--font-weight-bold);
@@ -439,11 +507,11 @@ const text = ref(
   .typography-weights {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem 2rem;
+    gap: var(--space-md) var(--space-xxl);
 
     li {
       display: grid;
-      gap: 0.25rem;
+      gap: var(--space-xxs);
     }
 
     span {
@@ -460,9 +528,9 @@ const text = ref(
   .typography-scale {
     li {
       display: grid;
-      gap: 0.5rem 2rem;
+      gap: var(--space-xs) var(--space-xxl);
       align-items: baseline;
-      padding-block: 1.25rem;
+      padding-block: var(--space-lg);
       border-block-start: 1px solid var(--color-grey-light);
 
       @container (min-width: 720px) {
@@ -481,7 +549,7 @@ const text = ref(
     .typography-scale-meta {
       display: grid;
       justify-items: start;
-      gap: 0.25rem;
+      gap: var(--space-xxs);
       font-size: var(--font-size-sm);
 
       code {
@@ -498,10 +566,10 @@ const text = ref(
   .typography-elements {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-    gap: 1.5rem 2rem;
+    gap: var(--space-xl) var(--space-xxl);
 
     h3 {
-      margin-block-end: 0.75rem;
+      margin-block-end: var(--space-sm);
       font-size: var(--font-size-md);
     }
 

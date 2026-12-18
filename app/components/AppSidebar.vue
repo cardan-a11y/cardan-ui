@@ -113,7 +113,9 @@ if (import.meta.server && collapsible) {
 }
 
 .app-sidebar > .app-sidebar-header:first-child {
-  padding-block-start: calc(var(--app-sidebar-padding-block, 0px) + 0.5rem);
+  padding-block-start: calc(
+    var(--app-sidebar-padding-block, 0px) + var(--space-xs)
+  );
 }
 
 .app-sidebar-header,
@@ -135,17 +137,20 @@ if (import.meta.server && collapsible) {
   overscroll-behavior: contain;
   /* Room for a focus ring 2px outside a link at the start edge, which this
      scroll container would cut off */
-  padding-inline-start: max(var(--app-sidebar-padding-inline, 0px), 0.25rem);
+  padding-inline-start: max(
+    var(--app-sidebar-padding-inline, 0px),
+    var(--space-xxs)
+  );
   padding-inline-end: max(
     var(--app-sidebar-padding-inline, 0px),
-    var(--app-sidebar-scrollbar-room, 0.75rem)
+    var(--app-sidebar-scrollbar-room, var(--space-sm))
   );
 }
 
 .app-sidebar-footer {
   grid-area: footer;
   display: flex;
-  padding-block-start: 0.5rem;
+  padding-block-start: var(--space-xs);
 }
 
 .app-sidebar-toggle {
@@ -191,7 +196,10 @@ if (import.meta.server && collapsible) {
   .app-sidebar-content {
     scrollbar-width: none;
     /* No scrollbar to make room for: the icons stay centred */
-    padding-inline-end: max(var(--app-sidebar-padding-inline, 0px), 0.25rem);
+    padding-inline-end: max(
+      var(--app-sidebar-padding-inline, 0px),
+      var(--space-xxs)
+    );
 
     /* Not `display: none`: still the name of its link or button */
     .button-text {

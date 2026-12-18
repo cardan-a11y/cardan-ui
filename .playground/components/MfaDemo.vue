@@ -64,8 +64,8 @@ const {
 <style>
 .mfa-demo {
   .mfa-demo-buttons {
-    --button-group-gap: 1rem;
-    margin-block-start: 2rem;
+    --button-group-gap: var(--space-md);
+    margin-block-start: var(--space-xxl);
   }
 }
 </style>

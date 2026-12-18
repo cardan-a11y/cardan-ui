@@ -139,8 +139,7 @@ const sections = reactive({ profile: true, notifications: true, danger: true });
         <code>v-show</code>, <code>display: none</code>) does. A Divider in a
         wrapper of its own, or the last child of each item of a list, has
         nothing after it and is never drawn: lines between the items of a list
-        are a
-        <Button variant="link" to="/row-list" label="RowList" />.
+        are a <Button variant="link" to="/row-list" label="RowList" />.
       </p>
 
       <Card class="divider-demo-controls">
@@ -193,8 +192,8 @@ const sections = reactive({ profile: true, notifications: true, danger: true });
         A MenuList draws its own lines: give its items a
         <code>group</code> and it puts a line where the group changes, never
         before the first item or after the last. The
-        <Button variant="link" to="/tooltip" label="Popover" /> and the
-        sidebar on
+        <Button variant="link" to="/tooltip" label="Popover" /> and the sidebar
+        on
         <Button variant="link" to="/layout" label="the layout page" />
         show it.
       </p>
@@ -205,14 +204,14 @@ const sections = reactive({ profile: true, notifications: true, danger: true });
 <style>
 .demo-page.divider-page {
   .card {
-    margin-block-end: 1rem;
+    margin-block-end: var(--space-md);
   }
 
   .divider-demo-controls {
     display: flex;
     flex-wrap: wrap;
     align-items: end;
-    gap: 1rem 1.5rem;
+    gap: var(--space-md) var(--space-xl);
   }
 
   .divider-demo-live p,
@@ -223,10 +222,10 @@ const sections = reactive({ profile: true, notifications: true, danger: true });
   .divider-demo-columns {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
-    gap: 1rem 1.5rem;
+    gap: var(--space-md) var(--space-xl);
 
     h3 {
-      margin-block: 0 0.5rem;
+      margin-block: 0 var(--space-xs);
       font-size: var(--font-size-md);
     }
   }

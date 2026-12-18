@@ -67,14 +67,14 @@ defineExpose({
     display: grid;
     /* A Fortify recovery code is 21 characters */
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 21ch), 1fr));
-    column-gap: 1.5rem;
+    column-gap: var(--space-xl);
     white-space: nowrap;
     font-family: monospace;
     font-size: var(--font-size-sm);
   }
 
   .copy-button {
-    margin-block-start: 1rem;
+    margin-block-start: var(--space-md);
   }
 
   @container (max-width: 426px) {

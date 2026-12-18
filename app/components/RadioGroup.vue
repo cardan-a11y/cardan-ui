@@ -208,17 +208,17 @@ const { customErrorActive, clearCustomError, errorShown } = useCustomError(
 
   .radio-list {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--space-xs);
 
     &.inline {
       display: flex;
       flex-wrap: wrap;
-      column-gap: 1rem;
+      column-gap: var(--space-md);
     }
 
     &.radio-list--cards {
       grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-      gap: 1rem;
+      gap: var(--space-md);
     }
   }
 }

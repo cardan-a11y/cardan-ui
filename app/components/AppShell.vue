@@ -132,7 +132,7 @@ useRouteFocus(shellRef);
     'rest rest rest rest';
 
   > .app-sidebar {
-    margin-inline-end: var(--app-shell-sidebar-gap, 2rem);
+    margin-inline-end: var(--app-shell-sidebar-gap, var(--space-xxl));
   }
 }
 

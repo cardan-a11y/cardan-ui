@@ -57,7 +57,7 @@ const skipPast = useSkipPast(navRef, 'Breadcrumbs', () => !inContent);
   ol {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 0.5rem;
+    gap: var(--space-xxs) var(--space-xs);
     list-style: none;
     padding: 0;
     margin: 0;
@@ -66,7 +66,7 @@ const skipPast = useSkipPast(navRef, 'Breadcrumbs', () => !inContent);
   li {
     display: flex;
     align-items: baseline;
-    gap: 0.5rem;
+    gap: var(--space-xs);
     /* Target spacing (WCAG 2.5.8), also where the trail wraps */
     min-height: 1.5rem;
     overflow-wrap: anywhere;

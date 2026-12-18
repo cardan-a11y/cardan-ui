@@ -43,9 +43,9 @@ const rules = [
     <section class="demo-section" aria-labelledby="logo-forms">
       <h2 id="logo-forms">Forms</h2>
       <p class="demo-hint">
-        <code>form</code> picks the full logo, the symbol or the tile. The
-        white symbol on a purple tile is only a dividing element in social
-        media posts.
+        <code>form</code> picks the full logo, the symbol or the tile. The white
+        symbol on a purple tile is only a dividing element in social media
+        posts.
       </p>
 
       <Card>
@@ -108,8 +108,8 @@ const rules = [
       <p class="demo-hint">
         A sub-brand is a lockup, not a new logo: with <code>product</code>, the
         logo gets an upright divider and the product name with a capital, in
-        Hanken Grotesk Regular at 0.8 times the logo height. The name is Body
-        on light and white on dark, never purple or green.
+        Hanken Grotesk Regular at 0.8 times the logo height. The name is Body on
+        light and white on dark, never purple or green.
       </p>
 
       <Card>
@@ -130,9 +130,9 @@ const rules = [
             its height to the edge of a photo, post or slide.
           </li>
           <li>
-            The logo is 20px high by default, the brand size for websites. It
-            is never smaller than 18px, and never smaller than 20px with a
-            product name.
+            The logo is 20px high by default, the brand size for websites. It is
+            never smaller than 18px, and never smaller than 20px with a product
+            name.
           </li>
           <li>
             In a flex row, such as an app header, a lockup takes the room it
@@ -165,12 +165,12 @@ const rules = [
     flex-wrap: wrap;
     align-content: start;
     align-items: end;
-    gap: 2rem 3rem;
+    gap: var(--space-xxl) 3rem;
 
     figure {
       display: grid;
       justify-items: start;
-      gap: 0.75rem;
+      gap: var(--space-sm);
     }
 
     figcaption {
@@ -183,7 +183,7 @@ const rules = [
   }
 
   .logo-demo-surface {
-    padding: 1.5rem;
+    padding: var(--space-xl);
     border: 1px solid var(--card-border-color);
     border-radius: var(--radius-lg);
     background-color: var(--color-bg);

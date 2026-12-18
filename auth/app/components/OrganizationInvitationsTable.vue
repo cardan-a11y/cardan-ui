@@ -220,7 +220,7 @@ async function act(invitation: MemberInvitation, action: 'resend' | 'revoke') {
 <style>
 .organization-invitations {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-md);
 
   .organization-invitations-table,
   .organization-invitations-empty {
