@@ -19,19 +19,7 @@ export function useAuth() {
     () => (user.value?.data as { name?: string } | undefined)?.name,
   );
 
-  /**
-   * The first letters of the first and the last word that start with a
-   * letter: "Jan van Dam" is "JD", "Gemeente Duinhaven (demo)" is "GD".
-   */
-  const userInitials = computed(() => {
-    const letters = (userName.value ?? '')
-      .split(/\s+/)
-      .map((word) => word.match(/^\p{L}/u)?.[0])
-      .filter((letter): letter is string => letter !== undefined);
-    if (!letters.length) return undefined;
-
-    return letters.length > 1 ? letters[0]! + letters.at(-1)! : letters[0]!;
-  });
+  const userInitials = computed(() => nameInitials(userName.value));
 
   /**
    * Posts the credentials without fetching the identity or redirecting, as a

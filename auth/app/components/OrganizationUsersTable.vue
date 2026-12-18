@@ -5,8 +5,8 @@ import { usePagedList } from '../composables/usePagedList';
 
 /**
  * The members of an organisation, from `cardanAuth.endpoints.users`, page by
- * page, with a search by name (`filter[name]`, debounced). Name, address and
- * roles always; the language, multi-factor authentication and status columns on
+ * page, with a search by name (`filter[name]`, debounced). Name (with the
+ * photo from `avatar_url`, or else the initials), address and roles always; the language, multi-factor authentication and status columns on
  * request. Nothing without the endpoint, or without `organization` for an
  * endpoint with `{organization}`.
  */
@@ -177,7 +177,18 @@ function mfaChip(user: OrganizationMember): {
 
       <tbody>
         <tr v-for="user in rows" :key="user.uid ?? user.id ?? user.email">
-          <th scope="row">{{ user.name || user.email }}</th>
+          <th scope="row">
+            <span class="organization-users-name">
+              <Avatar
+                :src="user.avatar_url ?? undefined"
+                :initials="nameInitials(user.name || user.email)"
+                size="2rem"
+                font-size="xs"
+                aria-hidden="true"
+              />
+              {{ user.name || user.email }}
+            </span>
+          </th>
 
           <td>{{ user.email }}</td>
 
@@ -264,6 +275,12 @@ function mfaChip(user: OrganizationMember): {
 
   .organization-users-search {
     max-inline-size: 24rem;
+  }
+
+  .organization-users-name {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
   }
 
   .organization-users-chips {

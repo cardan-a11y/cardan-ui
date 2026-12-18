@@ -20,6 +20,14 @@ useHead({ title: 'Changelog' });
           column headers stay semibold.
         </li>
         <li>
+          New in the auth layer: OrganizationUsersTable shows each member's
+          photo before the name, from <code>avatar_url</code>, or else the
+          initials of the name. The Avatar is decorative: the row is still
+          named by the member's name alone. <code>nameInitials(name)</code>
+          is the helper behind it and behind <code>useAuth()</code>'s
+          <code>userInitials</code>.
+        </li>
+        <li>
           Changed: the space scale <code>--space-xxs</code> to
           <code>--space-xxxxl</code> (0.25rem to 4rem, <code>md</code> is 1rem)
           replaces <code>--size-*</code>. Every gap, margin and padding of the

@@ -36,6 +36,8 @@ New: **`removeMarkdown(text)`**, the plain text of markdown for a title or a met
 
 Changed: **a row header in a Table's body is medium (500)**, was semibold (600); the column headers stay semibold. Nothing to do. Check: a screenshot test of a table with `<th scope="row">`.
 
+New in the auth layer: **OrganizationUsersTable shows a member's photo or initials before the name**, from `avatar_url` in the members list (optional: without it every member shows initials). The Avatar is hidden from assistive technology, so the row's name is unchanged. `nameInitials(name)` (`auth/app/utils/initials.ts`) gives the initials, as `useAuth().userInitials` does. Check: a test that reads the text of the name cell now finds the initials before the name.
+
 New in the auth layer: **`fetchDownload(url, fileName)`** (`auth/app/utils/download.ts`), a file fetched with the session's client and saved under the given name. It throws the client's error, with a JSON body that came as a blob parsed, so `extractApiError()` and `responseStatus()` read it; the loading state stays with the caller. Nothing to do. cardan-academy-nuxt's `useAttachmentDownload` and `useCertificateDownload` call it in place of their own fetch and blob parsing.
 
 New in the auth layer: **an `enabled` prop on MfaSettings**, for an API whose user payload names MFA otherwise than `mfa_enabled`; unset, it reads `mfa_enabled` as before, and the setup reminder always does. cardan-auditor-nuxt passes its `2fa-status` and drops its copy, UserMfaSettings. Nothing to do for the other projects.
