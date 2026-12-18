@@ -26,7 +26,7 @@
  * Attributes reach the heading (an `id` for the section's
  * `aria-labelledby`), `class` and `style` the wrapper. The heading has no
  * margin and what follows the header no top margin: the header owns the
- * space under it, `--section-header-gap` (`var(--flow-xl)` by default). A
+ * space under it, `--section-header-gap` (`var(--flow-lg)` by default). A
  * project sets the title's weight in its `main.css`,
  * `--section-header-font-weight` (`var(--font-weight-bold)`).
  */
@@ -127,7 +127,7 @@ const size = computed(
 <style>
 /* Without specificity: a project's own margin wins in any stylesheet order */
 :where(.cardan-section-header) {
-  margin-block-end: var(--section-header-gap, var(--flow-xl));
+  margin-block-end: var(--section-header-gap, var(--flow-lg));
 }
 
 :where(.cardan-section-header + *) {
