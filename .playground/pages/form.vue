@@ -16,6 +16,7 @@ const selectedRadio = ref<string>();
 const raw = ref();
 const disabled = ref(false);
 const readonly = ref(false);
+const switchMd = ref(false);
 const required = ref(false);
 const checked = ref(false);
 const avatar = ref<File>();
@@ -447,6 +448,15 @@ async function handleSubmit(formData: FormData) {
                   class="demo-switch"
                   variant="outline"
                   disabled
+                />
+              </li>
+              <li>
+                <Switch
+                  v-model="switchMd"
+                  label="A setting in a form on a page (font-size md)"
+                  instruction="The label is 16px and the instruction 14px."
+                  font-size="md"
+                  class="demo-switch"
                 />
               </li>
             </ul>

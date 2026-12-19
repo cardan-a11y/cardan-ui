@@ -173,6 +173,7 @@ function handleClose() {
           v-model="mfaRequired"
           :label="$t('mfa.organization-required')"
           :instruction="$t('mfa.organization-required-description')"
+          font-size="md"
         />
 
         <p class="organization-onboarding-later">

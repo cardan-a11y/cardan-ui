@@ -210,6 +210,7 @@ defineExpose({ confirmDelete, refresh: load });
           :model-value="member.is_active !== false"
           :label="$t('organization.account-active')"
           :instruction="$t('organization.account-active-instruction')"
+          font-size="md"
           @update:model-value="saveActive"
         />
         <ErrorMessage :data="activeAction.errorData.value" />

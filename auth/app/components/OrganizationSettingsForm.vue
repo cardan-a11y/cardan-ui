@@ -215,6 +215,7 @@ async function handleSubmit() {
           :label="$t(SWITCHES[field].label)"
           :instruction="$t(SWITCHES[field].instruction)"
           :disabled="locked.includes(field)"
+          font-size="md"
           :aria-describedby="errorFor(field) ? errorId(field) : undefined"
         />
         <p
