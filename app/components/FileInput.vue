@@ -643,7 +643,7 @@ function removeFile() {
 
 .file-preview {
   word-break: break-all;
-  margin-block: var(--flow-lg);
+  margin-block-start: var(--flow-md);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
