@@ -144,24 +144,31 @@ async function downloadFile(url: string, fileName: string) {
             All-Access API serves them. All-Access sets
             <code>profileMethod: 'PATCH'</code>; the playground's config is the
             Academy's, so this form sends <code>PUT</code> to the same mock.
+            With <code>layout="cards"</code> the form takes the page's width as
+            two cards, each a section with its heading: the details, the address
+            first, then the picture with the language and the theme. The
+            <code>description</code> slot is the line under the first heading.
           </p>
-          <Card class="auth-demo-profile">
-            <ProfileForm
-              :fields="[
-                'avatar',
-                'name',
-                'email',
-                'language',
-                'jobFunction',
-                'description',
-                'theme',
-                'phone',
-                'linkedin',
-                'availability',
-              ]"
-              :job-functions="allAccessJobFunctions"
-            />
-          </Card>
+          <ProfileForm
+            layout="cards"
+            :fields="[
+              'avatar',
+              'name',
+              'email',
+              'language',
+              'jobFunction',
+              'description',
+              'theme',
+              'phone',
+              'linkedin',
+              'availability',
+            ]"
+            :job-functions="allAccessJobFunctions"
+          >
+            <template #description>
+              <p>What colleagues and your contact person see of you.</p>
+            </template>
+          </ProfileForm>
         </template>
 
         <template #auditor>

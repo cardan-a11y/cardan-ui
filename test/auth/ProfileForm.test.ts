@@ -427,6 +427,37 @@ describe('ProfileForm (All-Access)', () => {
       ...fields,
     });
 
+  it('is two labelled cards with layout cards, the address first, and still one form that saves', async () => {
+    signIn(grace());
+    fortify({ 'PATCH /api/v1/profile': () => ({ data: grace() }) });
+    const wrapper = await mountForm({ fields: ALL, layout: 'cards' });
+
+    const sections = wrapper.findAll('section.profile-form-card');
+    expect(sections.map(accessibleName)).toEqual([
+      'Your details',
+      'Picture and preferences',
+    ]);
+    const [details, preferences] = sections;
+    expect(
+      details!
+        .findAll('input[name], input[type="email"]')[0]!
+        .attributes('type'),
+    ).toBe('email');
+    expect(details!.find('[name="avatar"]').exists()).toBe(false);
+    expect(preferences!.find('[type="file"]').exists()).toBe(true);
+    expect(preferences!.find('[name="preferred_locale"]').exists()).toBe(true);
+    expect(preferences!.find('[name="settings[theme]"]').exists()).toBe(true);
+    expect(wrapper.find('hr').exists()).toBe(false);
+    await expectNoViolations();
+
+    await save(wrapper);
+    expect(requests('PATCH /api/v1/profile')[0]).toMatchObject({
+      first_name: 'Grace',
+      preferred_locale: 'en',
+      settings: { theme: 'system' },
+    });
+  });
+
   it('sends every field, as JSON with PATCH', async () => {
     signIn(grace());
     fortify({ 'PATCH /api/v1/profile': () => ({ data: grace() }) });

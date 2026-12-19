@@ -134,6 +134,8 @@
     "ended": "Je bent uitgelogd: je sessie is afgelopen. Log opnieuw in om verder te gaan waar je was."
   },
   "profile": {
+    "details-heading": "Je gegevens",
+    "preferences-heading": "Foto en voorkeuren",
     "job-function": "Functie",
     "job-function-placeholder": "Kies je functie",
     "job-functions": {

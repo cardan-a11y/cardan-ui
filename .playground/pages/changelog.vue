@@ -17,6 +17,22 @@ useHead({ title: 'Changelog' });
           New
           <ul>
             <li>
+              A <code>font-size</code> prop on Switch: <code>md</code> for a
+              setting in a form on a page, with its instruction at
+              <code>sm</code>; <code>sm</code> stays the default. The auth
+              layer's OrganizationSettingsForm, OrganizationUserDetails and
+              OrganizationOnboardingDialog set <code>md</code>. The playground's
+              <code>/form</code> shows it.
+            </li>
+            <li>
+              Auth layer: <code>layout="cards"</code> on ProfileForm, for an
+              account page: two cards on the page's width, the details with the
+              address first, then the picture with the language and the theme,
+              and a <code>description</code> slot under the first heading. The
+              playground's <code>/auth/account</code> shows it in the All-Access
+              tab.
+            </li>
+            <li>
               <code>removeMarkdown(text)</code>, the plain text of markdown for
               a page title or a meta description; a fenced code block goes with
               its code. The playground's <code>/markdown</code> shows it.

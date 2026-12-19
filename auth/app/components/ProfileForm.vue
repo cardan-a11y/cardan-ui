@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import type { FunctionalComponent } from 'vue';
+import { Card, SectionHeader } from '#components';
+
 /**
  * The signed-in user's profile, saved to `cardanAuth.endpoints.profile` with
  * `profileMethod`. `fields` picks what it shows, in a fixed order; the
@@ -9,10 +12,15 @@
  * becomes the user (unless `deferIdentity`), the interface takes the saved
  * language, a toast confirms (unless `hideSuccessToast`) and `saved` fires.
  * Nothing renders with the endpoint `false`. `--profile-form-max-width` on its
- * class sets its width (600px by default).
+ * class sets its width (600px by default). With `layout="cards"` it takes the
+ * page's width as two cards side by side where they fit, each a section with
+ * its heading: the details, the address first, then the picture with the
+ * language and the theme; the `description` slot is a line under the first
+ * heading.
  */
 const {
   fields = ['avatar', 'name', 'email', 'language'],
+  layout = 'stack',
   nameFields = 'split',
   emailEditable = false,
   jobFunctions = undefined,
@@ -28,6 +36,8 @@ const {
 } = defineProps<{
   /** The fields shown, in the form's own order; `avatar`, `name`, `email`, `language` by default */
   fields?: ProfileField[];
+  /** `stack`: one column; `cards`: two cards on the page's width, for an account page */
+  layout?: 'stack' | 'cards';
   /** `split`: `first_name` and `last_name`; `single`: one `name` */
   nameFields?: 'split' | 'single';
   /** Sends the address; read-only and not sent by default */
@@ -54,6 +64,46 @@ const emit = defineEmits<{
   /** The profile as the API answered */
   saved: [profile: { data: ProfileUser }];
 }>();
+
+defineSlots<{
+  /** More fields after the details; `errorFor(key)` gives a field's error from the last save */
+  default?: (props: {
+    errorFor: (key: string) => string | undefined;
+  }) => unknown;
+  /** After the language and the theme */
+  after?: () => unknown;
+  /** `cards` only: a line under the first card's heading */
+  description?: () => unknown;
+}>();
+
+const cards = computed(() => layout === 'cards');
+const detailsId = useId();
+const preferencesId = useId();
+
+/** In the `cards` layout a card with its heading around a group of fields; else the fields alone */
+const FormPart: FunctionalComponent<{ id: string; title: string }> = (
+  props,
+  { slots },
+) =>
+  cards.value
+    ? h(
+        Card,
+        {
+          is: 'section',
+          class: 'profile-form-card',
+          'aria-labelledby': props.id,
+        },
+        () => [
+          h(
+            SectionHeader,
+            { id: props.id, level: 2, title: props.title },
+            slots.description ? { default: slots.description } : undefined,
+          ),
+          h('div', { class: 'form-content' }, slots.default?.()),
+        ],
+      )
+    : slots.default?.();
+FormPart.props = ['id', 'title'];
 
 const { client, user } = useAuth();
 const config = useCardanAuthConfig();
@@ -412,176 +462,222 @@ async function handleSubmit(data: FormData) {
   <Form
     v-if="config.endpoints.profile"
     ref="form"
-    class="profile-form"
+    :class="['profile-form', { 'profile-form--cards': cards }]"
     @submit="handleSubmit"
   >
-    <FileInput
-      v-if="shows('avatar')"
-      v-model="avatarFile"
-      shape="circle"
-      :label="$t('general.avatar')"
-      :name="avatarField"
-      :accept="avatarAccept"
-      :max-file-size="avatarMaxKb"
-      :placeholder-url="shownAvatar"
-    />
+    <FormPart :id="detailsId" :title="$t('profile.details-heading')">
+      <template v-if="$slots.description" #description>
+        <slot name="description" />
+      </template>
 
-    <template v-if="shows('name')">
-      <template v-if="nameFields === 'split'">
+      <FileInput
+        v-if="shows('avatar') && !cards"
+        v-model="avatarFile"
+        shape="circle"
+        :label="$t('general.avatar')"
+        :name="avatarField"
+        :accept="avatarAccept"
+        :max-file-size="avatarMaxKb"
+        :placeholder-url="shownAvatar"
+      />
+
+      <Input
+        v-if="shows('email') && cards"
+        v-model="values.email"
+        :label="$t('general.email')"
+        :name="emailEditable ? 'email' : undefined"
+        type="email"
+        autocomplete="email"
+        size="lg"
+        :readonly="!emailEditable"
+        :custom-error="errorFor('email')"
+        required
+      />
+
+      <template v-if="shows('name')">
+        <template v-if="nameFields === 'split'">
+          <Input
+            v-model="values.firstName"
+            :label="$t('general.first-name')"
+            name="first_name"
+            autocomplete="given-name"
+            size="lg"
+            :maxlength="100"
+            :custom-error="errorFor('first_name')"
+            required
+            class="profile-form-name"
+          />
+
+          <Input
+            v-model="values.lastName"
+            :label="$t('general.last-name')"
+            name="last_name"
+            autocomplete="family-name"
+            size="lg"
+            :maxlength="100"
+            :required="!!profile?.last_name"
+            :custom-error="errorFor('last_name')"
+            class="profile-form-name"
+          />
+        </template>
+
         <Input
-          v-model="values.firstName"
-          :label="$t('general.first-name')"
-          name="first_name"
-          autocomplete="given-name"
+          v-else
+          v-model="values.name"
+          :label="$t('general.name')"
+          name="name"
+          autocomplete="name"
           size="lg"
-          :maxlength="100"
-          :custom-error="errorFor('first_name')"
+          :custom-error="errorFor('name')"
           required
-          class="profile-form-name"
-        />
-
-        <Input
-          v-model="values.lastName"
-          :label="$t('general.last-name')"
-          name="last_name"
-          autocomplete="family-name"
-          size="lg"
-          :maxlength="100"
-          :required="!!profile?.last_name"
-          :custom-error="errorFor('last_name')"
-          class="profile-form-name"
         />
       </template>
 
       <Input
-        v-else
-        v-model="values.name"
-        :label="$t('general.name')"
-        name="name"
-        autocomplete="name"
+        v-if="shows('email') && !cards"
+        v-model="values.email"
+        :label="$t('general.email')"
+        :name="emailEditable ? 'email' : undefined"
+        type="email"
+        autocomplete="email"
         size="lg"
-        :custom-error="errorFor('name')"
+        :readonly="!emailEditable"
+        :custom-error="errorFor('email')"
         required
       />
-    </template>
 
-    <Input
-      v-if="shows('email')"
-      v-model="values.email"
-      :label="$t('general.email')"
-      :name="emailEditable ? 'email' : undefined"
-      type="email"
-      autocomplete="email"
-      size="lg"
-      :readonly="!emailEditable"
-      :custom-error="errorFor('email')"
-      required
-    />
-
-    <Select
-      v-if="shows('jobFunction')"
-      v-model="values.jobFunction"
-      name="job_function"
-      size="lg"
-      :label="$t('profile.job-function')"
-      :placeholder="$t('profile.job-function-placeholder')"
-      :options="jobFunctionOptions"
-      :instruction="jobFunctionInstruction"
-      :custom-error="errorFor('job_function')"
-    />
-
-    <Textarea
-      v-if="shows('description')"
-      v-model="values.description"
-      name="description"
-      :label="$t('profile.bio')"
-      :custom-error="errorFor('description')"
-      autoresize
-    />
-
-    <Input
-      v-if="shows('phone')"
-      v-model="values.phone"
-      :label="$t('general.phone-number')"
-      name="phone_number"
-      type="tel"
-      autocomplete="tel"
-      size="lg"
-      :maxlength="32"
-      :custom-error="errorFor('phone_number')"
-    />
-
-    <Input
-      v-if="shows('linkedin')"
-      v-model="values.linkedin"
-      :label="$t('profile.linkedin')"
-      name="linkedin_url"
-      type="url"
-      autocomplete="url"
-      size="lg"
-      :maxlength="255"
-      :custom-error="errorFor('linkedin_url')"
-    />
-
-    <template v-if="shows('availability')">
-      <ComboBox
-        :id="daysId"
-        v-model="values.workingDays"
-        :options="weekdayOptions"
-        :label="$t('profile.working-days')"
-        name="working_days[]"
+      <Select
+        v-if="shows('jobFunction')"
+        v-model="values.jobFunction"
+        name="job_function"
         size="lg"
-        :custom-error="errorFor('working_days')"
-        multiple
+        :label="$t('profile.job-function')"
+        :placeholder="$t('profile.job-function-placeholder')"
+        :options="jobFunctionOptions"
+        :instruction="jobFunctionInstruction"
+        :custom-error="errorFor('job_function')"
+      />
+
+      <Textarea
+        v-if="shows('description')"
+        v-model="values.description"
+        name="description"
+        :label="$t('profile.bio')"
+        :custom-error="errorFor('description')"
+        autoresize
       />
 
       <Input
-        v-model="values.hoursStart"
-        :label="$t('profile.working-hours-start')"
-        name="working_hours_start"
-        type="time"
+        v-if="shows('phone')"
+        v-model="values.phone"
+        :label="$t('general.phone-number')"
+        name="phone_number"
+        type="tel"
+        autocomplete="tel"
         size="lg"
-        :required="!!values.hoursEnd"
-        :custom-error="errorFor('working_hours_start')"
-        class="profile-form-hours"
+        :maxlength="32"
+        :custom-error="errorFor('phone_number')"
+        class="profile-form-phone"
       />
 
       <Input
-        v-model="values.hoursEnd"
-        :label="$t('profile.working-hours-end')"
-        name="working_hours_end"
-        type="time"
+        v-if="shows('linkedin')"
+        v-model="values.linkedin"
+        :label="$t('profile.linkedin')"
+        name="linkedin_url"
+        type="url"
+        autocomplete="url"
         size="lg"
-        :min="values.hoursStart || undefined"
-        :required="!!values.hoursStart"
-        :custom-error="errorFor('working_hours_end')"
-        class="profile-form-hours"
-      />
-    </template>
-
-    <slot :error-for="errorFor" />
-
-    <template v-if="shows('language') || shows('theme')">
-      <Divider />
-
-      <LanguageSelect
-        v-if="shows('language') && localeField"
-        v-model="values.language"
-        variant="field"
-        :name="postName(localeField)"
-        :custom-error="errorFor(localeField)"
+        :maxlength="255"
+        :custom-error="errorFor('linkedin_url')"
+        class="profile-form-linkedin"
       />
 
-      <ThemeSelect
-        v-if="shows('theme') && themeField"
-        v-model="values.theme"
-        variant="field"
-        :name="postName(themeField)"
-        :custom-error="errorFor(themeField)"
-      />
-    </template>
+      <template v-if="shows('availability')">
+        <ComboBox
+          :id="daysId"
+          v-model="values.workingDays"
+          :options="weekdayOptions"
+          :label="$t('profile.working-days')"
+          name="working_days[]"
+          size="lg"
+          :custom-error="errorFor('working_days')"
+          multiple
+          class="profile-form-days"
+        />
 
-    <slot name="after" />
+        <Input
+          v-model="values.hoursStart"
+          :label="$t('profile.working-hours-start')"
+          name="working_hours_start"
+          type="time"
+          size="lg"
+          :required="!!values.hoursEnd"
+          :custom-error="errorFor('working_hours_start')"
+          class="profile-form-hours"
+        />
+
+        <Input
+          v-model="values.hoursEnd"
+          :label="$t('profile.working-hours-end')"
+          name="working_hours_end"
+          type="time"
+          size="lg"
+          :min="values.hoursStart || undefined"
+          :required="!!values.hoursStart"
+          :custom-error="errorFor('working_hours_end')"
+          class="profile-form-hours"
+        />
+      </template>
+
+      <slot :error-for="errorFor" />
+    </FormPart>
+
+    <FormPart
+      v-if="
+        cards
+          ? shows('avatar') ||
+            shows('language') ||
+            shows('theme') ||
+            $slots.after
+          : true
+      "
+      :id="preferencesId"
+      :title="$t('profile.preferences-heading')"
+    >
+      <FileInput
+        v-if="shows('avatar') && cards"
+        v-model="avatarFile"
+        shape="circle"
+        :label="$t('general.avatar')"
+        :name="avatarField"
+        :accept="avatarAccept"
+        :max-file-size="avatarMaxKb"
+        :placeholder-url="shownAvatar"
+      />
+
+      <template v-if="shows('language') || shows('theme')">
+        <Divider v-if="!cards" />
+
+        <LanguageSelect
+          v-if="shows('language') && localeField"
+          v-model="values.language"
+          variant="field"
+          :name="postName(localeField)"
+          :custom-error="errorFor(localeField)"
+        />
+
+        <ThemeSelect
+          v-if="shows('theme') && themeField"
+          v-model="values.theme"
+          variant="field"
+          :name="postName(themeField)"
+          :custom-error="errorFor(themeField)"
+        />
+      </template>
+
+      <slot name="after" />
+    </FormPart>
 
     <ErrorMessage :data="formError" />
 
@@ -613,6 +709,44 @@ async function handleSubmit(data: FormData) {
     margin-inline-start: auto;
     max-width: max-content;
     min-width: 180px;
+  }
+}
+
+.profile-form--cards {
+  --row-gap: var(--space-xl);
+  --column-gap: var(--space-xl);
+
+  max-width: none;
+
+  .profile-form-card {
+    flex: 2 1 28rem;
+    min-inline-size: 0;
+
+    &:last-of-type {
+      flex: 1 1 22rem;
+    }
+
+    .form-content {
+      --form-col-width: initial;
+    }
+  }
+
+  @container (min-width: 32rem) {
+    .profile-form-phone {
+      --form-col-width: var(--form-col-width-33);
+    }
+
+    .profile-form-linkedin {
+      --form-col-width: var(--form-col-width-67);
+    }
+
+    .profile-form-days {
+      --form-col-width: var(--form-col-width-50);
+    }
+
+    .profile-form-hours {
+      --form-col-width: var(--form-col-width-25);
+    }
   }
 }
 </style>
