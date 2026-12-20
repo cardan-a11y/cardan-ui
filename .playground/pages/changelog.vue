@@ -11,7 +11,7 @@ useHead({ title: 'Changelog' });
       release is in <code>MIGRATION.md</code>.
     </p>
 
-    <ChangelogEntry v="2.9.0" date="2026-12-14">
+    <ChangelogEntry v="2.9.0" date="2026-12-20">
       <ul>
         <li>
           New
@@ -92,7 +92,9 @@ useHead({ title: 'Changelog' });
               <code>focusable</code> with <code>focus()</code>; SectionHeader
               has a <code>before</code> slot for an anchor link and a
               description in its default slot,
-              <code>--section-header-description-gap</code> under the heading. A
+              <code>--section-header-description-gap</code> under the heading
+              and <code>--flow-xl</code> under the header then, so the
+              description reads as the header's and not the content's. A
               project keeps its own title weight with a custom property. They
               replace the projects' own PageHeader components and
               <code>.section-topbar</code> and <code>.title-wrapper</code>,
@@ -296,6 +298,12 @@ useHead({ title: 'Changelog' });
               that applies (MIGRATION.md, 2.9).
             </li>
             <li>
+              RadioGroup's <code>card</code> variant: an option's border hovers
+              in <code>--color-grey-graphic</code>, and a checked option keeps
+              its accent border on hover. FileInput's preview stands
+              <code>--flow-md</code> under the field, with no margin under it.
+            </li>
+            <li>
               MenuList: an item's <code>group</code> draws a line where the
               group changes, never before the first item or after the last, and
               <code>divider: true</code> on the last item no longer draws one.
@@ -330,6 +338,13 @@ useHead({ title: 'Changelog' });
               the text around it: inline code is no longer a step smaller, and a
               code block has the size of a plain <code>&lt;pre&gt;</code>
               again.
+            </li>
+            <li>
+              Escape in a DatePicker's calendar inside a Dialog closes only the
+              calendar, with focus back on the field; a second Escape closes
+              the dialog. The dialog closed with the calendar, as the calendar
+              kept Escape from the page. The playground's
+              <code>/dialog</code> shows it.
             </li>
             <li>
               Lines in forced colors: MenuList draws its own line, 1px in
@@ -395,6 +410,19 @@ useHead({ title: 'Changelog' });
               width of its container, and shrinks with its font in a narrow
               container: at 320px the sixth digit no longer scrolls out of the
               field.
+            </li>
+            <li>
+              OrganizationInviteDialog's Cancel and "Send invitations" are in
+              the dialog's button row, as in the layer's other dialogs.
+              OrganizationUserDetails with a <code>roles</code> prop offers no
+              delete for a member who holds a role outside it, such as an
+              owner seen by a manager; without <code>roles</code>,
+              <code>deletable</code> alone decides, as before (MIGRATION.md,
+              2.9).
+            </li>
+            <li>
+              MfaSettings' status line is semibold, and OrganizationSettingsForm's
+              default language is a select of the regular size.
             </li>
             <li>
               MfaChallenge: the "Use a recovery code" prompt has the text's
