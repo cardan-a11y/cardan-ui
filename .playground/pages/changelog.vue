@@ -231,6 +231,15 @@ useHead({ title: 'Changelog' });
           Changed
           <ul>
             <li>
+              Breadcrumbs keeps <code>--space-md</code> under it, as PageHeader
+              spaces itself, so a page's content, its loading state and its
+              error start at the same height below the trail.
+              <code>--breadcrumbs-gap</code> sets another distance, and a trail
+              with <code>in-content</code> has none. A project removes its own
+              margin on the block after the trail (MIGRATION.md, 2.9). The
+              playground's <code>/breadcrumbs</code> shows it.
+            </li>
+            <li>
               A row header in a Table's body (<code>tbody th</code>) is medium
               (500) where it was semibold (600), so a date or a name that names
               its row stands out less against the cells beside it. The column

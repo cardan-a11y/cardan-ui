@@ -7,6 +7,9 @@
  * it: outside AppMain, or before the page's SkipTarget. It warns in
  * development when it is inside the skip link's target (`useSkipPast()`),
  * unless `in-content` says the trail is content, such as a folder's path.
+ *
+ * It keeps `--breadcrumbs-gap` (`--space-md`) under it, for the page's content
+ * or its loading state alike; an `in-content` trail has no space of its own.
  */
 const {
   items,
@@ -31,7 +34,7 @@ const skipPast = useSkipPast(navRef, 'Breadcrumbs', () => !inContent);
     ref="nav"
     v-bind="skipPast"
     :aria-label="label ?? $t('aria.breadcrumb')"
-    class="breadcrumbs"
+    :class="['breadcrumbs', { 'breadcrumbs--in-content': inContent }]"
   >
     <ol role="list">
       <li v-for="(item, index) in items" :key="index" :lang="item.lang">
@@ -51,6 +54,11 @@ const skipPast = useSkipPast(navRef, 'Breadcrumbs', () => !inContent);
 </template>
 
 <style>
+/* Without specificity: a project's own margin wins in any stylesheet order */
+:where(.breadcrumbs:not(.breadcrumbs--in-content)) {
+  margin-block-end: var(--breadcrumbs-gap, var(--space-md));
+}
+
 .breadcrumbs {
   font-size: var(--font-size-sm);
 
