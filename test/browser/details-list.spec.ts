@@ -256,6 +256,34 @@ test.describe('DetailsList', () => {
     }
   });
 
+  for (const width of [1280, 320]) {
+    test(`with fit is as wide as its longest value, each value on one line, at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await gotoHydrated(page, '/details-list');
+      const region = page.getByRole('region', { name: 'Provided by' });
+      const list = region.locator('dl');
+      const email = region.getByRole('link', {
+        name: 'accessibility-audits@example.com',
+      });
+
+      expect(
+        await email.evaluate((link) => link.getClientRects().length),
+        'the lines the address takes',
+      ).toBe(1);
+      const [listBox, emailBox] = [
+        (await list.boundingBox())!,
+        (await email.boundingBox())!,
+      ];
+      expect(listBox.x + listBox.width).toBeCloseTo(
+        emailBox.x + emailBox.width,
+        0,
+      );
+      expect(await sideScroll(page)).toBeLessThanOrEqual(0);
+    });
+  }
+
   test('reads a hidden term beside its icon', async ({ page }) => {
     await gotoHydrated(page, '/details-list');
     const contact = page

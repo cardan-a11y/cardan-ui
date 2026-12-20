@@ -282,6 +282,55 @@ const longUrl =
       </section>
     </section>
 
+    <section class="demo-section" aria-labelledby="details-list-fit">
+      <SectionHeader
+        id="details-list-fit"
+        :level="2"
+        font-size="xxl"
+        title="As wide as its content"
+      />
+      <p class="demo-hint">
+        A DetailsList takes the width of its container and adds none of its own,
+        so in a block that is as wide as its content, such as this one at the
+        end of a row, it would wrap every value. With <code>fit</code> the list
+        is as wide as its longest pair and never becomes columns.
+      </p>
+
+      <div class="details-list-row">
+        <section aria-labelledby="details-list-fit-contact">
+          <SectionHeader
+            id="details-list-fit-contact"
+            :level="3"
+            title="Provided by"
+          />
+          <DetailsList font-size="xs" fit>
+            <DetailsItem
+              term="Email"
+              icon="material-symbols:mail-outline-rounded"
+              term-hidden
+            >
+              <Button
+                variant="link"
+                to="mailto:accessibility-audits@example.com"
+                label="accessibility-audits@example.com"
+              />
+            </DetailsItem>
+            <DetailsItem
+              term="Website"
+              icon="material-symbols:link-rounded"
+              term-hidden
+            >
+              <Button
+                variant="link"
+                to="https://example.com"
+                label="example.com"
+              />
+            </DetailsItem>
+          </DetailsList>
+        </section>
+      </div>
+    </section>
+
     <section class="demo-section" aria-labelledby="details-list-values">
       <SectionHeader
         id="details-list-values"
@@ -503,6 +552,11 @@ const longUrl =
 </template>
 
 <style>
+.details-list-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
 .demo-page.details-list-page {
   .card {
     margin-block-end: var(--space-md);

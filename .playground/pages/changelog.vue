@@ -104,8 +104,9 @@ useHead({ title: 'Changelog' });
               stacked in a narrow container and two columns from a list width of
               24em in its own font size (384px at <code>md</code>), with
               <code>font-size</code>, <code>term-color="grey"</code> for terms
-              that are grey in columns too, an <code>icon</code> before the
-              term, <code>--details-list-columns</code> and
+              that are grey in columns too, <code>fit</code> for a list as wide
+              as its content, an <code>icon</code> before the term,
+              <code>--details-list-columns</code> and
               <code>--details-item-column</code> for one list in two halves,
               <code>term-hidden</code> for a term only screen readers read (with
               an icon, the icon stays beside the value at every width) and

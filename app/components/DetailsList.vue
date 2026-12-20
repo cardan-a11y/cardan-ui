@@ -18,6 +18,10 @@
  * - `columns-from`: the list width from which it is two columns, `24em` by
  *   default; `20em` (320px at `md`) for two lists side by side in a card
  *   that must keep their terms beside the values on a laptop
+ * - `fit`: the list is as wide as its longest pair, at most its container,
+ *   and never becomes columns: for a short list in a block that is as wide
+ *   as its content, such as icon rows in a footer. Without it the list is a
+ *   size container, which adds no width to such a block
  *
  * A project sets the space between the pairs with `--details-list-gap`
  * (`var(--flow-lg)`) and between the columns with `--details-list-column-gap`
@@ -41,10 +45,12 @@ const {
   fontSize = 'md',
   termColor = 'text',
   columnsFrom = '24em',
+  fit = false,
 } = defineProps<{
   fontSize?: DetailsFontSize;
   termColor?: 'text' | 'grey';
   columnsFrom?: '20em' | '24em';
+  fit?: boolean;
 }>();
 
 defineSlots<{
@@ -67,7 +73,10 @@ const style = computed<StyleValue>(() => {
   <dl
     :class="[
       'cardan-details-list',
-      { 'cardan-details-list--columns-20em': columnsFrom === '20em' },
+      {
+        'cardan-details-list--columns-20em': columnsFrom === '20em',
+        'cardan-details-list--fit': fit,
+      },
     ]"
     :style
   >
@@ -105,9 +114,17 @@ const style = computed<StyleValue>(() => {
     grid-column: var(--details-item-column, 1 / -1);
   }
 
+  &.cardan-details-list--fit {
+    container-type: normal;
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
+
   /* A copy of the 24em rule: a container query cannot read a custom property */
   @container cardan-details-list (width >= 20em) {
-    &.cardan-details-list--columns-20em > .cardan-details-item {
+    &.cardan-details-list--columns-20em:not(.cardan-details-list--fit)
+      > .cardan-details-item {
       grid-template-columns: subgrid;
       column-gap: normal;
       align-items: baseline;
@@ -126,7 +143,7 @@ const style = computed<StyleValue>(() => {
   }
 
   @container cardan-details-list (width >= 24em) {
-    > .cardan-details-item {
+    &:not(.cardan-details-list--fit) > .cardan-details-item {
       grid-template-columns: subgrid;
       column-gap: normal;
       align-items: baseline;
