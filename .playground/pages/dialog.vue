@@ -102,7 +102,7 @@ function makeToast() {
           </li>
         </ul>
 
-        <div class="flex-wrapper">
+        <ButtonGroup>
           <Button
             label="Open dialog left"
             @click="
@@ -148,7 +148,7 @@ function makeToast() {
               }
             "
           />
-        </div>
+        </ButtonGroup>
       </Card>
     </section>
 
@@ -225,9 +225,30 @@ function makeToast() {
         the menus, before they slide out; a menu in the layout, such as this
         site's own, slides out on every link.
       </p>
+      <p class="demo-hint">
+        A menu closes when its button stops being displayed, whatever hid it.
+        With <code>shell</code>, AppShell hides the button from its
+        <code>sidebar-beside</code>, where the sidebar shows, as this site's own
+        menu in the header has; an app with a width of its own sets
+        <code>--app-sidebar-display</code> and
+        <code>--app-menu-display</code> in one media query on its shell (see
+        <NuxtLink to="/layout">App layout</NuxtLink>). A menu that is not the
+        shell's, such as a filter panel, is hidden by a class of the project's
+        own around it; <code>close-on-desktop</code> also closes a menu at
+        1024px whose button stays displayed there.
+        The <code>trigger</code> slot replaces the button with one of the
+        project's own, and gives it <code>openDialog</code>,
+        <code>closeDialog</code>, <code>isVisible</code> for its
+        <code>aria-expanded</code> and the dialog's <code>id</code> for its
+        <code>aria-controls</code>, as the third button has. On the dialog's
+        class, <code>--mobile-menu-padding-inline</code> sets the padding of the
+        content at the screen's edge and of a <code>.mobile-nav</code> in the
+        slot, and <code>--mobile-menu-nav-padding-inline</code> that of the
+        <code>.mobile-nav</code> alone.
+      </p>
 
       <Card>
-        <div class="flex-wrapper">
+        <ButtonGroup>
           <MobileMenu
             ref="menuRef"
             :list="menuList"
@@ -235,7 +256,6 @@ function makeToast() {
             button-label="Open left menu"
             menu-button-size="lg"
             position="inline-start"
-            class="demo-mobile-menu"
           >
             <DemoCloseSequence dialog-key="demo-menu" />
           </MobileMenu>
@@ -247,9 +267,24 @@ function makeToast() {
             button-icon-pos="end"
             menu-button-size="lg"
             position="inline-end"
-            class="demo-mobile-menu"
           />
-        </div>
+
+          <MobileMenu
+            :list="menuList"
+            label="Menu with its own trigger"
+            menu-button-size="lg"
+          >
+            <template #trigger="{ openDialog, isVisible, id }">
+              <Button
+                label="Open with own button"
+                variant="secondary"
+                :aria-expanded="isVisible"
+                :aria-controls="id"
+                @click="openDialog"
+              />
+            </template>
+          </MobileMenu>
+        </ButtonGroup>
       </Card>
     </section>
 
@@ -259,8 +294,8 @@ function makeToast() {
         The consent dialog of a site: Accept or Deny is stored in a cookie for a
         year, and a button such as this one opens it again. On a site it opens
         by itself until a choice is stored; here only from this button.
-        <NuxtLink to="/cookies">Cookie consent</NuxtLink> shows a first
-        visit, and what loads from Google when.
+        <NuxtLink to="/cookies">Cookie consent</NuxtLink> shows a first visit,
+        and what loads from Google when.
       </p>
 
       <Card>
@@ -408,7 +443,7 @@ function makeToast() {
   }
 
   .dialog-notes {
-    margin-block: 0 1.5rem;
+    margin-block: 0 var(--space-xl);
   }
 
   .a11y-list {
@@ -418,13 +453,7 @@ function makeToast() {
 
 .demo-dialog {
   .dialog-content {
-    padding: 1.5rem;
-  }
-}
-
-.demo-mobile-menu {
-  .dialog-content {
-    padding-inline: 1.5rem;
+    padding: var(--space-xl);
   }
 }
 

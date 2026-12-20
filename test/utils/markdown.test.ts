@@ -4,6 +4,7 @@ import {
   renderMarkdownSegments,
   type MarkdownRenderOptions,
 } from '../../app/components/Markdown/renderer';
+import { removeMarkdown } from '../../app/utils/markdown';
 
 /**
  * The safe mode of MarkdownPreview's renderer, the default for any text a
@@ -366,5 +367,47 @@ describe('renderMarkdownSegments, videos', () => {
         render(url, { inline }).querySelector('a')?.getAttribute('href'),
       ).toBe(url);
     }
+  });
+});
+
+describe('removeMarkdown', () => {
+  it.each([
+    ['## Contact *page*', 'Contact page'],
+    ['**Home** — _Welkom_ ~~oud~~', 'Home — Welkom oud'],
+    ['Read `npm i` and [the docs](https://x.y)', 'Read npm i and the docs'],
+    ['> - item {lang=en}', 'item'],
+    ['| a | b |\n|---|---|', 'a b'],
+    ['Title\n\n---\n\nmore   text', 'Title more text'],
+    ['![logo](a.png) 1. first', 'logo 1. first'],
+    ['report_final_v2.pdf, 2 * 3 * 4', 'report_final_v2.pdf, 2 * 3 * 4'],
+    ['', ''],
+  ])('leaves the text of %j', (markdown, text) => {
+    expect(removeMarkdown(markdown)).toBe(text);
+  });
+
+  it('keeps the text of a whole document, without its syntax', () => {
+    expect(
+      removeMarkdown(
+        '## Doel\n\n> Een **sterke** en _heldere_ ~~oude~~ [link](https://x.nl){lang="en"} met `code`\n\n- punt\n1. stap\n\n---',
+      ),
+    ).toBe('Doel Een sterke en heldere oude link met code punt\nstap');
+  });
+
+  it('leaves nothing of a fenced code block, its language tag included', () => {
+    expect(
+      removeMarkdown(
+        'Installeer het:\n\n```js\nconst a = `b`;\nnpm_install();\n```\n\nKlaar.',
+      ),
+    ).toBe('Installeer het: Klaar.');
+  });
+
+  it('keeps the text of inline code', () => {
+    expect(removeMarkdown('Typ ``a `b` c`` of `pnpm dev`')).toBe(
+      'Typ a b c of pnpm dev',
+    );
+  });
+
+  it('is undefined without a text', () => {
+    expect(removeMarkdown(undefined)).toBeUndefined();
   });
 });

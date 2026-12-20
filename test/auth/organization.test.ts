@@ -86,7 +86,7 @@ const rowTexts = (wrapper: VueWrapper) =>
   wrapper.findAll('tbody tr').map((row) =>
     row
       .findAll('th, td')
-      .map((cell) => cell.text())
+      .map((cell) => accessibleName(cell.element))
       .join(' | '),
   );
 
@@ -197,6 +197,32 @@ describe('OrganizationUsersTable', () => {
       '/users/grace',
     );
     await expectNoViolations();
+  });
+
+  it("shows a member's photo before the name, or else the initials, both hidden from a screen reader", async () => {
+    api({
+      [USERS]: () =>
+        paged([
+          member({ avatar_url: 'https://example.com/ada.jpg' }),
+          member({ uid: 'grace', name: 'Grace Brewster Hopper' }),
+          member({ uid: 'edsger', name: null, email: 'edsger@example.com' }),
+        ]),
+    });
+
+    const wrapper = await mount(OrganizationUsersTable);
+    const avatars = wrapper.findAll('tbody th [aria-hidden="true"]');
+
+    expect(avatars).toHaveLength(3);
+    expect(avatars[0]!.get('img').attributes('src')).toBe(
+      'https://example.com/ada.jpg',
+    );
+    expect(avatars.slice(1).map((avatar) => avatar.text())).toEqual([
+      'GH',
+      'e',
+    ]);
+    expect(rowTexts(wrapper)[1]).toBe(
+      'Grace Brewster Hopper | ada@example.com | Manager',
+    );
   });
 
   it('shows name, address and role only by default, an app’s role labels and its chips in the status cell', async () => {
@@ -397,7 +423,7 @@ describe('OrganizationInvitationsTable', () => {
       'Actions',
     ]);
     expect(rowTexts(wrapper)).toEqual([
-      'grace@example.com | Student | Ada Lovelace | 31 December 2026 | Invited | ActionsSend againWithdraw',
+      'grace@example.com | Student | Ada Lovelace | 31 December 2026 | Invited | Actions Send again Withdraw',
       'alan@example.com | Manager | Ada Lovelace | 31 December 2026 | Expired | ',
     ]);
     expect(wrapper.find('time').attributes('datetime')).toBeTruthy();
@@ -581,6 +607,28 @@ describe('OrganizationInviteDialog', () => {
         .map((option) => option.text()),
     ).toEqual(['Nederlands', 'English']);
     await expectNoViolations();
+  });
+
+  it('has Cancel and Send invitations in the dialog’s button row, the one submitting the form and Cancel closing', async () => {
+    const wrapper = await openInvite({
+      [INVITE]: () => ({ data: [invitation()], meta: { refused: [] } }),
+    });
+
+    const row = inviteDialog()!.querySelector('.dialog-buttons')!;
+    expect(
+      [...row.querySelectorAll('button')].map((button) =>
+        accessibleName(button),
+      ),
+    ).toEqual(['Cancel', 'Send invitations']);
+    const sendButton = buttonNamed(wrapper, 'Send invitations').element;
+    const form = wrapper.get<HTMLFormElement>('dialog form').element;
+    expect(form.contains(sendButton)).toBe(false);
+    expect((sendButton as HTMLButtonElement).form).toBe(form);
+    expect(sendButton.getAttribute('type')).toBe('submit');
+
+    await buttonNamed(wrapper, 'Cancel').trigger('click');
+    await vi.waitFor(() => expect(inviteDialog()?.open).toBe(false));
+    expect(requests(INVITE)).toEqual([]);
   });
 
   it('describes each role by its role-instruction, and none without one', async () => {

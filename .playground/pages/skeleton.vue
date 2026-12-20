@@ -54,26 +54,33 @@ const rules = [
 
     <div class="skeleton-columns">
       <section class="demo-section" aria-labelledby="skeleton-lines">
-        <div class="section-topbar">
-          <h2 id="skeleton-lines">Skeleton</h2>
+        <SectionHeader
+          id="skeleton-lines"
+          :level="2"
+          font-size="xxl"
+          title="Skeleton"
+        >
+          <template #actions>
+            <Popover icon="material-symbols:settings-rounded" :max-width="480">
+              <div class="popover-settings-content">
+                <h2>Props</h2>
 
-          <Popover icon="material-symbols:settings-rounded" :max-width="480">
-            <div class="popover-settings-content">
-              <h2>Props</h2>
+                <div class="props-wrapper">
+                  <Select
+                    v-model="skeletonAnimation"
+                    :options="skeletonAnimations"
+                    label="animation"
+                    size="sm"
+                  />
 
-              <div class="props-wrapper">
-                <Select
-                  v-model="skeletonAnimation"
-                  :options="skeletonAnimations"
-                  label="animation"
-                  size="sm"
-                />
-
-                <code>{{`<Skeleton animation="${skeletonAnimation}" />`}}</code>
+                  <code
+                    >{{`<Skeleton animation="${skeletonAnimation}" />`}}</code
+                  >
+                </div>
               </div>
-            </div>
-          </Popover>
-        </div>
+            </Popover>
+          </template>
+        </SectionHeader>
         <p class="demo-hint">
           <code>size</code> sets the height and <code>width</code> takes any CSS
           width, <code>100%</code> by default. <code>animation</code> is
@@ -89,7 +96,7 @@ const rules = [
               <Skeleton :animation="skeletonAnimation" size="md" width="60px" />
               <Skeleton :animation="skeletonAnimation" size="md" width="70px" />
             </div>
-            <Spacer size="sm" />
+            <Spacer size="md" />
 
             <Skeleton :animation="skeletonAnimation" size="sm" width="90%" />
             <Skeleton :animation="skeletonAnimation" size="sm" />
@@ -97,10 +104,10 @@ const rules = [
             <Skeleton :animation="skeletonAnimation" size="sm" />
             <Skeleton :animation="skeletonAnimation" size="sm" width="60%" />
 
-            <Spacer size="md" />
+            <Spacer size="lg" />
             <Skeleton :animation="skeletonAnimation" size="sm" width="20%" />
 
-            <Spacer size="xxs" />
+            <Spacer size="xs" />
             <Skeleton :animation="skeletonAnimation" size="xs" width="90%" />
             <Skeleton :animation="skeletonAnimation" size="xs" width="95%" />
             <Skeleton :animation="skeletonAnimation" size="xs" width="50%" />
@@ -202,17 +209,9 @@ const rules = [
 
 <style>
 .demo-page.skeleton-page {
-  .section-topbar {
-    margin-block-end: 0.5rem;
-
-    > h2 {
-      margin-block: 0;
-    }
-  }
-
   .popover-content {
     h2 {
-      margin-block-end: 1rem;
+      margin-block-end: var(--space-md);
     }
   }
 
@@ -223,7 +222,7 @@ const rules = [
   /* the circle variant beside the lines; subgrid lines up both cards */
   .skeleton-columns {
     display: grid;
-    column-gap: 2rem;
+    column-gap: var(--space-xxl);
 
     @container (min-width: 56rem) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -243,12 +242,12 @@ const rules = [
 
   .skeleton-wrapper {
     display: grid;
-    gap: 0.25rem;
+    gap: var(--space-xxs);
   }
 
   .circle-skeleton-wrapper {
     display: grid;
-    gap: 2rem;
+    gap: var(--space-xxl);
   }
 }
 </style>

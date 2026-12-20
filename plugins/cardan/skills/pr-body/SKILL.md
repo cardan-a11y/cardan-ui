@@ -43,7 +43,7 @@ filled in from guesswork.
 Write "no findings" when there were none. Example:
 
 ```
-2 rounds (cardan-reviewer): 1 Important, 1 nit; Chrome/Firefox/WebKit ok.
+2 rounds (cardan-reviewer): 1 Important, 1 nit; Chrome ok.
 
 - Important, `app/components/Popover.vue`: Escape left focus on the body; returns it to the trigger now
 - nit, `MIGRATION.md`: 2.5.2 section missing; added

@@ -25,7 +25,8 @@ import { expectConsole } from '../console';
 /**
  * AppMain is the page's `<main>` and the skip link's target, until an element
  * in it claims that with `useSkipTarget()`. The focus style is AppShell's,
- * for the browser (test/browser/shell.spec.ts).
+ * for the browser (test/browser/shell.spec.ts); the content box of
+ * `contained` is measured in test/browser/app-shell-layout.spec.ts.
  */
 
 /** Content after tabs that repeat, which claims the target while `active` */
@@ -38,13 +39,18 @@ const PageContent = defineComponent({
   },
 });
 
-async function mountShell(children: () => unknown[] = () => []) {
+async function mountShell(
+  children: () => unknown[] = () => [],
+  props: { contained?: boolean } | null = null,
+) {
   return mountSuspended(AppShell, {
     global: { stubs: { transition: false } },
     slots: {
       default: () => [
         h('a', { href: '/somewhere' }, 'A link of the page'),
-        h(AppMain, null, { default: () => [h('h1', 'Page'), ...children()] }),
+        h(AppMain, props, {
+          default: () => [h('h1', 'Page'), ...children()],
+        }),
       ],
     },
     attachTo: document.body,
@@ -77,6 +83,19 @@ describe('AppMain', () => {
     skipLink(wrapper).click();
     expectFocused(main);
 
+    await expectNoViolations();
+  });
+
+  it('with contained, is the same named landmark and skip target, around the same content', async () => {
+    const wrapper = await mountShell(undefined, { contained: true });
+    const main = wrapper.get('main').element as HTMLElement;
+
+    expect(accessibleName(main)).toBe('Main content');
+    expect(main.id).toBe('main');
+    expect(main.firstElementChild?.tagName).toBe('H1');
+
+    skipLink(wrapper).click();
+    expectFocused(main);
     await expectNoViolations();
   });
 
@@ -163,7 +182,7 @@ describe('AppMain', () => {
 
     // AppMain's tag is written before the page's setup runs
     expect(html.match(/id="main"/g)).toHaveLength(1);
-    expect(html).toMatch(/^<main id="main" tabindex="-1"/);
+    expect(html).toMatch(/^<main id="main"[^>]* tabindex="-1"/);
 
     const container = document.createElement('div');
     container.innerHTML = html;

@@ -29,9 +29,12 @@ export const navGroups: { id: string; label: string; items: NavItem[] }[] = [
     label: 'Layout',
     items: [
       { id: 'layout', to: '/layout', label: 'App layout' },
+      { id: 'page-header', to: '/page-header', label: 'Page & section header' },
+      { id: 'divider', to: '/divider', label: 'Divider' },
       { id: 'error-page', to: '/error-page', label: 'Error page' },
       { id: 'breadcrumbs', to: '/breadcrumbs', label: 'Breadcrumbs' },
       { id: 'tabs', to: '/tabs', label: 'Tabs' },
+      { id: 'nav-tabs', to: '/nav-tabs', label: 'Nav tabs' },
       { id: 'accordion', to: '/accordion', label: 'Accordion' },
     ],
   },
@@ -40,6 +43,7 @@ export const navGroups: { id: string; label: string; items: NavItem[] }[] = [
     label: 'Actions',
     items: [
       { id: 'buttons', to: '/buttons', label: 'Buttons & Links' },
+      { id: 'button-group', to: '/button-group', label: 'Button group' },
       { id: 'tooltip', to: '/tooltip', label: 'Tooltip & Popover' },
       { id: 'dialog', to: '/dialog', label: 'Modal Dialog' },
       { id: 'confirm-dialog', to: '/confirm-dialog', label: 'Confirm Dialog' },
@@ -68,6 +72,8 @@ export const navGroups: { id: string; label: string; items: NavItem[] }[] = [
     label: 'Data',
     items: [
       { id: 'table', to: '/table', label: 'Table, Pagination & Filter' },
+      { id: 'details-list', to: '/details-list', label: 'Details list' },
+      { id: 'row-list', to: '/row-list', label: 'Row list' },
       { id: 'meter', to: '/meter', label: 'Meter & data colors' },
       { id: 'numbers', to: '/numbers', label: 'Numbers & Prices' },
       { id: 'dates', to: '/dates', label: 'Dates & Times' },
@@ -99,3 +105,11 @@ export const navGroups: { id: string; label: string; items: NavItem[] }[] = [
 ];
 
 export const navList: MenuItem[] = navGroups.flatMap((group) => group.items);
+
+/** AppShell's arrangements, each on a page of the `shell-demo` layout */
+export const shellArrangements = [
+  { id: 'sidebar', to: '/shell/sidebar', label: 'Sidebar beside everything' },
+  { id: 'centered', to: '/shell/centered', label: 'Centred box' },
+  { id: 'stacked', to: '/shell/stacked', label: 'Stacked' },
+  { id: 'none', to: '/shell/none', label: 'Without layout' },
+] as const;

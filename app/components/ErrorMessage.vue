@@ -3,7 +3,8 @@
  * The error box of a form or a page: `text` in the page's language, then the
  * messages of `data` (`useErrorMessage()`) in theirs. Without a message it
  * says the browser was offline or that something went wrong. It takes no
- * outer margin.
+ * outer margin: a project sets `--error-message-margin-block` and
+ * `--error-message-margin-inline`, which apply only while the box shows.
  */
 const { data = undefined, text = undefined } = defineProps<{
   data?: ApiErrorData | null;
@@ -38,10 +39,12 @@ const messages = computed(() => apiErrorMessages(data));
 <style>
 .error-message {
   display: grid;
-  gap: 0.5rem;
+  gap: var(--flow-md);
   max-width: fit-content;
-  padding-block: 0.75rem;
-  padding-inline: 1rem;
+  margin-block: var(--error-message-margin-block, 0);
+  margin-inline: var(--error-message-margin-inline, 0);
+  padding-block: var(--space-sm);
+  padding-inline: var(--space-md);
   border: 1px solid var(--color-red-bg);
   border-radius: var(--radius-md);
   background-color: var(--color-card-bg);

@@ -136,7 +136,7 @@ async function handleSaved(profile: { data: ProfileUser }) {
 
     <p :id="descriptionId">{{ $t('onboarding.user-description') }}</p>
 
-    <hr />
+    <Divider size-start="xxl" size-end="xl" />
 
     <ProfileForm
       :fields="shownFields"
@@ -163,7 +163,7 @@ async function handleSaved(profile: { data: ProfileUser }) {
 <style>
 .user-onboarding-dialog {
   --onboarding-row-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-  --onboarding-row-gap: 2rem;
+  --onboarding-row-gap: var(--space-xxl);
 
   .profile-form {
     max-width: none;
@@ -210,7 +210,7 @@ async function handleSaved(profile: { data: ProfileUser }) {
         align-items: start;
 
         > label {
-          padding-block-start: 0.5rem;
+          padding-block-start: var(--space-xs);
         }
       }
 

@@ -34,13 +34,13 @@ function current({ to, exact }: { to: string; exact?: boolean }) {
 <style>
 .playground-nav {
   display: grid;
-  gap: 2rem;
+  gap: var(--space-xxl);
   min-inline-size: 12.5rem;
-  padding-inline-end: 0.75rem;
+  padding-inline-end: var(--space-sm);
 
   h2 {
     margin-block: 0 0.375rem;
-    padding-inline: 0.75rem;
+    padding-inline: var(--space-sm);
     color: var(--color-grey-text);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-semibold);
@@ -55,7 +55,7 @@ function current({ to, exact }: { to: string; exact?: boolean }) {
 
   a {
     display: block;
-    padding: 0.5rem 0.75rem;
+    padding: var(--space-xs) var(--space-sm);
     border-radius: var(--radius-md);
     font-weight: var(--font-weight-medium);
     line-height: var(--line-height-ui);

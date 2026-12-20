@@ -107,44 +107,44 @@ function makeToast({ stays = false } = {}) {
     </ul>
 
     <section class="demo-section" aria-labelledby="text-chip">
-      <div class="section-topbar">
-        <h2 id="text-chip">Chip</h2>
+      <SectionHeader id="text-chip" :level="2" font-size="xxl" title="Chip">
+        <template #actions>
+          <Popover icon="material-symbols:settings-rounded">
+            <div class="popover-settings-content">
+              <h2 class="mbe-1">Props</h2>
 
-        <Popover icon="material-symbols:settings-rounded">
-          <div class="popover-settings-content">
-            <h2 class="mbe-1">Props</h2>
+              <div class="props-wrapper">
+                <Select
+                  v-model="chipSize"
+                  :options="sizeOptions"
+                  label="size"
+                  size="sm"
+                />
+                <Select
+                  v-model="chipFontSize"
+                  :options="sizeOptions"
+                  label="fontSize"
+                  size="sm"
+                />
+                <Select
+                  v-model="chipIconSize"
+                  :options="sizeOptions"
+                  label="iconSize"
+                  size="sm"
+                />
 
-            <div class="props-wrapper">
-              <Select
-                v-model="chipSize"
-                :options="sizeOptions"
-                label="size"
-                size="sm"
-              />
-              <Select
-                v-model="chipFontSize"
-                :options="sizeOptions"
-                label="fontSize"
-                size="sm"
-              />
-              <Select
-                v-model="chipIconSize"
-                :options="sizeOptions"
-                label="iconSize"
-                size="sm"
-              />
-
-              <code
-                >{{`<Chip
-                  :size="${chipSize}"
-                  :font-size="${chipFontSize}"
-                  :icon-size="${chipIconSize}"
-                />`}}</code
-              >
+                <code
+                  >{{`<Chip
+                    :size="${chipSize}"
+                    :font-size="${chipFontSize}"
+                    :icon-size="${chipIconSize}"
+                  />`}}</code
+                >
+              </div>
             </div>
-          </div>
-        </Popover>
-      </div>
+          </Popover>
+        </template>
+      </SectionHeader>
       <p class="demo-hint">
         A label, not a control. <code>variant</code> is <code>flat</code> by
         default; a number as <code>label</code> is formatted in the language of
@@ -201,46 +201,51 @@ function makeToast({ stays = false } = {}) {
     </section>
 
     <section class="demo-section" aria-labelledby="text-callout">
-      <div class="section-topbar">
-        <h2 id="text-callout">Callout</h2>
+      <SectionHeader
+        id="text-callout"
+        :level="2"
+        font-size="xxl"
+        title="Callout"
+      >
+        <template #actions>
+          <Popover icon="material-symbols:settings-rounded">
+            <div class="popover-settings-content">
+              <h2 class="mbe-1">Props</h2>
 
-        <Popover icon="material-symbols:settings-rounded">
-          <div class="popover-settings-content">
-            <h2 class="mbe-1">Props</h2>
+              <div class="props-wrapper">
+                <Select
+                  v-model="calloutFontSize"
+                  :options="sizeOptions"
+                  label="fontSize"
+                  size="sm"
+                />
 
-            <div class="props-wrapper">
-              <Select
-                v-model="calloutFontSize"
-                :options="sizeOptions"
-                label="fontSize"
-                size="sm"
-              />
+                <Select
+                  v-model="calloutIconSize"
+                  :options="sizeOptions"
+                  label="iconSize"
+                  size="sm"
+                />
 
-              <Select
-                v-model="calloutIconSize"
-                :options="sizeOptions"
-                label="iconSize"
-                size="sm"
-              />
+                <Select
+                  v-model="calloutVariant"
+                  :options="calloutVariantOptions"
+                  label="variant"
+                  size="sm"
+                />
 
-              <Select
-                v-model="calloutVariant"
-                :options="calloutVariantOptions"
-                label="variant"
-                size="sm"
-              />
-
-              <code
-                >{{`<Callout
-                  :font-size="${calloutFontSize}"
-                  :icon-size="${calloutIconSize}"
-                  variant="${calloutVariant}"
-                />`}}</code
-              >
+                <code
+                  >{{`<Callout
+                    :font-size="${calloutFontSize}"
+                    :icon-size="${calloutIconSize}"
+                    variant="${calloutVariant}"
+                  />`}}</code
+                >
+              </div>
             </div>
-          </div>
-        </Popover>
-      </div>
+          </Popover>
+        </template>
+      </SectionHeader>
       <p class="demo-hint">
         Green, red, orange and blue bring their own icon and a hidden word for
         it (Success, Error, Warning, Notice), so the color is never the only
@@ -306,16 +311,16 @@ function makeToast({ stays = false } = {}) {
       <p class="demo-hint">
         <code>useToast().createToast({ color, label, timeout })</code> queues a
         toast, which ToastManager shows in a polite live region. With a
-        <code>timeout</code> in milliseconds it hides by itself, and waits
-        while the pointer or focus is on it.
+        <code>timeout</code> in milliseconds it hides by itself, and waits while
+        the pointer or focus is on it.
       </p>
 
       <Card>
         <ul class="text-notes">
           <li>
-            Not for a message from an open modal Dialog or MobileMenu: the
-            toast is under its backdrop, out of reach and unannounced. Show
-            that message in the dialog, with ErrorMessage.
+            Not for a message from an open modal Dialog or MobileMenu: the toast
+            is under its backdrop, out of reach and unannounced. Show that
+            message in the dialog, with ErrorMessage.
           </li>
           <li>
             <code>createToast()</code> returns the id of the toast, and
@@ -323,7 +328,7 @@ function makeToast({ stays = false } = {}) {
           </li>
         </ul>
 
-        <div class="flex-wrapper text-toast-actions" style="--flex-grow: 0">
+        <ButtonGroup class="text-toast-actions">
           <Button
             icon="material-symbols:timer-outline-rounded"
             variant="outline"
@@ -336,7 +341,7 @@ function makeToast({ stays = false } = {}) {
             label="Add Toast that stays"
             @click="makeToast({ stays: true })"
           />
-        </div>
+        </ButtonGroup>
 
         <Toast label="Success message in a toast notification" color="green" />
         <Toast label="Error message in a toast notification" color="red" />
@@ -357,19 +362,11 @@ function makeToast({ stays = false } = {}) {
 
 <style>
 .demo-page.text-components-page {
-  .section-topbar {
-    margin-block-end: 0.5rem;
-
-    > h2 {
-      margin-block: 0;
-    }
-  }
-
   .card {
     margin-block-end: 0;
 
     h3 {
-      margin-block: 1.5rem 0.75rem;
+      margin-block: var(--space-xl) var(--space-sm);
       font-size: var(--font-size-md);
 
       &:first-child {
@@ -381,7 +378,7 @@ function makeToast({ stays = false } = {}) {
   .chips-grid {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--space-xs);
 
     > * {
       max-inline-size: max-content;
@@ -390,16 +387,16 @@ function makeToast({ stays = false } = {}) {
 
   .callouts-grid {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-md);
     justify-content: start;
   }
 
   .text-notes {
-    margin-block: 0 1.5rem;
+    margin-block: 0 var(--space-xl);
   }
 
   .text-toast-actions {
-    margin-block-end: 1.5rem;
+    margin-block-end: var(--space-xl);
   }
 }
 </style>

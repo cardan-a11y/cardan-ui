@@ -21,6 +21,7 @@ const demoNav: MenuItem[] = [
     id: 'account',
     label: 'My account',
     icon: 'material-symbols:account-circle-outline',
+    group: 'account',
   },
 ];
 
@@ -59,7 +60,7 @@ const rules = [
   },
   {
     title: 'One condition to stick',
-    text: 'Everything sticky shares AppHeader’s condition: 360px wide and 480px high.',
+    text: 'AppHeader, AppBand and a sticky SidebarLayout panel share one condition: 360px wide and 480px high. AppSidebar stands beside the page and sticks at every height.',
   },
 ];
 
@@ -72,13 +73,27 @@ const htmlFence = (code: string) => ['```html', code, '```'].join('\n');
 
 const shellExample =
   htmlFence(`<!-- app/layouts/default.vue: also around the error page -->
-<AppShell>
+<AppShell layout="sidebar" sidebar-beside="md">
   <AppHeader>…</AppHeader>
+
+  <AppBand>
+    <PreviewBanner />
+  </AppBand>
+
+  <AppSidebar>…</AppSidebar>
 
   <AppMain>
     <slot />
   </AppMain>
+
+  <AuthHosts />
 </AppShell>`);
+
+const bandExample = htmlFence(`<AppBand>
+  <section v-if="preview" aria-label="Preview" class="preview-banner">
+    …
+  </section>
+</AppBand>`);
 
 const mainExample = htmlFence(`<!-- A page with breadcrumbs at its top -->
 <Breadcrumbs :items="trail" />
@@ -93,6 +108,19 @@ const mainExample = htmlFence(`<!-- A page with breadcrumbs at its top -->
     <SkipTarget :active="tab === 'account'">…</SkipTarget>
   </template>
 </Tabs>`);
+
+const containedExample =
+  htmlFence(`<!-- app/layouts/default.vue, with const contained = usePageContained() -->
+<AppMain :contained="contained">
+  <slot />
+</AppMain>
+
+<!-- A page with a full-width hero: definePageMeta({ fullWidth: true }) -->
+<div class="hero">
+  <PageContainer>…</PageContainer>
+</div>
+
+<PageContainer>…</PageContainer>`);
 
 const headerExample = htmlFence(`<AppHeader>
   <template #start>
@@ -160,8 +188,8 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
     <section class="demo-section" aria-labelledby="layout-shell">
       <h2 id="layout-shell">AppShell</h2>
       <p class="demo-hint">
-        The wrapper around the header, the navigation and the pages. It has no
-        layout of its own.
+        The wrapper around the header, the navigation and the pages, and with
+        <code>layout</code> the grid they sit in.
       </p>
 
       <Card>
@@ -190,7 +218,50 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
           <li>
             The shell and the skip link's target take focus without a ring: they
             are no controls, and a ring around the whole page says nothing. In
-            forced colors they show an outline.
+            forced colors they show an outline, AppMain's just inside its own
+            edge, where neither the header nor the sidebar covers it.
+          </li>
+          <li>
+            Without <code>layout</code> the shell has no layout of its own: its
+            parts follow each other as blocks, as before 2.9. With it, the shell
+            is at least as tall as the viewport, and AppHeader, AppBand,
+            AppSidebar, AppMain and a <code>footer</code> element each take
+            their own place in it. Main takes the height that is left, so the
+            footer stays at the bottom of a short page. What else the layout
+            puts in the shell, such as dialogs and AuthHosts, takes no room.
+          </li>
+          <li>
+            <code>layout="sidebar"</code>: the sidebar runs the full height of
+            the viewport beside the header, the band, main and the footer.
+          </li>
+          <li>
+            <code>layout="centered"</code>: the header and the band run across
+            the viewport, and the sidebar sits beside main in a centred box of
+            <code>--app-max-width</code>, <code>--app-shell-sidebar-gap</code>
+            (2rem) from main, sticky under the header and the band. This
+            playground uses it.
+          </li>
+          <li>
+            <code>layout="stacked"</code>: header, band, main and footer, one
+            under the other, without a sidebar.
+          </li>
+          <li>
+            <code>sidebar-beside</code> is the viewport width from which the
+            sidebar shows: <code>md</code> (768px), <code>lg</code> (1024px, the
+            default) or <code>xl</code> (1280px). Below it the shell hides the
+            sidebar and the app's menu takes over: a
+            <code>&lt;MobileMenu shell&gt;</code> in the header shows its button
+            below that width only, and closes when the window reaches it. An app
+            with a width of its own sets
+            <code>--app-sidebar-display: grid</code> and
+            <code>--app-menu-display: none</code> in one media query on a class
+            of its own on the shell.
+          </li>
+        </ul>
+
+        <ul role="list" class="layout-shell-links">
+          <li v-for="item in shellArrangements" :key="item.id">
+            <Button variant="link" :to="item.to" :label="item.label" />
           </li>
         </ul>
 
@@ -225,6 +296,53 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
             <code>useSkipPast()</code>.
           </li>
         </ul>
+
+        <h3 class="layout-subheading">The content box</h3>
+
+        <ul class="layout-notes">
+          <li>
+            With <code>contained</code>, AppMain centres the page's content at
+            most <code>--content-max-width</code> wide, with
+            <code>--main-padding-inline</code> beside it and
+            <code>--main-padding-block</code> above and below it. That property
+            takes one value, or two for a different space above and below. The
+            three are set once, in the app's <code>main.css</code>; a page wraps
+            nothing and needs no class. This playground uses it.
+          </li>
+          <li>
+            The box is padding of <code>&lt;main&gt;</code> itself, so its focus
+            outline in forced colors still runs along main's edge.
+          </li>
+          <li>
+            In AppShell's <code>centered</code> layout the shell's own edges
+            already hold the content off the viewport's sides: there AppMain
+            adds no inline padding, only centring where main is wider than
+            <code>--content-max-width</code>.
+          </li>
+          <li>
+            Without <code>contained</code> AppMain sets no width and no padding,
+            as before 2.9.
+          </li>
+          <li>
+            A page with parts that run from edge to edge, such as a coloured
+            hero, turns the box off with
+            <code>definePageMeta({ fullWidth: true })</code>, which the layout
+            reads with <code>usePageContained()</code> (an error page on that
+            route keeps the box), and wraps each centred part in a
+            <code>PageContainer</code>: the same width and inline padding as the
+            box, without the padding above and below. No part reaches the edge
+            with negative margins.
+          </li>
+        </ul>
+
+        <Button
+          variant="link"
+          to="/shell/full-width"
+          label="A page with full-width parts"
+          class="layout-full-width-link"
+        />
+
+        <MarkdownPreview :content="containedExample" class="layout-demo-code" />
 
         <Switch
           v-model="pageIsSkipTarget"
@@ -261,7 +379,8 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
           </li>
           <li>Its height is <code>--app-header-height</code> plus its line.</li>
           <li>
-            Its look: <code>--app-header-bg</code>,
+            Its look: <code>--app-header-bg</code>, the card colour
+            (<code>--color-card-bg</code>) by default,
             <code>--app-header-border-color</code>,
             <code>--app-header-max-width</code> and
             <code>--app-header-gap</code>.
@@ -269,6 +388,41 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
         </ul>
 
         <MarkdownPreview :content="headerExample" class="layout-demo-code" />
+      </Card>
+    </section>
+
+    <section class="demo-section" aria-labelledby="layout-band">
+      <h2 id="layout-band">AppBand</h2>
+      <p class="demo-hint">
+        A bar under the header that sticks with it, such as a notice that the
+        user previews a course or works in a customer of a partner.
+      </p>
+
+      <Card>
+        <ul class="layout-notes">
+          <li>
+            It takes the band's place in the shell's layout, between the header
+            and main, and sticks under the header from 360px wide and 480px
+            high, as the header does.
+          </li>
+          <li>
+            While it sticks, its height is
+            <code>--app-header-sticky-below</code> on the root element: the
+            scroll padding, the sidebar and a sticky SidebarLayout panel make
+            room for it, so it covers no focused element. When the band is empty
+            or gone, the property is gone too.
+          </li>
+          <li>
+            Its content brings its own landmark and name, and may render
+            nothing: AppBand stays and takes no height.
+          </li>
+          <li>
+            The pages of the arrangements above each have one, with a switch to
+            take its content away.
+          </li>
+        </ul>
+
+        <MarkdownPreview :content="bandExample" class="layout-demo-code" />
       </Card>
     </section>
 
@@ -282,11 +436,23 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
       <Card>
         <ul class="layout-notes">
           <li>
+            It is as tall as the viewport at every height, also under 480px
+            high, where the header scrolls along. A navigation that is taller
+            than that room scrolls inside the sidebar, so no link is cut off.
+          </li>
+          <li>
+            Its background is the card colour (<code>--color-card-bg</code>), as
+            the header's; <code>--app-sidebar-bg</code> sets another, and
+            <code>transparent</code> shows the page behind it.
+          </li>
+          <li>
             With <code>collapsible</code> a button folds it to a rail of icons.
             The choice is kept in the browser (<code>useAppSidebar()</code>).
           </li>
           <li>
-            The app hides it where its menu takes over, with
+            In AppShell's <code>sidebar</code> and <code>centered</code> layouts
+            the shell hides it below <code>sidebar-beside</code>; without a
+            layout the app hides it where its menu takes over, with
             <code>--app-sidebar-display: none</code>.
           </li>
           <li>
@@ -303,6 +469,13 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
           <li>
             The collapsed rail hides its scrollbar, so it keeps its own padding
             and its icons stay centered.
+          </li>
+          <li>
+            A MenuList item is the current one only on its own page. An item
+            that leads to a section, such as Products with a page per product
+            under it, takes <code>exact: false</code>: it then stays current,
+            with <code>aria-current="true"</code>, on every page whose path
+            starts with its own.
           </li>
         </ul>
 
@@ -465,12 +638,27 @@ main:has(.layout-page) {
   }
 
   .layout-notes {
-    margin-block: 0 1.5rem;
+    margin-block: 0 var(--space-xl);
+  }
+
+  .layout-subheading {
+    margin-block: var(--space-xl) var(--space-sm);
+  }
+
+  .layout-full-width-link {
+    margin-block-end: var(--space-md);
+  }
+
+  .layout-shell-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-xl);
+    margin-block: 0 var(--space-md);
   }
 
   .layout-skip-target {
-    margin-block-start: 1rem;
-    padding: 1rem;
+    margin-block-start: var(--space-md);
+    padding: var(--space-md);
     border: 1px dashed var(--color-grey-light);
     border-radius: var(--radius-md);
 
@@ -480,7 +668,7 @@ main:has(.layout-page) {
   }
 
   .layout-demo-code {
-    margin-block-start: 1rem;
+    margin-block-start: var(--space-md);
 
     pre {
       word-break: normal;
@@ -490,13 +678,13 @@ main:has(.layout-page) {
   .sidebar-demo {
     --app-sidebar-display: grid;
     --app-sidebar-width: 16.25rem;
-    --app-sidebar-padding-inline: 0.75rem;
-    --app-sidebar-padding-block: 0.75rem;
+    --app-sidebar-padding-inline: var(--space-sm);
+    --app-sidebar-padding-block: var(--space-sm);
     --app-sidebar-border-color: var(--color-grey-light);
 
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    margin-block: 1.5rem;
+    margin-block: var(--space-xl);
     border: 1px solid var(--color-grey-light);
     border-radius: var(--radius-md);
     overflow: clip;
@@ -520,12 +708,12 @@ main:has(.layout-page) {
     }
 
     .menu-list-nav {
-      margin-block-start: 2.5rem;
+      margin-block-start: var(--space-xxxl);
     }
 
     /* Icons as wide as the fold button, to line up in the rail */
     .button-variant--sidebar {
-      gap: 0.25rem;
+      gap: var(--space-xxs);
 
       .iconify {
         inline-size: 2rem;
@@ -536,16 +724,16 @@ main:has(.layout-page) {
 
     .sidebar-demo-page {
       margin: 0;
-      padding: 1.5rem;
+      padding: var(--space-xl);
     }
   }
 
   .layout-demo {
     --sidebar-layout-side-width: 18rem;
-    --sidebar-layout-padding-start: 1.5rem;
+    --sidebar-layout-padding-start: var(--space-xl);
     --sidebar-layout-padding-end: 5rem;
 
-    margin-block-start: 1.5rem;
+    margin-block-start: var(--space-xl);
 
     > .sidebar-layout-main > .card:last-child {
       margin-block-end: 0;
@@ -557,14 +745,14 @@ main:has(.layout-page) {
 
     dl {
       display: grid;
-      gap: 0.5rem;
+      gap: var(--space-xs);
       margin: 0;
     }
 
     dl > div {
       display: flex;
       justify-content: space-between;
-      gap: 1rem;
+      gap: var(--space-md);
     }
 
     dd {
@@ -572,7 +760,7 @@ main:has(.layout-page) {
     }
 
     .layout-demo-total {
-      padding-block-start: 0.5rem;
+      padding-block-start: var(--space-xs);
       border-block-start: 1px solid var(--color-grey-light);
       font-weight: var(--font-weight-bold);
     }
@@ -580,7 +768,7 @@ main:has(.layout-page) {
 
   .layout-demo-side {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-md);
 
     .card {
       margin-block-end: 0;
@@ -588,13 +776,13 @@ main:has(.layout-page) {
 
     ul {
       display: grid;
-      gap: 0.5rem;
+      gap: var(--space-xs);
     }
   }
 
   .layout-demo-filters {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-md);
 
     h3 {
       margin: 0;

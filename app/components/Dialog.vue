@@ -179,10 +179,16 @@ html:has(.dialog[open]) {
   }
 }
 
+/* The dialog scrolls: Tab brings a field into view with its focus ring, 2px outside it, and a little air.
+   No specificity: a project's own scroll-padding, for a sticky part inside, wins in any stylesheet order */
+:where(.dialog) {
+  scroll-padding-block: 0.5rem;
+}
+
 .dialog {
   --color-dialog-border: var(--card-border-color);
-  --dialog-padding-inline: 1.5rem;
-  --dialog-padding-block: 1.5rem;
+  --dialog-padding-inline: var(--space-xl);
+  --dialog-padding-block: var(--space-xl);
   --color-input-bg: transparent;
 
   border-radius: 0;
@@ -200,7 +206,7 @@ html:has(.dialog[open]) {
   /* Child combinators through FocusLoop, so nothing here reaches the slots' content beyond the buttons slot's own Buttons, such as a nested Dialog or a heading; `:where()` keeps the specificity the projects override */
   > :where(.vue-focus-loop) > :where(div) > .dialog-header-wrapper {
     padding-block-start: var(--dialog-padding-block);
-    padding-block-end: 1.5rem;
+    padding-block-end: var(--space-xl);
     padding-inline: var(--dialog-padding-inline);
     padding-inline-end: calc(2.75rem + var(--dialog-padding-inline));
 
@@ -222,7 +228,7 @@ html:has(.dialog[open]) {
     > .dialog-title-wrapper {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: var(--space-xs);
 
       > .iconify {
         font-size: larger;
@@ -246,13 +252,17 @@ html:has(.dialog[open]) {
     padding-inline: var(--dialog-padding-inline);
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: var(--space-sm);
 
     > .button {
       flex: 1;
       min-width: fit-content;
     }
   }
+}
+
+:where(.dialog) {
+  --divider-bleed: var(--dialog-padding-inline);
 }
 
 /* Zero specificity: `--dialog-max-width` on a dialog's class always wins */
@@ -265,8 +275,8 @@ html:has(.dialog[open]) {
 }
 
 .dialog-position--center {
-  --dialog-padding-inline: 1.25rem;
-  --dialog-padding-block: 1.5rem 1.25rem;
+  --dialog-padding-inline: var(--space-lg);
+  --dialog-padding-block: var(--space-xl) var(--space-lg);
   width: var(--dialog-max-width);
   border: 2px solid var(--color-dialog-border);
   border-radius: var(--radius-lg);
@@ -374,7 +384,8 @@ html:has(.dialog[open]) {
   border-block-start: 1px solid var(--color-dialog-border);
   width: 100%;
   padding-block-end: calc(
-    var(--dialog-padding-block-end, 1.5rem) + env(safe-area-inset-bottom, 0px)
+    var(--dialog-padding-block-end, var(--space-xl)) +
+      env(safe-area-inset-bottom, 0px)
   );
 
   &[open] {

@@ -1,4 +1,14 @@
 <script setup lang="ts">
+/**
+ * A button and the modal menu it opens. The menu closes when its button stops
+ * being displayed, whatever hid it: with `shell` AppShell does, from its
+ * `sidebar-beside`; else the project's own CSS on a class around it.
+ * On the dialog's class: `--mobile-menu-padding-inline` (the content's padding
+ * at the screen's edge, with the safe area, and a `.mobile-nav` in the slot)
+ * and `--mobile-menu-nav-padding-inline` (that `.mobile-nav` alone).
+ */
+import { useResizeObserver } from '@vueuse/core';
+
 defineOptions({ inheritAttrs: false });
 
 const { isLargeScreen } = useScreenSize();
@@ -26,8 +36,9 @@ const {
   closeButtonSize = 'md',
   closeButtonIconSize = undefined,
   hideCloseButton = false,
-  closeOnDesktop = true,
+  closeOnDesktop = false,
   closeOnNavigate = true,
+  shell = false,
 } = defineProps<{
   width?: number;
   position?: MobileMenuPosition;
@@ -51,9 +62,15 @@ const {
   closeButtonSize?: ButtonSize;
   closeButtonIconSize?: FontSize;
   hideCloseButton?: boolean;
+  /** Also close when the window reaches 1024px, for a menu whose button stays displayed there; not with `shell` */
   closeOnDesktop?: boolean;
   /** Close when the route's path changes, such as after a link in the menu */
   closeOnNavigate?: boolean;
+  /**
+   * The menu of an AppShell with a `layout`: its button (or `trigger` slot)
+   * is hidden where the shell shows the sidebar (`--app-menu-display`).
+   */
+  shell?: boolean;
 }>();
 
 const dialogTriggerRef = useTemplateRef<ButtonComponent>('dialogTrigger');
@@ -145,12 +162,17 @@ watch(
 
 watch(
   () => isLargeScreen.value,
-  (value) => {
-    if (closeOnDesktop && value && isVisible.value) {
-      closeDialog();
-    }
+  (large) => {
+    if (closeOnDesktop && !shell && large && isVisible.value) closeDialog();
   },
 );
+
+const wrapperRef = useTemplateRef<HTMLDivElement>('wrapper');
+
+useResizeObserver(wrapperRef, () => {
+  const isDisplayed = !!wrapperRef.value?.getClientRects().length;
+  if (!isDisplayed && isVisible.value) closeDialog();
+});
 
 const emit = defineEmits<{
   click: [item: MenuItem];
@@ -158,11 +180,14 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="mobile-menu-wrapper">
+  <div
+    ref="wrapper"
+    :class="['mobile-menu-wrapper', shell && 'mobile-menu-wrapper--shell']"
+  >
     <slot
       v-if="$slots.trigger"
       name="trigger"
-      v-bind="{ openDialog, closeDialog }"
+      v-bind="{ openDialog, closeDialog, isVisible, id }"
     />
 
     <Button
@@ -233,13 +258,25 @@ const emit = defineEmits<{
 <style>
 @import '../assets/css/keyframes/fade.css';
 
+.mobile-menu-wrapper--shell {
+  display: var(--app-menu-display, block);
+}
+
 body:has(.mobile-dialog[open]) {
   overflow: hidden;
 }
 
-.mobile-dialog {
-  --mobile-menu-padding-inline: var(--app-padding-inline);
+/* The dialog scrolls: Tab brings a link into view with its focus ring, 2px outside it, and a little air.
+   No specificity: a project's own scroll-padding wins in any stylesheet order */
+:where(.mobile-dialog) {
+  scroll-padding-block: 0.5rem;
+}
 
+:where(.mobile-dialog) {
+  --mobile-menu-padding-inline: var(--app-padding-inline);
+}
+
+.mobile-dialog {
   padding: 0;
   overscroll-behavior: contain;
   min-height: 100dvh;
@@ -257,7 +294,9 @@ body:has(.mobile-dialog[open]) {
     display: grid;
     min-height: 100svh;
     align-content: start;
-    padding-block: 4rem;
+    padding-block: var(--space-xxxxl);
+    /* A Divider with bleed reaches past the side with the ring's room only: cut off, no scroll */
+    overflow-x: clip;
   }
 
   > :where(.vue-focus-loop) > :where(div) > :where(.dialog-content) {
@@ -270,14 +309,48 @@ body:has(.mobile-dialog[open]) {
     }
 
     > .nav-label {
-      margin-inline-start: 2rem;
-      margin-block-end: 1rem;
+      margin-inline-start: var(--space-xxl);
+      margin-block-end: var(--space-md);
     }
   }
 
   .mobile-nav {
-    padding-inline: var(--mobile-menu-padding-inline);
+    padding-inline: var(
+      --mobile-menu-nav-padding-inline,
+      var(--mobile-menu-padding-inline)
+    );
   }
+}
+
+:where(.mobile-dialog-position--inline-start) {
+  --divider-bleed: calc(
+    var(--mobile-menu-padding-inline) + env(safe-area-inset-left)
+  );
+}
+
+:where(.mobile-dialog-position--inline-end) {
+  --divider-bleed: calc(
+    var(--mobile-menu-padding-inline) + env(safe-area-inset-right)
+  );
+}
+
+/* Room for a focus ring 2px outside a link that runs to the side without
+   padding, at the dialog's edge; no specificity, so a project's padding wins */
+:where(.mobile-dialog-position--inline-start)
+  > :where(.vue-focus-loop)
+  > :where(div)
+  > :where(.dialog-content) {
+  padding-inline-end: min(var(--mobile-menu-padding-inline), var(--space-xxs));
+}
+
+:where(.mobile-dialog-position--inline-end)
+  > :where(.vue-focus-loop)
+  > :where(div)
+  > :where(.dialog-content) {
+  padding-inline-start: min(
+    var(--mobile-menu-padding-inline),
+    var(--space-xxs)
+  );
 }
 
 .mobile-dialog-position--inline-start {

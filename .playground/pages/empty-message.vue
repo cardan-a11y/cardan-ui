@@ -49,8 +49,8 @@ function resetFilter() {
     <p class="demo-eyebrow">Feedback</p>
     <h1>Empty message</h1>
     <p class="demo-lead">
-      EmptyMessage is the text in the place of a list, a table or search
-      results with nothing to show, so an empty list looks the same everywhere.
+      EmptyMessage is the text in the place of a list, a table or search results
+      with nothing to show, so an empty list looks the same everywhere.
     </p>
 
     <ul role="list" class="demo-grid demo-tips">
@@ -87,9 +87,9 @@ function resetFilter() {
     <section class="demo-section" aria-labelledby="empty-icon">
       <h2 id="empty-icon">With an icon</h2>
       <p class="demo-hint">
-        <code>icon</code> adds an icon before the text, in the color of the
-        text and on its first line when the text wraps. Use a Material Symbols
-        icon, the outlined and rounded variant first.
+        <code>icon</code> adds an icon before the text, in the color of the text
+        and on its first line when the text wraps. Use a Material Symbols icon,
+        the outlined and rounded variant first.
       </p>
 
       <Card>
@@ -100,9 +100,12 @@ function resetFilter() {
           />
         </div>
 
-        <code>{{
-          `<EmptyMessage text="No results match your search." icon="material-symbols:search-off-outline-rounded" />`
-        }}</code>
+        <code
+          >{{ `<EmptyMessage
+            text="No results match your search."
+            icon="material-symbols:search-off-outline-rounded"
+          />` }}</code
+        >
       </Card>
     </section>
 
@@ -196,7 +199,7 @@ function resetFilter() {
   .card {
     display: grid;
     align-content: start;
-    gap: 1rem;
+    gap: var(--space-md);
     margin-block-end: 0;
 
     p,
@@ -206,18 +209,18 @@ function resetFilter() {
   }
 
   .demo-box {
-    padding: 1rem;
+    padding: var(--space-md);
     border: 1px dashed var(--color-grey-light);
     border-radius: var(--radius-md);
   }
 
   .filter-demo {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--space-sm);
 
     ul {
       margin: 0;
-      padding-inline-start: 1.25rem;
+      padding-inline-start: var(--space-lg);
     }
   }
 

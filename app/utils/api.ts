@@ -1,4 +1,6 @@
 type JsonApiError = {
+  code?: unknown;
+  meta?: unknown;
   detail?: string;
   title?: string;
   source?: { parameter?: string; pointer?: string };
@@ -24,6 +26,11 @@ type ErrorSource = {
  * envelopes and Statamic's failed form post are folded into it; messages that
  * name no field become the message, or `errors['']` next to field errors.
  * `language` is the `Content-Language`, else English.
+ *
+ * The first JSON:API error's `code` and `meta` come along as they are, for a
+ * page that acts on why the API refused (`code === 'slot_unavailable'`, the
+ * uid in `meta`); ErrorMessage does not show them. Absent when that error has
+ * none, and in Laravel's shape.
  *
  * Takes what the fetch layer threw: an `ofetch` error, the error of
  * `useAsyncData` or `useFetch`, or a response or body of its own. Without a
@@ -54,6 +61,18 @@ export function extractApiError(error: unknown): ApiErrorData {
     return { message, errors, language };
   }
 
+  const first = body.errors.find(
+    (item): item is JsonApiError => !!item && typeof item === 'object',
+  );
+  const refusal: Pick<ApiErrorData, 'code' | 'meta'> = {};
+  if (typeof first?.code === 'string' && first.code) refusal.code = first.code;
+  if (
+    first?.meta &&
+    typeof first.meta === 'object' &&
+    !Array.isArray(first.meta)
+  )
+    refusal.meta = first.meta as Record<string, unknown>;
+
   const general: string[] = [];
   const fields: Record<string, string[]> = {};
 
@@ -80,11 +99,11 @@ export function extractApiError(error: unknown): ApiErrorData {
 
   if (!Object.keys(fields).length) {
     const joined = general.join(' ') || message;
-    return joined ? { message: joined, language } : {};
+    return joined ? { message: joined, language, ...refusal } : { ...refusal };
   }
 
   const errors = general.length ? { '': general, ...fields } : fields;
-  return { errors, language };
+  return { errors, language, ...refusal };
 }
 
 /**

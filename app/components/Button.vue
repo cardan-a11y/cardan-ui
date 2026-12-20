@@ -18,6 +18,7 @@ const {
   icon = undefined,
   download = undefined,
   hideExternalIcon = false,
+  stretched = false,
   loading = false,
   disabled = false,
   ariaDisabled = false,
@@ -79,6 +80,28 @@ const {
    */
   exact?: boolean;
   hideExternalIcon?: boolean;
+  /**
+   * For a link (`to` or `href`) that is a whole card or table cell: the link
+   * gives up its own `position: relative`, and its `::after` covers its
+   * nearest positioned ancestor, so a click anywhere on it follows the link.
+   * A Card or a `th`/`td` with one inside positions itself and draws the ring
+   * and hover; any other control in it stays clickable. In a Card (not in a
+   * cell) a `link` link reads as the card's title: the text's colour and no
+   * underline, also on hover, where the card's background is the feedback
+   * (forced colors keep the underline), and an icon outside a control lets the click through to
+   * it. Put the link in the heading, so the heading's text is its name:
+   *
+   * ```vue
+   * <Card>
+   *   <h3><Button to="/audits/12" label="Audit 12" variant="link" stretched /></h3>
+   *   <p>…</p>
+   * </Card>
+   * ```
+   *
+   * Text the link covers cannot be selected with the pointer. In development it
+   * warns when the ancestor it covers is not a Card or a table cell
+   */
+  stretched?: boolean;
   type?: 'button' | 'submit' | 'reset';
 }>();
 
@@ -153,6 +176,30 @@ const ariaCurrent = computed(() => {
 const showExternalIcon = computed(() => {
   return !hideExternalIcon && windowTarget.value === '_blank';
 });
+
+const isStretched = computed(() => stretched && !!(to || href));
+
+if (import.meta.dev || import.meta.test) {
+  onMounted(() => {
+    if (!isStretched.value) return;
+    const covered = coveredElement(buttonElement());
+    if (!covered?.matches('.card, th, td')) {
+      console.warn(
+        `[Button] a stretched link covers ${covered ? `<${covered.localName}>` : 'the page'}, not a Card or a table cell: put it in one, or leave out stretched`,
+      );
+    }
+  });
+}
+
+function coveredElement(link: HTMLElement | undefined) {
+  for (let el = link?.parentElement; el; el = el.parentElement) {
+    if (el.matches('.card, th, td')) return el;
+    if (el === document.body) return undefined;
+    const { position } = getComputedStyle(el);
+    if (position && position !== 'static') return el;
+  }
+  return undefined;
+}
 
 const tooltipId = useId();
 const tooltipRef = useTemplateRef<HTMLElement>('tooltip');
@@ -279,6 +326,7 @@ const emit = defineEmits<{
       isDisabledActive && 'router-link-active',
       (isDisabledCurrent || isCurrentSection) && 'router-link-exact-active',
       isCurrent && 'button--current',
+      isStretched && 'button--stretched',
     ]"
     :style="computedStyle"
     @click.capture="handleClick"
@@ -399,7 +447,7 @@ const emit = defineEmits<{
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5em;
+  gap: var(--flow-md);
   font-weight: var(--button-font-weight, var(--font-weight-medium));
   font-size: var(--button-font-size, var(--font-size-sm));
   color: var(--button-text-color);
@@ -441,7 +489,7 @@ const emit = defineEmits<{
 .button-size--xs {
   font-size: var(--button-font-size, var(--font-size-xs));
   min-height: 1.5rem;
-  padding-inline: 0.5rem;
+  padding-inline: var(--space-xs);
 
   .iconify {
     font-size: var(--button-icon-size, var(--font-size-sm));
@@ -451,7 +499,7 @@ const emit = defineEmits<{
 .button-size--xxs {
   font-size: var(--button-font-size, var(--font-size-xs));
   min-height: 1.25rem;
-  padding-inline: 0.25rem;
+  padding-inline: var(--space-xxs);
 
   /* Enlarge the click target to at least 24×24px (WCAG 2.5.8) */
   &::after {
@@ -483,7 +531,7 @@ const emit = defineEmits<{
 .button-size--md {
   font-size: var(--button-font-size, var(--font-size-md));
   min-height: 2.5rem;
-  padding-inline: 1rem;
+  padding-inline: var(--space-md);
 
   .iconify {
     font-size: var(--button-icon-size, larger);
@@ -493,7 +541,7 @@ const emit = defineEmits<{
 .button-size--lg {
   font-size: var(--button-font-size, var(--font-size-md));
   min-height: 2.75rem;
-  padding-inline: 1rem;
+  padding-inline: var(--space-md);
 
   .iconify {
     font-size: var(--button-icon-size, larger);
@@ -503,7 +551,7 @@ const emit = defineEmits<{
 .button-size--xl {
   font-size: var(--button-font-size, var(--font-size-lg));
   min-height: 3rem;
-  padding-inline: 1.25rem;
+  padding-inline: var(--space-lg);
 
   .iconify {
     font-size: var(--button-icon-size, larger);
@@ -513,7 +561,7 @@ const emit = defineEmits<{
 .button-size--xxl {
   font-size: var(--button-font-size, var(--font-size-md));
   min-height: 3.5rem;
-  padding-inline: 1.5rem;
+  padding-inline: var(--space-xl);
 
   .iconify {
     font-size: var(--button-icon-size, larger);
@@ -625,8 +673,8 @@ const emit = defineEmits<{
   --button-text-color: var(--color-text);
   --button-bg-color: transparent;
 
-  &:not(:disabled, .disabled):hover {
-    background-color: var(--color-ghost-hover-bg, var(--color-grey-bg));
+  &:not(:disabled, .disabled, .button--current):hover {
+    background-color: var(--color-ghost-hover-bg, var(--color-grey-light));
   }
 
   &.button--current {
@@ -667,7 +715,7 @@ const emit = defineEmits<{
   --button-text-color: var(--color-text);
   --button-bg-color: transparent;
   border-radius: var(--radius-md) var(--radius-md) 0 0;
-  padding-block: 0.5rem 0.65rem;
+  padding-block: var(--space-xs) 0.65rem;
 
   &:not(:disabled, .disabled, .button--current):hover {
     background-color: var(--color-grey-bg);
@@ -759,7 +807,7 @@ const emit = defineEmits<{
   justify-content: space-between;
   --button-bg-color: transparent;
   white-space: nowrap;
-  gap: 1.5rem;
+  gap: var(--space-xl);
 
   &:has(> .iconify) {
     flex-direction: row-reverse;
@@ -800,7 +848,7 @@ const emit = defineEmits<{
 
 .button-variant--sidebar {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-xs);
   padding-inline: 0;
   font-weight: var(--button-font-weight, var(--font-weight-medium));
   justify-content: start;
@@ -993,23 +1041,47 @@ const emit = defineEmits<{
   padding: 0;
 }
 
+/* The ring is the ::after's, which a Card or a cell shapes, and only while
+   focused: a transparent outline at rest would show in forced colors */
+.button.button--stretched {
+  position: static;
+  outline-style: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: var(--button-stretched-inset, 0);
+    margin: 0;
+    min-width: 0;
+    min-height: 0;
+    max-width: none;
+    max-height: none;
+    border-radius: var(--button-stretched-radius, 0);
+    outline-offset: var(--button-stretched-ring-offset, 2px);
+  }
+
+  &:focus-visible::after {
+    outline: 2px solid var(--focus-color);
+  }
+}
+
 .button--has-tooltip {
   anchor-name: --button-tooltip;
   anchor-scope: --button-tooltip;
 }
 
 .button-tooltip {
-  --button-tooltip-gap: 0.5rem;
+  --button-tooltip-gap: var(--space-xs);
 
   position-anchor: --button-tooltip;
   position-area: block-start;
   position-try-fallbacks: flip-block;
   inset: auto;
   margin-block: var(--button-tooltip-gap);
-  margin-inline: 0.5rem;
+  margin-inline: var(--space-xs);
   max-inline-size: min(20rem, calc(100vw - 1rem));
-  padding-block: 0.5rem;
-  padding-inline: 0.75rem;
+  padding-block: var(--space-xs);
+  padding-inline: var(--space-sm);
   overflow: visible;
   border: 1px solid var(--popover-border-color);
   border-radius: var(--radius-md);

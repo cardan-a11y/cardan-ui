@@ -21,7 +21,7 @@ Every rule in this layer styles with Cardan UI tokens, the colors, font sizes an
 
 `--color-text` · `--color-grey-text` · `--color-grey-light` · `--color-card-bg` · `--color-white` · `--color-red-text` · `--color-red-bg` · `--color-green-graphic` · `--font-size-xs|sm|md|lg|xxl|xxxxl` · `--font-weight-bold` · `--radius-sm|md`
 
-Cardan UI's `app/assets/main.css` is a template rather than an auto-loaded stylesheet: each app keeps its own palette and scale under those names, as it already does for Cardan UI components. If your app renders Cardan UI correctly, this layer inherits the same theming, dark mode included, with no extra CSS.
+Cardan UI's `app/assets/css/main.css` is a template rather than an auto-loaded stylesheet: each app keeps its own palette and scale under those names, as it already does for Cardan UI components. If your app renders Cardan UI correctly, this layer inherits the same theming, dark mode included, with no extra CSS.
 
 The dividers in `LoginForm` and the MFA dialogs are drawn as a 1px `--color-grey-light` line, so they don't depend on how your app resets `<hr>`.
 
@@ -31,7 +31,7 @@ The submit buttons on the login form and sign-in challenge are `--font-size-md`,
 
 ### Overriding styles
 
-The layer's own class names are stable hooks you can restyle from your app: `.login-form`, `.mfa-dialog`, `.mfa-setup`, `.mfa-challenge-wrapper`, `.mfa-code-input`, `.mfa-recovery-codes-card`. The errors show in Cardan UI's ErrorMessage, `.error-message`, as everywhere else in your app. The password requirements box is a light tint of the surface it sits on; `--password-requirements-bg` on a container gives it another background (AuthPage sets `--color-bg`).
+The layer's own class names are stable hooks you can restyle from your app: `.login-form`, `.mfa-dialog`, `.mfa-setup`, `.mfa-challenge-wrapper`, `.mfa-code-input`, `.mfa-recovery-codes-card`. MfaSettings has no space above it, so it starts at the top of a card; a class of your own on the component adds space where a page needs it. The errors show in Cardan UI's ErrorMessage, `.error-message`, as everywhere else in your app. The password requirements box is a light tint of the surface it sits on; `--password-requirements-bg` on a container gives it another background (AuthPage sets `--color-bg`).
 
 ## How to extend from Cardan Auth UI in your project
 
@@ -269,7 +269,7 @@ The layer registers these pages. They render in your app's default layout, in th
 | `/two-factor-authentication` | The second factor at sign-in                                               |
 | `/mfa-setup`                 | Sets up MFA after sign-in, skippable unless the account requires MFA       |
 
-Give the frame a height from your layout so the form sits in the middle of the viewport, e.g. `.auth-page-content { min-height: calc(100svh - 72px - 80px); }`. To replace a page, create one at the same path in your app; render `<AuthPage>` in it to keep the frame. The password page is `pages/reset-password/[[token]].vue`, one page for both link shapes: replace it at that path, as a `pages/reset-password.vue` of your app would become its parent route.
+The frame centres the form in the viewport by itself: it is at least the viewport's height less the header (`--app-header-height`) and 5rem. A layout with more around the frame sets `--auth-page-min-height` in its `main.css`, e.g. `--auth-page-min-height: calc(100svh - var(--app-header-height) - 6rem);`; an app defines no class of the frame's for this. To replace a page, create one at the same path in your app; render `<AuthPage>` in it to keep the frame. The password page is `pages/reset-password/[[token]].vue`, one page for both link shapes: replace it at that path, as a `pages/reset-password.vue` of your app would become its parent route.
 
 Change the copy by overriding message keys in your app's locale files, e.g. `auth.login-description` or `auth.confirm-logout`.
 
@@ -469,6 +469,8 @@ The buttons follow the [button variants](#button-variants) of your app config.
 
 `<MfaSettings />` shows whether MFA is on and offers to enable it, regenerate the recovery codes, or disable it, with the dialogs mounted for you, the password confirmation included. It says that lost recovery codes are replaced that way, and the recovery codes step of the setup says the codes are shown only this once. For an account that requires MFA (`mfa_required`, and not `mfa_exempt`), disabling becomes "set up MFA again": the dialog skips its "MFA is off" step and sends the user to `/mfa-setup`. An exempted account disables MFA like any other.
 
+Whether MFA is on comes from the user payload's `mfa_enabled`. When your API names it otherwise, pass it as `enabled`, derived from `useAuth().user`: `<MfaSettings :enabled="!!user?.data?.['2fa-status']" />`. The layer reads the identity again after MFA is turned on or off, before `refresh` fires, so the prop follows without a handler of your own. Only `MfaSettings` reads the prop: the [setup reminder](#setup-reminder) keeps reading `mfa_enabled`, and stays off for an API that does not send it.
+
 A dialog gives focus back to the button that opened it, but turning MFA on or off replaces that button: "Enable MFA" becomes "Regenerate recovery codes" and "Disable MFA", and back. When a dialog closes and its button is gone, `MfaSettings` moves focus to its status line, which names the new state ("Multi-factor authentication is enabled."), as Cardan UI's Pagination moves focus to its page text when the button pressed is gone. The status line takes focus from script only and shows no focus ring.
 
 ### Setup reminder
@@ -479,11 +481,12 @@ When the user payload has `mfa_enabled: false`, a sign-in (the login form, or th
 
 `<ProfileForm />` edits the signed-in user's profile, for an account page. It starts from `useAuth().user` and saves to `endpoints.profile` with `profileMethod`. A save without a file goes as JSON with that method. A save with a picture goes as `multipart/form-data` with `POST` and `_method` set to `profileMethod`, because PHP reads a multipart body only on a `POST` and Laravel routes it by `_method`. After a save the answer becomes the user, the interface switches to a new language before the confirmation shows (`useProfileLocale().apply()`), the toast says the profile was saved, and `saved` fires with the answer. A refusal (422) shows each field's message on that field until its value changes, and focus moves to the first of them; whatever names no field, and the picture's message, shows in the form's error box. With `endpoints.profile: false` the form renders nothing, and warns in development.
 
-The fields are built in, and `fields` picks the ones a page shows; they always render in this order: `avatar`, `name`, `email`, `jobFunction`, `description` (a short biography), `phone`, `linkedin`, `availability` (the working days, picked in a ComboBox of checkboxes, and the working hours), then, under a rule, `language` and `theme`. The default is `['avatar', 'name', 'email', 'language']`, the fields every app has. `language` needs `cardanAuth.localeFields` (the form reads the first field that holds a language and saves under the first entry) and `theme` needs `cardanAuth.themeField`; without them the field is left out with a warning in development. The language field shows each language with its flag and never switches the interface by itself: the profile's language applies after the save. The theme field sets the color mode at once. A value the profile takes elsewhere while the form is open, such as a theme picked in the account menu, follows into the form; what the user typed in other fields stays. The form is 600px wide at most; `--profile-form-max-width` on its class or a parent changes that.
+The fields are built in, and `fields` picks the ones a page shows; they always render in this order: `avatar`, `name`, `email`, `jobFunction`, `description` (a short biography), `phone`, `linkedin`, `availability` (the working days, picked in a ComboBox of checkboxes, and the working hours), then, under a rule, `language` and `theme`. The default is `['avatar', 'name', 'email', 'language']`, the fields every app has. `language` needs `cardanAuth.localeFields` (the form reads the first field that holds a language and saves under the first entry) and `theme` needs `cardanAuth.themeField`; without them the field is left out with a warning in development. The language field shows each language with its flag and never switches the interface by itself: the profile's language applies after the save. The theme field sets the color mode at once. A value the profile takes elsewhere while the form is open, such as a theme picked in the account menu, follows into the form; what the user typed in other fields stays. The form is 600px wide at most; `--profile-form-max-width` on its class or a parent changes that. With `layout="cards"` the form takes the width of the page as two cards, side by side where both fit and stacked where not, the first a section with its heading (`profile.details-heading`): it holds the details and starts with the address, with the phone number beside the LinkedIn profile and the working days beside the hours where the card is wide enough; the second holds the picture, the language and the theme, each under its own label, and has no heading. The rule above the language is left out, and the `description` slot is a line under the heading.
 
 | Prop               | Default                                   |                                                                                                                                                                                                            |
 | ------------------ | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `fields`           | `['avatar', 'name', 'email', 'language']` | The fields shown, see above                                                                                                                                                                                |
+| `layout`           | `'stack'`                                 | One column; `'cards'`: two cards on the page's width, for an account page, see above                                                                                                                       |
 | `nameFields`       | `'split'`                                 | `first_name` and `last_name` (100 characters each, the first required; the last required only when the user has one, and left out when empty); `'single'`: one `name`                                      |
 | `emailEditable`    | `false`                                   | The address shows read-only and is not sent; `true` makes it a field that is sent                                                                                                                          |
 | `jobFunctions`     | the Academy API's 14                      | `{ value, label, description? }[]`; a chosen option's `description` shows as the field's instruction                                                                                                       |
@@ -497,10 +500,11 @@ The fields are built in, and `fields` picks the ones a page shows; they always r
 | `hideSuccessToast` | `false`                                   | For a parent that confirms the save itself                                                                                                                                                                 |
 | `deferIdentity`    | `false`                                   | The parent puts the saved profile into the session itself, from `saved`; the language then applies when it does                                                                                            |
 
-| Slot      | Scope          |                                                                                                                                                              |
-| --------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `default` | `{ errorFor }` | Your own fields, after the built-in ones and before the language: they join the post. `errorFor(key)` gives a refused key's message for their `custom-error` |
-| `after`   |                | Anything before the error box and the submit button                                                                                                          |
+| Slot          | Scope          |                                                                                                                                                              |
+| ------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `default`     | `{ errorFor }` | Your own fields, after the built-in ones and before the language: they join the post. `errorFor(key)` gives a refused key's message for their `custom-error` |
+| `after`       |                | Anything before the error box and the submit button                                                                                                          |
+| `description` |                | With `layout="cards"`: a line under the first card's heading                                                                                                 |
 
 The three apps' pages:
 
@@ -518,8 +522,9 @@ The three apps' pages:
   ]"
 />
 
-<!-- All-Access: cardanAuth.profileMethod 'PATCH', every field, the job functions of GET /api/v1/job-functions -->
+<!-- All-Access: cardanAuth.profileMethod 'PATCH', every field in two cards, the job functions of GET /api/v1/job-functions -->
 <ProfileForm
+  layout="cards"
   :fields="[
     'avatar',
     'name',
@@ -620,9 +625,9 @@ const { open } = useDialog('auth:organization-invite');
 
 - **The organization comes from the `organization` prop**, never from the session or the user: an endpoint may hold `{organization}`, as All-Access's `/api/v1/organizations/{organization}/users` does, and the prop fills it. An endpoint without the placeholder (the defaults, the Academy's) needs no prop. With an endpoint set to `false`, or a placeholder and no prop, a component renders nothing and sends nothing.
 - **Both tables fetch when they mount and show their skeleton only until the first answer.** A later page, search or reload keeps the rows on screen, marked busy, so two tables on one page, or in two tabs that stay mounted, do not flash. Each pages with Pagination's `meta`.
-- **OrganizationUsersTable** lists name, email and role (a `roles` list or a single `role`), with a search by name that is sent as `filter[name]` after a short pause, or at once on Enter, and returns to the first page. `user-to` adds a link to a member's page per row; `show-mfa` a column with the state of multi-factor authentication (from `mfa_enabled` and `mfa_required`), `show-status` one for `is_active`, `show-language` one for `preferred_locale`. The `status` slot adds chips to the status cell, and `head` and `cells` add columns of the app's own. Each table names its Pagination after itself ("Pagination of Users", or of its `label`), so the two on one page are two landmarks with a name of their own.
+- **OrganizationUsersTable** lists name (with the member's photo from `avatar_url` before it, or else the initials of the name, hidden from assistive technology), email and role (a `roles` list or a single `role`; each role is a chip, neutral for a plain `member` or `student` and purple for a role with more rights, as in the invitations table and the edit form), with a search by name that is sent as `filter[name]` after a short pause, or at once on Enter, and returns to the first page. `user-to` adds a link to a member's page per row; `show-mfa` a column with the state of multi-factor authentication (from `mfa_enabled` and `mfa_required`), `show-status` one for `is_active`, `show-language` one for `preferred_locale`. The `status` slot adds chips to the status cell, and `head` and `cells` add columns of the app's own. Each table names its Pagination after itself ("Pagination of Users", or of its `label`), so the two on one page are two landmarks with a name of their own.
 - **OrganizationInvitationsTable** lists address, role, who invited, the end of the term and the status; `status` narrows it (`open`). An open invitation has an "Actions" button in its row, described by the address, that opens a menu with "Send again" and "Withdraw"; either acts at once, without a confirmation, with a toast that names the address and a `changed` event (the action, `'resend'` or `'revoke'`, and the invitation) for a count the page keeps itself, and the table reloads after either and after the dialog sent invitations. When the withdrawn row leaves the list, focus moves to the table.
-- **OrganizationInviteDialog** opens with `useDialog('auth:organization-invite')` and takes up to 50 addresses in one field, separated by commas, spaces or new lines, a role from `roles` (the Academy's `student` and `manager` by default) and the invitation's language (`default-locale`, else the app's). Addresses the API refused (`meta.refused` of its 201) stay in the field with the API's reason for each and the dialog stays open; a 422 on `emails.<n>` shows on the field. Its default slot sits above the form, and it emits `invited` with what was sent.
+- **OrganizationInviteDialog** opens with `useDialog('auth:organization-invite')` and takes up to 50 addresses in one field, separated by commas, spaces or new lines, a role from `roles` (the Academy's `student` and `manager` by default) and the invitation's language (`default-locale`, else the app's). Addresses the API refused (`meta.refused` of its 201) stay in the field with the API's reason for each and the dialog stays open; a 422 on `emails.<n>` shows on the field. Its default slot sits above the form, and it emits `invited` with what was sent. Cancel and "Send invitations" stand in the dialog's button row, as in every other dialog of the layer: Dialog's outline Cancel, and the submit tied to the form with `form`.
 - **Role names** are the layer's `organization.roles.<role>` messages; `role-label` on each component gives a name of the app's own for a role, and `undefined` from it keeps the layer's. `role-instruction` on OrganizationInviteDialog, OrganizationUserDetails and OrganizationUserEditForm gives a role's explanation, shown under its radio as Radio's `instruction` and read as the radio's description; `undefined` shows none, and the form's checkboxes (`multiple-roles`) show none either.
 
 #### One member
@@ -646,7 +651,7 @@ const { open } = useDialog('auth:organization-invite');
 - **What a manager may change is the API's**, so the form takes it as props. `fields` lists the fields shown and sent, in the form's own order: the Academy's `email`, `first_name`, `last_name`, `roles` and `preferred_locale` by default, All-Access's `['name', 'roles']`. `roles` are the roles to choose from (`student` and `manager` by default); one is chosen with radio buttons, or several with checkboxes when `multiple-roles` is set, and both send `roles` as a list, so All-Access gets exactly one. A member with a role the list does not offer (a Cardan role) sees their roles read-only, and the save leaves `roles` out. A first or last name the account never had stays out of the request when it is left empty. `method` is `PUT` by default; All-Access takes `PATCH` as well.
 - **The save** goes through `useApiAction()`: a toast says the user was updated, the answer's `data` becomes the member (the form's `v-model`, and `loaded` again), and a 422 shows on its field (`roles.0` on the roles), with focus on the first, the rest in the form's error box.
 - **`active-switch`** adds a switch for `is_active`, off by default, since All-Access's API does not let a manager change it. It saves at once (`{ is_active }` with `method`), with a toast, and turns back with the error under it when the API refuses.
-- **`deletable`** adds a delete button that asks first, through `useConfirm()` (mount `ConfirmDialogHost` once, as `AuthHosts` does), then sends `DELETE` to the member's address. `removal` names what that ends: `account` (the default, the Academy's API deletes the account) or `membership` (All-Access's ends the membership and keeps the account), each with its own button, question and toast. A refusal stays in the dialog. After the delete it emits `deleted`, and the app moves on; the component exposes `confirmDelete()` for a button of the app's own.
+- **`deletable`** adds a delete button that asks first, through `useConfirm()` (mount `ConfirmDialogHost` once, as `AuthHosts` does), then sends `DELETE` to the member's address. When the app passes `roles`, the roles this viewer may give, a member holding a role outside them (such as an owner seen by a manager on All-Access) has read-only roles in the form and gets no delete button, and `confirmDelete()` resolves `false` for them, since such an API refuses that removal: the app needs no check of its own. Without a `roles` prop (the Academy, whose super admin may delete any member) `deletable` alone decides, as before. `canEditMemberRoles(member, roles)` is that one rule, for an app that needs it elsewhere. `removal` names what that ends: `account` (the default, the Academy's API deletes the account) or `membership` (All-Access's ends the membership and keeps the account), each with its own button, question and toast. A refusal stays in the dialog. After the delete it emits `deleted`, and the app moves on; the component exposes `confirmDelete()` for a button of the app's own.
 - **A member the manager cannot reach** shows a sentence in place of the form: a 404 (All-Access's answer for anyone outside the organization, and for a member that is gone) says the user is not there, a 403 (the Academy's) that the manager may not manage them.
 - **Slots**: `actions` sits beside the delete button, for the app's own actions, such as the Auditor's restore or a reset of multi-factor authentication; the default slot sits under the form, for the Academy's courses. Both get `{ member, refresh }`.
 
@@ -826,6 +831,27 @@ Every `useAuth().user` in your app is then typed against your own payload, with 
 | `useProfileSave()`      | `save(changes)` and `saveField(path, value)` of the profile, JSON with `profileMethod`; `fieldFor('locale' \| 'theme')`; what the account menu saves with             |
 | `useOnboarding()`       | The onboarding steps a user still needs, the skip and the completions, see [Onboarding](#profile-language-theme-and-onboarding)                                       |
 | `useSessionTimeout()`   | `state` (`active`, `warning`, `expired`), `secondsLeft`, `extending`, `errorData`, `extend()` and `end()` (shows the end, as after a 401), for `SessionTimeoutDialog` |
+
+### `fetchDownload()`
+
+`fetchDownload(url, fileName)` downloads a file the API serves only in the session, such as a certificate or course material: a plain link would have no session, and the API would answer it with a 401. It fetches `url` with the Sanctum client as a blob and saves it in the browser's downloads under `fileName`, with Cardan UI's `saveBlob()`. Your app names the file, because CORS hides the API's `Content-Disposition` header from the page.
+
+When the request fails, nothing is saved and the client's error is thrown, for your app to show the way it shows any failed request. Its status and headers are kept, and a JSON error body, which arrives as a blob too, is parsed first: `extractApiError()` gives its message and its language (`Content-Language`), and `responseStatus()` and `isUnauthenticated()` read the status. A body that is not JSON, such as a proxy's HTML error page, leaves an empty error with its status. The loading state, and ignoring a second click while a download runs, are up to your app; `useApiAction()` does both:
+
+```ts
+const { run, loading, errorData } = useApiAction();
+
+function downloadCertificate(certificate: Certificate) {
+  return run(() =>
+    fetchDownload(
+      certificate.download_url,
+      `certificate-${certificate.uid}.pdf`,
+    ),
+  );
+}
+```
+
+Show `errorData` in an ErrorMessage, or pass `{ errorToast: true }` to `run()` for a toast. The playground's `/auth/account` has a demo with a file and a refusal.
 
 ### `isAuthPage()`
 

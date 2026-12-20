@@ -1,7 +1,7 @@
 <template>
   <AppHeader class="the-header">
     <template #start>
-      <MobileMenu class="left-menu" position="inline-start">
+      <MobileMenu shell class="left-menu" position="inline-start">
         <PlaygroundNav label="Menu" />
       </MobileMenu>
 
@@ -30,20 +30,15 @@
 
 <style>
 .the-header {
-  --app-header-gap: 0.75rem;
-
-  .mobile-menu-wrapper {
-    @media (min-width: 1024px) {
-      display: none;
-    }
-  }
+  --app-header-gap: var(--space-sm);
 
   .home-link {
     display: grid;
   }
 }
 
-.mobile-dialog {
+/* The header's own menu: the demos on /dialog keep MobileMenu's padding */
+.mobile-dialog.left-menu {
   .dialog-content {
     padding-inline: var(--app-padding-inline);
   }

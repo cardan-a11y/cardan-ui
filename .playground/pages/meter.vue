@@ -234,8 +234,8 @@ const tones = [
       <p class="demo-hint">
         A scale stays within one color: 100, 80 and 60% of its
         <code>-graphic</code> token on the surface. 100 and 80 may stand alone,
-        60 and 40 only with the value next to them. A tint (<code>-bg</code>)
-        is a track or a background, never the data.
+        60 and 40 only with the value next to them. A tint (<code>-bg</code>) is
+        a track or a background, never the data.
       </p>
 
       <ul role="list" class="demo-grid meter-tones">
@@ -270,162 +270,169 @@ const tones = [
         The same props on both. The settings change every meter below.
       </p>
 
-    <div class="card-cols">
-      <Card class="progress-meter-card">
-        <div class="section-topbar mbe-2">
-          <h3>ProgressMeter</h3>
+      <div class="card-cols">
+        <Card class="progress-meter-card">
+          <SectionHeader :level="3" title="ProgressMeter" class="mbe-2">
+            <template #actions>
+              <Popover icon="material-symbols:settings-rounded">
+                <div class="popover-settings-content">
+                  <h2 class="mbe-1">Props</h2>
 
-          <Popover icon="material-symbols:settings-rounded">
-            <div class="popover-settings-content">
-              <h2 class="mbe-1">Props</h2>
+                  <div class="props-wrapper">
+                    <Select
+                      v-model.number="role"
+                      label="role"
+                      :options="roleOptions"
+                    />
+                    <Input
+                      v-model.number="progress"
+                      type="number"
+                      label="value"
+                    />
+                    <Input v-model.number="max" type="number" label="max" />
+                    <Select
+                      v-model="fontSize"
+                      label="fontSize"
+                      :options="fontSizeOptions"
+                    />
 
-              <div class="props-wrapper">
-                <Select
-                  v-model.number="role"
-                  label="role"
-                  :options="roleOptions"
-                />
-                <Input v-model.number="progress" type="number" label="value" />
-                <Input v-model.number="max" type="number" label="max" />
-                <Select
-                  v-model="fontSize"
-                  label="fontSize"
-                  :options="fontSizeOptions"
-                />
+                    <Select
+                      v-model="color"
+                      label="color"
+                      :options="colorOptions"
+                    />
 
-                <Select v-model="color" label="color" :options="colorOptions" />
+                    <Switch v-model="hideLabel" label="hideLabel" />
+                    <Switch v-model="showPercentage" label="showPercentage" />
 
-                <Switch v-model="hideLabel" label="hideLabel" />
-                <Switch v-model="showPercentage" label="showPercentage" />
+                    <code
+                      >{{`<ProgressMeter
+                        :value="${progress}"
+                        :max="${max}"
+                        :role="${role}"
+                        font-size="${fontSize}"
+                        color="${color}"
+                        :hide-label="${hideLabel}"
+                        :show-percentage="${showPercentage}"
+                      />`}}</code
+                    >
+                    <code
+                      >{{`<ProgressCircle
+                        label="Progress"
+                        :value="${progress}"
+                        :max="${max}"
+                        :role="${role}"
+                        color="${color}"
+                      />`}}</code
+                    >
+                  </div>
+                </div>
+              </Popover>
+            </template>
+          </SectionHeader>
 
-                <code
-                  >{{`<ProgressMeter
-                    :value="${progress}"
-                    :max="${max}"
-                    :role="${role}"
-                    font-size="${fontSize}"
-                    color="${color}"
-                    :hide-label="${hideLabel}"
-                    :show-percentage="${showPercentage}"
-                  />`}}</code
-                >
-                <code
-                  >{{`<ProgressCircle
-                    label="Progress"
-                    :value="${progress}"
-                    :max="${max}"
-                    :role="${role}"
-                    color="${color}"
-                  />`}}</code
-                >
-              </div>
-            </div>
-          </Popover>
-        </div>
+          <div class="grid-wrapper" style="--gap: 2rem">
+            <ProgressMeter
+              label="Progress"
+              :hide-label="hideLabel"
+              :show-percentage="showPercentage"
+              :value="progress"
+              :max="max"
+              :role="role"
+              :color="color"
+              :font-size="fontSize"
+              size="lg"
+            />
+            <ProgressMeter
+              label="Progress"
+              :hide-label="hideLabel"
+              :show-percentage="showPercentage"
+              :value="progress"
+              :max="max"
+              :role="role"
+              :color="color"
+              :font-size="fontSize"
+              size="md"
+            />
+            <ProgressMeter
+              label="Progress"
+              :hide-label="hideLabel"
+              :show-percentage="showPercentage"
+              :value="progress"
+              :max="max"
+              :role="role"
+              :color="color"
+              :font-size="fontSize"
+              size="sm"
+            />
+          </div>
+        </Card>
 
-        <div class="grid-wrapper" style="--gap: 2rem">
-          <ProgressMeter
-            label="Progress"
-            :hide-label="hideLabel"
-            :show-percentage="showPercentage"
-            :value="progress"
-            :max="max"
-            :role="role"
-            :color="color"
-            :font-size="fontSize"
-            size="lg"
-          />
-          <ProgressMeter
-            label="Progress"
-            :hide-label="hideLabel"
-            :show-percentage="showPercentage"
-            :value="progress"
-            :max="max"
-            :role="role"
-            :color="color"
-            :font-size="fontSize"
-            size="md"
-          />
-          <ProgressMeter
-            label="Progress"
-            :hide-label="hideLabel"
-            :show-percentage="showPercentage"
-            :value="progress"
-            :max="max"
-            :role="role"
-            :color="color"
-            :font-size="fontSize"
-            size="sm"
-          />
-        </div>
-      </Card>
+        <Card class="progress-circle-card">
+          <h3 class="mbe-2">ProgressCircle</h3>
 
-      <Card class="progress-circle-card">
-        <h3 class="mbe-2">ProgressCircle</h3>
-
-        <div class="flex-wrapper" style="--gap: 1.5rem">
-          <ProgressCircle
-            label="Progress"
-            :value="progress"
-            :max="max"
-            :role="role"
-            :color="color"
-            size="xl"
-            font-size="xxl"
-          />
-          <ProgressCircle
-            label="Progress"
-            :value="progress"
-            :max="max"
-            :role="role"
-            :color="color"
-            size="lg"
-            font-size="lg"
-          />
-          <ProgressCircle
-            label="Progress"
-            :value="progress"
-            :max="max"
-            :role="role"
-            :color="color"
-            size="md"
-            font-size="md"
-          />
-          <ProgressCircle
-            label="Progress"
-            :value="progress"
-            :max="max"
-            :role="role"
-            :color="color"
-            size="sm"
-            font-size="sm"
-          />
-          <ProgressCircle
-            label="Progress"
-            :value="progress"
-            :max="max"
-            :role="role"
-            :color="color"
-            size="xs"
-            font-size="xxs"
-          />
-        </div>
-      </Card>
-    </div>
-
+          <div class="flex-wrapper" style="--gap: 1.5rem">
+            <ProgressCircle
+              label="Progress"
+              :value="progress"
+              :max="max"
+              :role="role"
+              :color="color"
+              size="xl"
+              font-size="xxl"
+            />
+            <ProgressCircle
+              label="Progress"
+              :value="progress"
+              :max="max"
+              :role="role"
+              :color="color"
+              size="lg"
+              font-size="lg"
+            />
+            <ProgressCircle
+              label="Progress"
+              :value="progress"
+              :max="max"
+              :role="role"
+              :color="color"
+              size="md"
+              font-size="md"
+            />
+            <ProgressCircle
+              label="Progress"
+              :value="progress"
+              :max="max"
+              :role="role"
+              :color="color"
+              size="sm"
+              font-size="sm"
+            />
+            <ProgressCircle
+              label="Progress"
+              :value="progress"
+              :max="max"
+              :role="role"
+              :color="color"
+              size="xs"
+              font-size="xxs"
+            />
+          </div>
+        </Card>
+      </div>
     </section>
 
     <section class="demo-section" aria-labelledby="meter-a11y">
       <h2 id="meter-a11y">Accessibility requirements</h2>
 
       <Card>
-      <ul class="a11y-list">
-        <li>The meter has a label, either visible or for screen readers.</li>
-        <li>The meter element has <code>role="meter"</code>.</li>
-        <li>The meter has <code>aria-valuenow</code> set.</li>
-        <li>The meter has <code>aria-valuemin</code> set.</li>
-        <li>The meter has <code>aria-valuemax</code> set.</li>
-      </ul>
+        <ul class="a11y-list">
+          <li>The meter has a label, either visible or for screen readers.</li>
+          <li>The meter element has <code>role="meter"</code>.</li>
+          <li>The meter has <code>aria-valuenow</code> set.</li>
+          <li>The meter has <code>aria-valuemin</code> set.</li>
+          <li>The meter has <code>aria-valuemax</code> set.</li>
+        </ul>
       </Card>
     </section>
   </div>
@@ -438,7 +445,7 @@ const tones = [
   }
 
   .grid-wrapper {
-    --gap: 1rem;
+    --gap: var(--space-md);
     display: grid;
     gap: var(--gap);
   }
@@ -467,7 +474,7 @@ const tones = [
     --demo-column: 16rem;
 
     .progress-meter-wrapper {
-      margin-block: 0.75rem 0.5rem;
+      margin-block: var(--space-sm) var(--space-xs);
     }
 
     code {
@@ -483,7 +490,7 @@ const tones = [
     .card {
       display: grid;
       align-content: start;
-      gap: 1rem;
+      gap: var(--space-md);
       padding: 1.75rem;
     }
 
@@ -493,7 +500,7 @@ const tones = [
     }
 
     h3 + p {
-      margin-block-start: -0.75rem;
+      margin-block-start: calc(var(--space-sm) * -1);
       font-size: var(--font-size-sm);
     }
   }
@@ -502,7 +509,7 @@ const tones = [
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 1.25rem;
+    gap: var(--space-lg);
 
     strong {
       display: block;
@@ -530,7 +537,7 @@ const tones = [
   .meter-legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
+    gap: var(--space-xs) var(--space-lg);
     font-size: var(--font-size-sm);
 
     li {
@@ -542,15 +549,15 @@ const tones = [
 
   .meter-figures {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--space-sm);
 
     div {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: baseline;
-      gap: 0 1rem;
-      padding-block-end: 0.75rem;
+      gap: 0 var(--space-md);
+      padding-block-end: var(--space-sm);
       border-block-end: 1px solid var(--color-grey-light);
 
       &:last-child {
@@ -581,13 +588,13 @@ const tones = [
     ul {
       display: grid;
       gap: 0.375rem;
-      margin-block-start: 0.75rem;
+      margin-block-start: var(--space-sm);
     }
 
     ul li {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: var(--space-xs);
     }
 
     .meter-dot {
@@ -598,7 +605,7 @@ const tones = [
   }
 
   pre {
-    margin-block: 1.5rem 0;
+    margin-block: var(--space-xl) 0;
   }
 }
 </style>

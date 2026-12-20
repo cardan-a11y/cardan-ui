@@ -18,6 +18,7 @@ const {
   videosAsLinks = false,
   trusted = false,
   headingOffset = 0,
+  framedImages = false,
 } = defineProps<{
   content?: string;
   /** Without it the text takes the size around it, as in Prose. */
@@ -30,6 +31,8 @@ const {
   trusted?: boolean;
   /** Levels to move the text's own headings down: 1 turns `##` into `<h3>`. */
   headingOffset?: number;
+  /** Every image in a frame of a fixed height, so nothing moves when it loads. */
+  framedImages?: boolean;
 }>();
 
 const computedStyle = computed(() => ({
@@ -112,6 +115,7 @@ watch(segments, highlightCode, { flush: 'post' });
     v-else-if="html !== undefined"
     ref="root"
     class="cardan-markdown-preview cardan-prose-flow"
+    :class="{ 'markdown-framed-images': framedImages }"
     :style="computedStyle"
     v-html="html"
   />
@@ -119,6 +123,7 @@ watch(segments, highlightCode, { flush: 'post' });
     v-else
     ref="root"
     class="cardan-markdown-preview cardan-prose-flow"
+    :class="{ 'markdown-framed-images': framedImages }"
     :style="computedStyle"
   >
     <template
@@ -153,15 +158,22 @@ watch(segments, highlightCode, { flush: 'post' });
 .cardan-markdown-preview {
   font-size: var(--prose-font-size, inherit);
 
+  &.markdown-framed-images img {
+    inline-size: 100%;
+    aspect-ratio: 1;
+    max-block-size: 18rem;
+    object-fit: scale-down;
+    border: 1px solid var(--color-grey-light);
+    border-radius: var(--radius-md);
+  }
+
   .markdown-caption {
-    margin-block-start: 0.5rem;
+    margin-block-start: var(--flow-md);
     font-size: smaller;
     color: var(--color-grey-text);
   }
 
   code {
-    font-size: smaller;
-
     &[data-color]::before {
       display: inline-block;
       content: '';
@@ -170,7 +182,7 @@ watch(segments, highlightCode, { flush: 'post' });
       border: 1px solid var(--color-card-bg);
       border-radius: var(--radius-full);
       vertical-align: middle;
-      margin-inline-end: 0.25rem;
+      margin-inline-end: var(--space-xxs);
       margin-block-start: -2px;
       background-color: var(--markdown-swatch-color);
     }
@@ -178,6 +190,7 @@ watch(segments, highlightCode, { flush: 'post' });
 
   pre code {
     border: 1px solid transparent;
+    font-size: inherit;
 
     &.hljs {
       display: inline-block;
@@ -200,7 +213,7 @@ watch(segments, highlightCode, { flush: 'post' });
 
   th,
   td {
-    padding: 0.5rem;
+    padding: var(--space-xs);
     border: 1px solid var(--color-grey-light);
     text-align: start;
   }

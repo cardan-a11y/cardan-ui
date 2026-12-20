@@ -2,7 +2,7 @@
 
 Accessible Vue component library for [Nuxt](https://nuxt.com) in TypeScript, distributed as a [Nuxt Layer](https://nuxt.com/docs/getting-started/layers) from a [public GitHub repository](https://github.com/cardan-a11y/cardan-ui).
 
-The components are brand-agnostic. The Cardan brand lives in the design tokens of [`app/assets/main.css`](app/assets/main.css), a template that each project copies into its own `main.css`.
+The components are brand-agnostic. The Cardan brand lives in the design tokens of [`app/assets/css/main.css`](app/assets/css/main.css), a template that each project copies into its own `main.css`.
 
 ## Usage
 

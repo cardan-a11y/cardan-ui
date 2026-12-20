@@ -154,7 +154,7 @@ const fieldValue = computed<string | number | boolean | undefined>({
 <style>
 .language-select-field {
   .radio-list.inline {
-    gap: 0.5rem;
+    gap: var(--space-xs);
   }
 
   .language-flag {
@@ -186,14 +186,14 @@ const fieldValue = computed<string | number | boolean | undefined>({
   legend {
     width: 100%;
     font-size: var(--font-size-xs);
-    margin-block-end: 0.5rem;
+    margin-block-end: var(--flow-md);
   }
 }
 
 .language-options-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-xs);
 }
 
 .language-option {
@@ -207,7 +207,7 @@ const fieldValue = computed<string | number | boolean | undefined>({
       display: flex;
       align-items: center;
       padding-block: 0.35rem;
-      padding-inline: 0.5rem 0.65rem;
+      padding-inline: var(--space-xs) 0.65rem;
       min-width: 75px;
       justify-content: center;
       border: 1px solid var(--color-grey-light);

@@ -14,7 +14,6 @@
 
   --cardan-black: #141413;
   --cardan-body: #28242d;
-  --cardan-body-grey: #3d3644;
   --cardan-warm-grey: #5b544c;
   --cardan-warm-grey-60: #857b6f;
   --cardan-white: #ffffff;
@@ -25,7 +24,6 @@
 
   --cardan-error: #cc2828;
   --cardan-error-text: #ad2222;
-  --cardan-error-border: #d6bcbc;
   --cardan-error-surface: #ffe6e6;
 
   --cardan-dark-bg: #141415;
@@ -160,7 +158,7 @@
   --color-input-bg: var(--color-card-bg);
   --card-border-color: var(--cardan-dark-border);
   --popover-border-color: var(--cardan-dark-border);
-  --color-ghost-hover-bg: var(--color-grey-bg);
+  --color-ghost-hover-bg: var(--color-grey-light);
 
   .card {
     --color-input-bg: var(--color-bg);
@@ -242,7 +240,7 @@
   --color-input-bg: var(--color-card-bg);
   --card-border-color: var(--cardan-beige-mid);
   --popover-border-color: var(--cardan-beige-mid);
-  --color-ghost-hover-bg: var(--color-grey-bg);
+  --color-ghost-hover-bg: var(--color-grey-light);
 }
 
 :where(:root) {
@@ -269,24 +267,40 @@
   --font-size-xs: 0.75rem;
   --font-size-xxs: 0.625rem;
 
-  --size-xxxxl: 12rem;
-  --size-xxxl: 8rem;
-  --size-xxl: 4rem;
-  --size-xl: 2.5rem;
-  --size-lg: 1.5rem;
-  --size-md: 1.25rem;
-  --size-sm: 1rem;
-  --size-xs: 0.75rem;
-  --size-xxs: 0.5rem;
-  --size-xxxs: 0.25rem;
+  /* Space between components (a gap, a margin, a padding), in rem */
+  --space-xxxxl: 4rem;
+  --space-xxxl: 2.5rem;
+  --space-xxl: 2rem;
+  --space-xl: 1.5rem;
+  --space-lg: 1.25rem;
+  --space-md: 1rem;
+  --space-sm: 0.75rem;
+  --space-xs: 0.5rem;
+  --space-xxs: 0.25rem;
 
-  --app-padding-inline: 0.75rem;
+  /* Space between text and what belongs to it, in em: it follows the font
+     size of the element that reads it */
+  --flow-xxs: 0.125em;
+  --flow-xs: 0.25em;
+  --flow-sm: 0.35em;
+  --flow-md: 0.5em;
+  --flow-lg: 0.75em;
+  --flow-xl: 1.25em;
+  --flow-xxl: 2em;
+
+  --app-padding-inline: var(--space-sm);
   --app-header-height: 3.5rem;
   --app-max-width: 1280px;
 
   @media (min-width: 480px) {
-    --app-padding-inline: 1.5rem;
+    --app-padding-inline: var(--space-xl);
   }
+
+  /* AppMain's content box (`contained`) and PageContainer; the block padding
+     takes one value or two (above, below) */
+  --content-max-width: 1280px;
+  --main-padding-inline: var(--app-padding-inline);
+  --main-padding-block: var(--space-xxxl) var(--space-xxxxl);
 
   /* Once per page, under a card; also in dark mode, where the brand book has
      a solid surface */
@@ -381,6 +395,12 @@
   margin: 0;
 }
 
+:where(fieldset) {
+  border: none;
+  padding: 0;
+  margin-inline: 0;
+}
+
 :where(button) {
   font: inherit;
   color: inherit;
@@ -465,13 +485,17 @@
   margin-block: 0;
 }
 
+:where(dt) {
+  font-weight: var(--font-weight-medium);
+}
+
 :where(dd) {
   margin-inline-start: 0;
 }
 
 :where(ol) {
   list-style-position: outside;
-  padding-inline-start: 1.5rem;
+  padding-inline-start: var(--space-xl);
 
   li > p {
     margin-block: 0rem 0.35rem;
@@ -480,7 +504,7 @@
 
 :where(ul) {
   list-style-position: outside;
-  padding-inline-start: 1.5rem;
+  padding-inline-start: var(--space-xl);
 
   li > p {
     margin-block: 0rem 0.35rem;
@@ -524,7 +548,7 @@
 :where(pre code) {
   border-radius: var(--radius-md);
   display: inline-block;
-  padding: 0.75rem 1rem;
+  padding: var(--space-sm) var(--space-md);
 }
 
 :where(address) {
@@ -533,12 +557,14 @@
   white-space: pre-line;
 }
 
+/* A border, not a background: forced colors paint a background over in
+   Canvas, which hid the line, and draw a border in CanvasText */
 :where(hr) {
   width: 100%;
-  height: 1px;
+  height: 0;
   border: 0;
+  border-block-start: 1px solid var(--color-grey-light);
   margin-block: 0;
-  background-color: var(--color-grey-light);
 }
 
 :where(kbd) {
@@ -557,7 +583,7 @@
 :where(.button-group) {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: var(--space-sm);
 
   > .button {
     flex-grow: 1;

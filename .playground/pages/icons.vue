@@ -190,7 +190,7 @@ const services = [
 <style>
 .icons-page {
   pre {
-    margin-block: 1.5rem 0;
+    margin-block: var(--space-xl) 0;
   }
 
   .icons-grid {
@@ -198,7 +198,7 @@ const services = [
 
     .iconify {
       color: var(--color-text);
-      margin-block-end: 0.5rem;
+      margin-block-end: var(--space-xs);
       font-size: var(--font-size-xxxl);
     }
 
@@ -227,13 +227,13 @@ const services = [
 
     ul {
       display: grid;
-      gap: 0.75rem;
+      gap: var(--space-sm);
     }
 
     li {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: var(--space-sm);
 
       > .iconify {
         flex: none;
@@ -251,7 +251,7 @@ const services = [
 
     .icons-note {
       margin-block-start: auto;
-      padding-block-start: 0.75rem;
+      padding-block-start: var(--space-sm);
       border-block-start: 1px solid var(--color-accent-graphic);
       font-size: var(--font-size-sm);
     }

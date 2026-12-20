@@ -153,7 +153,7 @@ const fieldValue = computed<string | number | boolean | undefined>({
 
 <style>
 .theme-select-field .radio-list.inline {
-  gap: 0.5rem;
+  gap: var(--space-xs);
 }
 
 .theme-select-wrapper {
@@ -179,13 +179,13 @@ const fieldValue = computed<string | number | boolean | undefined>({
   legend {
     width: 100%;
     font-size: var(--font-size-xs);
-    margin-block-end: 0.5rem;
+    margin-block-end: var(--flow-md);
   }
 }
 
 .theme-options-list {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-xs);
   flex-wrap: wrap;
 }
 
@@ -200,10 +200,10 @@ const fieldValue = computed<string | number | boolean | undefined>({
     + label {
       font-size: var(--font-size-xs);
       display: flex;
-      gap: 0.35rem;
+      gap: var(--flow-sm);
       align-items: center;
       padding-block: 0.35rem;
-      padding-inline: 0.5rem;
+      padding-inline: var(--space-xs);
       overflow-wrap: normal;
       justify-content: center;
       border: 1px solid var(--color-grey-light);

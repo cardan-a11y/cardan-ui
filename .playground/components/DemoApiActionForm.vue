@@ -47,14 +47,10 @@ async function saveNewsletter(value?: boolean) {
 
       <ErrorMessage :data="profile.errorData.value" />
 
-      <Button
-        type="submit"
-        label="Save"
-        :loading="profile.loading.value"
-      />
+      <Button type="submit" label="Save" :loading="profile.loading.value" />
     </Form>
 
-    <hr class="demo-divider" />
+    <Divider size="xxl" />
 
     <h3>A switch that saves on change</h3>
     <p class="demo-hint">
@@ -71,7 +67,7 @@ async function saveNewsletter(value?: boolean) {
 <style>
 .demo-api-action {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-md);
   max-width: 400px;
 
   h3 {

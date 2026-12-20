@@ -47,7 +47,7 @@ function organizationClosed(completed: boolean) {
 </script>
 
 <template>
-  <div class="auth-demo-buttons">
+  <ButtonGroup class="auth-demo-buttons">
     <Button
       variant="outline"
       size="lg"
@@ -66,7 +66,7 @@ function organizationClosed(completed: boolean) {
       label="Both steps"
       @click="start('both')"
     />
-  </div>
+  </ButtonGroup>
 
   <UserOnboardingDialog :step="1" :steps @closed="userClosed" />
 

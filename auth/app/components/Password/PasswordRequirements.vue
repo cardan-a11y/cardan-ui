@@ -80,7 +80,7 @@ const requirements = computed<Requirement[]>(() => [
 /* One form row: the field with its requirements */
 .password-new-field {
   display: grid;
-  gap: 0.5rem;
+  gap: var(--space-xs);
 }
 
 .password-requirements {
@@ -91,19 +91,19 @@ const requirements = computed<Requirement[]>(() => [
       color-mix(in srgb, var(--color-text) 5%, transparent)
     );
     border-radius: var(--radius-md);
-    padding: 0.75rem;
+    padding: var(--space-sm);
   }
 
   .requirements-list {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--space-xs);
 
     li {
       display: flex;
       flex-direction: row-reverse;
       justify-content: start;
       align-items: center;
-      gap: 0.5rem;
+      gap: var(--space-xs);
     }
 
     .iconify {

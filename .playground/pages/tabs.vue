@@ -22,6 +22,28 @@ const tabs = [
 
 const activeTab = ref('a');
 
+const countTabs = [
+  { value: 'pages', label: 'Pages', count: 12 },
+  { value: 'pdfs', label: 'PDFs', count: 3 },
+  { value: 'videos', label: 'Videos', count: 0, disabled: true },
+];
+const countTab = ref('pages');
+const counts = Object.fromEntries(
+  countTabs.map((tab) => [tab.value, tab.count]),
+);
+
+// Not in the template, where Prettier would format it as HTML
+const labelSlot = [
+  '```html',
+  `<Tabs v-model="tab" :tabs="tabs" aria-label="Sample">
+  <template #label="{ tab }">
+    {{ tab.label }}
+    <Chip :label="counts[tab.value]" size="xs" />
+  </template>
+</Tabs>`,
+  '```',
+].join('\n');
+
 const tabsFontSize = ref<TabsSize>('sm');
 const tabsIconSize = ref<FontSize>('md');
 const tabsVariant = ref<TabsVariant>('default');
@@ -93,42 +115,42 @@ const tabsVariants: { value: TabsVariant; label: string }[] = [
     </p>
 
     <section class="demo-section" aria-labelledby="tabs-demo">
-      <div class="section-topbar">
-        <h2 id="tabs-demo">Tabs</h2>
-
-        <Popover icon="material-symbols:settings-rounded" :max-width="480">
-          <div class="popover-settings-content">
-            <h2>Props</h2>
-            <div class="props-wrapper">
-              <Select
-                v-model="tabsFontSize"
-                :options="tabsFontSizes"
-                size="sm"
-                label="fontSize"
-              />
-              <Select
-                v-model="tabsIconSize"
-                :options="tabsIconSizes"
-                size="sm"
-                label="iconSize"
-              />
-              <Select
-                v-model="tabsVariant"
-                :options="tabsVariants"
-                size="sm"
-                label="variant"
-              />
-              <code
-                >{{`<Tabs
-                  font-size="${tabsFontSize}"
-                  icon-size="${tabsIconSize}"
-                  variant="${tabsVariant}"
-                />`}}</code
-              >
+      <SectionHeader id="tabs-demo" :level="2" font-size="xxl" title="Tabs">
+        <template #actions>
+          <Popover icon="material-symbols:settings-rounded" :max-width="480">
+            <div class="popover-settings-content">
+              <h2>Props</h2>
+              <div class="props-wrapper">
+                <Select
+                  v-model="tabsFontSize"
+                  :options="tabsFontSizes"
+                  size="sm"
+                  label="fontSize"
+                />
+                <Select
+                  v-model="tabsIconSize"
+                  :options="tabsIconSizes"
+                  size="sm"
+                  label="iconSize"
+                />
+                <Select
+                  v-model="tabsVariant"
+                  :options="tabsVariants"
+                  size="sm"
+                  label="variant"
+                />
+                <code
+                  >{{`<Tabs
+                    font-size="${tabsFontSize}"
+                    icon-size="${tabsIconSize}"
+                    variant="${tabsVariant}"
+                  />`}}</code
+                >
+              </div>
             </div>
-          </div>
-        </Popover>
-      </div>
+          </Popover>
+        </template>
+      </SectionHeader>
       <p class="demo-hint">
         <code>tabs</code> lists the tabs, each with a <code>value</code>, a
         <code>label</code> and optionally an <code>icon</code> or
@@ -153,8 +175,8 @@ const tabsVariants: { value: TabsVariant; label: string }[] = [
               </li>
 
               <li>
-                When the Tab List is focussed, the <kbd>Tab</kbd> key should move
-                focus to the Tab Panel.
+                When the Tab List is focussed, the <kbd>Tab</kbd> key should
+                move focus to the Tab Panel.
               </li>
 
               <li>
@@ -193,13 +215,13 @@ const tabsVariants: { value: TabsVariant; label: string }[] = [
               </li>
 
               <li>
-                The active tab element has <code>aria-selected</code> set to true
-                and all other tab elements to false.
+                The active tab element has <code>aria-selected</code> set to
+                true and all other tab elements to false.
               </li>
 
               <li>
-                Each tab has an <code>aria-controls</code> attribute referring to
-                its associated tabpanel element.
+                Each tab has an <code>aria-controls</code> attribute referring
+                to its associated tabpanel element.
               </li>
 
               <li>
@@ -217,83 +239,139 @@ const tabsVariants: { value: TabsVariant; label: string }[] = [
                 overflowing content.
               </p>
               <p>
-                Lorem ipsum dolor sit amet consectetur adipisicing elit. Repellat
-                sed nisi voluptatem perferendis facilis ab, aperiam mollitia neque
-                deserunt expedita ea! Repudiandae quaerat, unde cupiditate libero
-                fuga excepturi obcaecati. Sunt? Lorem ipsum, dolor sit amet
-                consectetur adipisicing elit. Cum, fuga. Nihil iste enim expedita
-                repellat consequuntur officiis sequi illo provident ducimus
-                voluptatem aliquam corrupti sapiente adipisci ex, fugit rerum
-                necessitatibus.
+                Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                Repellat sed nisi voluptatem perferendis facilis ab, aperiam
+                mollitia neque deserunt expedita ea! Repudiandae quaerat, unde
+                cupiditate libero fuga excepturi obcaecati. Sunt? Lorem ipsum,
+                dolor sit amet consectetur adipisicing elit. Cum, fuga. Nihil
+                iste enim expedita repellat consequuntur officiis sequi illo
+                provident ducimus voluptatem aliquam corrupti sapiente adipisci
+                ex, fugit rerum necessitatibus.
               </p>
               <p>
-                Lorem ipsum dolor sit amet consectetur adipisicing elit. Repellat
-                sed nisi voluptatem perferendis facilis ab, aperiam mollitia neque
-                deserunt expedita ea! Repudiandae quaerat, unde cupiditate libero
-                fuga excepturi obcaecati. Sunt? Lorem ipsum, dolor sit amet
-                consectetur adipisicing elit. Cum, fuga. Nihil iste enim expedita
-                repellat consequuntur officiis sequi illo provident ducimus
-                voluptatem aliquam corrupti sapiente adipisci ex, fugit rerum
-                necessitatibus.
+                Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                Repellat sed nisi voluptatem perferendis facilis ab, aperiam
+                mollitia neque deserunt expedita ea! Repudiandae quaerat, unde
+                cupiditate libero fuga excepturi obcaecati. Sunt? Lorem ipsum,
+                dolor sit amet consectetur adipisicing elit. Cum, fuga. Nihil
+                iste enim expedita repellat consequuntur officiis sequi illo
+                provident ducimus voluptatem aliquam corrupti sapiente adipisci
+                ex, fugit rerum necessitatibus.
               </p>
               <p>
-                Lorem ipsum dolor sit amet consectetur adipisicing elit. Repellat
-                sed nisi voluptatem perferendis facilis ab, aperiam mollitia neque
-                deserunt expedita ea! Repudiandae quaerat, unde cupiditate libero
-                fuga excepturi obcaecati. Sunt? Lorem ipsum, dolor sit amet
-                consectetur adipisicing elit. Cum, fuga. Nihil iste enim expedita
-                repellat consequuntur officiis sequi illo provident ducimus
-                voluptatem aliquam corrupti sapiente adipisci ex, fugit rerum
-                necessitatibus.
+                Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                Repellat sed nisi voluptatem perferendis facilis ab, aperiam
+                mollitia neque deserunt expedita ea! Repudiandae quaerat, unde
+                cupiditate libero fuga excepturi obcaecati. Sunt? Lorem ipsum,
+                dolor sit amet consectetur adipisicing elit. Cum, fuga. Nihil
+                iste enim expedita repellat consequuntur officiis sequi illo
+                provident ducimus voluptatem aliquam corrupti sapiente adipisci
+                ex, fugit rerum necessitatibus.
               </p>
               <p>
-                Lorem ipsum dolor sit amet consectetur adipisicing elit. Repellat
-                sed nisi voluptatem perferendis facilis ab, aperiam mollitia neque
-                deserunt expedita ea! Repudiandae quaerat, unde cupiditate libero
-                fuga excepturi obcaecati. Sunt? Lorem ipsum, dolor sit amet
-                consectetur adipisicing elit. Cum, fuga. Nihil iste enim expedita
-                repellat consequuntur officiis sequi illo provident ducimus
-                voluptatem aliquam corrupti sapiente adipisci ex, fugit rerum
-                necessitatibus.
+                Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                Repellat sed nisi voluptatem perferendis facilis ab, aperiam
+                mollitia neque deserunt expedita ea! Repudiandae quaerat, unde
+                cupiditate libero fuga excepturi obcaecati. Sunt? Lorem ipsum,
+                dolor sit amet consectetur adipisicing elit. Cum, fuga. Nihil
+                iste enim expedita repellat consequuntur officiis sequi illo
+                provident ducimus voluptatem aliquam corrupti sapiente adipisci
+                ex, fugit rerum necessitatibus.
               </p>
               <p>
                 Lorem ipsum, dolor sit amet consectetur adipisicing elit. Cum,
                 fuga. Nihil iste enim expedita repellat consequuntur officiis
-                sequi illo provident ducimus voluptatem aliquam corrupti sapiente
-                adipisci ex, fugit rerum necessitatibus. Lorem ipsum, dolor sit
-                amet consectetur adipisicing elit. Alias, magnam? Ad aperiam
-                quaerat adipisci atque dolores? Sapiente, distinctio accusantium,
-                laudantium numquam ut perferendis laborum harum molestias magnam
-                saepe eius! Molestias. Lorem ipsum dolor sit amet, consectetur
-                adipisicing elit. Assumenda accusamus illum voluptas soluta error
-                blanditiis facere expedita nihil hic possimus rem repellendus,
-                vero a iste nesciunt. Aperiam veritatis modi sint. Lorem ipsum
-                dolor sit amet consectetur adipisicing elit. Architecto nisi
-                perferendis ad laboriosam culpa eaque asperiores tenetur earum, id
-                saepe cupiditate laudantium! Saepe obcaecati autem, quaerat
-                nostrum laborum unde perferendis!
+                sequi illo provident ducimus voluptatem aliquam corrupti
+                sapiente adipisci ex, fugit rerum necessitatibus. Lorem ipsum,
+                dolor sit amet consectetur adipisicing elit. Alias, magnam? Ad
+                aperiam quaerat adipisci atque dolores? Sapiente, distinctio
+                accusantium, laudantium numquam ut perferendis laborum harum
+                molestias magnam saepe eius! Molestias. Lorem ipsum dolor sit
+                amet, consectetur adipisicing elit. Assumenda accusamus illum
+                voluptas soluta error blanditiis facere expedita nihil hic
+                possimus rem repellendus, vero a iste nesciunt. Aperiam
+                veritatis modi sint. Lorem ipsum dolor sit amet consectetur
+                adipisicing elit. Architecto nisi perferendis ad laboriosam
+                culpa eaque asperiores tenetur earum, id saepe cupiditate
+                laudantium! Saepe obcaecati autem, quaerat nostrum laborum unde
+                perferendis!
               </p>
             </div>
           </template>
         </Tabs>
       </Card>
     </section>
+
+    <section class="demo-section" aria-labelledby="tabs-label">
+      <SectionHeader
+        id="tabs-label"
+        :level="2"
+        font-size="xxl"
+        title="The label slot"
+      />
+      <p class="demo-hint">
+        <code>#label="{ tab }"</code> takes the place of a tab's icon and label
+        inside the tab, such as a Chip with a count. Its text is part of the
+        tab's name, and of its panel's: "Pages 12". Without the slot a tab shows
+        its <code>icon</code> and <code>label</code>.
+      </p>
+
+      <Card>
+        <Tabs v-model="countTab" :tabs="countTabs" aria-label="Sample">
+          <template #label="{ tab }">
+            {{ tab.label }}
+            <Chip :label="counts[tab.value]" size="xs" />
+          </template>
+
+          <template #pages>
+            <p class="tabs-count-panel">The twelve pages of the sample.</p>
+          </template>
+          <template #pdfs>
+            <p class="tabs-count-panel">The three PDFs of the sample.</p>
+          </template>
+        </Tabs>
+      </Card>
+
+      <Card class="tabs-label-code">
+        <MarkdownPreview :content="labelSlot" />
+      </Card>
+    </section>
+
+    <section class="demo-section" aria-labelledby="tabs-nav">
+      <SectionHeader
+        id="tabs-nav"
+        :level="2"
+        font-size="xxl"
+        title="Links to pages: NavTabs"
+      />
+      <p class="demo-hint">
+        Tabs switch panels on one page. A row of links to pages that looks like
+        Tabs is
+        <Button variant="link" to="/nav-tabs" label="NavTabs" />: a navigation
+        with the same variants, sizes and colours, from the same CSS, the
+        current page marked with <code>aria-current</code>, and no arrow keys.
+      </p>
+    </section>
   </div>
 </template>
 
 <style>
 .demo-page.tabs {
-  .section-topbar {
-    margin-block-end: 0.5rem;
-  }
-
   .card {
     margin-block-end: 0;
-    padding-inline-end: 4rem;
+    padding-inline-end: var(--space-xxxxl);
   }
 
   .a11y-list {
     margin-block: 0;
+  }
+
+  .tabs-count-panel {
+    margin: 0;
+  }
+
+  .tabs-label-code {
+    margin-block-start: var(--space-md);
   }
 
   .overflow-content {

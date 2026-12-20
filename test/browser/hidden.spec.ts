@@ -44,7 +44,9 @@ test('Accordion: a closed panel is out of the tab order, an open one is in it', 
 
 test('Tabs: only the selected panel is in the tab order', async ({ page }) => {
   await gotoHydrated(page, '/tabs');
-  const tabs = page.getByRole('tab');
+  const tabs = page
+    .getByRole('tablist', { name: 'Demo tabs' })
+    .getByRole('tab');
   const unselected = tabs.and(page.locator('[aria-selected="false"]')).first();
   const probe = await addButton(
     await controlled(page, unselected),
@@ -56,9 +58,10 @@ test('Tabs: only the selected panel is in the tab order', async ({ page }) => {
     'button "In a hidden panel"',
   );
 
+  const name = (await unselected.textContent())!.trim();
   await unselected.click();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('tabpanel')).toBeFocused();
+  await expect(page.getByRole('tabpanel', { name })).toBeFocused();
   await expect(probe).toBeVisible();
   expect((await tabOrder(page)).map((stop) => stop.label)).toContain(
     'button "In a hidden panel"',

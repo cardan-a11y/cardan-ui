@@ -138,9 +138,7 @@ function signInAgain() {
     ref="dialog"
     class="session-timeout-dialog"
     role="alertdialog"
-    :label="
-      expired ? $t('session.expired.title') : $t('session.warning.title')
-    "
+    :label="expired ? $t('session.expired.title') : $t('session.warning.title')"
     :aria-describedby="descriptionId"
     :click-outside="false"
     disable-escape
@@ -198,14 +196,14 @@ function signInAgain() {
 
   .session-timeout-content {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-md);
 
     > p {
       margin-block: 0;
     }
 
     > .button {
-      margin-block-start: 0.5rem;
+      margin-block-start: var(--space-xs);
     }
   }
 

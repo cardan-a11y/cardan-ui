@@ -31,7 +31,7 @@ const { size = 'lg' } = defineProps<{
 <style>
 .password-input-wrapper {
   display: flex;
-  gap: 0.25rem;
+  gap: var(--space-xxs);
   align-items: end;
 
   .form-field-wrapper {

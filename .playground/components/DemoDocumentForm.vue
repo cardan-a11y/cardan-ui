@@ -41,7 +41,7 @@ function handleSubmit(data: FormData) {
     </Form>
 
     <template v-if="posted.length">
-      <hr class="demo-divider" />
+      <Divider size="xxl" />
       <pre><code>{{ posted.join('\n') }}</code></pre>
     </template>
   </section>
@@ -50,7 +50,7 @@ function handleSubmit(data: FormData) {
 <style>
 .demo-document-form {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-md);
   max-width: 300px;
 
   h2 {

@@ -190,7 +190,7 @@ const emit = defineEmits<{
 
 <style>
 :where(textarea) {
-  padding: 0.5rem;
+  padding: var(--space-xs);
   resize: vertical;
 }
 
@@ -221,7 +221,7 @@ const emit = defineEmits<{
   .textarea {
     background-color: var(--color-input-bg);
     min-height: 7.5rem;
-    padding-inline-end: 1.5rem;
+    padding-inline-end: var(--space-xl);
 
     &[readonly] {
       color: var(--color-grey-text);

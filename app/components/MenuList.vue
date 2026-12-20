@@ -1,5 +1,25 @@
 <script setup lang="ts">
+/**
+ * A navigation with a list of links and buttons (no menu roles); an item
+ * with `items` is a list of its own in the same landmark, or a Popover in the
+ * `topbar` variant. An item is current on its own page only; with
+ * `exact: false` also on the pages below its path, as a section's link
+ * (Button's `exact`). A `sidebar` item has Button's rounded focus ring, 2px
+ * outside it (AppSidebar keeps room for it); the other variants' rows run to
+ * their panel's edges and keep the ring inside them.
+ *
+ * A line separates two items where their `group` changes, or after an item
+ * with `divider: true`; never before the first item or after the last, so a
+ * list whose items a project filters needs no index arithmetic. A list in
+ * the list starts with a line of its own, also as the first item, unless the
+ * item before it ended with one. The line is an `hr` in the item, a
+ * separator, drawn by MenuList itself (1px in `--color-grey-light`, a border,
+ * so forced colors draw it), not by the template's `:where(hr)`. Its space is
+ * the variant's (none, 0.75rem in `sidebar`); `--menu-list-divider-space` sets
+ * it for a list, as Popover does.
+ */
 const {
+  list,
   buttonVariant = 'menu',
   buttonSize = 'md',
   hTag = 'h2',
@@ -29,6 +49,13 @@ const {
 
 const nested = inject(menuListNestedKey, false);
 provide(menuListNestedKey, true);
+
+function lineAfter(index: number) {
+  const item = list[index];
+  const next = list[index + 1];
+  if (!item || !next) return false;
+  return !!item.divider || item.group !== next.group;
+}
 
 function handleClick(item: MenuItem) {
   emit('click', item);
@@ -61,9 +88,16 @@ const emit = defineEmits<{
       <template v-else>{{ label }}</template>
     </component>
 
-    <ul role="list" :class="['menu-list', inline && 'menu-list--inline']">
+    <ul
+      role="list"
+      :class="[
+        'menu-list',
+        `menu-list--${buttonVariant}`,
+        inline && 'menu-list--inline',
+      ]"
+    >
       <li
-        v-for="item in list"
+        v-for="(item, index) in list"
         :key="'menu-list-item-' + item.id"
         class="menu-list-item"
       >
@@ -90,7 +124,7 @@ const emit = defineEmits<{
         </Popover>
 
         <template v-else-if="item.items?.length">
-          <hr />
+          <hr v-if="!lineAfter(index - 1)" class="menu-list-divider" />
 
           <MenuList
             :list="item.items"
@@ -121,6 +155,7 @@ const emit = defineEmits<{
           :external="item.external"
           :download="item.download"
           :hide-external-icon="item.hideExternalIcon"
+          :exact="item.exact"
           :size="buttonSize"
           :font-size="fontSize"
           :icon-size="iconSize"
@@ -130,7 +165,7 @@ const emit = defineEmits<{
 
         <slot name="menu-list-item" v-bind="{ item }" />
 
-        <hr v-if="item.divider" />
+        <hr v-if="lineAfter(index)" class="menu-list-divider" />
       </li>
     </ul>
   </component>
@@ -141,13 +176,13 @@ const emit = defineEmits<{
   font-weight: var(--font-weight-bold);
   font-size: var(--font-size-lg);
   color: var(--color-grey-text);
-  margin-block-start: 1.5rem;
-  margin-block-end: 1rem;
+  margin-block-start: var(--space-xl);
+  margin-block-end: var(--space-md);
 
   .label-link {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--flow-md);
     text-decoration: none;
     font-size: var(--font-size-lg);
     text-underline-offset: 0.25em;
@@ -176,7 +211,9 @@ const emit = defineEmits<{
 }
 
 .menu-list-item {
-  > .button {
+  /* A row that runs to its panel's edges (a Popover, UserMenu) keeps its ring
+     inside it; a sidebar item keeps Button's rounded ring outside it */
+  > .button:not(.button-variant--sidebar) {
     --button-radius: 0;
     outline-offset: -2px;
   }
@@ -189,18 +226,24 @@ const emit = defineEmits<{
   }
 }
 
-.menu-list-item hr {
-  margin-block: 0;
+/* Three classes, so a project's `.x hr` does not reach it */
+.menu-list > .menu-list-item > .menu-list-divider {
+  inline-size: 100%;
+  block-size: 0;
+  margin-block: var(--menu-list-divider-space, 0);
+  margin-inline: 0;
+  /* A border, not a background: forced colors paint a background over in
+     Canvas, which hid the line, and draw a border in CanvasText */
+  border: 0;
+  border-block-start: 1px solid var(--color-grey-light);
 }
 
-.menu-list-nav:has(.button-variant--sidebar) {
-  .menu-list-item {
-    margin-block-end: 0.5rem;
+.menu-list--sidebar > .menu-list-item > .menu-list-divider {
+  margin-block: var(--menu-list-divider-space, var(--space-sm));
+}
 
-    hr {
-      margin-block: 0.75rem;
-    }
-  }
+.menu-list-nav:has(.button-variant--sidebar) .menu-list-item {
+  margin-block-end: var(--space-xs);
 }
 
 /* --menu-list-gap: the space between the items of an inline list */
@@ -208,7 +251,7 @@ const emit = defineEmits<{
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--menu-list-gap, 1.5rem);
+  gap: var(--menu-list-gap, var(--space-xl));
 
   > .menu-list-item {
     display: inline-block;
@@ -235,7 +278,7 @@ const emit = defineEmits<{
       }
 
       > .button {
-        padding-inline-start: 0.5rem;
+        padding-inline-start: var(--space-xs);
 
         > .iconify {
           display: none;
@@ -251,7 +294,7 @@ const emit = defineEmits<{
       align-items: center;
 
       .tooltip-trigger-button {
-        margin-inline-end: calc(1.25em - 0.25rem);
+        margin-inline-end: calc(1.25em - var(--space-xxs));
       }
 
       > .button {
@@ -262,7 +305,7 @@ const emit = defineEmits<{
         }
       }
 
-      hr {
+      .menu-list-divider {
         grid-column: span 2;
       }
     }

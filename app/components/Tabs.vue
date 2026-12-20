@@ -15,6 +15,14 @@
  * past the tab list, so the content of the open panel goes in a SkipTarget
  * (`active` for the open panel only). It then warns in development when the
  * tab list is inside the skip link's target (`useSkipPast()`).
+ *
+ * The `label` slot (`#label="{ tab }"`) is the content of each tab in place
+ * of its icon and `label`, such as a Chip with a count; its text is the tab's
+ * name, and the panel's (so no tab has the value `label`, as none has `top`,
+ * `bottom` or `tabpanel`). NavTabs is the same row as links to pages; the two
+ * share their CSS (`assets/css/tabs.css`) and its custom properties:
+ * `--tabs-gap`, `--tabs-padding-block`, `--tabs-line-width`,
+ * `--tabs-line-color` and `--tabs-current-font-weight`.
  */
 
 const activeTab = defineModel<string>();
@@ -34,7 +42,7 @@ const {
   fontSize?: FontSize;
   iconSize?: FontSize;
   variant?: TabsVariant;
-  color?: 'text' | 'green' | 'accent';
+  color?: TabsColor;
   ariaLabel?: string;
   /** The tabs are the page's navigation, which the skip link has to pass. */
   pageNavigation?: boolean;
@@ -139,8 +147,10 @@ defineExpose({
           @keydown.end.prevent="handleLastTab()"
           @click="setActiveTab(tab)"
         >
-          <Icon v-if="tab.icon" :name="tab.icon" />
-          <span class="tab-text">{{ tab.label }}</span>
+          <slot name="label" :tab="tab">
+            <Icon v-if="tab.icon" :name="tab.icon" />
+            <span class="tab-text">{{ tab.label }}</span>
+          </slot>
         </button>
       </template>
     </div>
@@ -180,6 +190,8 @@ defineExpose({
 </template>
 
 <style>
+@import '../assets/css/tabs.css';
+
 .tabs-wrapper {
   .tabpanel-wrapper {
     outline: 1px solid transparent;
@@ -187,132 +199,7 @@ defineExpose({
 
   .tabpanel {
     display: grid;
-    padding-block-start: 1rem;
-  }
-}
-
-.tablist {
-  font-size: var(--tabs-font-size, var(--font-size-sm));
-  flex-wrap: wrap;
-  align-items: center;
-
-  .tab {
-    position: relative;
-    -webkit-user-select: none;
-    user-select: none;
-    font-weight: var(--font-weight-medium);
-    background: transparent;
-    border: none;
-    display: flex;
-    gap: 0.25rem;
-    text-align: center;
-    align-items: center;
-    justify-content: center;
-    white-space: nowrap;
-    padding-inline: 0;
-    padding-block-end: 0.65rem;
-    border-block-end: 1px solid var(--color-grey-bg);
-    transition-property:
-      color, background-color, box-shadow, outline-color, outline-offset;
-    transition-duration: var(--duration-sm);
-    transition-timing-function: ease-in-out;
-
-    outline-color: transparent;
-
-    .iconify {
-      color: var(--color-grey-text);
-      font-size: var(--tabs-icon-size, larger);
-      margin-inline-end: 0.125rem;
-    }
-
-    &:hover:not(:disabled, [aria-selected='true']) {
-      color: var(--color-text);
-      border-color: var(--color-grey-graphic);
-
-      .iconify {
-        color: var(--color-text);
-      }
-    }
-
-    &[aria-selected='true'] {
-      .iconify {
-        color: inherit;
-      }
-    }
-
-    &:disabled {
-      opacity: 0.35;
-      border-color: transparent;
-    }
-  }
-
-  &:has(:focus-visible) {
-    outline-offset: 2px;
-    outline: 2px solid var(--focus-color);
-    border-radius: var(--radius-xs);
-  }
-}
-
-.tabs-variant--default {
-  > .tablist {
-    display: flex;
-    border-block-end: 1px solid var(--color-grey-bg);
-
-    .tab {
-      margin-block-end: -0.0625rem;
-    }
-  }
-}
-
-.tabs-variant--minimal {
-  > .tablist {
-    display: inline-flex;
-
-    .tab {
-      border-width: 2px;
-    }
-  }
-}
-
-.tabs-color--text {
-  .tab {
-    color: var(--color-grey-text);
-  }
-  .tablist .tab[aria-selected='true'] {
-    color: var(--color-text);
-    border-color: var(--color-text);
-  }
-}
-
-.tabs-color--green {
-  .tablist .tab[aria-selected='true'] {
-    color: var(--color-green-text);
-    border-color: var(--color-green-graphic);
-  }
-}
-
-.tabs-color--accent {
-  .tablist .tab[aria-selected='true'] {
-    color: var(--color-accent-text);
-    border-color: var(--color-accent-graphic);
-  }
-}
-
-.tabs-size--xs {
-  .tablist {
-    gap: 1.5rem;
-  }
-}
-
-.tabs-size--sm {
-  .tablist {
-    gap: 2rem;
-  }
-}
-
-.tabs-size--md {
-  .tablist {
-    gap: 2.5rem;
+    padding-block-start: var(--space-md);
   }
 }
 </style>

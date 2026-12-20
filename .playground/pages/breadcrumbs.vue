@@ -85,6 +85,21 @@ const skipExample = [
       </Card>
     </section>
 
+    <section class="demo-section" aria-labelledby="breadcrumbs-space">
+      <h2 id="breadcrumbs-space">The space under the trail</h2>
+      <p class="demo-hint">
+        A trail at the top of a page keeps <code>--space-md</code> under it, so
+        the page sets no margin on what follows: the content, the skeleton that
+        stands in for it while it loads, and an error all start at the same
+        height. <code>--breadcrumbs-gap</code> on a class of the project's own
+        sets another distance. A trail with <code>in-content</code>, as in the
+        examples on this page, has no space of its own: what it stands in spaces
+        it. Where the trail is an item of a grid or a flex column with a gap,
+        the gap already spaces it, and the project sets
+        <code>--breadcrumbs-gap: 0</code>.
+      </p>
+    </section>
+
     <section class="demo-section" aria-labelledby="breadcrumbs-skip">
       <h2 id="breadcrumbs-skip">The skip link passes the trail</h2>
       <p class="demo-hint">
@@ -164,12 +179,12 @@ const skipExample = [
 
   .card > code {
     display: block;
-    margin-block-start: 1rem;
+    margin-block-start: var(--space-md);
     overflow-wrap: anywhere;
   }
 
   .breadcrumbs-skip-code {
-    margin-block-end: 1rem;
+    margin-block-end: var(--space-md);
 
     pre {
       word-break: normal;

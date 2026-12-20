@@ -69,7 +69,7 @@ defineSlots<{
   &.empty-message--icon {
     display: flex;
     align-items: flex-start;
-    gap: 0.5em;
+    gap: var(--flow-md);
   }
 
   .empty-message-icon-box {
@@ -84,7 +84,7 @@ defineSlots<{
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1rem;
+  gap: var(--space-xs) var(--space-md);
 
   .empty-message {
     margin-block: 0;
@@ -93,7 +93,7 @@ defineSlots<{
   .empty-message-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--space-xs);
   }
 }
 </style>

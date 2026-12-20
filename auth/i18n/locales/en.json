@@ -134,6 +134,7 @@
     "ended": "You have been signed out: your session has ended. Sign in again to continue where you were."
   },
   "profile": {
+    "details-heading": "Your details",
     "job-function": "Job function",
     "job-function-placeholder": "Choose your job function",
     "job-functions": {

@@ -4,6 +4,7 @@ const model = defineModel<boolean>();
 const {
   id = useId(),
   variant = 'default',
+  fontSize = 'sm',
   name = undefined,
   trueValue = undefined,
   falseValue = undefined,
@@ -14,6 +15,8 @@ const {
   disabled?: boolean;
   id?: string;
   variant?: 'default' | 'outline';
+  /** The label's size; `md` in a form on a page, where its instruction is `sm` */
+  fontSize?: 'sm' | 'md';
   name?: string;
   trueValue?: string | number | boolean;
   falseValue?: string | number | boolean;
@@ -34,7 +37,9 @@ const computedAriaDescribedby = computed(
 </script>
 
 <template>
-  <div class="switch-button-wrapper">
+  <div
+    :class="['switch-button-wrapper', `switch-button-font-size--${fontSize}`]"
+  >
     <button
       :id="id"
       type="button"
@@ -74,12 +79,22 @@ const computedAriaDescribedby = computed(
     color: var(--color-grey-text);
     margin-block-end: 0;
   }
+
+  &.switch-button-font-size--md {
+    .switch-label {
+      font-size: var(--font-size-md);
+    }
+
+    .instruction {
+      font-size: var(--font-size-sm);
+    }
+  }
 }
 
 .switch-button {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-xs);
   max-width: max-content;
   min-block-size: 1.5rem;
   -webkit-tap-highlight-color: transparent;

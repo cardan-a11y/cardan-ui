@@ -27,6 +27,12 @@ let imageHostsOfLatestEditor: () => readonly string[] = () => [];
 </script>
 
 <script setup lang="ts">
+/**
+ * A markdown field on md-editor-v3 (CodeMirror 6). Tab and Shift+Tab move
+ * focus out of the text, as in every other field: CodeMirror's tab-focus mode
+ * is on. Ctrl+M (Alt+Shift+M on macOS) toggles it, so Tab indents.
+ */
+
 const {
   id = useId(),
   preview = false,
@@ -155,18 +161,27 @@ const editorAttributes = computed<Record<string, string | undefined>>(() => ({
   'aria-invalid': errorShown.value ? 'true' : undefined,
 }));
 
+type EditorView = NonNullable<ReturnType<ExposeParam['getEditorView']>>;
+
+let viewInTabFocusMode: EditorView | undefined;
+
 function describeEditor(retry = true) {
   const editor = markdownEditorRef.value;
-  const textbox = editor?.getEditorView()?.contentDOM;
+  const view = editor?.getEditorView();
 
-  if (!textbox) {
+  if (!view) {
     if (editor && retry) nextTick(() => describeEditor(false));
     return;
   }
 
+  if (view !== viewInTabFocusMode) {
+    view.setTabFocusMode(true);
+    viewInTabFocusMode = view;
+  }
+
   for (const [name, value] of Object.entries(editorAttributes.value)) {
-    if (value) textbox.setAttribute(name, value);
-    else textbox.removeAttribute(name);
+    if (value) view.contentDOM.setAttribute(name, value);
+    else view.contentDOM.removeAttribute(name);
   }
 }
 
@@ -196,7 +211,7 @@ const emit = defineEmits<{
     <div :class="['markdown-editor', customErrorActive && 'custom-error']">
       <div
         :id="`label-${id}`"
-        :class="['label', hideLabel && 'visuallyhidden']"
+        :class="['markdown-editor-label', hideLabel && 'visuallyhidden']"
         @click="focusEditor()"
       >
         <span>{{ label }}</span>
@@ -259,18 +274,21 @@ const emit = defineEmits<{
   transition-duration: var(--duration-sm);
 
   label,
-  .label {
+  .markdown-editor-label {
     display: inline-flex;
-    gap: 0.35rem;
+    gap: var(--flow-sm);
     min-height: 1.25rem;
     align-items: center;
+    line-height: var(--line-height-ui, 1.25);
     font-size: var(--font-size-sm);
-    margin-block-end: 0.125rem;
+    /* A field label's weight: the `div` misses `:where(label)` */
+    font-weight: var(--font-weight-medium);
+    margin-block-end: var(--flow-xs);
     color: var(--color-text);
   }
 
   .instruction {
-    margin-block-start: 0.25rem;
+    margin-block-start: var(--flow-xs);
     margin-block-end: 0;
     font-size: var(--font-size-xs);
     color: var(--color-grey-text);
@@ -286,11 +304,11 @@ const emit = defineEmits<{
   }
   ol {
     list-style-position: outside !important;
-    padding-inline-start: 2rem !important;
+    padding-inline-start: var(--space-xxl) !important;
   }
   ul {
     list-style-position: outside !important;
-    padding-inline-start: 1.25rem !important;
+    padding-inline-start: var(--space-lg) !important;
   }
 
   &.default-theme {
@@ -301,7 +319,7 @@ const emit = defineEmits<{
         margin: 0 !important;
         > ul,
         > ol {
-          margin-block-end: 0.5rem !important;
+          margin-block-end: var(--space-xs) !important;
         }
       }
     }
@@ -334,7 +352,7 @@ const emit = defineEmits<{
       border: 1px solid var(--color-card-bg);
       border-radius: var(--radius-full);
       vertical-align: middle;
-      margin-inline-end: 0.25rem;
+      margin-inline-end: var(--space-xxs);
       margin-block-start: -2px;
       background-color: var(--markdown-swatch-color);
     }

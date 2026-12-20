@@ -117,10 +117,10 @@ const emit = defineEmits<{
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding-block: 0.5rem;
-  padding-inline: 1rem 0.5rem;
-  margin-block-end: 0.5rem;
+  gap: var(--space-xs);
+  padding-block: var(--space-xs);
+  padding-inline: var(--space-md) var(--space-xs);
+  margin-block-end: var(--space-xs);
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-grey-light);
   background-color: var(--color-card-bg);
@@ -135,7 +135,7 @@ const emit = defineEmits<{
 .toast__content {
   display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-sm);
 }
 
 .toast__timer {

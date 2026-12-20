@@ -127,6 +127,8 @@ declare global {
     first_name?: string | null;
     last_name?: string | null;
     email: string;
+    /** The member's photo; without one the table shows the name's initials */
+    avatar_url?: string | null;
     roles?: string[];
     role?: string | null;
     preferred_locale?: string | null;

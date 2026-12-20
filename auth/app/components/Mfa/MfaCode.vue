@@ -57,28 +57,40 @@ function keepDigits(event: Event) {
 .mfa-code-input {
   display: grid;
   margin-inline: auto;
+  inline-size: 100%;
+  container: mfa-code-input / inline-size;
 
   label {
     text-align: center;
     margin-inline: auto;
     font-size: var(--font-size-md);
-    margin-block-end: 0.5rem;
+    margin-block-end: var(--flow-md);
     color: var(--color-text);
   }
 
+  /* Six tabular digits (`ch`), each with its spacing after it, so the same
+     goes before the first; in em, so the field shrinks with its font */
   input[type='text'] {
+    --mfa-code-spacing: 0.33em;
+    --mfa-code-caret: 0.1em;
+    display: block;
+    box-sizing: content-box;
+    margin-inline: auto;
+    inline-size: calc(
+      6ch + 6 * var(--mfa-code-spacing) + var(--mfa-code-caret)
+    );
     height: auto;
-    letter-spacing: 1rem;
-    padding-inline: 1rem;
-    padding-block: 0.5rem;
-    font-size: var(--font-size-xxxxl);
+    letter-spacing: var(--mfa-code-spacing);
+    padding-inline: calc(2 * var(--mfa-code-spacing)) var(--mfa-code-spacing);
+    padding-block: var(--space-xs);
+    font-size: min(var(--font-size-xxxxl), 13cqi);
     background-color: var(--color-card-bg);
     font-variant-numeric: tabular-nums;
   }
 
   .error-wrapper {
     margin-inline: auto;
-    margin-block: 0.25rem 0.75rem;
+    margin-block: var(--flow-xs) var(--flow-lg);
 
     .error {
       font-size: var(--font-size-sm);

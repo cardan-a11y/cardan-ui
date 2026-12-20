@@ -82,7 +82,7 @@ projects. See changelog for details.`, without details: the changelog says what 
      so the sweep does not see the new changelog entries.
      Only the script notes a pass: never write that note yourself.
    - `pnpm test:projects` in the background, and while it runs the review
-     of step 7 when one is needed.
+     of step 8 when one is needed.
 
    `pnpm test:projects` runs the suites of each sibling
    project against this checkout, one project at a time, each on the branch
@@ -100,21 +100,45 @@ projects. See changelog for details.`, without details: the changelog says what 
    test; one that waits for this release is tested with `--branch` before
    going on. A checkout with uncommitted changes is not switched: ask the
    user to commit or stash them.
-7. **Review**: none, and no cross-browser check, when the fixes on the
+   Then the look, for each project with a `test/browser/look.spec.ts`:
+   `pnpm look <project>` (after `pnpm test:projects`, one at a time) writes
+   a before/after report of the project's pages, `origin/main` of both
+   against the checkouts, and prints its path and per page how much there
+   is to look at. It fails nothing. Read the rows it lists (a screenshot
+   only for a row you cannot place): a change the branch's commits or
+   MIGRATION.md name is intended; one nobody named is a finding, fixed or
+   put to the user with the report's path, and the PR description lists
+   what was left as intended. A new layout fault is 🔴 Important.
+7. **Cross-browser check**: the only time a change runs in Firefox and
+   WebKit, after `pnpm test:projects` finished, on this machine only: in a
+   cloud session, stop here and ask the user to run the release locally.
+   On the playground's dev server, run the review skill's script with
+   `--browsers all` (its step 4 has the options and what a ≠ row means)
+   on the playground page of each component, composable or style the
+   branch changed (`git diff --name-only origin/main -- app auth`), with
+   `--focus` on the changed element where the page shows several. A ≠ row
+   is a finding: 🔴 Important when the change does not work in a browser
+   (a control that cannot be reached or used, focus lost or trapped, a
+   console error, content cut off), 🟡 Nit when it works but looks or sits
+   differently. Focus that differs after a click in WebKit is Safari's own
+   behaviour, which the script explains. A fix goes through a review round
+   before the release commit; the PR description lists the ≠ rows and
+   their fate. A branch that changes nothing a page loads skips it, and the
+   PR says so.
+8. **Review**: none when the fixes on the
    branch were reviewed in this checkout and the release changes only the
    version in `package.json`, entries of the changelog page and
    documentation: the hook lets that commit and its push through (the
    `cardan:review` skill's exceptions). When it blocks, something else
    changed since the last review, such as a CLAUDE.md or a rule file from
    step 4, or the fix was reviewed elsewhere: run the round of the
-   `cardan:review` skill, without running the suites of step 6 again, and
-   with its cross-browser check only after `pnpm test:projects` finished.
-8. **Pull request**: commit, push and open the PR against `main` with the
+   `cardan:review` skill, without running the suites of step 6 again.
+9. **Pull request**: commit, push and open the PR against `main` with the
    `cardan:pr-body` skill, whose "Local review" names the release commit as
    not reviewed, by that exception. Merge only when the user says so. After the
    merge, the next work starts on a new branch named for what it holds,
    cut from `main`.
-9. **Notion**: after the merge, the issues on the release PR's `Notion:`
+10. **Notion**: after the merge, the issues on the release PR's `Notion:`
    line go live as the `cardan:notion-issue` skill's "The Notion issue
    follows the work" describes. A commit without a `Notion:` line leaves its issue off that
    line, so also query the Cardan UI Issues database

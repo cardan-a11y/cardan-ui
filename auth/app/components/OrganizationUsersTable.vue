@@ -5,8 +5,8 @@ import { usePagedList } from '../composables/usePagedList';
 
 /**
  * The members of an organisation, from `cardanAuth.endpoints.users`, page by
- * page, with a search by name (`filter[name]`, debounced). Name, address and
- * roles always; the language, multi-factor authentication and status columns on
+ * page, with a search by name (`filter[name]`, debounced). Name (with the
+ * photo from `avatar_url`, or else the initials), address and roles always; the language, multi-factor authentication and status columns on
  * request. Nothing without the endpoint, or without `organization` for an
  * endpoint with `{organization}`.
  */
@@ -46,7 +46,7 @@ const slots = defineSlots<{
 
 const { endpoints } = useCardanAuthConfig();
 const { t } = useI18n();
-const { roleText, languageName } = useMemberLabels(() => roleLabel);
+const { roleText, roleColor, languageName } = useMemberLabels(() => roleLabel);
 
 const endpoint = computed(() =>
   organizationPath(endpoints.users, organization),
@@ -104,9 +104,6 @@ const columns = computed(
     [showLanguage, showMfa, statusColumn.value, !!userTo].filter(Boolean)
       .length,
 );
-
-const rolesOf = (user: OrganizationMember) =>
-  user.roles ?? (user.role ? [user.role] : []);
 
 function mfaChip(user: OrganizationMember): {
   label: string;
@@ -177,14 +174,25 @@ function mfaChip(user: OrganizationMember): {
 
       <tbody>
         <tr v-for="user in rows" :key="user.uid ?? user.id ?? user.email">
-          <th scope="row">{{ user.name || user.email }}</th>
+          <th scope="row">
+            <span class="organization-users-name">
+              <Avatar
+                :src="user.avatar_url ?? undefined"
+                :initials="nameInitials(user.name || user.email)"
+                size="2rem"
+                font-size="xs"
+                aria-hidden="true"
+              />
+              {{ user.name || user.email }}
+            </span>
+          </th>
 
           <td>{{ user.email }}</td>
 
           <td>
-            <ul v-if="rolesOf(user).length" class="organization-users-chips">
-              <li v-for="role in rolesOf(user)" :key="role">
-                <Chip color="purple" :label="roleText(role)" />
+            <ul v-if="rolesOfMember(user).length" class="organization-users-chips">
+              <li v-for="role in rolesOfMember(user)" :key="role">
+                <Chip :color="roleColor(role)" :label="roleText(role)" />
               </li>
             </ul>
           </td>
@@ -255,7 +263,7 @@ function mfaChip(user: OrganizationMember): {
 <style>
 .organization-users {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-md);
 
   .organization-users-table {
     /* Focused by script only; a ring in forced-colors mode still, as on AuthPage */
@@ -266,10 +274,16 @@ function mfaChip(user: OrganizationMember): {
     max-inline-size: 24rem;
   }
 
+  .organization-users-name {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
   .organization-users-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: var(--space-xxs);
     margin: 0;
     padding: 0;
     list-style: none;

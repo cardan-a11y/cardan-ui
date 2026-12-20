@@ -50,7 +50,7 @@ async function handleGenerate() {
       :heading-level="2"
     />
 
-    <hr class="mfa-recovery-codes-divider" />
+    <Divider size-start="xl" />
 
     <template #buttons>
       <Button
@@ -77,19 +77,13 @@ async function handleGenerate() {
 .mfa-recovery-codes-dialog {
   --dialog-max-width: 480px;
 
-  .mfa-recovery-codes-divider {
-    block-size: 1px;
-    background-color: var(--color-grey-light);
-    margin-block: 1.5rem 0;
-  }
-
   .dialog-buttons {
-    margin-block-start: 1.25rem;
+    margin-block-start: var(--space-lg);
     justify-content: space-between;
 
     .button {
       .button-text {
-        padding-block: 0.25rem;
+        padding-block: var(--space-xxs);
       }
     }
   }

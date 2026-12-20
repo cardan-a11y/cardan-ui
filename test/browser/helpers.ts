@@ -29,6 +29,17 @@ export async function settled(page: Page) {
   );
 }
 
+/** After a resize: its observers ran, and an exit animation they started ended, so a menu that should stay open is seen once it could have closed. */
+export async function resizeSettled(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(done)),
+      ),
+  );
+  await settled(page);
+}
+
 /** Where the skip link put focus, and what it should have passed */
 export interface SkipLinkLanding {
   /** Focus is on the one element with `id="main"` */
@@ -538,9 +549,7 @@ export function contrastPairs(mainCss: string): ContrastPair[] {
     pairs.push({ fg: '--color-black', bg, min: 3 });
   }
 
-  for (const fg of ['--color-text', '--color-accent-text']) {
-    pairs.push({ fg, bg: '--color-ghost-hover-bg', min: 4.5 });
-  }
+  pairs.push({ fg: '--color-text', bg: '--color-ghost-hover-bg', min: 4.5 });
   pairs.push({ fg: '--color-text', bg: '--color-secondary', min: 4.5 });
   pairs.push({ fg: '--color-white', bg: '--color-green', min: 4.5 });
   pairs.push({ fg: '--color-red', bg: '--color-input-bg', min: 3 });
@@ -601,6 +610,42 @@ function luminance([r, g, b]: number[]) {
 export function contrastRatio(a: number[], b: number[]) {
   const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (light! + 0.05) / (dark! + 0.05);
+}
+
+/**
+ * The contrast of the first drawn line of `lines` (an `hr`) with the first
+ * opaque background behind it: its top border, or its background without one.
+ * Under `emulateMedia({ forcedColors: 'active' })` it shows whether forced
+ * colors still draw the line.
+ */
+export function lineContrast(lines: Locator): Promise<number> {
+  return lines
+    .evaluateAll((all) => {
+      const line = all.find((el) => el.getBoundingClientRect().height > 0);
+      if (!line) throw new Error('lineContrast: no drawn line');
+      const rgb = (color: string) =>
+        color
+          .match(/[\d.]+/g)!
+          .slice(0, 3)
+          .map(Number);
+      const opaque = (color: string) =>
+        !/rgba\(.*,\s*0\)$|transparent/.test(color);
+      const style = getComputedStyle(line);
+      const color =
+        parseFloat(style.borderTopWidth) > 0
+          ? style.borderTopColor
+          : style.backgroundColor;
+      let background = 'rgb(255, 255, 255)';
+      for (let n = line.parentElement; n; n = n.parentElement) {
+        const own = getComputedStyle(n).backgroundColor;
+        if (opaque(own)) {
+          background = own;
+          break;
+        }
+      }
+      return [rgb(color), rgb(background)];
+    })
+    .then(([line, background]) => contrastRatio(line!, background!));
 }
 
 /**

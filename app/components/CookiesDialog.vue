@@ -163,7 +163,7 @@ onUnmounted(() => {
           {{ description || $t('cookies.description') }}
         </p>
 
-        <div class="button-group">
+        <ButtonGroup class="cookies-dialog-buttons" grow>
           <Button
             class="accept-button"
             aria-describedby="cookiesDescription"
@@ -181,7 +181,7 @@ onUnmounted(() => {
             :label="denyButtonLabel || $t('cookies.deny')"
             @click="denyCookies"
           />
-        </div>
+        </ButtonGroup>
       </div>
     </template>
   </Dialog>
@@ -192,7 +192,7 @@ onUnmounted(() => {
   --dialog-padding-block-end: 0;
 
   .dialog-header-wrapper {
-    padding-inline-end: calc(var(--dialog-padding-inline) + 1.5rem);
+    padding-inline-end: calc(var(--dialog-padding-inline) + var(--space-xl));
   }
 
   .cookies-dialog-content {
@@ -202,19 +202,15 @@ onUnmounted(() => {
     margin-inline: auto;
     justify-content: center;
     text-align: center;
-    row-gap: 2rem;
+    row-gap: var(--space-xxl);
     column-gap: 3rem;
 
     p {
       margin-block: 1em;
     }
 
-    .button-group {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      justify-self: end;
-      gap: 1rem;
+    .cookies-dialog-buttons {
+      --button-group-gap: var(--space-md);
     }
   }
 

@@ -19,6 +19,8 @@ import '@vuepic/vue-datepicker/dist/main.css';
  * An attribute goes to the date picker, `aria-describedby` and `placeholder` to
  * the input, `class` and `style` to the wrapper; `ariaLabels.input`, the
  * classes of `ui.input` and the `invalid` event do not reach the input.
+ * The `end` slot is FormField's: a control beside the input, such as a
+ * Tooltip with help.
  * test/browser/datepicker.spec.ts pins what the library does here.
  */
 defineOptions({ inheritAttrs: false });
@@ -39,7 +41,9 @@ const computedFormats = computed<Partial<FormatsConfig>>(() => {
 function postedValue(shown: string) {
   const shownFormat = computedFormats.value.input;
   if (!shown || formats?.input || typeof shownFormat !== 'string') return shown;
-  const date = parse(shown, shownFormat, new Date(), { locale: computedLocale.value });
+  const date = parse(shown, shownFormat, new Date(), {
+    locale: computedLocale.value,
+  });
   return isValid(date) ? format(date, 'yyyy-MM-dd') : shown;
 }
 
@@ -193,6 +197,8 @@ function handleClose() {
   }
 }
 
+// vue-datepicker 14 stops Escape in its menu (allowStopPropagation frees every
+// key): captured until it bubbles, or a Dialog closes too (datepicker.spec.ts)
 function preventEscape(event: KeyboardEvent) {
   lastInputWasPointer = false;
   if (event.key === 'Escape' && isExpanded.value) {
@@ -208,12 +214,12 @@ function notePointer() {
 
 onMounted(() => {
   isMounted.value = true;
-  document.addEventListener('keydown', preventEscape);
+  document.addEventListener('keydown', preventEscape, true);
   document.addEventListener('pointerdown', notePointer, true);
 });
 
 onUnmounted(() => {
-  document.removeEventListener('keydown', preventEscape);
+  document.removeEventListener('keydown', preventEscape, true);
   document.removeEventListener('pointerdown', notePointer, true);
 });
 
@@ -344,12 +350,22 @@ const computedAriaLabels = computed(() => {
             onBlur();
           "
         />
-        <input v-if="name" type="hidden" :name="name" :value="postedValue(value)" :disabled="disabled" />
+        <input
+          v-if="name"
+          type="hidden"
+          :name="name"
+          :value="postedValue(value)"
+          :disabled="disabled"
+        />
       </template>
       <template #input-icon>
         <Icon name="material-symbols:calendar-month-outline-rounded" />
       </template>
     </VueDatePicker>
+
+    <template v-if="$slots.end" #end>
+      <slot name="end" />
+    </template>
   </FormField>
 </template>
 
@@ -406,7 +422,7 @@ const computedAriaLabels = computed(() => {
 
   &::after {
     content: attr(aria-label);
-    margin-inline-start: 0.5rem;
+    margin-inline-start: var(--space-xs);
   }
 }
 
@@ -422,7 +438,7 @@ const computedAriaLabels = computed(() => {
 }
 .dp--input-icon {
   display: flex;
-  margin-inline-start: 0.5rem;
+  margin-inline-start: var(--space-xs);
 
   .iconify {
     width: 20px;

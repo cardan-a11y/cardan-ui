@@ -124,6 +124,10 @@ defineExpose({ hideMenu, focusMenu });
   anchor-scope: --user-menu;
 }
 
+:where(.user-menu-popover) {
+  --divider-bleed: 0px;
+}
+
 .user-menu-popover {
   position-anchor: --user-menu;
   position-area: block-end span-inline-start;
@@ -163,8 +167,8 @@ defineExpose({ hideMenu, focusMenu });
   }
 
   .user-info-wrapper {
-    padding-block: 1rem 0.75rem;
-    padding-inline: 1rem;
+    padding-block: var(--space-md) var(--space-sm);
+    padding-inline: var(--space-md);
   }
 
   .user-info {
@@ -185,11 +189,11 @@ defineExpose({ hideMenu, focusMenu });
   }
 
   .theme-select-wrapper {
-    padding: 1rem;
+    padding: var(--space-md);
   }
 
   .language-select-wrapper {
-    padding: 1rem;
+    padding: var(--space-md);
 
     .language-options-list {
       width: 100%;

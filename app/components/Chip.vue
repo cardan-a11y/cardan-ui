@@ -66,7 +66,7 @@ const formattedLabel = computed(() =>
   align-items: center;
   justify-content: center;
   vertical-align: middle;
-  gap: 0.25em;
+  gap: var(--flow-xs);
   padding-inline: 0.5em;
   border-radius: var(--chip-radius, var(--radius-md));
   border: 1px solid transparent;
@@ -112,7 +112,7 @@ const formattedLabel = computed(() =>
 .chip-size--lg {
   font-size: var(--chip-font-size, var(--font-size-sm));
 
-  padding-block: 0.25rem;
+  padding-block: var(--space-xxs);
 }
 
 .chip-size--xl {
@@ -120,7 +120,7 @@ const formattedLabel = computed(() =>
   border-width: 2px;
   font-size: var(--chip-font-size, var(--font-size-md));
 
-  padding-block: 0.25rem;
+  padding-block: var(--space-xxs);
 }
 
 .chip-variant--flat {

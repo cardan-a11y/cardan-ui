@@ -646,8 +646,8 @@ defineExpose({
 
   .input {
     padding-inline-end: calc(
-      var(--combobox-button-size) + var(--combobox-button-inset) + 0.25rem +
-        var(--combobox-spinner-room, 0rem)
+      var(--combobox-button-size) + var(--combobox-button-inset) +
+        var(--space-xxs) + var(--combobox-spinner-room, 0rem)
     );
     text-overflow: ellipsis;
   }
@@ -692,7 +692,7 @@ defineExpose({
   }
 
   .combobox-spinner {
-    margin-inline-end: 0.25rem;
+    margin-inline-end: var(--space-xxs);
     color: var(--color-grey-text);
   }
 
@@ -716,9 +716,9 @@ defineExpose({
   inset-block: 0 var(--combobox-inset-bottom, 0px);
   inline-size: anchor-size(width);
   max-block-size: 20rem;
-  margin-block: 0.25rem;
+  margin-block: var(--space-xxs);
   margin-inline: 0;
-  padding: 0.25rem;
+  padding: var(--space-xxs);
   overflow: hidden;
   border: 1px solid var(--color-grey-graphic);
   border-radius: var(--radius-md);
@@ -742,7 +742,7 @@ defineExpose({
 
   .combobox-message {
     margin: 0;
-    padding: 0.5rem 0.75rem;
+    padding: var(--space-xs) var(--space-sm);
     color: var(--color-text);
   }
 
@@ -750,8 +750,8 @@ defineExpose({
     display: flex;
     align-items: start;
     justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
     border-radius: var(--radius-sm);
     overflow-wrap: anywhere;
     cursor: pointer;
@@ -809,15 +809,15 @@ defineExpose({
 
   .combobox-count {
     margin: 0;
-    padding-block: 0.75rem 0.5rem;
-    padding-inline: 0.75rem;
+    padding-block: var(--space-sm) var(--space-xs);
+    padding-inline: var(--space-sm);
     color: var(--color-grey-text);
     font-size: var(--font-size-sm);
   }
 
   .combobox-check {
     border-radius: var(--radius-sm);
-    margin-block-end: 0.25rem;
+    margin-block-end: var(--space-xxs);
 
     &:hover {
       background-color: var(--color-grey-bg);
@@ -845,16 +845,16 @@ defineExpose({
 
     input[type='checkbox'] {
       flex: none;
-      margin-block: 0.5rem;
-      margin-inline-start: 0.75rem;
+      margin-block: var(--space-xs);
+      margin-inline-start: var(--space-sm);
     }
 
     label {
       flex: 1;
       max-width: none;
       margin-block-end: 0;
-      padding-block: 0.5rem;
-      padding-inline: 0.5rem;
+      padding-block: var(--space-xs);
+      padding-inline: var(--space-xs);
       font-size: inherit;
       overflow-wrap: anywhere;
       cursor: pointer;

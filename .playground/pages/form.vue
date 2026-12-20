@@ -16,6 +16,7 @@ const selectedRadio = ref<string>();
 const raw = ref();
 const disabled = ref(false);
 const readonly = ref(false);
+const switchMd = ref(false);
 const required = ref(false);
 const checked = ref(false);
 const avatar = ref<File>();
@@ -186,56 +187,64 @@ async function handleSubmit(formData: FormData) {
 
 <template>
   <div class="demo-page form-page">
-    <p class="demo-eyebrow">Forms</p>
-    <div class="section-topbar">
-      <h1>Form inputs</h1>
+    <PageHeader title="Form inputs">
+      <template #before>
+        <p class="demo-eyebrow">Forms</p>
+      </template>
 
-      <Popover
-        icon="material-symbols:settings-rounded"
-        :max-width="480"
-        class="range-input-props"
-      >
-        <div class="popover-settings-content">
-          <div class="props-wrapper">
-            <Select
-              v-model="inputVariant"
-              :options="inputVariants"
-              label="variant"
-              size="sm"
-            />
+      <template #actions>
+        <Popover
+          icon="material-symbols:settings-rounded"
+          :max-width="480"
+          class="range-input-props"
+        >
+          <div class="popover-settings-content">
+            <div class="props-wrapper">
+              <Select
+                v-model="inputVariant"
+                :options="inputVariants"
+                label="variant"
+                size="sm"
+              />
+            </div>
+
+            <h2>RangeInput Props</h2>
+
+            <div class="props-wrapper">
+              <Input v-model.number="min" type="number" label="min" size="sm" />
+              <Input v-model.number="max" type="number" label="max" size="sm" />
+              <Input
+                v-model.number="step"
+                type="number"
+                label="step"
+                size="sm"
+              />
+
+              <Switch v-model="showTicks" label="showTicks" />
+
+              <Switch v-model="showOutput" label="showOutput" />
+
+              <Select
+                v-model="inputSize"
+                :options="inputSizes"
+                label="size"
+                size="sm"
+              />
+
+              <code
+                >{{`<RangeInput
+                  :min="${min}"
+                  :max="${max}"
+                  :step="${step}"
+                  :show-ticks="${showTicks}"
+                  :show-output="${showOutput}"
+                />`}}</code
+              >
+            </div>
           </div>
-
-          <h2>RangeInput Props</h2>
-
-          <div class="props-wrapper">
-            <Input v-model.number="min" type="number" label="min" size="sm" />
-            <Input v-model.number="max" type="number" label="max" size="sm" />
-            <Input v-model.number="step" type="number" label="step" size="sm" />
-
-            <Switch v-model="showTicks" label="showTicks" />
-
-            <Switch v-model="showOutput" label="showOutput" />
-
-            <Select
-              v-model="inputSize"
-              :options="inputSizes"
-              label="size"
-              size="sm"
-            />
-
-            <code
-              >{{`<RangeInput
-                :min="${min}"
-                :max="${max}"
-                :step="${step}"
-                :show-ticks="${showTicks}"
-                :show-output="${showOutput}"
-              />`}}</code
-            >
-          </div>
-        </div>
-      </Popover>
-    </div>
+        </Popover>
+      </template>
+    </PageHeader>
     <p class="demo-lead">
       The field components share one frame, FormField: a label with its required
       chip, the control, the error text and the instruction. The settings button
@@ -253,10 +262,10 @@ async function handleSubmit(formData: FormData) {
     <section class="demo-section" aria-labelledby="form-search-heading">
       <h2 id="form-search-heading">Search</h2>
       <p class="demo-hint">
-        A Form with <code>role="search"</code> that emits <code>submit</code>
-        with the term and <code>reset</code> when it is cleared. Its label is
-        hidden by default (<code>hide-label</code>) and stays the accessible
-        name.
+        A Form with <code>role="search"</code> that emits
+        <code>submit</code> with the term and <code>reset</code> when it is
+        cleared. Its label is hidden by default (<code>hide-label</code>) and
+        stays the accessible name.
       </p>
 
       <Card>
@@ -283,232 +292,239 @@ async function handleSubmit(formData: FormData) {
       </p>
 
       <Card>
-      <Form
-        aria-labelledby="form-fields-heading"
-        @submit="handleSubmit"
-        @reset="raw = ''"
-      >
-        <Input
-          :required="required"
-          name="input"
-          label="Input"
-          :minlength="2"
-          instruction="At least 2 characters. Submit the name Ada for an error from the server"
-          :custom-error="serverError"
-          :variant="inputVariant"
-          :disabled="disabled"
-          :readonly="readonly"
-          :size="inputSize"
-          style="--form-col-width: var(--form-col-width-60)"
-        />
+        <Form
+          aria-labelledby="form-fields-heading"
+          @submit="handleSubmit"
+          @reset="raw = ''"
+        >
+          <Input
+            :required="required"
+            name="input"
+            label="Input"
+            :minlength="2"
+            instruction="At least 2 characters. Submit the name Ada for an error from the server"
+            :custom-error="serverError"
+            :variant="inputVariant"
+            :disabled="disabled"
+            :readonly="readonly"
+            :size="inputSize"
+            style="--form-col-width: var(--form-col-width-60)"
+          />
 
-        <Select
-          v-model="singleSelection"
-          :required="required"
-          name="select"
-          label="Select"
-          placeholder="Choose an option"
-          :variant="inputVariant"
-          :options="selectOptions"
-          :disabled="disabled"
-          label-key="name"
-          value-key="id"
-          :size="inputSize"
-          style="--form-col-width: var(--form-col-width-40)"
-        />
+          <Select
+            v-model="singleSelection"
+            :required="required"
+            name="select"
+            label="Select"
+            placeholder="Choose an option"
+            :variant="inputVariant"
+            :options="selectOptions"
+            :disabled="disabled"
+            label-key="name"
+            value-key="id"
+            :size="inputSize"
+            style="--form-col-width: var(--form-col-width-40)"
+          />
 
-        <Input
-          :required="required"
-          type="email"
-          name="email"
-          label="Email address"
-          autocomplete="email"
-          instruction="The browser accepts an address without a dot in its domain, such as a@b, but the Laravel APIs refuse it, so this field does too."
-          :variant="inputVariant"
-          :disabled="disabled"
-          :readonly="readonly"
-          :size="inputSize"
-        />
+          <Input
+            :required="required"
+            type="email"
+            name="email"
+            label="Email address"
+            autocomplete="email"
+            instruction="The browser accepts an address without a dot in its domain, such as a@b, but the Laravel APIs refuse it, so this field does too."
+            :variant="inputVariant"
+            :disabled="disabled"
+            :readonly="readonly"
+            :size="inputSize"
+          />
 
-        <SpinButton
-          v-model="quantity"
-          :required="required"
-          :min="1"
-          :max="20"
-          name="spin-button"
-          label="Spin button"
-          instruction="A whole number from 1 to 20: type it, or count with the buttons or the arrow keys"
-          :disabled="disabled"
-          :size="inputSize"
-        />
+          <SpinButton
+            v-model="quantity"
+            :required="required"
+            :min="1"
+            :max="20"
+            name="spin-button"
+            label="Spin button"
+            instruction="A whole number from 1 to 20: type it, or count with the buttons or the arrow keys"
+            :disabled="disabled"
+            :size="inputSize"
+          />
 
-        <Textarea
-          :required="required"
-          name="textarea"
-          label="Textarea"
-          instruction="Example of an instruction text, programmatically connected to the input with aria-describedby."
-          :variant="inputVariant"
-          :disabled="disabled"
-          :readonly="readonly"
-        />
+          <Textarea
+            :required="required"
+            name="textarea"
+            label="Textarea"
+            instruction="Example of an instruction text, programmatically connected to the input with aria-describedby."
+            :variant="inputVariant"
+            :disabled="disabled"
+            :readonly="readonly"
+          />
 
-        <Checkbox
-          v-model="checked"
-          :disabled="disabled"
-          :required="required"
-          name="single-checkbox"
-          label="Checkbox"
-          instruction="Example of an instruction text under a checkbox, connected to the box with aria-describedby."
-        />
+          <Checkbox
+            v-model="checked"
+            :disabled="disabled"
+            :required="required"
+            name="single-checkbox"
+            label="Checkbox"
+            instruction="Example of an instruction text under a checkbox, connected to the box with aria-describedby."
+          />
 
-        <div class="card-cols">
-          <section>
-            <CheckboxGroup
-              v-model="selectedCheckboxes"
-              :inline="false"
-              :required="required"
-              :options="checkboxOptions"
-              :variant="choiceVariant"
-              :disabled="disabled"
-              label="Checkbox group"
-              name="checkbox-group[]"
-              style="--form-col-width: var(--form-col-width-auto)"
-            />
-          </section>
-          <section>
-            <RadioGroup
-              v-model="selectedRadio"
-              :inline="false"
-              :required="required"
-              :options="radioOptions"
-              :variant="choiceVariant"
-              :disabled="disabled"
-              label="Radio buttons group"
-              name="radio-group"
-              style="--form-col-width: var(--form-col-width-50)"
-            />
-          </section>
-        </div>
-
-        <RangeInput
-          v-model.number="rangeValue"
-          :required="required"
-          :min="min"
-          :max="max"
-          :step="step"
-          label="Range Input"
-          name="range"
-          class="demo-range-input"
-          :show-ticks="showTicks"
-          :show-output="showOutput"
-          :disabled="disabled"
-        />
-
-        <section>
-          <h3>Switch</h3>
-          <ul role="list" class="switches-list">
-            <li>
-              <Switch
-                v-model="required"
-                name="switch-required"
-                label="Require form inputs"
-                variant="outline"
-                class="demo-switch"
+          <div class="card-cols">
+            <section>
+              <CheckboxGroup
+                v-model="selectedCheckboxes"
+                :inline="false"
+                :required="required"
+                :options="checkboxOptions"
+                :variant="choiceVariant"
+                :disabled="disabled"
+                label="Checkbox group"
+                name="checkbox-group[]"
+                style="--form-col-width: var(--form-col-width-auto)"
               />
-            </li>
-            <li>
-              <Switch
-                v-model="readonly"
-                label="Readonly form inputs"
-                variant="outline"
-                class="demo-switch"
+            </section>
+            <section>
+              <RadioGroup
+                v-model="selectedRadio"
+                :inline="false"
+                :required="required"
+                :options="radioOptions"
+                :variant="choiceVariant"
+                :disabled="disabled"
+                label="Radio buttons group"
+                name="radio-group"
+                style="--form-col-width: var(--form-col-width-50)"
               />
-            </li>
-            <li>
-              <Switch
-                v-model="disabled"
-                label="Disable form inputs"
-                variant="outline"
-                class="demo-switch"
-              />
-            </li>
-            <li>
-              <Switch
-                v-model="disabled"
-                label="Disable form inputs (default variant)"
-                class="demo-switch"
-                variant="outline"
-                disabled
-              />
-            </li>
-          </ul>
-        </section>
-
-        <div class="card-cols">
-          <section>
-            <div class="title-wrapper">
-              <h3>DatePicker</h3>
-            </div>
-
-            <p>
-              Cardan UI uses
-              <Button
-                to="https://vue3datepicker.com"
-                label="@vuepic/vue-datepicker"
-                variant="link"
-                target="_blank"
-              />
-            </p>
-
-            <DatePicker
-              v-model="date"
-              :required="required"
-              name="date"
-              label="DatePicker"
-              placeholder="Pick a date"
-              class="demo-datepicker"
-              :disabled="disabled"
-              :size="inputSize"
-            />
-          </section>
-        </div>
-
-        <div class="form-bottom-row">
-          <div class="button-group">
-            <Button
-              type="submit"
-              icon="material-symbols:check-rounded"
-              :loading="disabled"
-              variant="primary"
-              label="Submit"
-            />
-
-            <Button type="reset" label="Reset" :disabled="disabled" />
-
-            <Button
-              label="Delete the saved draft"
-              :disabled="disabled"
-              @click="draftDialog?.openDialog()"
-            />
+            </section>
           </div>
-        </div>
 
-        <p role="status">{{ draftStatus }}</p>
+          <RangeInput
+            v-model.number="rangeValue"
+            :required="required"
+            :min="min"
+            :max="max"
+            :step="step"
+            label="Range Input"
+            name="range"
+            class="demo-range-input"
+            :show-ticks="showTicks"
+            :show-output="showOutput"
+            :disabled="disabled"
+          />
 
-        <ConfirmDialog
-          ref="draftDialog"
-          label="Delete the saved draft?"
-          description="The draft saved on the server goes; what is in the form stays."
-          challenge
-          autofocus
-          @confirm="deleteDraft"
-        />
-      </Form>
+          <section>
+            <h3>Switch</h3>
+            <ul role="list" class="switches-list">
+              <li>
+                <Switch
+                  v-model="required"
+                  name="switch-required"
+                  label="Require form inputs"
+                  variant="outline"
+                  class="demo-switch"
+                />
+              </li>
+              <li>
+                <Switch
+                  v-model="readonly"
+                  label="Readonly form inputs"
+                  variant="outline"
+                  class="demo-switch"
+                />
+              </li>
+              <li>
+                <Switch
+                  v-model="disabled"
+                  label="Disable form inputs"
+                  variant="outline"
+                  class="demo-switch"
+                />
+              </li>
+              <li>
+                <Switch
+                  v-model="disabled"
+                  label="Disable form inputs (default variant)"
+                  class="demo-switch"
+                  variant="outline"
+                  disabled
+                />
+              </li>
+              <li>
+                <Switch
+                  v-model="switchMd"
+                  label="A setting in a form on a page (font-size md)"
+                  instruction="The label is 16px and the instruction 14px."
+                  font-size="md"
+                  class="demo-switch"
+                />
+              </li>
+            </ul>
+          </section>
 
-      <template v-if="raw">
-        <hr class="demo-divider" />
-        <pre><code>{{ raw }}</code></pre>
-      </template>
+          <div class="card-cols">
+            <section>
+              <SectionHeader :level="3" title="DatePicker" />
+
+              <p>
+                Cardan UI uses
+                <Button
+                  to="https://vue3datepicker.com"
+                  label="@vuepic/vue-datepicker"
+                  variant="link"
+                  target="_blank"
+                />
+              </p>
+
+              <DatePicker
+                v-model="date"
+                :required="required"
+                name="date"
+                label="DatePicker"
+                placeholder="Pick a date"
+                class="demo-datepicker"
+                :disabled="disabled"
+                :size="inputSize"
+              />
+            </section>
+          </div>
+
+          <div class="form-bottom-row">
+            <ButtonGroup grow>
+              <Button
+                type="submit"
+                icon="material-symbols:check-rounded"
+                :loading="disabled"
+                variant="primary"
+                label="Submit"
+              />
+
+              <Button type="reset" label="Reset" :disabled="disabled" />
+
+              <Button
+                label="Delete the saved draft"
+                :disabled="disabled"
+                @click="draftDialog?.openDialog()"
+              />
+            </ButtonGroup>
+          </div>
+
+          <p role="status">{{ draftStatus }}</p>
+
+          <ConfirmDialog
+            ref="draftDialog"
+            label="Delete the saved draft?"
+            description="The draft saved on the server goes; what is in the form stays."
+            challenge
+            autofocus
+            @confirm="deleteDraft"
+          />
+        </Form>
+
+        <template v-if="raw">
+          <Divider size="xxl" />
+          <pre><code>{{ raw }}</code></pre>
+        </template>
       </Card>
     </section>
 
@@ -533,26 +549,26 @@ async function handleSubmit(formData: FormData) {
         </li>
       </ul>
 
-    <div class="card-cols">
-      <Card>
-        <h3>File Input in a form</h3>
-        <DemoFileForm :disabled="disabled" :required="required" />
-      </Card>
+      <div class="card-cols">
+        <Card>
+          <h3>File Input in a form</h3>
+          <DemoFileForm :disabled="disabled" :required="required" />
+        </Card>
 
-      <Card>
-        <h3>File Input with a circle</h3>
-        <FileInput
-          v-model="avatar"
-          shape="circle"
-          name="avatar"
-          accept="image/*"
-          :label="$t('general.avatar')"
-          :disabled="disabled"
-          :required="required"
-          class="demo-avatar-input"
-        />
-      </Card>
-    </div>
+        <Card>
+          <h3>File Input with a circle</h3>
+          <FileInput
+            v-model="avatar"
+            shape="circle"
+            name="avatar"
+            accept="image/*"
+            :label="$t('general.avatar')"
+            :disabled="disabled"
+            :required="required"
+            class="demo-avatar-input"
+          />
+        </Card>
+      </div>
     </section>
 
     <div class="card-cols form-documents">
@@ -572,8 +588,8 @@ async function handleSubmit(formData: FormData) {
         a bold label and an instruction from the field that
         <code>instruction-key</code> names, which also describes the radio for a
         screen reader, as a Checkbox's <code>instruction</code> does. The other
-        variants show it under the label. The whole card is clickable and shows focus; the cards
-        fill a grid of as many columns as fit.
+        variants show it under the label. The whole card is clickable and shows
+        focus; the cards fill a grid of as many columns as fit.
       </p>
 
       <RadioGroup
@@ -588,28 +604,25 @@ async function handleSubmit(formData: FormData) {
       />
     </section>
 
-    <section
-      class="demo-section"
-      aria-labelledby="form-language-theme-heading"
-    >
+    <section class="demo-section" aria-labelledby="form-language-theme-heading">
       <h2 id="form-language-theme-heading">LanguageSelect and ThemeSelect</h2>
       <p class="demo-hint">
         The default <code>variant="menu"</code> is the compact group of a user
         menu: LanguageSelect switches the interface at once, ThemeSelect the
         color mode. <code>variant="field"</code> is a form field on RadioGroup's
-        <code>tile</code> variant, with a legend (<code>label</code>), <code>name</code>,
-        <code>required</code> and <code>custom-error</code>: it writes
-        <code>v-model</code> for the form to save. The language field shows a
-        flag before each name and leaves the interface's language alone until
-        the profile holds the new one; the theme field applies the color mode
-        at once. Both variants emit <code>change</code> with the choice.
+        <code>tile</code> variant, with a legend (<code>label</code>),
+        <code>name</code>, <code>required</code> and <code>custom-error</code>:
+        it writes <code>v-model</code> for the form to save. The language field
+        shows a flag before each name and leaves the interface's language alone
+        until the profile holds the new one; the theme field applies the color
+        mode at once. Both variants emit <code>change</code> with the choice.
       </p>
 
       <div class="card-cols">
         <Card>
           <h3>In a menu</h3>
           <ThemeSelect />
-          <hr class="demo-divider" />
+          <Divider size="xxl" />
           <LanguageSelect />
         </Card>
 
@@ -652,14 +665,14 @@ async function handleSubmit(formData: FormData) {
       <p class="demo-hint">
         <code>useApiAction()</code> takes the steps around a save:
         <code>loading</code> while it runs, <code>errorData</code> for the
-        form's ErrorMessage, cleared when the next run starts, and a toast
-        after a success. <code>run()</code> answers <code>{ ok, data }</code>,
-        so a page that navigates after a save checks <code>ok</code>. A second
-        run of the same action while the first runs is refused, so a double
-        submit sends one request; each action has its own
-        <code>useApiAction()</code>. With <code>errorToast</code> a failure
-        shows in a red toast too, never from an open modal dialog, and
-        <code>onError</code> rolls back a change shown before the answer.
+        form's ErrorMessage, cleared when the next run starts, and a toast after
+        a success. <code>run()</code> answers <code>{ ok, data }</code>, so a
+        page that navigates after a save checks <code>ok</code>. A second run of
+        the same action while the first runs is refused, so a double submit
+        sends one request; each action has its own <code>useApiAction()</code>.
+        With <code>errorToast</code> a failure shows in a red toast too, never
+        from an open modal dialog, and <code>onError</code> rolls back a change
+        shown before the answer.
       </p>
 
       <Card>
@@ -676,39 +689,51 @@ async function handleSubmit(formData: FormData) {
         wrong. <code>text</code> is the page's own text, shown before the API's
         messages.
       </p>
+      <p class="demo-hint">
+        <code>extractApiError()</code> turns what a failed request threw into
+        the box's <code>data</code>. When the API answers in the JSON:API shape,
+        it also keeps the first error's <code>code</code> and
+        <code>meta</code> exactly as the API sent them, such as
+        <code>code: 'slot_unavailable'</code> or
+        <code>meta: { audit: 'aud_01' }</code>. A page reads them to act on why
+        the API refused, for instance to reload the free times or to link to the
+        audit that already runs. ErrorMessage never shows them: the user reads
+        the message, and an answer with a code but no message shows that
+        something went wrong. Both are absent when the first error has none, and
+        in Laravel's shape, which has no code.
+      </p>
 
       <Card class="demo-error-messages">
-      <h3>Laravel validation (422)</h3>
-      <ErrorMessage
-        :data="{
-          message: 'The name field is required. (and 1 more error)',
-          errors: {
-            name: ['The name field is required.'],
-            email: ['The email field must be a valid email address.'],
-          },
-          language: 'en',
-        }"
-      />
+        <h3>Laravel validation (422)</h3>
+        <ErrorMessage
+          :data="{
+            message: 'The name field is required. (and 1 more error)',
+            errors: {
+              name: ['The name field is required.'],
+              email: ['The email field must be a valid email address.'],
+            },
+            language: 'en',
+          }"
+        />
 
-      <h3>CSRF mismatch (419) or a 500</h3>
-      <ErrorMessage
-        :data="{ message: 'CSRF token mismatch.', language: 'en' }"
-      />
+        <h3>CSRF mismatch (419) or a 500</h3>
+        <ErrorMessage
+          :data="{ message: 'CSRF token mismatch.', language: 'en' }"
+        />
 
-      <h3>JSON:API, with a summary of the page's own</h3>
-      <ErrorMessage
-        text="Check your order."
-        :data="{ message: 'De offerte is niet meer geldig.', language: 'nl' }"
-      />
+        <h3>JSON:API, with a summary of the page's own</h3>
+        <ErrorMessage
+          text="Check your order."
+          :data="{ message: 'De offerte is niet meer geldig.', language: 'nl' }"
+        />
 
-      <h3>An HTML error page, or a server that did not answer</h3>
-      <ErrorMessage :data="{}" />
+        <h3>An HTML error page, or a server that did not answer</h3>
+        <ErrorMessage :data="{}" />
 
-      <h3>No answer: the browser was offline</h3>
-      <ErrorMessage :data="{ offline: true }" />
+        <h3>No answer: the browser was offline</h3>
+        <ErrorMessage :data="{ offline: true }" />
       </Card>
     </section>
-
   </div>
 </template>
 
@@ -726,27 +751,27 @@ async function handleSubmit(formData: FormData) {
     }
 
     section {
-      padding-block: 1rem;
+      padding-block: var(--space-md);
     }
   }
 
   .demo-error-messages [role='alert'] + h3 {
-    margin-block-start: 1.5rem;
+    margin-block-start: var(--space-xl);
   }
 
   .form-notes {
     max-inline-size: 44rem;
-    margin-block: 0 1.5rem;
+    margin-block: 0 var(--space-xl);
     color: var(--color-grey-text);
   }
 
   .form-documents {
-    margin-block-start: 1.5rem;
+    margin-block-start: var(--space-xl);
   }
 
   .form-language-theme {
     display: grid;
-    gap: 1.5rem;
+    gap: var(--space-xl);
   }
 
   .form-language-theme-values {
@@ -770,7 +795,7 @@ async function handleSubmit(formData: FormData) {
 .switches-list {
   display: flex;
   flex-wrap: wrap;
-  row-gap: 0.5rem;
-  column-gap: 1rem;
+  row-gap: var(--space-xs);
+  column-gap: var(--space-md);
 }
 </style>

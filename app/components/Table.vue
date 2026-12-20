@@ -67,12 +67,21 @@ const computedStyle = computed(() => ({
   }
 
   tbody th {
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
   }
 
   th,
   td {
-    padding: 0.5rem;
+    padding: var(--space-xs);
+  }
+
+  :where(th, td):where(:has(.button--stretched)) {
+    --button-stretched-inset: 0;
+    --button-stretched-radius: 0;
+    /* Inside the cell, where the wrapper's scroll cannot cut the ring off */
+    --button-stretched-ring-offset: -2px;
+
+    position: relative;
   }
 
   thead tr {
@@ -89,7 +98,7 @@ const computedStyle = computed(() => ({
 }
 
 :where(.table-wrapper) {
-  padding-block-end: 1rem;
+  padding-block-end: var(--space-md);
   overflow-x: auto;
   -ms-overflow-style: -ms-autohiding-scrollbar;
   font-size: var(--table-font-size);
@@ -166,8 +175,8 @@ const computedStyle = computed(() => ({
   }
   th,
   td {
-    padding-block: 0.5rem;
-    padding-inline: 0.5rem;
+    padding-block: var(--space-xs);
+    padding-inline: var(--space-xs);
   }
 }
 
@@ -181,7 +190,7 @@ const computedStyle = computed(() => ({
   th,
   td {
     padding-block: 0.6rem;
-    padding-inline: 0.5rem;
+    padding-inline: var(--space-xs);
   }
 }
 
@@ -195,7 +204,7 @@ const computedStyle = computed(() => ({
   th,
   td {
     padding-block: 0.6rem;
-    padding-inline: 0.5rem;
+    padding-inline: var(--space-xs);
   }
 }
 </style>

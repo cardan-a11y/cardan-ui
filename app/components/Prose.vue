@@ -16,9 +16,10 @@
  * </Prose>
  * ```
  *
- * The steps are custom properties: `--prose-gap-item` (0.35em),
- * `--prose-gap` (1.25em), `--prose-gap-heading` (0.75em) and
- * `--prose-gap-section` (2em).
+ * The steps are custom properties: `--prose-gap-item` (`--flow-sm`),
+ * `--prose-gap` (`--flow-xl`), `--prose-gap-heading` (`--flow-lg`),
+ * `--prose-gap-section` (`--flow-xxl`) and `--prose-gap-control`
+ * (`--flow-xxl`), the space around a Button between blocks of text.
  */
 import type { Component } from 'vue';
 

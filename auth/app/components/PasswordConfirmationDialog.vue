@@ -103,7 +103,7 @@ function handleClose() {
       <ErrorMessage :data="passwordConfirmationError" />
     </Form>
 
-    <hr class="password-confirmation-divider" />
+    <Divider size-start="xl" />
 
     <template #buttons>
       <Button
@@ -129,17 +129,11 @@ function handleClose() {
 
   .password-confirmation-form {
     display: grid;
-    gap: 1rem;
-  }
-
-  .password-confirmation-divider {
-    block-size: 1px;
-    background-color: var(--color-grey-light);
-    margin-block: 1.5rem 0;
+    gap: var(--space-md);
   }
 
   .dialog-buttons {
-    margin-block-start: 1.25rem;
+    margin-block-start: var(--space-lg);
   }
 }
 </style>

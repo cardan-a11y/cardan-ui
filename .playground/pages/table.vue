@@ -117,6 +117,16 @@ const rules = [
   },
 ];
 
+const linkRows = [
+  {
+    to: '/details-list',
+    name: 'Details list',
+    text: 'Labels with their values',
+  },
+  { to: '/row-list', name: 'Row list', text: 'Rows with a line between them' },
+  { to: '/nav-tabs', name: 'Nav tabs', text: 'Pages as a row of tabs' },
+];
+
 function handlePageChange(pageNumber: number) {
   const start = (pageNumber - 1) * pageSize.value;
   const end = start + pageSize.value;
@@ -131,42 +141,45 @@ function handleFilter() {
 
 <template>
   <div class="demo-page table-page">
-    <p class="demo-eyebrow">Data</p>
-    <div class="section-topbar">
-      <h1>Table</h1>
+    <PageHeader title="Table">
+      <template #before>
+        <p class="demo-eyebrow">Data</p>
+      </template>
 
-      <Popover icon="material-symbols:settings-rounded" :max-width="480">
-        <div class="popover-settings-content">
-          <h2>Props</h2>
+      <template #actions>
+        <Popover icon="material-symbols:settings-rounded" :max-width="480">
+          <div class="popover-settings-content">
+            <h2>Props</h2>
 
-          <div class="props-wrapper">
-            <Select
-              v-model="tableSize"
-              :options="tableSizes"
-              label="size"
-              size="sm"
-            />
-            <Select
-              v-model="tableFontSize"
-              :options="tableFontSizes"
-              label="fontSize"
-              size="sm"
-            />
-            <Switch v-model="loading" label="loading" />
-            <Switch v-model="skeleton" label="skeleton" />
+            <div class="props-wrapper">
+              <Select
+                v-model="tableSize"
+                :options="tableSizes"
+                label="size"
+                size="sm"
+              />
+              <Select
+                v-model="tableFontSize"
+                :options="tableFontSizes"
+                label="fontSize"
+                size="sm"
+              />
+              <Switch v-model="loading" label="loading" />
+              <Switch v-model="skeleton" label="skeleton" />
 
-            <code
-              >{{`<Table
-                size="${tableSize}"
-                font-size="${tableFontSize}"
-                :loading="${loading}"
-                :skeleton="${skeleton}"
-              />`}}</code
-            >
+              <code
+                >{{`<Table
+                  size="${tableSize}"
+                  font-size="${tableFontSize}"
+                  :loading="${loading}"
+                  :skeleton="${skeleton}"
+                />`}}</code
+              >
+            </div>
           </div>
-        </div>
-      </Popover>
-    </div>
+        </Popover>
+      </template>
+    </PageHeader>
     <p class="demo-lead">
       A
       <Button
@@ -201,8 +214,7 @@ function handleFilter() {
         pages passes the answer's <code>meta</code> (the global type
         <code>PaginationMeta</code>) in place of <code>last-page</code>:
         <code>&lt;Pagination v-model:page="page" :meta="users?.meta" /&gt;</code
-        >. The filter is a ComboBox with
-        <code>multiple</code>.
+        >. The filter is a ComboBox with <code>multiple</code>.
       </p>
 
       <Card>
@@ -251,7 +263,10 @@ function handleFilter() {
                 <Chip :label="sc.level" size="sm" color="accent" />
               </td>
               <td>
-                <Popover :label="`Actions for ${sc.number}`" :list="rowActions" />
+                <Popover
+                  :label="`Actions for ${sc.number}`"
+                  :list="rowActions"
+                />
               </td>
             </tr>
           </tbody>
@@ -267,6 +282,46 @@ function handleFilter() {
         />
       </Card>
     </section>
+
+    <section class="demo-section" aria-labelledby="table-links">
+      <h2 id="table-links">A cell that is one link</h2>
+      <p class="demo-hint">
+        A Button with <code>stretched</code> in a <code>th</code> or
+        <code>td</code> covers that cell, not the row: the cell notices it and
+        positions itself. Its focus ring is drawn inside the cell, where the
+        table's sideways scroll cannot cut it off. Another link or button in the
+        row keeps its own cell.
+      </p>
+
+      <Card>
+        <Table aria-label="Components">
+          <thead>
+            <tr>
+              <th scope="col">Component</th>
+              <th scope="col">What it is</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr v-for="row in linkRows" :key="row.to">
+              <th scope="row">
+                <Button
+                  :to="row.to"
+                  :label="row.name"
+                  variant="link"
+                  stretched
+                />
+              </th>
+              <td>{{ row.text }}</td>
+            </tr>
+          </tbody>
+        </Table>
+      </Card>
+
+      <pre><code>&lt;th scope="row"&gt;
+  &lt;Button to="/row-list" label="Row list" variant="link" stretched /&gt;
+&lt;/th&gt;</code></pre>
+    </section>
   </div>
 </template>
 
@@ -276,12 +331,16 @@ function handleFilter() {
     margin-block-end: 0;
   }
 
+  pre {
+    margin-block: var(--space-xl) 0;
+  }
+
   .topbar-wrapper {
-    margin-block: 0.5rem 1rem;
+    margin-block: var(--space-xs) var(--space-md);
     display: flex;
     flex-wrap: wrap;
     align-items: end;
-    gap: 0.5rem;
+    gap: var(--space-xs);
 
     .search-form {
       flex-grow: 9;

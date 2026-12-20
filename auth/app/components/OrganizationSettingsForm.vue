@@ -202,7 +202,6 @@ async function handleSubmit() {
         :options="localeOptions"
         :custom-error="errorFor('default_locale')"
         name="default_locale"
-        size="lg"
       />
 
       <div
@@ -216,6 +215,7 @@ async function handleSubmit() {
           :label="$t(SWITCHES[field].label)"
           :instruction="$t(SWITCHES[field].instruction)"
           :disabled="locked.includes(field)"
+          font-size="md"
           :aria-describedby="errorFor(field) ? errorId(field) : undefined"
         />
         <p
@@ -261,7 +261,7 @@ async function handleSubmit() {
 
 <style>
 .organization-settings-form {
-  --row-gap: 1.5rem;
+  --row-gap: var(--space-xl);
 
   max-inline-size: var(--organization-settings-form-max-width, 600px);
 
@@ -271,13 +271,13 @@ async function handleSubmit() {
 
   .organization-settings-switch {
     display: grid;
-    gap: 0.25rem;
+    gap: var(--space-xxs);
   }
 
   .organization-settings-error {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--flow-xs);
     margin: 0;
     color: var(--color-red-text);
     font-size: var(--font-size-xs);

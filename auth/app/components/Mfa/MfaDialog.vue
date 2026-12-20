@@ -116,7 +116,7 @@ const emit = defineEmits<{
       <MfaDisableResult v-if="mfaStep === 6" />
     </div>
 
-    <hr class="mfa-dialog-divider" />
+    <Divider size-start="xl" />
 
     <template #buttons>
       <Button
@@ -182,17 +182,11 @@ const emit = defineEmits<{
     outline: 1px solid transparent;
   }
 
-  .mfa-dialog-divider {
-    block-size: 1px;
-    background-color: var(--color-grey-light);
-    margin-block: 1.5rem 0;
-  }
-
   .mfa-code-confirmation {
     min-height: 200px;
 
     .mfa-code-input {
-      margin-block-start: 1.5rem;
+      margin-block-start: var(--space-xl);
     }
   }
 
@@ -203,12 +197,12 @@ const emit = defineEmits<{
   }
 
   .dialog-buttons {
-    margin-block-start: 1.25rem;
+    margin-block-start: var(--space-lg);
   }
 
   .mfa-content {
     p {
-      margin-block-end: 2.5rem;
+      margin-block-end: var(--flow-xxl);
     }
   }
 }

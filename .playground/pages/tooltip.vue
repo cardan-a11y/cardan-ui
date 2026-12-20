@@ -22,6 +22,44 @@ const popoverActions = [
   },
 ];
 
+const showShare = ref(true);
+const groupedActions = computed<MenuItem[]>(() => [
+  {
+    id: 'edit',
+    label: $t('general.edit'),
+    icon: 'material-symbols:edit-outline-rounded',
+    group: 'change',
+  },
+  {
+    id: 'duplicate',
+    label: $t('general.duplicate'),
+    icon: 'material-symbols:content-copy-outline-rounded',
+    group: 'change',
+  },
+  ...(showShare.value
+    ? [
+        {
+          id: 'share',
+          label: 'Share',
+          icon: 'material-symbols:share-outline-rounded',
+          group: 'share',
+        },
+        {
+          id: 'download',
+          label: 'Download',
+          icon: 'material-symbols:download-rounded',
+          group: 'share',
+        },
+      ]
+    : []),
+  {
+    id: 'delete',
+    label: $t('general.delete'),
+    icon: 'material-symbols:delete-outline-rounded',
+    group: 'remove',
+  },
+]);
+
 const filterFrom = ref();
 
 const rules = [
@@ -262,6 +300,26 @@ const rules = [
         </div>
 
         <p>
+          The items of a <code>list</code> can have a <code>group</code>: the
+          list draws a line where the group changes, never before the first item
+          or after the last, and a group whose items are all left out leaves no
+          double line. <code>divider: true</code> on an item is a line after it,
+          also never after the last item.
+        </p>
+
+        <div class="flex-wrapper">
+          <Popover
+            label="Grouped actions"
+            icon="material-symbols:more-horiz"
+            span="right"
+            button-variant="secondary"
+            :hide-label="false"
+            :list="groupedActions"
+          />
+          <Checkbox v-model="showShare" label="Share and Download" />
+        </div>
+
+        <p>
           A Popover can hold a form field with a popup of its own, such as the
           calendar of a DatePicker in a filter. The open Popover sets no
           <code>translate</code>, so the calendar, placed with
@@ -330,17 +388,17 @@ const rules = [
 .demo-page.tooltip-page {
   .card {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-md);
     margin-block-end: 0;
 
     h3 {
-      margin-block: 1rem 0.75rem;
+      margin-block: var(--space-md) var(--space-sm);
       font-size: var(--font-size-md);
     }
   }
 
   .flex-wrapper {
-    gap: 1.5rem;
+    gap: var(--space-xl);
   }
 
   .a11y-list {
@@ -348,7 +406,7 @@ const rules = [
   }
 
   .tooltip-popover-content {
-    padding: 1rem 1.5rem;
+    padding: var(--space-md) var(--space-xl);
   }
 
   .tooltip-spacer {

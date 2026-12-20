@@ -11,6 +11,435 @@ useHead({ title: 'Changelog' });
       release is in <code>MIGRATION.md</code>.
     </p>
 
+    <ChangelogEntry v="2.9.0" date="2026-12-20">
+      <ul>
+        <li>
+          New
+          <ul>
+            <li>
+              AppShell's <code>sidebar-beside</code> also hides the menu button:
+              a <code>&lt;MobileMenu shell&gt;</code> shows its button below
+              that width only, and every MobileMenu closes when its button stops
+              being displayed. An app with a width of its own sets
+              <code>--app-sidebar-display</code> and
+              <code>--app-menu-display</code> in one media query on its shell.
+              MobileMenu's <code>trigger</code> slot also gets
+              <code>isVisible</code> and the dialog's <code>id</code>, for the
+              <code>aria-expanded</code> and <code>aria-controls</code> of a
+              project's own button, and
+              <code>--mobile-menu-nav-padding-inline</code> sets the padding of
+              a <code>.mobile-nav</code> in its slot alone. The playground's
+              <code>/dialog</code> and <code>/layout</code> show them.
+            </li>
+            <li>
+              A <code>font-size</code> prop on Switch: <code>md</code> for a
+              setting in a form on a page, with its instruction at
+              <code>sm</code>; <code>sm</code> stays the default. The auth
+              layer's OrganizationSettingsForm, OrganizationUserDetails and
+              OrganizationOnboardingDialog set <code>md</code>. The playground's
+              <code>/form</code> shows it.
+            </li>
+            <li>
+              Auth layer: <code>layout="cards"</code> on ProfileForm, for an
+              account page: two cards on the page's width, the details with the
+              address first, then the picture with the language and the theme,
+              and a <code>description</code> slot under the heading. The
+              playground's <code>/auth/account</code> shows it in the All-Access
+              tab.
+            </li>
+            <li>
+              <code>removeMarkdown(text)</code>, the plain text of markdown for
+              a page title or a meta description; a fenced code block goes with
+              its code. The playground's <code>/markdown</code> shows it.
+            </li>
+            <li>
+              A <code>framed-images</code> prop on MarkdownPreview, which gives
+              every image in the text a frame of a fixed height, so nothing
+              below it moves when it loads. A large image shrinks to fit and a
+              small one keeps its own size. The playground's
+              <code>/markdown</code> shows it.
+            </li>
+            <li>
+              An <code>end</code> slot on FormField and DatePicker for a control
+              beside the input, such as a Tooltip with help. It is centred on
+              the input, also when the label wraps or an error shows under it,
+              and follows the input in the focus order.
+            </li>
+            <li>
+              ButtonGroup, a wrapping row of buttons with its own CSS, with
+              <code>align</code>, <code>grow</code> and <code>stack</code>.
+              MfaSettings and CookiesDialog use it, so their buttons stay in a
+              row in a project without <code>.button-group</code>; AuthPage sets
+              its own minimum height (<code>--auth-page-min-height</code>),
+              PricingCard and MarkdownEditor name their classes after
+              themselves, and the template's base reset has the
+              <code>fieldset</code> reset. A new check,
+              <code>checkClasses()</code>, fails on a
+              <code>main.css</code> without <code>.visuallyhidden</code> or the
+              reset, or that styles a class of a layer component (MIGRATION.md,
+              2.9). The playground's <code>/button-group</code> shows it.
+            </li>
+            <li>
+              PageHeader and SectionHeader, the title row of a page and of a
+              section, with the actions on the heading's top edge, a chip beside
+              the heading and not in its name, and the space under the header
+              owned by the component. Both take <code>font-size</code>, set on
+              the heading itself, <code>icon-size</code>, a
+              <code>chip</code> slot, <code>align-items</code> (<code
+                >center</code
+              >
+              centres the chip and the actions on the heading) and
+              <code>focusable</code> with <code>focus()</code>; SectionHeader
+              has a <code>before</code> slot for an anchor link and a
+              description in its default slot,
+              <code>--section-header-description-gap</code> under the heading
+              and <code>--flow-xl</code> under the header then, so the
+              description reads as the header's and not the content's. A
+              project keeps its own title weight with a custom property. They
+              replace the projects' own PageHeader components and
+              <code>.section-topbar</code> and <code>.title-wrapper</code>,
+              which the playground no longer has (MIGRATION.md, 2.9). The
+              playground's <code>/page-header</code> shows them.
+            </li>
+            <li>
+              DetailsList and DetailsItem, a list of labels with their values:
+              stacked in a narrow container and two columns from a list width of
+              24em in its own font size (384px at <code>md</code>), with
+              <code>font-size</code>, <code>term-color="grey"</code> for terms
+              that are grey in columns too, <code>fit</code> for a list as wide
+              as its content, an <code>icon</code> before the term,
+              <code>--details-list-columns</code> and
+              <code>--details-item-column</code> for one list in two halves,
+              <code>term-hidden</code> for a term only screen readers read (with
+              an icon, the icon stays beside the value at every width) and
+              <code>values</code> for several values of one term, one
+              <code>dd</code> each, with a <code>value</code> slot. They replace
+              the projects' <code>.details-list</code> and
+              <code>.definition-list</code>, which the playground no longer has
+              (MIGRATION.md, 2.9). The playground's
+              <code>/details-list</code> shows them.
+            </li>
+            <li>
+              RowList and RowListItem, a list of rows with a 1px line in
+              <code>--color-grey-light</code> between them, also in a Card with
+              a coloured border: a <code>ul</code> or <code>ol</code> that stays
+              a list without markers, with <code>lines="between"</code> for a
+              list in a Card and <code>lines="all"</code> for one on its own,
+              and rows whose parts wrap. They replace All-Access's
+              <code>.row-list</code> and the lines each project drew with an
+              <code>hr</code>, a <code>div</code> or a border per row
+              (MIGRATION.md, 2.9). The playground's <code>/row-list</code> shows
+              them.
+            </li>
+            <li>
+              NavTabs, links to pages that look like Tabs: a
+              <code>nav</code> with a list of links, the current page marked
+              with <code>aria-current</code>, an item without
+              <code>exact</code> also current on the pages under it, and the
+              skip link passing it. Tabs and NavTabs share their CSS and its new
+              custom properties (<code>--tabs-gap</code>,
+              <code>--tabs-padding-block</code>, <code>--tabs-line-width</code>,
+              <code>--tabs-line-color</code>,
+              <code>--tabs-current-font-weight</code>). It replaces All-Access's
+              <code>.tab-line</code> and the Auditor's <code>tab</code> Buttons
+              (MIGRATION.md, 2.9). The playground's <code>/nav-tabs</code> shows
+              it.
+            </li>
+            <li>
+              Tabs' <code>#label="{ tab }"</code> slot, in place of a tab's icon
+              and label, such as a Chip with a count; NavTabs has the same slot.
+              Without it Tabs renders as before, but for a row that wraps: its
+              lines are now 1rem apart (1.25rem at <code>md</code>), not the gap
+              between its tabs. The playground's <code>/tabs</code> shows it.
+            </li>
+            <li>
+              Button <code>stretched</code>, for a card or a table cell that is
+              one link: the link in the heading covers its Card or cell, so a
+              click anywhere follows it. A Card with one notices it by itself:
+              one hover, the focus ring around the whole card, also in forced
+              colors, a <code>link</code> link that reads as the title (no
+              underline, also on hover: the card's background is the feedback),
+              icons that let the click through, and any other control in it
+              keeps its own click; a cell positions itself, so the link covers
+              the cell and not the row. In development a stretched link
+              elsewhere warns. Without <code>stretched</code> Button renders as
+              before. It replaces <code>clickable-card</code>, All-Access's
+              <code>.clickable-cell</code> and the Auditor's
+              <code>.cell-with-link</code> (MIGRATION.md, 2.9). The playground's
+              <code>/cards</code>, <code>/table</code> and <code>/buttons</code>
+              show it.
+            </li>
+            <li>
+              Divider, a line between two sections with the space around it as a
+              prop, which draws its own line, 1px in
+              <code>--color-grey-light</code>, also in forced colors:
+              <code>size</code> from <code>xs</code> (0.5rem) to
+              <code>xxl</code> (2rem), <code>size-start</code> and
+              <code>size-end</code> for one side, <code>bleed</code> to reach
+              the edges of a Card, Dialog, Popover, UserMenu, AppSidebar or
+              MobileMenu (<code>--divider-bleed</code>), and
+              <code>decorative</code> for a line that is only rhythm. With
+              <code>collapse</code> a Divider that separates nothing, as the
+              first or last element or right after another, is not drawn, so a
+              parent puts <code>v-if</code> on its sections alone. The auth
+              layer and the playground use it in place of their own
+              <code>hr</code> margins and divider classes; AccountMenu's lines
+              no longer sit inside its optional blocks (MIGRATION.md, 2.9). The
+              playground's <code>/divider</code> shows it.
+            </li>
+            <li>
+              AppShell's <code>layout</code>, the grid the header, the band, the
+              sidebar, <code>main</code> and a footer sit in, in place of each
+              project's own: <code>sidebar</code> (the sidebar at full height
+              beside the rest), <code>centered</code> (the sidebar beside main
+              in a centred box) or <code>stacked</code> (no sidebar), with
+              <code>sidebar-beside</code> for the width from which the sidebar
+              shows. The shell is at least as tall as the viewport and main
+              takes what is left. Without it nothing changes (MIGRATION.md,
+              2.9). <code>/layout</code> and the <code>/shell</code> pages show
+              it.
+            </li>
+            <li>
+              AppBand, a bar under the header that sticks with it and sets its
+              height as <code>--app-header-sticky-below</code> while it does, in
+              place of the script each project copied.
+            </li>
+            <li>
+              AppMain's <code>contained</code>, the content box: the page's
+              content centred at most <code>--content-max-width</code> wide,
+              with <code>--main-padding-inline</code> beside it and
+              <code>--main-padding-block</code> above and below, three new
+              tokens in the template. Without it AppMain renders as before
+              (MIGRATION.md, 2.9).
+            </li>
+            <li>
+              PageContainer, the same width and inline padding for each centred
+              part of a page with full-width parts, which turns the box off with
+              <code>definePageMeta({ fullWidth: true })</code>. The layout reads
+              that with <code>usePageContained()</code>, which keeps the box for
+              an error page on such a route.
+              <code>/shell/full-width</code> shows it.
+            </li>
+            <li>
+              <code>code</code> and <code>meta</code> in what
+              <code>extractApiError()</code> answers: the first JSON:API error's
+              <code>code</code> and <code>meta</code>, as the API sent them, so
+              a page can act on why the API refused a request, such as an
+              appointment slot that was taken in the meantime. ErrorMessage does
+              not show them. The playground's <code>/form</code> describes them.
+            </li>
+          </ul>
+        </li>
+        <li>
+          Changed
+          <ul>
+            <li>
+              MobileMenu's <code>close-on-desktop</code> is off by default: a
+              menu closes when its button stops being displayed, so the 1024px
+              rule only closed a menu whose button still showed at another
+              width. A menu whose button no rule hides sets it (MIGRATION.md,
+              2.9).
+            </li>
+            <li>
+              Breadcrumbs keeps <code>--space-md</code> under it, as PageHeader
+              spaces itself, so a page's content, its loading state and its
+              error start at the same height below the trail.
+              <code>--breadcrumbs-gap</code> sets another distance, and a trail
+              with <code>in-content</code> has none. A project removes its own
+              margin on the block after the trail (MIGRATION.md, 2.9). The
+              playground's <code>/breadcrumbs</code> shows it.
+            </li>
+            <li>
+              A row header in a Table's body (<code>tbody th</code>) is medium
+              (500) where it was semibold (600), so a date or a name that names
+              its row stands out less against the cells beside it. The column
+              headers stay semibold.
+            </li>
+            <li>
+              The space scale <code>--space-xxs</code> to
+              <code>--space-xxxxl</code> (0.25rem to 4rem, <code>md</code> is
+              1rem) replaces <code>--size-*</code>. Every gap, margin and
+              padding of the layer whose value is a step reads its token, also
+              as the default of a component's own property, and nothing changes
+              on screen. Divider and Spacer take a step by its name, so Spacer's
+              <code>size</code> names each move one step up (1rem is
+              <code>md</code>, the default is <code>lg</code>); Skeleton's
+              <code>size</code> keeps its names and heights, and is typed.
+              <code>checkSpace()</code> in <code>test/tokens.ts</code> fails on
+              a plain rem value that equals a step, and
+              <code>test/space-tokens.mjs</code> rewrites them in a project
+              (MIGRATION.md, 2.9). The playground's
+              <code>/typography</code> shows the steps.
+            </li>
+            <li>
+              The <code>main.css</code> template is now
+              <code>app/assets/css/main.css</code>, next to the layer's other
+              stylesheets; each project moves its own copy to the same path
+              (MIGRATION.md, 2.9).
+            </li>
+            <li>
+              A ghost Button hovers to
+              <code>--color-grey-light</code> (was
+              <code>--color-grey-bg</code>), and a current ghost Button has no
+              hover background, so its accent text never sits on the hover
+              colour. ErrorMessage takes its outer space from
+              <code>--error-message-margin-block</code> and
+              <code>--error-message-margin-inline</code>, and DetailsList's
+              <code>font-size</code> goes from <code>xxs</code> to
+              <code>xl</code>.
+            </li>
+            <li>
+              AppHeader and AppSidebar are the card colour
+              (<code>--color-card-bg</code>). The header was
+              <code>--color-white</code>, the sidebar had no background and
+              showed the page; <code>--app-header-bg</code> and the new
+              <code>--app-sidebar-bg</code> set another (MIGRATION.md, 2.9).
+            </li>
+            <li>
+              Card's <code>padding-block</code> and
+              <code>padding-inline</code> hold at every width. Under 480px a
+              Card took 1.25rem and 1rem whatever the props said; now only a
+              Card without <code>padding-inline</code> narrows its sides to 1rem
+              there, so a Card with <code>0</code> keeps an edge-to-edge image
+              at 320px, and a Divider's <code>bleed</code> follows the padding
+              that applies (MIGRATION.md, 2.9).
+            </li>
+            <li>
+              RadioGroup's <code>card</code> variant: an option's border hovers
+              in <code>--color-grey-graphic</code>, and a checked option keeps
+              its accent border on hover. FileInput's preview stands
+              <code>--flow-md</code> under the field, with no margin under it.
+            </li>
+            <li>
+              MenuList: an item's <code>group</code> draws a line where the
+              group changes, never before the first item or after the last, and
+              <code>divider: true</code> on the last item no longer draws one.
+              The line's space is MenuList's alone, per variant; Popover sets it
+              with <code>--menu-list-divider-space</code> (MIGRATION.md, 2.9).
+            </li>
+          </ul>
+        </li>
+        <li>
+          Fixed
+          <ul>
+            <li>
+              AppSidebar sticks and scrolls its navigation on its own at every
+              viewport height. Under 480px high it scrolled along with the page,
+              as the header does, and had no scrollbar of its own: a navigation
+              taller than the viewport was cut off, and in Chrome the mouse
+              wheel over it did nothing. The header, AppBand and a sticky
+              SidebarLayout panel keep their condition; in the
+              <code>centered</code> layout the sidebar sticks at the top of the
+              viewport while the header does not stick.
+            </li>
+            <li>
+              Tab and Shift+Tab move focus out of MarkdownEditor, as in every
+              other field, also in a Dialog. Tab indented the text and kept
+              focus in the editor, so a keyboard user could not leave it. To
+              indent with Tab, Ctrl+M (Alt+Shift+M on macOS) switches
+              CodeMirror's tab-focus mode off and on. The playground's
+              <code>/markdown</code> shows it, in a dialog too.
+            </li>
+            <li>
+              Code in MarkdownPreview, inline and in a block, has the size of
+              the text around it: inline code is no longer a step smaller, and a
+              code block has the size of a plain <code>&lt;pre&gt;</code>
+              again.
+            </li>
+            <li>
+              Escape in a DatePicker's calendar inside a Dialog closes only the
+              calendar, with focus back on the field; a second Escape closes
+              the dialog. The dialog closed with the calendar, as the calendar
+              kept Escape from the page. The playground's
+              <code>/dialog</code> shows it.
+            </li>
+            <li>
+              Lines in forced colors: MenuList draws its own line, 1px in
+              <code>--color-grey-light</code> as a border, and the
+              <code>main.css</code> template's <code>:where(hr)</code> is a
+              border too, with the same box and look. A line drawn as a
+              background disappeared in forced colors, which paint every
+              background in the page's colour. Each project pastes the new
+              <code>hr</code> rule into its <code>main.css</code>, and a rule
+              that recolours an <code>hr</code> with
+              <code>background-color</code> sets
+              <code>border-block-start-color</code> (MIGRATION.md, 2.9).
+            </li>
+            <li>
+              AppShell: its own outline, drawn in forced colors only, shows only
+              while it has focus, and AppMain draws its outline just inside its
+              edge, so all four sides of a focused <code>main</code> show in
+              forced colors.
+            </li>
+          </ul>
+        </li>
+        <li>
+          Auth layer
+          <ul>
+            <li>
+              OrganizationUsersTable shows each member's photo before the name,
+              from <code>avatar_url</code>, or else the initials of the name.
+              The Avatar is decorative: the row is still named by the member's
+              name alone. <code>nameInitials(name)</code> is the helper behind
+              it and behind <code>useAuth()</code>'s <code>userInitials</code>.
+            </li>
+            <li>
+              <code>fetchDownload(url, fileName)</code> fetches a file with the
+              session's client and saves it under the given name. A failure is
+              thrown with its status, and a JSON error that came as a blob is
+              parsed, so ErrorMessage shows its message in its own language. The
+              playground's <code>/auth/account</code> shows it.
+            </li>
+            <li>
+              An <code>enabled</code> prop on MfaSettings, for an API whose user
+              payload names MFA otherwise than <code>mfa_enabled</code>. Unset,
+              it reads <code>mfa_enabled</code> as before; the setup reminder
+              always does.
+            </li>
+            <li>
+              MfaSettings has no space above it, so it starts at the top of a
+              Card; under a PageHeader the header's gap applies (MIGRATION.md,
+              2.9).
+            </li>
+            <li>
+              AuthPage's footer is in the text colour and weight, with the same
+              space above and below its divider. MarkdownEditor has a little
+              more space under its label (<code>--flow-xs</code>).
+            </li>
+            <li>
+              OrganizationOnboardingDialog keeps focus on "Skip for now" when
+              the organisation loads under it. The loading state had a button of
+              its own, which was removed with focus on it, so Enter did nothing
+              for a keyboard user.
+            </li>
+            <li>
+              MfaCode's field is six digits wide and centred, where it took the
+              width of its container, and shrinks with its font in a narrow
+              container: at 320px the sixth digit no longer scrolls out of the
+              field.
+            </li>
+            <li>
+              OrganizationInviteDialog's Cancel and "Send invitations" are in
+              the dialog's button row, as in the layer's other dialogs.
+              OrganizationUserDetails with a <code>roles</code> prop offers no
+              delete for a member who holds a role outside it, such as an
+              owner seen by a manager; without <code>roles</code>,
+              <code>deletable</code> alone decides, as before (MIGRATION.md,
+              2.9).
+            </li>
+            <li>
+              MfaSettings' status line is semibold, and OrganizationSettingsForm's
+              default language is a select of the regular size.
+            </li>
+            <li>
+              MfaChallenge: the "Use a recovery code" prompt has the text's
+              colour, no longer grey.
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </ChangelogEntry>
+
     <ChangelogEntry v="2.8.3" date="2026-12-11">
       <ul>
         <li>
@@ -33,10 +462,11 @@ useHead({ title: 'Changelog' });
           (MIGRATION.md, 2.8.2). The playground's <code>/prose</code> shows it.
         </li>
         <li>
-          MarkdownPreview takes the same rhythm, and has no <code>md</code>
-          default for <code>font-size</code>: without the prop it takes the size
-          around it; <code>--markdown-preview-font-size</code> is gone
-          (MIGRATION.md, 2.8.2).
+          MarkdownPreview takes the same rhythm, and has no
+          <code>md</code> default for <code>font-size</code>: without the prop
+          it takes the size around it;
+          <code>--markdown-preview-font-size</code> is gone (MIGRATION.md,
+          2.8.2).
         </li>
         <li>
           MarkdownPreview and MarkdownEditor's preview: a quote that ends in a
@@ -2281,8 +2711,8 @@ useHead({ title: 'Changelog' });
     }
 
     ul {
-      margin-block-end: 0.25rem;
-      padding-inline-start: 1rem;
+      margin-block-end: var(--space-xxs);
+      padding-inline-start: var(--space-md);
     }
   }
 }

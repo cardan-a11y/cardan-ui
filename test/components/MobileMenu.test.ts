@@ -214,11 +214,11 @@ describe('MobileMenu', () => {
     expect(dialog.open).toBe(true);
   });
 
-  it('closes when the window grows to desktop width, unless close-on-desktop is off', async () => {
+  it('stays open when the window grows to desktop width, unless close-on-desktop is on', async () => {
     setViewportWidth(400);
     // Each mount is an app of its own, with the same useId(): ids of their own
-    const closing = await mountMenu({ id: 'closing' });
-    const staying = await mountMenu({ id: 'staying', closeOnDesktop: false });
+    const closing = await mountMenu({ id: 'closing', closeOnDesktop: true });
+    const staying = await mountMenu({ id: 'staying' });
     await closing.open();
     await staying.open();
 
@@ -226,6 +226,40 @@ describe('MobileMenu', () => {
 
     await vi.waitFor(() => expect(closing.dialog.open).toBe(false));
     expect(staying.dialog.open).toBe(true);
+  });
+
+  it("stays open at desktop width as the shell's menu, which the shell hides", async () => {
+    setViewportWidth(400);
+    const { dialog, open } = await mountMenu({ shell: true });
+    await open();
+
+    setViewportWidth(1100);
+    await nextTick();
+
+    expect(dialog.open).toBe(true);
+  });
+
+  it("gives the trigger slot the menu's state and the dialog's id", async () => {
+    const wrapper = await mountSuspended(MobileMenu, {
+      props: { list, id: 'own-trigger' },
+      slots: {
+        trigger: `<template #trigger="{ openDialog, isVisible, id }">
+          <button :aria-expanded="isVisible" :aria-controls="id" @click="openDialog">Sections</button>
+        </template>`,
+      },
+      attachTo: document.body,
+    });
+    const trigger = wrapper.get('button');
+    const dialog = document.getElementById('own-trigger') as HTMLDialogElement;
+
+    expect(trigger.attributes('aria-controls')).toBe('own-trigger');
+    expect(trigger.attributes('aria-expanded')).toBe('false');
+
+    trigger.element.click();
+    await nextTick();
+
+    expect(dialog.open).toBe(true);
+    expect(trigger.attributes('aria-expanded')).toBe('true');
   });
 
   it('closes when the path of the route changes, unless close-on-navigate is off', async () => {

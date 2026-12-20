@@ -106,7 +106,7 @@ async function signOut() {
 
 <style>
 .mfa-setup-page-error .error-message {
-  margin-block-start: 1.5rem;
+  margin-block-start: var(--space-xl);
   margin-inline: auto;
 }
 </style>

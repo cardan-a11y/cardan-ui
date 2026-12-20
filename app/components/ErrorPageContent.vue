@@ -195,7 +195,7 @@ const details = computed(() => {
 .error-page-content {
   display: grid;
   justify-items: start;
-  gap: 1rem;
+  gap: var(--space-md);
 
   > * {
     margin-block: 0;
@@ -208,14 +208,14 @@ const details = computed(() => {
   .error-page-content-link {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    margin-block-start: 1rem;
+    gap: var(--space-xs);
+    margin-block-start: var(--space-md);
   }
 
   /* Wrapped, not scrolled: a scrolling <pre> would need a tab stop */
   .error-page-content-details {
     max-width: 100%;
-    margin-block-start: 1.5rem;
+    margin-block-start: var(--space-xl);
     font-size: var(--font-size-xs);
     white-space: pre-wrap;
     overflow-wrap: anywhere;

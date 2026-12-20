@@ -109,8 +109,8 @@ useHead({ title: 'Pricing' });
       <section class="demo-section" aria-labelledby="pricing-table">
         <h2 id="pricing-table">Pricing Table</h2>
         <p class="demo-hint">
-          A sketch on Table, a component of the playground and not of the
-          layer. It shows in development only.
+          A sketch on Table, a component of the playground and not of the layer.
+          It shows in development only.
         </p>
 
         <Card>
@@ -159,33 +159,61 @@ useHead({ title: 'Pricing' });
               </tr>
               <tr>
                 <th scope="row">Continue WCAG monitoring</th>
-                <td><Icon name="material-symbols:check-circle-outline-rounded" /></td>
-                <td><Icon name="material-symbols:check-circle-outline-rounded" /></td>
-                <td><Icon name="material-symbols:check-circle-outline-rounded" /></td>
+                <td>
+                  <Icon name="material-symbols:check-circle-outline-rounded" />
+                </td>
+                <td>
+                  <Icon name="material-symbols:check-circle-outline-rounded" />
+                </td>
+                <td>
+                  <Icon name="material-symbols:check-circle-outline-rounded" />
+                </td>
               </tr>
               <tr>
                 <th scope="row">Accessibility dashboard</th>
-                <td><Icon name="material-symbols:check-circle-outline-rounded" /></td>
-                <td><Icon name="material-symbols:check-circle-outline-rounded" /></td>
-                <td><Icon name="material-symbols:check-circle-outline-rounded" /></td>
+                <td>
+                  <Icon name="material-symbols:check-circle-outline-rounded" />
+                </td>
+                <td>
+                  <Icon name="material-symbols:check-circle-outline-rounded" />
+                </td>
+                <td>
+                  <Icon name="material-symbols:check-circle-outline-rounded" />
+                </td>
               </tr>
               <tr>
                 <th scope="row">Inzicht in toegankelijkheidsstatus</th>
-                <td><Icon name="material-symbols:check-circle-outline-rounded" /></td>
-                <td><Icon name="material-symbols:check-circle-outline-rounded" /></td>
-                <td><Icon name="material-symbols:check-circle-outline-rounded" /></td>
+                <td>
+                  <Icon name="material-symbols:check-circle-outline-rounded" />
+                </td>
+                <td>
+                  <Icon name="material-symbols:check-circle-outline-rounded" />
+                </td>
+                <td>
+                  <Icon name="material-symbols:check-circle-outline-rounded" />
+                </td>
               </tr>
               <tr>
                 <th scope="row">Overzicht toegankelijkheidsproblemen</th>
-                <td><Icon name="material-symbols:check-circle-outline-rounded" /></td>
-                <td><Icon name="material-symbols:check-circle-outline-rounded" /></td>
-                <td><Icon name="material-symbols:check-circle-outline-rounded" /></td>
+                <td>
+                  <Icon name="material-symbols:check-circle-outline-rounded" />
+                </td>
+                <td>
+                  <Icon name="material-symbols:check-circle-outline-rounded" />
+                </td>
+                <td>
+                  <Icon name="material-symbols:check-circle-outline-rounded" />
+                </td>
               </tr>
               <tr>
                 <th scope="row">Release monitoring (na updates)</th>
                 <td><Icon name="material-symbols:cancel-outline-rounded" /></td>
-                <td><Icon name="material-symbols:check-circle-outline-rounded" /></td>
-                <td><Icon name="material-symbols:check-circle-outline-rounded" /></td>
+                <td>
+                  <Icon name="material-symbols:check-circle-outline-rounded" />
+                </td>
+                <td>
+                  <Icon name="material-symbols:check-circle-outline-rounded" />
+                </td>
               </tr>
             </tbody>
 
@@ -202,20 +230,30 @@ useHead({ title: 'Pricing' });
               <tr>
                 <th scope="row">Concrete verbeter-roadmap</th>
                 <td><Icon name="material-symbols:cancel-outline-rounded" /></td>
-                <td><Icon name="material-symbols:check-circle-outline-rounded" /></td>
-                <td><Icon name="material-symbols:check-circle-outline-rounded" /></td>
+                <td>
+                  <Icon name="material-symbols:check-circle-outline-rounded" />
+                </td>
+                <td>
+                  <Icon name="material-symbols:check-circle-outline-rounded" />
+                </td>
               </tr>
               <tr>
                 <th scope="row">Strategische toegankelijkheidsplanning</th>
                 <td><Icon name="material-symbols:cancel-outline-rounded" /></td>
-                <td><Icon name="material-symbols:check-circle-outline-rounded" /></td>
-                <td><Icon name="material-symbols:check-circle-outline-rounded" /></td>
+                <td>
+                  <Icon name="material-symbols:check-circle-outline-rounded" />
+                </td>
+                <td>
+                  <Icon name="material-symbols:check-circle-outline-rounded" />
+                </td>
               </tr>
               <tr>
                 <th scope="row">Executive rapportages (management niveau)</th>
                 <td><Icon name="material-symbols:cancel-outline-rounded" /></td>
                 <td><Icon name="material-symbols:cancel-outline-rounded" /></td>
-                <td><Icon name="material-symbols:check-circle-outline-rounded" /></td>
+                <td>
+                  <Icon name="material-symbols:check-circle-outline-rounded" />
+                </td>
               </tr>
             </tbody>
           </PricingTable>
@@ -228,14 +266,14 @@ useHead({ title: 'Pricing' });
 <style>
 .demo-page.pricing-page {
   .pricing-notes {
-    margin-block: 0 1.5rem;
+    margin-block: 0 var(--space-xl);
     color: var(--color-grey-text);
   }
 
   .pricing-cards-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.5rem;
+    gap: var(--space-xl);
 
     > li {
       flex: 1 1 15rem;
@@ -243,7 +281,7 @@ useHead({ title: 'Pricing' });
 
       &:not(:first-child) {
         .feature-list li:first-child {
-          margin-block-end: 1.5rem;
+          margin-block-end: var(--space-xl);
           font-weight: var(--font-weight-medium);
           color: var(--color-accent-text);
         }

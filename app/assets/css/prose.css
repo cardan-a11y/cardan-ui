@@ -10,19 +10,35 @@
   }
 
   > * + * {
-    margin-block-start: var(--prose-gap, 1.25em);
+    margin-block-start: var(--prose-gap, var(--flow-xl));
   }
 
   > * + :is(h1, h2, h3, h4, h5, h6) {
-    margin-block-start: var(--prose-gap-section, 2em);
+    margin-block-start: var(--prose-gap-section, var(--flow-xxl));
   }
 
   > :is(h1, h2, h3, h4, h5, h6) {
-    margin-block-end: var(--prose-gap-heading, 0.75em);
+    margin-block-end: var(--prose-gap-heading, var(--flow-lg));
   }
 
   > :is(h1, h2, h3, h4, h5, h6) + * {
     margin-block-start: 0;
+  }
+
+  > :not(.button, h1, h2, h3, h4, h5, h6) + .button:not(.button-variant--link),
+  > .button:not(.button-variant--link)
+    + :not(
+      .button,
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      h6,
+      section:has(> :is(h1, h2, h3, h4, h5, h6):first-child),
+      .cardan-prose-flow
+    ) {
+    margin-block-start: var(--prose-gap-control, var(--flow-xxl));
   }
 
   > :last-child {
@@ -36,7 +52,7 @@
 
     > * + *,
     + li {
-      margin-block-start: var(--prose-gap-item, 0.35em);
+      margin-block-start: var(--prose-gap-item, var(--flow-sm));
     }
   }
 }
@@ -50,22 +66,41 @@
   margin-block-start: 0;
 
   > :first-child {
-    margin-block-start: var(--prose-gap, 1.25em);
+    margin-block-start: var(--prose-gap, var(--flow-xl));
   }
 
   > :first-child:is(h1, h2, h3, h4, h5, h6) {
-    margin-block-start: var(--prose-gap-section, 2em);
+    margin-block-start: var(--prose-gap-section, var(--flow-xxl));
   }
 
   > :first-child.cardan-prose-flow {
     margin-block-start: 0;
 
     > :first-child {
-      margin-block-start: var(--prose-gap, 1.25em);
+      margin-block-start: var(--prose-gap, var(--flow-xl));
     }
 
     > :first-child:is(h1, h2, h3, h4, h5, h6) {
-      margin-block-start: var(--prose-gap-section, 2em);
+      margin-block-start: var(--prose-gap-section, var(--flow-xxl));
+    }
+  }
+}
+
+.cardan-prose-flow
+  > .button:not(.button-variant--link)
+  + :is(
+    section:has(> :is(h1, h2, h3, h4, h5, h6):first-child),
+    .cardan-prose-flow
+  ) {
+  > :first-child:not(h1, h2, h3, h4, h5, h6) {
+    margin-block-start: var(--prose-gap-control, var(--flow-xxl));
+  }
+
+  > :first-child.cardan-prose-flow {
+    margin-block-start: 0;
+
+    > :first-child:not(h1, h2, h3, h4, h5, h6) {
+      margin-block-start: var(--prose-gap-control, var(--flow-xxl));
     }
   }
 }

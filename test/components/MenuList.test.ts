@@ -10,7 +10,14 @@ import { addRoutes, addToPage, fakePopover } from '../dom';
  * `menu` role, which is for application menus with arrow-key navigation. A
  * list in a list is a group inside the same landmark.
  */
-addRoutes('/dashboard', '/profile', '/billing');
+addRoutes(
+  '/dashboard',
+  '/profile',
+  '/billing',
+  '/products',
+  '/products/12',
+  '/account',
+);
 
 const list: MenuItem[] = [
   { id: 1, label: 'Dashboard', to: '/dashboard' },
@@ -157,6 +164,33 @@ describe('MenuList', () => {
     expect(popover.isOpen()).toBe(false);
   });
 
+  it('marks an item current on the pages under its path only with exact: false', async () => {
+    const wrapper = await mountSuspended(MenuList, {
+      props: {
+        list: [
+          { id: 1, label: 'Products', to: '/products', exact: false },
+          { id: 2, label: 'Account', to: '/account' },
+        ],
+        ariaLabel: 'Main navigation',
+        buttonVariant: 'sidebar',
+      },
+      route: '/products/12',
+      attachTo: document.body,
+    });
+    const link = (name: string) =>
+      wrapper.findAll('a').find((a) => accessibleName(a) === name)!;
+
+    expect(link('Products').attributes('aria-current')).toBe('true');
+    expect(link('Account').attributes('aria-current')).toBeUndefined();
+    await expectNoViolations();
+
+    // Without the key, as every item before 2.9: its own page only
+    await wrapper.setProps({
+      list: [{ id: 1, label: 'Products', to: '/products' }],
+    });
+    expect(link('Products').attributes('aria-current')).toBeUndefined();
+  });
+
   it('gives a disabled item in a list in a list its tooltip, named after the item', async () => {
     const wrapper = await mountSuspended(MenuList, {
       props: {
@@ -190,5 +224,92 @@ describe('MenuList', () => {
     expect((exportButton.element as HTMLButtonElement).disabled).toBe(true);
 
     await expectNoViolations();
+  });
+});
+
+describe('MenuList lines', () => {
+  /** The list as read in order: each item's name, and `—` for a separator */
+  async function readOut(items: MenuItem[]) {
+    const wrapper = await mountSuspended(MenuList, {
+      props: { list: items, ariaLabel: 'Account' },
+      attachTo: document.body,
+    });
+    const read = [
+      ...wrapper.get('ul').element.querySelectorAll('a, button, hr'),
+    ].map((el) => (roleOf(el) === 'separator' ? '—' : accessibleName(el)));
+    await expectNoViolations();
+    // One landmark at a time when a test reads two lists
+    wrapper.unmount();
+    return read;
+  }
+
+  const item = (label: string, extra: Partial<MenuItem> = {}): MenuItem => ({
+    id: label,
+    label,
+    ...extra,
+  });
+
+  it('puts a separator between two groups, none before the first or after the last item', async () => {
+    expect(
+      await readOut([
+        item('Dashboard', { group: 'main' }),
+        item('Products', { group: 'main' }),
+        item('Organization', { group: 'settings' }),
+        item('My account', { group: 'settings' }),
+      ]),
+    ).toEqual(['Dashboard', 'Products', '—', 'Organization', 'My account']);
+  });
+
+  it('draws no double separator when a whole group is left out', async () => {
+    expect(
+      await readOut([
+        item('Dashboard', { group: 'main' }),
+        // The 'partner' group, filtered out by the project
+        item('My account', { group: 'account' }),
+      ]),
+    ).toEqual(['Dashboard', '—', 'My account']);
+
+    expect(
+      await readOut([
+        // The first group left out: nothing before the first item
+        item('Organization', { group: 'settings' }),
+        item('My account', { group: 'settings' }),
+      ]),
+    ).toEqual(['Organization', 'My account']);
+  });
+
+  it('draws one separator, not two, before a list in the list whose group differs', async () => {
+    expect(
+      await readOut([
+        item('Dashboard', { group: 'main' }),
+        item('Settings', {
+          group: 'settings',
+          items: [item('Profile', { to: '/profile' })],
+        }),
+      ]),
+    ).toEqual(['Dashboard', '—', 'Profile']);
+
+    expect(
+      await readOut([
+        item('Dashboard'),
+        item('Settings', { items: [item('Profile', { to: '/profile' })] }),
+      ]),
+    ).toEqual(['Dashboard', '—', 'Profile']);
+  });
+
+  it('draws no separator for divider: true on the last item', async () => {
+    expect(
+      await readOut([
+        item('Profile', { divider: true }),
+        item('Back office', { divider: true }),
+      ]),
+    ).toEqual(['Profile', '—', 'Back office']);
+  });
+
+  it('draws nothing without groups or dividers', async () => {
+    expect(await readOut([item('Profile'), item('Sign out')])).toEqual([
+      'Profile',
+      'Sign out',
+    ]);
   });
 });

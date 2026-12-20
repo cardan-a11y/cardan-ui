@@ -32,6 +32,21 @@ const circles = [
   { tone: 'green-bg', label: 'Light green', title: 'Sector insights' },
 ];
 
+const linkCards = [
+  {
+    to: '/details-list',
+    title: 'Details list',
+    text: 'Labels with their values, in columns once there is room.',
+  },
+  {
+    to: '/row-list',
+    title: 'Row list',
+    text: 'Rows with a line between them, for a list in a card.',
+  },
+];
+
+const saved = ref(false);
+
 const tintedPosts = [
   {
     tone: 'accent-bg',
@@ -136,6 +151,100 @@ const tintedPosts = [
       <pre><code>&lt;Card background-color="accent-bg" border-color="transparent" border-radius="xl"&gt;</code></pre>
     </section>
 
+    <section class="demo-section" aria-labelledby="cards-link">
+      <h2 id="cards-link">A card that is one link</h2>
+      <p class="demo-hint">
+        The link sits in the heading, so the heading's text is its name, and
+        takes <code>stretched</code>: its target covers the card. The Card
+        notices it by itself (no prop): a click anywhere follows the link, the
+        card turns <code>--color-white</code> on hover and its focus ring goes
+        around the whole card. A <code>link</code> link reads as the card's
+        title: the text's colour and no underline, also on hover, where the
+        card's background is the feedback (forced colors keep the underline,
+        since they draw no hover background). Another control in the card, such
+        as the third card's button, keeps its own click without a class, and an
+        icon lets the click through to the link, such as the last card's arrow.
+        Text in such a card cannot be selected with the pointer: a press on it
+        is a press on the link.
+      </p>
+      <p class="demo-hint">
+        The last card has <code>padding-block="0"</code> and
+        <code>padding-inline="0"</code>, so its picture reaches the edges; a
+        padding prop holds at every width, where a Card without one takes 1rem
+        at the sides under 480px.
+      </p>
+
+      <ul role="list" class="demo-grid cards-links">
+        <Card is="li" v-for="card in linkCards" :key="card.to">
+          <h3>
+            <Button
+              :to="card.to"
+              :label="card.title"
+              variant="link"
+              font-weight="semibold"
+              stretched
+            />
+          </h3>
+          <p>{{ card.text }}</p>
+        </Card>
+
+        <Card is="li">
+          <h3 id="cards-link-page-header">
+            <Button
+              to="/page-header"
+              label="Page header"
+              variant="link"
+              font-weight="semibold"
+              stretched
+            />
+          </h3>
+          <p>The title row of a page, with its actions beside it.</p>
+          <Button
+            :label="saved ? 'Saved' : 'Save'"
+            :icon="
+              saved
+                ? 'material-symbols:bookmark-rounded'
+                : 'material-symbols:bookmark-outline-rounded'
+            "
+            size="sm"
+            aria-describedby="cards-link-page-header"
+            class="cards-end"
+            @click="saved = !saved"
+          />
+        </Card>
+
+        <Card is="li" padding-block="0" padding-inline="0">
+          <div
+            class="cards-art brand-circle cards-art--accent-bg cards-link-art"
+          />
+          <div class="cards-link-body">
+            <h3>
+              <Button
+                to="/divider"
+                label="Divider"
+                variant="link"
+                font-weight="semibold"
+                stretched
+              />
+            </h3>
+            <p>A line between two sections, with the space around it.</p>
+            <Icon
+              name="material-symbols:arrow-forward-rounded"
+              class="cards-end cards-link-arrow"
+            />
+          </div>
+        </Card>
+      </ul>
+      <p role="status" class="cards-link-status">
+        {{ saved ? 'Page header is saved.' : '' }}
+      </p>
+
+      <pre><code>&lt;Card&gt;
+  &lt;h3&gt;&lt;Button to="/row-list" label="Row list" variant="link" stretched /&gt;&lt;/h3&gt;
+  &lt;p&gt;Rows with a line between them, for a list in a card.&lt;/p&gt;
+&lt;/Card&gt;</code></pre>
+    </section>
+
     <section class="demo-section" aria-labelledby="cards-line">
       <h2 id="cards-line">Block with a line</h2>
       <p class="demo-hint">
@@ -222,13 +331,10 @@ const tintedPosts = [
   }
 
   .card {
-    --card-padding-block: 1.75rem;
-    --card-padding-inline: 1.75rem;
-
     display: flex;
     flex-direction: column;
     align-items: start;
-    gap: 0.75rem;
+    gap: var(--space-sm);
     margin-block-end: 0;
 
     h3,
@@ -246,11 +352,11 @@ const tintedPosts = [
 
     ul {
       display: grid;
-      gap: 0.5rem;
+      gap: var(--space-xs);
 
       li {
         display: flex;
-        gap: 0.5rem;
+        gap: var(--space-xs);
       }
 
       .iconify {
@@ -275,23 +381,52 @@ const tintedPosts = [
     }
 
     .cards-note {
-      padding-block-start: 0.5rem;
+      padding-block-start: var(--space-xs);
       font-size: var(--font-size-sm);
     }
   }
 
   pre {
-    margin-block: 1.5rem 0;
+    margin-block: var(--space-xl) 0;
+  }
+
+  .cards-art.cards-link-art {
+    align-self: stretch;
+    aspect-ratio: 16 / 9;
+    padding: 0;
+    border-start-start-radius: calc(var(--radius-lg) - 1px);
+    border-start-end-radius: calc(var(--radius-lg) - 1px);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .cards-link-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: start;
+    align-self: stretch;
+    gap: var(--space-sm);
+    padding: var(--space-lg);
+  }
+
+  .cards-link-arrow {
+    font-size: var(--font-size-xl);
+  }
+
+  .cards-link-status {
+    margin-block: var(--space-sm) 0;
+    min-block-size: 1lh;
   }
 
   .cards-steps {
-    gap: 1.5rem;
+    gap: var(--space-xl);
 
     li {
       display: grid;
       align-content: start;
-      gap: 0.75rem;
-      padding-inline: 2rem 1.5rem;
+      gap: var(--space-sm);
+      padding-inline: var(--space-xxl) var(--space-xl);
       border-inline-start: 1px solid var(--color-grey-text);
     }
 
@@ -320,7 +455,7 @@ const tintedPosts = [
     flex-direction: column;
     gap: 0.375rem;
     aspect-ratio: 4 / 3;
-    padding: 1.5rem;
+    padding: var(--space-xl);
     border-radius: var(--radius-xl);
     background-color: var(--cards-art-bg);
     line-height: var(--line-height-heading);

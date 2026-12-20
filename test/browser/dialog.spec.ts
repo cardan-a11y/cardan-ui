@@ -83,6 +83,29 @@ test('MobileMenu: focus inside, Tab wraps both ways, Escape closes and returns f
   );
 });
 
+test("MobileMenu: a project's own trigger says whether the menu is open and which dialog it controls", async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/dialog');
+  const trigger = page.getByRole('button', { name: 'Open with own button' });
+  const menu = page.getByRole('dialog', { name: 'Menu with its own trigger' });
+
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+  await trigger.click();
+  await expect(menu).toBeVisible();
+  await expect(menu).toHaveAttribute(
+    'id',
+    (await trigger.getAttribute('aria-controls'))!,
+  );
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(trigger).toBeFocused();
+});
+
 test('MobileMenu: a click on the backdrop closes and returns focus', async ({
   page,
 }) => {

@@ -77,8 +77,8 @@ const computedIconLabel = computed(() => {
 <style>
 .callout-wrapper {
   display: inline-block;
-  padding-inline: 0.75rem;
-  padding-block: 0.5rem;
+  padding-inline: var(--space-sm);
+  padding-block: var(--space-xs);
   border: 1px solid transparent;
   border-radius: var(--callout-radius, var(--radius-md));
   font-size: var(--callout-font-size);
@@ -86,7 +86,7 @@ const computedIconLabel = computed(() => {
   .callout-content {
     display: flex;
     align-items: flex-start;
-    gap: 0.75em;
+    gap: var(--flow-lg);
 
     .callout-icon-box {
       display: flex;
@@ -171,7 +171,7 @@ const computedIconLabel = computed(() => {
   }
 
   &.callout-color--blue {
-    --color-ghost-hover-bg: var(--color-grey-bg);
+    --color-ghost-hover-bg: var(--color-grey-light);
     border-color: var(--color-grey-light);
     color: var(--color-text);
 

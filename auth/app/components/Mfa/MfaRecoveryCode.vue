@@ -34,18 +34,18 @@ const { mfaCredentials, mfaError, recoveryCodeInputRef } = useMfa();
     text-align: center;
     margin-inline: auto;
     font-size: var(--font-size-md) !important;
-    margin-block-end: 0.5rem !important;
+    margin-block-end: var(--flow-md) !important;
   }
 
   input[type='text'] {
     height: auto;
-    padding-block: 0.5rem;
+    padding-block: var(--space-xs);
     font-size: var(--font-size-lg);
     background-color: var(--color-card-bg);
   }
 
   .error-wrapper {
-    margin-block: 0.25rem;
+    margin-block: var(--flow-xs);
 
     .error {
       font-size: var(--font-size-sm);

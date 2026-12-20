@@ -72,6 +72,38 @@ test('opens from its trigger with focus on the first item, the trigger stays usa
   await expect(panel).toBeHidden();
 });
 
+test('every line the open menu shows stands between two sections', async ({
+  page,
+}) => {
+  const { trigger, panel } = parts(page);
+  await trigger.click();
+  await expect(panel).toBeVisible();
+
+  const lines = await panel.evaluate((element) => {
+    const shown = (el: Element) => el.getBoundingClientRect().height > 0;
+    const neighbour = (
+      line: Element,
+      side: 'previousElementSibling' | 'nextElementSibling',
+    ) => {
+      let other = line[side];
+      while (other && !shown(other)) other = other[side];
+      return other?.localName ?? 'nothing';
+    };
+    return [...element.querySelectorAll('hr:not(li > hr)')]
+      .filter(shown)
+      .map((line) => [
+        neighbour(line, 'previousElementSibling'),
+        neighbour(line, 'nextElementSibling'),
+      ]);
+  });
+
+  expect(lines.length).toBeGreaterThan(0);
+  for (const neighbours of lines) {
+    expect(neighbours).not.toContain('nothing');
+    expect(neighbours).not.toContain('hr');
+  }
+});
+
 test('Tab past the last item leaves and closes it', async ({ page }) => {
   const { trigger, panel, theme, english, signOut } = parts(page);
 

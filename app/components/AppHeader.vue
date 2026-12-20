@@ -2,9 +2,9 @@
 /**
  * The app's header bar, sticky, with the page loading indicator. `start` holds
  * the menu button and logo, the default slot the navigation, `end` the far
- * side. A bar the app keeps sticky under it sets its height as
- * `--app-header-sticky-below` on `:root` while it sticks (MIGRATION.md, 2.5).
- * The look: `--app-header-bg`, `--app-header-border-color`,
+ * side. A bar kept sticky under it, AppBand, sets its height as
+ * `--app-header-sticky-below` on `:root` while it sticks.
+ * The look: `--app-header-bg` (the card colour), `--app-header-border-color`,
  * `--app-header-max-width` and `--app-header-gap`.
  */
 </script>
@@ -34,7 +34,7 @@
   min-width: 0;
   border-block-end: 1px solid
     var(--app-header-border-color, var(--color-grey-bg));
-  background-color: var(--app-header-bg, var(--color-white));
+  background-color: var(--app-header-bg, var(--color-card-bg));
 
   @media (min-width: 360px) and (min-height: 480px) {
     position: sticky;
@@ -56,7 +56,7 @@
 .app-header-content {
   display: flex;
   align-items: center;
-  gap: var(--app-header-gap, 0.5rem);
+  gap: var(--app-header-gap, var(--space-xs));
   max-width: var(--app-header-max-width, var(--app-max-width));
   min-height: var(--app-header-height);
   margin-inline: auto;
@@ -66,7 +66,7 @@
 .app-header-end {
   display: flex;
   align-items: center;
-  gap: var(--app-header-gap, 0.5rem);
+  gap: var(--app-header-gap, var(--space-xs));
   margin-inline-start: auto;
 }
 </style>

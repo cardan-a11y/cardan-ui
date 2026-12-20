@@ -47,6 +47,13 @@ declare global {
     language?: string;
     /** The browser was offline when the request failed */
     offline?: boolean;
+    /**
+     * The first JSON:API error's `code`, why the API refused (`slot_unavailable`),
+     * for a page to act on; never shown. Absent without one, and in Laravel's shape.
+     */
+    code?: string;
+    /** The first JSON:API error's `meta` (`{ audit: '<uid>' }`), as the API sent it; absent without one */
+    meta?: Record<string, unknown>;
   };
 
   /** The options of `useApiAction().run()` */
@@ -60,7 +67,8 @@ declare global {
   };
 
   /** What `useApiAction().run()` answers; a refused run has no `error` */
-  type ApiActionResult<T> = { ok: true; data: T } | { ok: false; error?: unknown };
+  type ApiActionResult<T> =
+    { ok: true; data: T } | { ok: false; error?: unknown };
 
   /** The `meta` of a page of a Laravel API's paged list; `from` and `to` are `null` on an empty page */
   type PaginationMeta = {
@@ -107,6 +115,17 @@ declare global {
     icon?: string;
   };
 
+  /** A link of NavTabs: a tab of Tabs with a `to` in place of its value */
+  type NavTabItem = {
+    label: string;
+    to: RouteLocationRaw;
+    icon?: string;
+    /** Dimmed and not followed, such as a page that is not there yet */
+    disabled?: boolean;
+    /** Current on its own page only, not on the pages below its path */
+    exact?: boolean;
+  };
+
   /** An item of a Breadcrumbs trail; the last item is the current page and needs no `to` */
   type BreadcrumbItem = {
     label: string;
@@ -134,7 +153,15 @@ declare global {
     tooltipLabel?: string;
     disabled?: boolean;
     loading?: boolean;
+    /** Current on its own page only (the default); `false` also on the pages below its path */
+    exact?: boolean;
+    /** A line after this item; never after the last item of the list */
     divider?: boolean;
+    /**
+     * The items that belong together: MenuList draws a line where the group
+     * changes between two items, never before the first or after the last
+     */
+    group?: string;
     external?: boolean;
     download?: boolean;
     hideExternalIcon?: boolean;
@@ -206,6 +233,15 @@ declare global {
     | 'xxxl'
     | 'xxxxl';
 
+  /** A step of the space scale, `--space-xxs` (0.25rem) to `--space-xxxxl` (4rem) */
+  type SpaceSize = Exclude<Size, 'xxxs'>;
+
+  /** A Skeleton's height, 0.25rem (`xxxs`) to 12rem (`xxxxl`): not the space scale */
+  type SkeletonSize = Size;
+
+  /** The space around a Divider, `--space-xs` (0.5rem) to `--space-xxl` (2rem) */
+  type DividerSize = Extract<Size, 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl'>;
+
   type FontSize =
     'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl' | 'xxxxl';
 
@@ -244,6 +280,8 @@ declare global {
 
   type InputSize = 'sm' | 'md' | 'lg';
   type TabsSize = 'xs' | 'sm' | 'md';
+  /** The colour of the current tab of Tabs and NavTabs */
+  type TabsColor = 'text' | 'green' | 'accent';
 
   type TableSize = 'xxs' | 'xs' | 'sm' | 'md' | 'lg';
 
@@ -307,5 +345,16 @@ declare module 'nuxt/schema' {
   interface AppConfigInput {
     /** Cardan UI's settings, see `CardanConfig`. */
     cardan?: Partial<CardanConfig>;
+  }
+}
+
+declare module '#app' {
+  interface PageMeta {
+    /**
+     * The page has parts from edge to edge: the layout renders AppMain without
+     * `contained` (`usePageContained()`), and the page wraps its centred parts
+     * in PageContainer.
+     */
+    fullWidth?: boolean;
   }
 }

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * MFA on or off and new recovery codes, for an account settings page, by the
- * payload's `mfa_enabled`. A user required to have MFA who switches it off goes
- * straight on to the setup page; with `cardanAuth.mfaReplace` they move to
+ * payload's `mfa_enabled` or the `enabled` prop. A user required to have MFA
+ * who switches it off goes straight on to the setup page; with `cardanAuth.mfaReplace` they move to
  * another app in the dialog instead. When a dialog closes with its button gone
  * (Enable became Disable), focus goes to the status line.
  */
@@ -10,7 +10,20 @@ const route = useRoute();
 const { loadingDisableMfa } = useMfa();
 const { mfaReplace } = useCardanAuthConfig();
 
-const { mfaEnabled, mfaRequired, mfaExempt } = useMfaSetupReminder();
+const { enabled = undefined } = defineProps<{
+  /**
+   * Whether MFA is on, for an API whose user payload names it otherwise
+   * (Auditor API's `2fa-status`); unset, the payload's `mfa_enabled`. Only
+   * this component reads it: the setup reminder keeps `mfa_enabled`. Derive
+   * it from `useAuth().user`, which the layer reads again after every change.
+   */
+  enabled?: boolean;
+}>();
+
+const reminder = useMfaSetupReminder();
+const { mfaRequired, mfaExempt } = reminder;
+const mfaEnabled = computed(() => enabled ?? reminder.mfaEnabled.value);
+
 const {
   openMfaEnableDialog,
   openMfaReplaceDialog,
@@ -95,7 +108,7 @@ const emit = defineEmits<{
       }}
     </p>
 
-    <div class="button-group">
+    <ButtonGroup class="mfa-settings-actions">
       <template v-if="mfaEnabled">
         <Button
           variant="secondary"
@@ -134,7 +147,7 @@ const emit = defineEmits<{
         :label="$t('mfa.enable')"
         @click="openMfaEnableDialog"
       />
-    </div>
+    </ButtonGroup>
 
     <MfaDialog :show-disable-result="!resetsMfa" @refresh="handleRefresh" />
 
@@ -147,13 +160,13 @@ const emit = defineEmits<{
 <style>
 .mfa-settings {
   max-width: 600px;
-  margin-block-start: 2rem;
 
   .mfa-settings-status {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    font-weight: var(--font-weight-medium);
+    gap: var(--space-xs);
+    font-weight: var(--font-weight-semibold);
+    margin-block-start: 0;
     color: var(--color-text);
     /* Focused by script only; a ring in forced-colors mode still, as on AuthPage */
     outline: 1px solid transparent;
@@ -172,13 +185,9 @@ const emit = defineEmits<{
     max-width: 67ch;
   }
 
-  .button-group {
-    gap: 1.5rem;
-    margin-block-start: 1.5rem;
-
-    > .button {
-      flex-grow: 0;
-    }
+  .mfa-settings-actions {
+    --button-group-gap: var(--space-xl);
+    margin-block-start: var(--space-xl);
   }
 }
 </style>

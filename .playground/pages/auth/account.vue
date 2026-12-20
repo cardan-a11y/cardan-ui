@@ -47,6 +47,15 @@ async function endSessionIn(seconds: number) {
   );
   if (result.ok) reloadNuxtApp({ force: true });
 }
+
+const download = useApiAction();
+const downloading = ref<string>();
+
+async function downloadFile(url: string, fileName: string) {
+  downloading.value = url;
+  await download.run(() => fetchDownload(url, fileName));
+  downloading.value = undefined;
+}
 </script>
 
 <template>
@@ -135,24 +144,31 @@ async function endSessionIn(seconds: number) {
             All-Access API serves them. All-Access sets
             <code>profileMethod: 'PATCH'</code>; the playground's config is the
             Academy's, so this form sends <code>PUT</code> to the same mock.
+            With <code>layout="cards"</code> the form takes the page's width as
+            two cards, each a section with its heading: the details, the address
+            first, then the picture with the language and the theme. The
+            <code>description</code> slot is the line under the first heading.
           </p>
-          <Card class="auth-demo-profile">
-            <ProfileForm
-              :fields="[
-                'avatar',
-                'name',
-                'email',
-                'language',
-                'jobFunction',
-                'description',
-                'theme',
-                'phone',
-                'linkedin',
-                'availability',
-              ]"
-              :job-functions="allAccessJobFunctions"
-            />
-          </Card>
+          <ProfileForm
+            layout="cards"
+            :fields="[
+              'avatar',
+              'name',
+              'email',
+              'language',
+              'jobFunction',
+              'description',
+              'theme',
+              'phone',
+              'linkedin',
+              'availability',
+            ]"
+            :job-functions="allAccessJobFunctions"
+          >
+            <template #description>
+              <p>What colleagues and your contact person see of you.</p>
+            </template>
+          </ProfileForm>
         </template>
 
         <template #auditor>
@@ -198,6 +214,59 @@ async function endSessionIn(seconds: number) {
 
       <Card>
         <OnboardingDemo heading-id="auth-onboarding" />
+      </Card>
+    </section>
+
+    <section class="demo-section" aria-labelledby="auth-download">
+      <h2 id="auth-download">Downloading a file in the session</h2>
+      <p class="demo-hint">
+        <code>fetchDownload(url, fileName)</code> fetches a file with the
+        session's client and saves it under the name the app gives it, since
+        CORS hides the API's <code>Content-Disposition</code>. A link would have
+        no session: the API answers it with a 401. A failure is thrown for the
+        app to show, here in an ErrorMessage through
+        <code>useApiAction()</code>, which also keeps the loading state.
+      </p>
+
+      <Card>
+        <ul class="a11y-list">
+          <li>
+            The first button saves a small text file; for a visitor the mock API
+            answers 401.
+          </li>
+          <li>
+            The second gets a 403 with a JSON body, which came as a blob:
+            <code>fetchDownload()</code> parses it, so the ErrorMessage shows
+            its message in its own language (Dutch, from
+            <code>Content-Language</code>). Nothing is saved.
+          </li>
+        </ul>
+
+        <ButtonGroup class="auth-demo-buttons">
+          <Button
+            variant="outline"
+            size="lg"
+            icon="material-symbols:download-rounded"
+            label="Download a file"
+            :loading="downloading === '/api/demo/downloads/file'"
+            @click="
+              downloadFile(
+                '/api/demo/downloads/file',
+                'cardan-ui-playground.txt',
+              )
+            "
+          />
+          <Button
+            variant="outline"
+            size="lg"
+            icon="material-symbols:download-rounded"
+            label="Download a refused file"
+            :loading="downloading === '/api/demo/downloads/refused'"
+            @click="downloadFile('/api/demo/downloads/refused', 'refused.txt')"
+          />
+        </ButtonGroup>
+
+        <ErrorMessage :data="download.errorData.value" />
       </Card>
     </section>
 
@@ -272,7 +341,7 @@ async function endSessionIn(seconds: number) {
           </li>
         </ul>
 
-        <div v-if="isAuthenticated" class="auth-demo-buttons">
+        <ButtonGroup v-if="isAuthenticated" class="auth-demo-buttons">
           <Button
             variant="outline"
             size="lg"
@@ -287,7 +356,7 @@ async function endSessionIn(seconds: number) {
             :loading="endingSession"
             @click="endSessionIn(10)"
           />
-        </div>
+        </ButtonGroup>
       </Card>
     </section>
   </div>
@@ -300,21 +369,19 @@ async function endSessionIn(seconds: number) {
   }
 
   .auth-demo-callout {
-    margin-block-end: 2rem;
+    margin-block-end: var(--space-xxl);
   }
 
   .a11y-list {
     margin-block: 0;
 
     &:has(+ .button, + .auth-demo-buttons) {
-      margin-block-end: 1.5rem;
+      margin-block-end: var(--space-xl);
     }
   }
 
   .auth-demo-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
+    --button-group-gap: var(--space-md);
   }
 
   .auth-demo-form,

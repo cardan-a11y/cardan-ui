@@ -420,3 +420,54 @@ describe('MfaSettings: moving to another app (All-Access, mfaReplace)', () => {
     expect(wrapper.text()).not.toContain('Moving to a new authenticator app');
   });
 });
+
+describe('MfaSettings: the `enabled` prop (Auditor API’s `2fa-status`)', () => {
+  useScenario(academy);
+
+  /** Its text and the names of its buttons outside the dialogs */
+  async function mountWith(mfaEnabled: boolean, enabled?: boolean) {
+    signIn(academy.user({ mfa_enabled: mfaEnabled }));
+    fortify(twoFactorApi(academy, academy.user({ mfa_enabled: mfaEnabled })));
+
+    const wrapper = await mountSuspended(MfaSettings, {
+      props: enabled === undefined ? {} : { enabled },
+      route: '/auth?tab=security',
+      attachTo: document.body,
+    });
+
+    return {
+      text: wrapper.text(),
+      buttons: wrapper
+        .findAll('button')
+        .filter((button) => !button.element.closest('dialog'))
+        .map((button) => accessibleName(button)),
+    };
+  }
+
+  it('shows MFA on when the prop says so and the identity does not', async () => {
+    const { text, buttons } = await mountWith(false, true);
+
+    expect(text).toContain('Multi-factor authentication is enabled.');
+    expect(buttons).toEqual(['Regenerate recovery codes', 'Disable MFA']);
+  });
+
+  it('shows MFA off when the prop says so and the identity does not', async () => {
+    const { text, buttons } = await mountWith(true, false);
+
+    expect(text).toContain('Multi-factor authentication is not enabled.');
+    expect(buttons).toEqual(['Enable MFA']);
+  });
+
+  it.each([true, false])(
+    'follows `mfa_enabled` (%s) when the prop is unset',
+    async (mfaEnabled) => {
+      const { buttons } = await mountWith(mfaEnabled);
+
+      expect(buttons).toEqual(
+        mfaEnabled
+          ? ['Regenerate recovery codes', 'Disable MFA']
+          : ['Enable MFA'],
+      );
+    },
+  );
+});

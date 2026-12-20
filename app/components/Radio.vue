@@ -100,7 +100,7 @@ const {
 
   label {
     font-size: var(--font-size-sm);
-    padding-inline-start: 0.5rem;
+    padding-inline-start: var(--space-xs);
   }
 
   input[type='radio'] {
@@ -157,8 +157,8 @@ const {
   border-radius: var(--radius-full);
   background-color: var(--color-input-bg);
   border: 1px solid var(--color-grey-graphic);
-  padding-block: 0.5rem;
-  padding-inline: 0.5rem 1rem;
+  padding-block: var(--space-xs);
+  padding-inline: var(--space-xs) var(--space-md);
 
   label {
     &::after {
@@ -212,9 +212,9 @@ const {
   label {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding-block: 0.5rem;
-    padding-inline: 1rem;
+    gap: var(--flow-md);
+    padding-block: var(--space-xs);
+    padding-inline: var(--space-md);
     border: 2px solid var(--color-grey-light);
     border-radius: var(--radius-md);
     background-color: var(--color-card-bg);
@@ -235,14 +235,14 @@ const {
 
 .radio-wrapper .instruction {
   flex-basis: 100%;
-  margin-block: 0.25rem 0;
+  margin-block: var(--flow-xs) 0;
   padding-inline-start: 1.75rem;
   font-size: var(--font-size-xs);
   color: var(--color-grey-text);
 }
 
 .radio-variant--3d .instruction {
-  padding-inline-start: 2rem;
+  padding-inline-start: var(--space-xxl);
 }
 
 .radio-variant--tile .instruction {
@@ -258,10 +258,10 @@ const {
   display: grid;
   grid-template-columns: auto 1fr;
   align-content: start;
-  column-gap: 0.75rem;
-  row-gap: 0.5rem;
+  column-gap: var(--space-sm);
+  row-gap: var(--space-xs);
   block-size: 100%;
-  padding: 1.25rem;
+  padding: var(--space-lg);
   border: 1px solid var(--color-grey-light);
   border-radius: var(--radius-lg);
   background-color: var(--color-card-bg);
@@ -299,8 +299,8 @@ const {
     font-size: var(--font-size-sm);
   }
 
-  &:not(.disabled):hover {
-    border-color: var(--color-accent-graphic);
+  &:not(:has(:checked), .disabled):hover {
+    border-color: var(--color-grey-graphic);
   }
 
   &:has(:checked) {

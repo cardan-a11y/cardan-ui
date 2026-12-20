@@ -2,30 +2,29 @@
 const route = useRoute();
 
 const isAuthSubpage = computed(() => isAuthPage(route.path));
+const contained = usePageContained();
 </script>
 
 <template>
-  <AppShell>
+  <AppShell layout="centered" class="playground-shell">
     <TheHeader />
 
-    <div class="app-layout">
-      <AppSidebar>
-        <PlaygroundNav />
-      </AppSidebar>
+    <AppSidebar>
+      <PlaygroundNav />
+    </AppSidebar>
 
-      <AppMain>
-        <Button
-          v-if="isAuthSubpage"
-          variant="link"
-          to="/auth"
-          icon="material-symbols:arrow-left-alt-rounded"
-          label="Back to Auth UI"
-          class="auth-back-link"
-        />
+    <AppMain :contained="contained">
+      <Button
+        v-if="isAuthSubpage"
+        variant="link"
+        to="/auth"
+        icon="material-symbols:arrow-left-alt-rounded"
+        label="Back to Auth UI"
+        class="auth-back-link"
+      />
 
-        <slot />
-      </AppMain>
-    </div>
+      <slot />
+    </AppMain>
 
     <AuthHosts />
   </AppShell>
@@ -34,7 +33,8 @@ const isAuthSubpage = computed(() => isAuthPage(route.path));
 <style>
 :root {
   --app-header-height: 4rem;
-  --app-padding-block: 2.5rem;
+  --app-padding-block: var(--space-xxxl);
+  --main-padding-block: var(--app-padding-block);
 }
 
 main {
@@ -42,11 +42,6 @@ main {
   --error-page-padding-block: 0 5rem;
 
   container-type: inline-size;
-  padding-block: var(--app-padding-block);
-}
-
-.section-topbar {
-  align-items: center;
 }
 
 h2 {
@@ -57,34 +52,21 @@ h3 {
   font-size: var(--font-size-lg);
 }
 
-.app-layout {
-  --app-sidebar-display: none;
-  --app-sidebar-top: calc(var(--app-header-height) + 1px);
+.playground-shell {
   --app-sidebar-width: max-content;
   --app-sidebar-padding-inline: 0px;
   --app-sidebar-padding-block: var(--app-padding-block);
   --app-sidebar-border-color: transparent;
-
-  padding-inline: var(--app-padding-inline);
-  max-width: var(--app-max-width);
-  margin-inline: auto;
-  min-height: calc(100dvh - var(--app-header-height) - 1px);
-
-  @media (min-width: 1024px) {
-    --app-sidebar-display: grid;
-
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 4rem;
-  }
+  --app-sidebar-bg: transparent;
+  --app-shell-sidebar-gap: var(--space-xxxxl);
 }
 
 .auth-back-link {
-  margin-block-end: 1.5rem;
+  margin-block-end: var(--space-xl);
 }
 
 .demo-description {
-  margin-block-end: 4rem;
+  margin-block-end: var(--space-xxxxl);
 }
 
 .demo-page {
@@ -95,16 +77,8 @@ h3 {
     font-size: var(--font-size-xxxl);
   }
 
-  .section-topbar {
-    flex-wrap: nowrap;
-
-    &:has(h1) {
-      margin-block-end: 1.5rem;
-    }
-  }
-
   ul > li > ul {
-    margin-block: 0.25rem;
+    margin-block: var(--space-xxs);
   }
 
   blockquote {
@@ -114,10 +88,10 @@ h3 {
   }
 
   .card-cols {
-    --gap: 1rem;
+    --gap: var(--space-md);
     display: flex;
     flex-wrap: wrap;
-    gap: 1.5rem;
+    gap: var(--space-xl);
 
     > * {
       flex-grow: 1;
@@ -147,7 +121,7 @@ h3 {
   }
 
   .card {
-    margin-block-end: 1.5rem;
+    margin-block-end: var(--space-xl);
   }
 
   p {
@@ -159,26 +133,22 @@ h3 {
   }
 
   .popover-settings-content {
-    padding: 1.5rem;
+    padding: var(--space-xl);
 
     h2 {
       font-size: var(--font-size-md);
       margin-block-start: 0;
-      margin-block-end: 0.5rem;
+      margin-block-end: var(--space-xs);
     }
 
     :has(+ h2) {
-      margin-block-end: 1.5rem;
+      margin-block-end: var(--space-xl);
     }
 
     .props-wrapper {
       display: grid;
-      gap: 1rem;
+      gap: var(--space-md);
     }
-  }
-
-  .demo-divider {
-    margin-block: 2rem;
   }
 }
 </style>

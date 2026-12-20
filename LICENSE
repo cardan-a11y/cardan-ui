@@ -1,0 +1,9 @@
+Copyright © 2024–2026 Cardan. All rights reserved.
+
+This repository is public so that Cardan's own projects can build from it.
+No licence is granted: the code, documentation and design in it may not be
+copied, modified, distributed or used in other work without prior written
+permission from Cardan, beyond what GitHub's Terms of Service allow every
+user (viewing and forking the repository on GitHub).
+
+Third-party dependencies keep their own licences.

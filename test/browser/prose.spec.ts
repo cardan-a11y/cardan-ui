@@ -175,6 +175,101 @@ test('each gap is the same multiple of its font size at sm, md and lg, in Prose 
   }
 });
 
+test('a button stands further from the text around it than a paragraph does', async ({
+  page,
+}) => {
+  const [above, below] = await page
+    .locator('[data-case="prose-button"]')
+    .evaluate((element) => {
+      const [before, button, after] = [...element.children].map((child) => ({
+        box: child.getBoundingClientRect(),
+        fontSize: parseFloat(getComputedStyle(child).fontSize),
+      }));
+
+      return [
+        (button!.box.top - before!.box.bottom) / button!.fontSize,
+        (after!.box.top - button!.box.bottom) / after!.fontSize,
+      ];
+    });
+
+  expect(above).toBeCloseTo(2, 1);
+  expect(below).toBeCloseTo(2, 1);
+
+  const fixture = page.locator('[data-fixture]');
+  const button = await page
+    .locator('[data-case="prose-button"] .button')
+    .evaluate((element) => element.outerHTML);
+
+  await proseWith(page, 'block', `<h3>A heading</h3>${button}<h3>Next</h3>`);
+  const [heading, , next] = await fixture.evaluate((element) =>
+    [...element.children].map((child) => ({
+      top: child.getBoundingClientRect().top,
+      bottom: child.getBoundingClientRect().bottom,
+      fontSize: parseFloat(getComputedStyle(child).fontSize),
+    })),
+  );
+  const action = await fixture.locator('.button').boundingBox();
+
+  expect((action!.y - heading!.bottom) / heading!.fontSize).toBeCloseTo(
+    0.75,
+    1,
+  );
+  expect((next!.top - action!.y - action!.height) / next!.fontSize).toBeCloseTo(
+    2,
+    1,
+  );
+
+  for (const display of ['block', 'flex', 'grid']) {
+    for (const [name, html] of Object.entries({
+      section: BLOCKS.section,
+      markdown:
+        '<div class="cardan-prose-flow"><div class="cardan-prose-flow"><p>Its text.</p></div></div>',
+    })) {
+      await proseWith(page, display, `${button}${html}`);
+      const below = await fixture.evaluate((element) => {
+        const first = element.querySelector<HTMLElement>('h3, p')!;
+
+        return (
+          (first.getBoundingClientRect().top -
+            element.firstElementChild!.getBoundingClientRect().bottom) /
+          parseFloat(getComputedStyle(first).fontSize)
+        );
+      });
+
+      expect(below, `${name}, display: ${display}`).toBeCloseTo(2, 1);
+    }
+  }
+
+  for (const display of ['block', 'flex', 'grid']) {
+    await proseWith(page, display, `${button}<p>Between.</p>${button}`);
+    expect(await outerSpace(fixture), display).toEqual({ top: 0, bottom: 0 });
+  }
+});
+
+test('a link button keeps the paragraph gap', async ({ page }) => {
+  const link = await page
+    .locator('[data-case="prose-button"] .button')
+    .evaluate((element) =>
+      element.outerHTML.replace(
+        'button-variant--outline',
+        'button-variant--link',
+      ),
+    );
+
+  await proseWith(page, 'flex', `<p>Text.</p>${link}`);
+  const gap = await page.locator('[data-fixture]').evaluate((element) => {
+    const [text, button] = [...element.children] as HTMLElement[];
+
+    return (
+      (button!.getBoundingClientRect().top -
+        text!.getBoundingClientRect().bottom) /
+      parseFloat(getComputedStyle(button!).fontSize)
+    );
+  });
+
+  expect(gap).toBeCloseTo(1.25, 1);
+});
+
 test('a MarkdownPreview after a heading is that heading’s text', async ({
   page,
 }) => {

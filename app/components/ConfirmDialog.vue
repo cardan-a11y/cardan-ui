@@ -168,7 +168,7 @@ defineExpose({ openDialog, closeDialog, isVisible });
 
   .confirm-dialog-description,
   .confirm-dialog-challenge {
-    margin-block: 0 1rem;
+    margin-block: 0 var(--space-md);
   }
 
   .confirm-dialog-description > p {
@@ -180,11 +180,11 @@ defineExpose({ openDialog, closeDialog, isVisible });
   }
 
   .error-message {
-    margin-block-start: 1rem;
+    margin-block-start: var(--flow-xl);
   }
 
   .dialog-buttons {
-    margin-block-start: 1.5rem;
+    margin-block-start: var(--space-xl);
   }
 }
 </style>

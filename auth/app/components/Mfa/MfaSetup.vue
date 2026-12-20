@@ -216,7 +216,7 @@ onUnmounted(resetMfa);
 
   h2 {
     hyphens: none;
-    margin-block: 0 1.5rem;
+    margin-block: 0 var(--flow-lg);
     font-size: var(--font-size-lg);
   }
 
@@ -224,7 +224,7 @@ onUnmounted(resetMfa);
   > h1 {
     text-align: center;
     hyphens: none;
-    margin-block: 0 1.5rem;
+    margin-block: 0 var(--flow-lg);
   }
 
   .mfa-setup-heading {
@@ -240,10 +240,6 @@ onUnmounted(resetMfa);
     padding-inline: 0;
   }
 
-  .mfa-code-input {
-    width: 100%;
-  }
-
   .mfa-recovery-codes-description {
     margin-inline: auto;
     text-align: center;
@@ -252,11 +248,11 @@ onUnmounted(resetMfa);
   .mfa-setup-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.5rem;
+    gap: var(--space-xl);
     /* Centred while the buttons wrap onto their own lines on small screens */
     justify-content: center;
-    margin-block-start: 1.5rem;
-    padding-block-start: 1.5rem;
+    margin-block-start: var(--space-xl);
+    padding-block-start: var(--space-xl);
     border-block-start: 1px solid var(--color-grey-light);
 
     > :only-child {

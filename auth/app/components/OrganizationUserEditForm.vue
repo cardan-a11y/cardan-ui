@@ -18,7 +18,7 @@ const member = defineModel<OrganizationMember>({ required: true });
 const {
   organization = undefined,
   fields = ['email', 'first_name', 'last_name', 'roles', 'preferred_locale'],
-  roles = ['student', 'manager'],
+  roles = DEFAULT_MEMBER_ROLES,
   multipleRoles = false,
   method = 'PUT',
   roleLabel = undefined,
@@ -64,7 +64,7 @@ const { endpoints } = useCardanAuthConfig();
 const { client } = useAuth();
 const { t, locales } = useI18n();
 const { run, loading, errorData } = useApiAction();
-const { roleText, languageName } = useMemberLabels(() => roleLabel);
+const { roleText, roleColor, languageName } = useMemberLabels(() => roleLabel);
 
 const endpoint = computed(() =>
   memberPath(
@@ -79,9 +79,6 @@ const shown = computed(() =>
 );
 const shows = (field: OrganizationUserField) => fields.includes(field);
 
-const rolesOf = (user: OrganizationMember) =>
-  user.roles ?? (user.role ? [user.role] : []);
-
 const values = reactive({
   email: '',
   firstName: '',
@@ -94,7 +91,7 @@ const values = reactive({
 
 function reset() {
   const user = member.value;
-  const current = rolesOf(user);
+  const current = rolesOfMember(user);
   values.email = user.email ?? '';
   values.firstName = user.first_name ?? '';
   values.lastName = user.last_name ?? '';
@@ -108,10 +105,7 @@ reset();
 watch(member, reset);
 
 /** Only roles this form offers: any other is the API's to change */
-const canEditRoles = computed(() => {
-  const current = rolesOf(member.value);
-  return !current.length || current.every((role) => roles.includes(role));
-});
+const canEditRoles = computed(() => canEditMemberRoles(member.value, roles));
 
 const roleOptions = computed(() =>
   roles.map((value) => ({
@@ -281,8 +275,8 @@ async function handleSubmit() {
           :aria-labelledby="rolesId"
           :aria-describedby="`${rolesId}-fixed`"
         >
-          <li v-for="role in rolesOf(member)" :key="role">
-            <Chip color="purple" :label="roleText(role)" />
+          <li v-for="role in rolesOfMember(member)" :key="role">
+            <Chip :color="roleColor(role)" :label="roleText(role)" />
           </li>
         </ul>
         <p :id="`${rolesId}-fixed`" class="organization-user-form-fixed">
@@ -328,7 +322,7 @@ async function handleSubmit() {
 
   .organization-user-form-roles {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--space-xs);
   }
 
   .organization-user-form-roles-label {
@@ -338,7 +332,7 @@ async function handleSubmit() {
   .organization-user-form-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: var(--space-xxs);
     margin: 0;
     padding: 0;
     list-style: none;

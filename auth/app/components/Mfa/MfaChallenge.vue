@@ -139,11 +139,10 @@ async function toggleUseRecoveryCode() {
 
     p {
       margin-inline: auto;
-      margin-block-end: 2.5rem;
+      margin-block-end: var(--flow-xxl);
     }
   }
 
-  .mfa-code-input,
   .mfa-recovery-code-input {
     width: 100%;
   }
@@ -160,10 +159,6 @@ async function toggleUseRecoveryCode() {
 
   .mfa-footer {
     font-size: var(--font-size-sm);
-
-    > span {
-      color: var(--color-grey-text);
-    }
   }
 }
 </style>

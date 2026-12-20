@@ -130,7 +130,7 @@ const computedAriaValuetext = computed(() => {
   width: var(--range-input-track-width);
 
   label {
-    margin-block-end: 0.5rem;
+    margin-block-end: var(--flow-md);
     color: var(--color-text);
   }
 }
@@ -262,7 +262,7 @@ const computedAriaValuetext = computed(() => {
     width: 2px;
     user-select: none;
     margin-block-end: 0.1rem;
-    margin-block-start: 0.5rem;
+    margin-block-start: var(--space-xs);
 
     &::before {
       content: '';
@@ -303,7 +303,7 @@ const computedAriaValuetext = computed(() => {
     top: calc(100% + 0.5rem);
     left: var(--range-input-left);
     padding-block: 0.125rem;
-    padding-inline: 0.25rem;
+    padding-inline: var(--space-xxs);
     min-width: 1.5rem;
     text-align: center;
     transform: translateX(-50%);
@@ -334,7 +334,7 @@ const computedAriaValuetext = computed(() => {
 
   &:not(:has(.range-input-ticks)) {
     &:has(output) {
-      margin-block-end: 1.5rem;
+      margin-block-end: var(--space-xl);
     }
   }
 }

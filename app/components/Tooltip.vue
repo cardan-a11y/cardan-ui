@@ -114,7 +114,7 @@ const { onPress, onFocusOut, unpark } = useFocusLeave({
 
 <style>
 .tooltip-content-wrapper {
-  --tooltip-gap: 1rem;
+  --tooltip-gap: var(--space-md);
 
   position-area: var(--tooltip-placement, block-start);
   position-try-fallbacks:
@@ -146,7 +146,7 @@ const { onPress, onFocusOut, unpark } = useFocusLeave({
 
 .tooltip-content {
   font-size: var(--font-size-sm);
-  padding-block: 1rem;
+  padding-block: var(--space-md);
   padding-inline: 1.35rem;
 
   p {
@@ -234,7 +234,7 @@ const { onPress, onFocusOut, unpark } = useFocusLeave({
 .tooltip-trigger-button {
   position: relative;
   display: flex;
-  gap: 0.35em;
+  gap: var(--flow-sm);
   align-items: center;
   justify-content: center;
   border: none;
@@ -243,8 +243,8 @@ const { onPress, onFocusOut, unpark } = useFocusLeave({
      keeps out of the layout: axe-core measures no pseudo-element */
   min-inline-size: 1.5rem;
   min-block-size: 1.5rem;
-  margin: -0.25rem;
-  padding: 0.25rem;
+  margin: calc(var(--space-xxs) * -1);
+  padding: var(--space-xxs);
   color: inherit;
   font-size: var(--tooltip-font-size, inherit);
   transition: color var(--duration-sm);

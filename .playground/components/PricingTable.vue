@@ -16,7 +16,7 @@
   }
 
   tbody + tbody th[scope='rowgroup'] {
-    padding-block-start: 2.5rem;
+    padding-block-start: var(--space-xxxl);
   }
 
   th[scope='row'] {
@@ -33,7 +33,7 @@
     font-size: var(--font-size-xxl);
     font-weight: var(--font-weight-semibold);
     color: var(--color-text);
-    margin-block-end: 0.25rem;
+    margin-block-end: var(--space-xxs);
   }
 
   .description {
@@ -42,8 +42,8 @@
   }
 
   .button {
-    margin-block-start: 1.5rem;
-    margin-block-end: 0.75rem;
+    margin-block-start: var(--space-xl);
+    margin-block-end: var(--space-sm);
     width: 100%;
     white-space: nowrap;
   }

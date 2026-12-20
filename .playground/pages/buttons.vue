@@ -115,14 +115,14 @@ async function onSend() {
       </ul>
 
       <h3>With a meaning</h3>
-      <div class="flex-wrapper">
+      <ButtonGroup>
         <Button
           v-for="variant in colored"
           :key="variant"
           :variant="variant"
           :label="variant"
         />
-      </div>
+      </ButtonGroup>
     </section>
 
     <section class="demo-section" aria-labelledby="buttons-sizes">
@@ -136,7 +136,7 @@ async function onSend() {
 
       <Card>
         <h3>size</h3>
-        <div class="flex-wrapper">
+        <ButtonGroup>
           <Button
             v-for="item in sizes"
             :key="item.size"
@@ -144,10 +144,10 @@ async function onSend() {
             :size="item.size"
             :label="item.label"
           />
-        </div>
+        </ButtonGroup>
 
         <h3>font-size</h3>
-        <div class="flex-wrapper" style="--gap: 1rem">
+        <ButtonGroup>
           <Button
             v-for="size in fontSizes"
             :key="size"
@@ -155,10 +155,10 @@ async function onSend() {
             :font-size="size"
             :label="`${size} link`"
           />
-        </div>
+        </ButtonGroup>
 
         <h3>font-weight</h3>
-        <div class="flex-wrapper" style="--gap: 1rem">
+        <ButtonGroup>
           <Button
             v-for="weight in fontWeights"
             :key="weight"
@@ -166,10 +166,10 @@ async function onSend() {
             :font-weight="weight"
             :label="`${weight} link`"
           />
-        </div>
+        </ButtonGroup>
 
         <h3>icon-size</h3>
-        <div class="flex-wrapper" style="--gap: 1rem">
+        <ButtonGroup>
           <Button
             v-for="size in fontSizes"
             :key="size"
@@ -178,7 +178,7 @@ async function onSend() {
             :icon-size="size"
             :label="`${size} icon`"
           />
-        </div>
+        </ButtonGroup>
       </Card>
     </section>
 
@@ -194,7 +194,7 @@ async function onSend() {
 
       <Card>
         <h3>icon, icon-pos, hide-label</h3>
-        <div class="flex-wrapper">
+        <ButtonGroup>
           <Button
             icon="material-symbols:download-rounded"
             icon-size="xxl"
@@ -221,10 +221,10 @@ async function onSend() {
             to="https://www.cardan.com"
             label="Cardan.com"
           />
-        </div>
+        </ButtonGroup>
 
         <h3>radius</h3>
-        <div class="flex-wrapper">
+        <ButtonGroup>
           <Button
             radius="full"
             size="xl"
@@ -263,7 +263,7 @@ async function onSend() {
             hide-label
             label="Download"
           />
-        </div>
+        </ButtonGroup>
       </Card>
     </section>
 
@@ -275,7 +275,7 @@ async function onSend() {
       </p>
 
       <Card>
-        <div class="flex-wrapper">
+        <ButtonGroup>
           <Button size="lg" loading label="Loading" />
           <Button size="lg" loading label="Loading link" to="/" />
           <Button size="lg" disabled label="Disabled button" />
@@ -290,7 +290,7 @@ async function onSend() {
             icon="material-symbols:open-in-new-rounded"
           />
           <CopyButton size="lg" text="Demo Text" />
-        </div>
+        </ButtonGroup>
       </Card>
     </section>
 
@@ -309,7 +309,7 @@ async function onSend() {
       </p>
 
       <Card>
-        <div class="flex-wrapper">
+        <ButtonGroup>
           <Button
             variant="primary"
             label="Check now"
@@ -322,7 +322,7 @@ async function onSend() {
             disabled
             disabled-tooltip-text="No check has finished yet."
           />
-        </div>
+        </ButtonGroup>
       </Card>
     </section>
 
@@ -379,7 +379,7 @@ async function onSend() {
       </p>
 
       <Card>
-        <div class="flex-wrapper">
+        <ButtonGroup>
           <Button
             variant="sidebar"
             to="/buttons"
@@ -400,8 +400,40 @@ async function onSend() {
             label="Cardan UI"
             :exact="false"
           />
-        </div>
+        </ButtonGroup>
       </Card>
+    </section>
+
+    <section class="demo-section" aria-labelledby="buttons-stretched">
+      <h2 id="buttons-stretched">A link that is a whole card or cell</h2>
+      <p class="demo-hint">
+        With <code>stretched</code> a link (<code>to</code> or
+        <code>href</code>) gives up its own <code>position: relative</code>, and
+        its target covers the nearest positioned ancestor: a Card or a table
+        cell, which notice it and position themselves. Put it in the heading, so
+        the heading's text is its name. The ring goes around what it covers.
+        Elsewhere it warns in development. More on the
+        <NuxtLink to="/cards">Cards</NuxtLink> and
+        <NuxtLink to="/table">Table</NuxtLink> pages.
+      </p>
+
+      <Card class="buttons-stretched-card">
+        <h3>
+          <Button
+            to="/tabs"
+            label="Tabs"
+            variant="link"
+            font-weight="semibold"
+            stretched
+          />
+        </h3>
+        <p>Panels on one page, one at a time, with arrow keys between them.</p>
+      </Card>
+
+      <pre><code>&lt;Card&gt;
+  &lt;h3&gt;&lt;Button to="/tabs" label="Tabs" variant="link" stretched /&gt;&lt;/h3&gt;
+  &lt;p&gt;…&lt;/p&gt;
+&lt;/Card&gt;</code></pre>
     </section>
   </div>
 </template>
@@ -412,7 +444,7 @@ async function onSend() {
     margin-block-end: 0;
 
     h3 {
-      margin-block: 2rem 0.75rem;
+      margin-block: var(--space-xxl) var(--space-sm);
       font-size: var(--font-size-md);
 
       &:first-child {
@@ -425,7 +457,7 @@ async function onSend() {
     --demo-column: 11rem;
 
     .demo-tile {
-      gap: 0.75rem;
+      gap: var(--space-sm);
     }
 
     .buttons-sample {
@@ -433,7 +465,7 @@ async function onSend() {
       place-items: center;
       min-block-size: 5rem;
       margin: -1.125rem -1.125rem 0;
-      padding: 1rem;
+      padding: var(--space-md);
       border-block-end: 1px solid var(--card-border-color);
       border-start-start-radius: inherit;
       border-start-end-radius: inherit;
@@ -447,7 +479,23 @@ async function onSend() {
   }
 
   .buttons-notes {
-    margin-block: 0 1.5rem;
+    margin-block: 0 var(--space-xl);
+  }
+
+  .buttons-stretched-card {
+    max-inline-size: 24rem;
+
+    h3 {
+      margin-block-end: var(--space-xs);
+    }
+
+    p {
+      margin-block: 0;
+    }
+  }
+
+  pre {
+    margin-block: var(--space-xl) 0;
   }
 }
 </style>

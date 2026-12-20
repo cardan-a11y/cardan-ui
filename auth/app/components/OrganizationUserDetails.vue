@@ -7,8 +7,11 @@ import OrganizationUserEditForm from './OrganizationUserEditForm.vue';
  * (its props passed on). `active-switch` adds the switch for `is_active`,
  * saved at once; `deletable` a button that asks first and then sends
  * `DELETE`, with `removal` naming what it ends: the account (the Academy's)
- * or the membership (All-Access's). A 404 says the member is not there, a 403
- * that the manager may not see them. Nothing without the endpoint, or without
+ * or the membership (All-Access's). With `roles` given, the roles this
+ * viewer may give, a member holding another role (an owner seen by a
+ * manager) gets no delete, as their roles are read-only; without it,
+ * `deletable` alone decides. A 404 says the member is not there, a 403 that
+ * the manager may not see them. Nothing without the endpoint, or without
  * `organization` for an endpoint with `{organization}`.
  */
 const {
@@ -40,7 +43,7 @@ const {
   roleInstruction?: (role: string) => string | undefined;
   /** The switch for `is_active`, which All-Access's API does not take from a manager */
   activeSwitch?: boolean;
-  /** The delete button */
+  /** The delete button; with `roles` given, not for a member holding a role outside them */
   deletable?: boolean;
   /** What `DELETE` ends: the member's account, or their membership of this organisation */
   removal?: 'account' | 'membership';
@@ -133,6 +136,13 @@ async function saveActive(active = false) {
 
 const deleteAction = useApiAction();
 
+const rolesAllowRemoval = computed(
+  () =>
+    !!member.value &&
+    (roles === undefined || canEditMemberRoles(member.value, roles)),
+);
+const removable = computed(() => deletable && rolesAllowRemoval.value);
+
 const deleteTexts = computed(() => {
   const name = memberName.value;
   return removal === 'membership'
@@ -156,7 +166,7 @@ const deleteTexts = computed(() => {
 async function confirmDelete(): Promise<boolean> {
   const url = endpoint.value;
   const current = member.value;
-  if (!url || !current) return false;
+  if (!url || !current || !rolesAllowRemoval.value) return false;
 
   const texts = deleteTexts.value;
   const deleted = await confirm({
@@ -184,10 +194,10 @@ defineExpose({ confirmDelete, refresh: load });
 <template>
   <div v-if="endpoint" class="organization-user">
     <template v-if="member">
-      <div v-if="deletable || $slots.actions" class="organization-user-actions">
+      <div v-if="removable || $slots.actions" class="organization-user-actions">
         <slot name="actions" :member :refresh="load" />
         <Button
-          v-if="deletable"
+          v-if="removable"
           variant="secondary"
           :icon="deleteTexts.icon"
           :label="deleteTexts.button"
@@ -200,10 +210,11 @@ defineExpose({ confirmDelete, refresh: load });
           :model-value="member.is_active !== false"
           :label="$t('organization.account-active')"
           :instruction="$t('organization.account-active-instruction')"
+          font-size="md"
           @update:model-value="saveActive"
         />
         <ErrorMessage :data="activeAction.errorData.value" />
-        <hr class="organization-user-divider" />
+        <Divider />
       </template>
 
       <OrganizationUserEditForm
@@ -242,18 +253,13 @@ defineExpose({ confirmDelete, refresh: load });
 <style>
 .organization-user {
   display: grid;
-  gap: 1.5rem;
+  gap: var(--space-xl);
 
   .organization-user-actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 0.75rem;
-  }
-
-  .organization-user-divider {
-    margin-block: 0;
-    background-color: var(--color-grey-light);
+    gap: var(--space-sm);
   }
 }
 </style>

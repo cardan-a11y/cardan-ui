@@ -154,6 +154,7 @@ const formError = computed<ApiErrorData | null>(() => {
   return Object.keys(rest).length ? { ...data, errors: rest } : null;
 });
 
+const formId = useId();
 const formRef = useTemplateRef<{ $el: HTMLFormElement }>('form');
 const refusedRef = useTemplateRef<{ $el: HTMLElement }>('refused');
 
@@ -244,7 +245,12 @@ async function handleSubmit() {
       </ul>
     </Callout>
 
-    <Form ref="form" class="organization-invite-form" @submit="handleSubmit">
+    <Form
+      :id="formId"
+      ref="form"
+      class="organization-invite-form"
+      @submit="handleSubmit"
+    >
       <Textarea
         v-model="emailsText"
         name="emails"
@@ -279,22 +285,20 @@ async function handleSubmit() {
       />
 
       <ErrorMessage :data="formError" />
-
-      <div class="organization-invite-buttons">
-        <Button
-          variant="ghost"
-          :label="$t('general.cancel')"
-          @click="close()"
-        />
-        <Button
-          variant="black"
-          type="submit"
-          icon="material-symbols:send-outline-rounded"
-          :label="$t('organization.send')"
-          :loading
-        />
-      </div>
     </Form>
+
+    <Divider size-start="xl" />
+
+    <template #buttons>
+      <Button
+        type="submit"
+        :form="formId"
+        variant="black"
+        icon="material-symbols:send-outline-rounded"
+        :label="$t('organization.send')"
+        :loading
+      />
+    </template>
   </Dialog>
 </template>
 
@@ -303,43 +307,30 @@ async function handleSubmit() {
   --dialog-max-width: 36rem;
 
   .organization-invite-refused {
-    margin-block-end: 1.5rem;
+    margin-block-end: var(--space-xl);
     /* Focused by script only; a ring in forced-colors mode still, as on AuthPage */
     outline: 1px solid transparent;
   }
 
   .organization-invite-refused-text {
-    margin-block: 0 0.5rem;
+    margin-block: 0 var(--flow-md);
   }
 
   .organization-invite-refused-list {
     margin: 0;
-    padding-inline-start: 1.25rem;
+    padding-inline-start: var(--space-lg);
   }
 
   .organization-invite-form {
-    --row-gap: 1.5rem;
+    --row-gap: var(--space-xl);
 
     > * {
       inline-size: 100%;
     }
   }
 
-  .organization-invite-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.75rem;
-
-    > .button {
-      flex: 1 1 auto;
-    }
-
-    @container (min-width: 30rem) {
-      > .button {
-        flex: 0 0 auto;
-      }
-    }
+  .dialog-buttons {
+    margin-block-start: var(--space-lg);
   }
 }
 </style>

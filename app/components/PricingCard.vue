@@ -39,7 +39,7 @@ const formattedPrice = computed(() =>
     :class="['pricing-card', recommended && 'pricing-card--recommended']"
   >
     <div class="pricing-card-content">
-      <component :is="hTag" class="title-wrapper">
+      <component :is="hTag" class="pricing-card-title">
         <span class="title">{{ title }}</span>
 
         <Chip
@@ -111,12 +111,12 @@ const formattedPrice = computed(() =>
     background-color: var(--color-accent-bg);
   }
 
-  .title-wrapper {
+  .pricing-card-title {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5em;
-    margin-block-end: 0.75rem;
+    gap: var(--flow-md);
+    margin-block-end: var(--flow-lg);
   }
 
   .title {
@@ -125,7 +125,7 @@ const formattedPrice = computed(() =>
 
   .description {
     margin-block-start: 0;
-    margin-block-end: 1.25rem;
+    margin-block-end: var(--flow-xl);
     font-size: var(--font-size-md);
 
     @container (min-width: 249px) {
@@ -147,14 +147,14 @@ const formattedPrice = computed(() =>
 
   .feature-list {
     color: var(--color-text);
-    margin-block-start: 2.5rem;
+    margin-block-start: var(--space-xxxl);
     font-size: var(--font-size-xs);
 
     .list-item {
       display: grid;
       grid-template-columns: 1fr auto;
-      gap: 1rem;
-      margin-block-end: 0.75rem;
+      gap: var(--space-md);
+      margin-block-end: var(--space-sm);
 
       .iconify {
         font-size: var(--font-size-lg);
@@ -173,7 +173,7 @@ const formattedPrice = computed(() =>
 
   .button {
     width: 100%;
-    margin-block-start: 2.5rem;
+    margin-block-start: var(--space-xxxl);
     align-self: end;
   }
 }

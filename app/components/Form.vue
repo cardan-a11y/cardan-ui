@@ -131,8 +131,8 @@ const emit = defineEmits<{
 .form,
 .form-content {
   --focus-color: var(--color-black);
-  --row-gap: 1rem;
-  --column-gap: 0.5rem;
+  --row-gap: var(--space-md);
+  --column-gap: var(--space-xs);
 
   display: flex;
   flex-wrap: wrap;

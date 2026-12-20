@@ -43,6 +43,12 @@ const steps = [
     property: '--prose-gap',
   },
   {
+    step: 'Around a button',
+    value: '2em',
+    of: 'the button above it, the block below it',
+    property: '--prose-gap-control',
+  },
+  {
     step: 'A heading to its text',
     value: '0.75em',
     of: 'the heading',
@@ -217,6 +223,29 @@ const usage = `<Prose font-size="lg">
       </Card>
     </section>
 
+    <section class="demo-section" aria-labelledby="prose-button">
+      <h2 id="prose-button">A button in the text</h2>
+      <p class="demo-hint">
+        A Button between blocks of text stands further from them than a
+        paragraph does: its box has no line height around it, and its text is
+        smaller, so the paragraph gap would leave it too close. The
+        <code>link</code> variant is text without a box and keeps the paragraph
+        gap. Under a heading it keeps the heading's gap, and a heading after it
+        gets the space before a section.
+      </p>
+
+      <Card border-radius="xl">
+        <Prose data-case="prose-button">
+          <p>
+            The report lists every finding with the success criterion it fails
+            and a way to fix it.
+          </p>
+          <Button label="Download the report" variant="outline" />
+          <p>The summary below is for readers who do not need the details.</p>
+        </Prose>
+      </Card>
+    </section>
+
     <section class="demo-section" aria-labelledby="prose-html">
       <h2 id="prose-html">HTML from a CMS</h2>
       <p class="demo-hint">
@@ -274,11 +303,11 @@ const usage = `<Prose font-size="lg">
 <style>
 .prose-page {
   .prose-size {
-    margin-block-end: 1.5rem;
+    margin-block-end: var(--space-xl);
   }
 
   .prose-compare {
-    --demo-column: 18rem;
+    --demo-column: 20rem;
     align-items: start;
   }
 }

@@ -77,8 +77,8 @@ const rules = [
     <p class="demo-eyebrow">Data</p>
     <h1>Numbers &amp; Prices</h1>
     <p class="demo-lead">
-      Numbers, percentages and prices follow the language of the app, not of
-      the browser: a Dutch page shows "1.234,5" and "€ 12,50", an English one
+      Numbers, percentages and prices follow the language of the app, not of the
+      browser: a Dutch page shows "1.234,5" and "€ 12,50", an English one
       "1,234.5" and "€12.50". Every number a reader sees goes through one of
       three functions.
     </p>
@@ -106,8 +106,8 @@ const rules = [
             grade does.
           </li>
           <li>
-            Any other <code>Intl.NumberFormat</code> option for the digits,
-            such as <code>maximumFractionDigits</code>, is passed on.
+            Any other <code>Intl.NumberFormat</code> option for the digits, such
+            as <code>maximumFractionDigits</code>, is passed on.
           </li>
         </ul>
 
@@ -121,7 +121,9 @@ const rules = [
             Divide a whole percentage by 100 and a value per mille by 1000 at
             the call.
           </li>
-          <li>Whole percentages, unless <code>decimals</code> says otherwise.</li>
+          <li>
+            Whole percentages, unless <code>decimals</code> says otherwise.
+          </li>
         </ul>
 
         <h3><code>formatCurrency(amount, locale, options?)</code></h3>
@@ -181,8 +183,8 @@ const rules = [
       <h2 id="numbers-live">In the app's language</h2>
       <p class="demo-hint">
         These follow the language chosen in the user menu, now
-        <code>{{ locale }}</code
-        >. Change the language or the number to see them update.
+        <code>{{ locale }}</code>. Change the language or the number to see them
+        update.
       </p>
 
       <Card>
@@ -215,7 +217,7 @@ const rules = [
     margin-block-end: 0;
 
     h3 {
-      margin-block: 1.5rem 0.5rem;
+      margin-block: var(--space-xl) var(--space-xs);
       font-size: var(--font-size-md);
 
       &:first-child {
@@ -236,7 +238,7 @@ const rules = [
 
   .numbers-live {
     display: grid;
-    gap: 0.25rem 1.5rem;
+    gap: var(--space-xxs) var(--space-xl);
 
     @media (min-width: 640px) {
       grid-template-columns: auto 1fr;

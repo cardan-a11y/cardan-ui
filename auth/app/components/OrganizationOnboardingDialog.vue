@@ -156,7 +156,7 @@ function handleClose() {
       }}
     </p>
 
-    <hr />
+    <Divider size-start="xxl" size-end="xl" />
 
     <Form class="organization-onboarding-form" @submit="handleSubmit">
       <template v-if="current">
@@ -173,6 +173,7 @@ function handleClose() {
           v-model="mfaRequired"
           :label="$t('mfa.organization-required')"
           :instruction="$t('mfa.organization-required-description')"
+          font-size="md"
         />
 
         <p class="organization-onboarding-later">
@@ -207,7 +208,7 @@ function handleClose() {
 <style>
 .organization-onboarding-dialog {
   .organization-onboarding-form {
-    --row-gap: 1.5rem;
+    --row-gap: var(--space-xl);
 
     > * {
       width: 100%;
@@ -216,7 +217,7 @@ function handleClose() {
 
   .organization-onboarding-later {
     margin: 0;
-    padding-block-end: 1rem;
+    padding-block-end: var(--space-md);
     border-block-end: 1px solid var(--color-grey-light);
     color: var(--color-grey-text);
   }
@@ -225,7 +226,7 @@ function handleClose() {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 0.75rem;
+    gap: var(--space-sm);
 
     > .button {
       flex: 1 1 auto;

@@ -55,7 +55,8 @@ const STACKS = {
     api: {
       dir: 'cardan-cms-statamic',
       port: 8001,
-      php: '8.2',
+      // Laravel 11 and Carbon 2 print PHP 8.5 deprecations into the JSON; goes once the CMS runs on versions that don't.
+      hideNotices: true,
       env: { APP_URL: 'http://localhost:8001', FRONTEND_URL: front(3001) },
     },
   },
@@ -236,6 +237,25 @@ function phpBinary(version) {
   );
 }
 
+/** Env that sends PHP's errors to the log instead of the response, on top of its own ini files: Herd's PHP reads its scan folder from its own variable, Homebrew's from PHP's. */
+function hiddenNoticesEnv(version) {
+  const dir = join(STATE_DIR, 'php-ini');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(
+    join(dir, 'hide-notices.ini'),
+    'display_errors=Off\nlog_errors=On\n',
+  );
+  const digits = version.replace('.', '');
+  const herd = `HERD_PHP_${digits}_INI_SCAN_DIR`;
+  const herdDir =
+    process.env[herd] ??
+    join(homedir(), `Library/Application Support/Herd/config/php/${digits}`);
+  return {
+    [herd]: `${herdDir}:${dir}`,
+    PHP_INI_SCAN_DIR: `${process.env.PHP_INI_SCAN_DIR ?? ''}:${dir}`,
+  };
+}
+
 const tail = (file) =>
   readFileSync(file, 'utf8').split('\n').slice(-30).join('\n');
 
@@ -318,12 +338,16 @@ async function start(name, root) {
   if (stack.api && parts[1].state === 'down') {
     const dir = join(root, stack.api.dir);
     const log = join(STATE_DIR, `${name}-api.log`);
+    const php = stack.api.php ?? DEFAULT_PHP;
     track(
       launch(
-        phpBinary(stack.api.php ?? DEFAULT_PHP),
+        phpBinary(php),
         ['artisan', 'serve', `--port=${stack.api.port}`, '--no-reload'],
         dir,
-        stack.api.env,
+        {
+          ...stack.api.env,
+          ...(stack.api.hideNotices ? hiddenNoticesEnv(php) : {}),
+        },
         log,
       ),
     );

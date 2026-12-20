@@ -6,6 +6,9 @@ useHead({ title: 'Markdown components' });
 const content = ref(md);
 // autofocus works on mount: the switch remounts the editor
 const editorAutofocus = ref(false);
+const editorDialogRef = useTemplateRef<DialogComponent>('editorDialog');
+const dialogContent = ref('A note in a **dialog**.');
+const dialogError = ref(false);
 
 const untrusted = [
   'A <b onclick="alert(1)">bold</b> word and <img src="x" onerror="alert(1)">.',
@@ -33,6 +36,16 @@ const video = [
   'A link with its own text stays a link: [the same video](https://youtube.com/watch?v=PGvgdZuQu6w).',
 ].join('\n');
 
+const plainSource = [
+  '## Getting *started*',
+  '',
+  '> Install the **layer**, then run `pnpm dev`. See [the README](/readme){lang=en}.',
+  '',
+  '```sh',
+  'pnpm add github:cardan-a11y/cardan-ui',
+  '```',
+].join('\n');
+
 const notations = [
   {
     id: 'markdown-quote',
@@ -55,6 +68,12 @@ const notations = [
     content: 'Press [[Ctrl]]+[[A]] to select all text, or [[Tab]] to move on.',
   },
 ];
+
+const framed = [
+  'Which heading level fits the footer of this design?',
+  '',
+  '![The Cardan symbol, standing in for a design](/favicon.svg)',
+].join('\n');
 
 const grammars = [
   '| Fence | Grammar |',
@@ -106,34 +125,35 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
     <section class="demo-section" aria-labelledby="markdown-preview">
       <h2 id="markdown-preview">Markdown Preview</h2>
       <p class="demo-hint">
-        <code>content</code> is the markdown. Without
-        <code>font-size</code> the text takes the size around it, as in Prose,
-        and <code>heading-offset</code> moves the
-        text’s own headings down: 1 turns <code>##</code> into an
-        <code>&lt;h3&gt;</code>.
+        <code>content</code> is the markdown. Without <code>font-size</code> the
+        text takes the size around it, as in Prose, and
+        <code>heading-offset</code> moves the text’s own headings down: 1 turns
+        <code>##</code> into an <code>&lt;h3&gt;</code>.
       </p>
 
       <Card>
-        <div class="section-topbar">
-          <h3>The demo text</h3>
+        <SectionHeader :level="3" title="The demo text">
+          <template #actions>
+            <Popover icon="material-symbols:settings-rounded">
+              <div class="popover-settings-content">
+                <h2 class="mbe-1">Props</h2>
 
-          <Popover icon="material-symbols:settings-rounded">
-            <div class="popover-settings-content">
-              <h2 class="mbe-1">Props</h2>
+                <div class="props-wrapper">
+                  <Select
+                    v-model="fontSize"
+                    :options="fontSizeOptions"
+                    label="fontSize"
+                    size="sm"
+                  />
 
-              <div class="props-wrapper">
-                <Select
-                  v-model="fontSize"
-                  :options="fontSizeOptions"
-                  label="fontSize"
-                  size="sm"
-                />
-
-                <code>{{`<MarkdownPreview :font-size="${fontSize}" />`}}</code>
+                  <code
+                    >{{`<MarkdownPreview :font-size="${fontSize}" />`}}</code
+                  >
+                </div>
               </div>
-            </div>
-          </Popover>
-        </div>
+            </Popover>
+          </template>
+        </SectionHeader>
 
         <MarkdownPreview :content="content" :font-size="fontSize" />
       </Card>
@@ -315,6 +335,47 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
       </Card>
     </section>
 
+    <section class="demo-section" aria-labelledby="markdown-framed">
+      <h2 id="markdown-framed">Framed images</h2>
+      <p class="demo-hint">
+        A markdown image has no width and height, so whatever stands below it
+        moves down when it loads. With <code>framed-images</code> every image
+        gets a frame of a fixed height, so nothing moves. Use it where the
+        reader is about to press something below the image, such as the answers
+        to a question.
+      </p>
+
+      <Card>
+        <MarkdownPreview
+          :content="framed"
+          framed-images
+          data-case="framed-images"
+        />
+
+        <ul class="markdown-notes">
+          <li>
+            The frame is as wide as the text and as high as it is wide, with a
+            maximum of <code>18rem</code>, so what stands below it stays in view
+            on a laptop. The height does not depend on the screen, so zooming in
+            the browser enlarges the image.
+          </li>
+          <li>
+            The image is centred in the frame and shown whole: a large image
+            shrinks to fit, a small one keeps its own size. A wide, low image
+            therefore leaves empty space above and below it.
+          </li>
+          <li>
+            An image that does not load shows its alt text. An
+            <code>inline</code> text has no frame.
+          </li>
+          <li>
+            The frame applies to every image in the text, also one that stands
+            in a sentence. Leave the prop off for an article with small images.
+          </li>
+        </ul>
+      </Card>
+    </section>
+
     <section class="demo-section" aria-labelledby="markdown-inline">
       <h2 id="markdown-inline">Inline</h2>
       <p class="demo-hint">
@@ -326,6 +387,32 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
         <Button variant="outline" data-case="inline">
           <MarkdownPreview :content="title" inline />
         </Button>
+      </Card>
+    </section>
+
+    <section class="demo-section" aria-labelledby="markdown-plain">
+      <h2 id="markdown-plain">Plain text</h2>
+      <p class="demo-hint">
+        <code>removeMarkdown(text)</code> gives the text of markdown without its
+        syntax, for a page title or a meta description. A fenced code block goes
+        with its code; inline code keeps its text. The result is text, not safe
+        HTML: never put it in <code>v-html</code> unescaped.
+      </p>
+
+      <Card>
+        <div class="markdown-cases">
+          <section aria-labelledby="markdown-plain-source">
+            <h3 id="markdown-plain-source">Markdown</h3>
+            <pre class="markdown-notation-source">{{ plainSource }}</pre>
+          </section>
+
+          <section aria-labelledby="markdown-plain-result">
+            <h3 id="markdown-plain-result"><code>removeMarkdown()</code></h3>
+            <p class="markdown-plain-result" data-case="plain">
+              {{ removeMarkdown(plainSource) }}
+            </p>
+          </section>
+        </div>
       </Card>
     </section>
 
@@ -389,7 +476,43 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
           hide-label
         />
       </Card>
+
+      <p class="demo-hint">
+        The keyboard: <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> move
+        focus out of the text, as in every other field, also in a Dialog, where
+        <kbd>Escape</kbd> closes the dialog. To indent with <kbd>Tab</kbd>, a
+        user turns CodeMirror's tab-focus mode off with <kbd>Ctrl</kbd>+<kbd
+          >M</kbd
+        >
+        (<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> on macOS), and on again
+        with the same keys. The editor does not announce this shortcut yet.
+      </p>
+
+      <Card>
+        <Button
+          label="Open editor in a dialog"
+          @click="editorDialogRef?.openDialog()"
+        />
+      </Card>
     </section>
+
+    <Dialog
+      ref="editorDialog"
+      label="Edit a note"
+      class="markdown-editor-dialog"
+    >
+      <div class="markdown-editor-dialog-fields">
+        <Input label="Title" />
+        <Switch v-model="dialogError" label="custom-error" />
+        <MarkdownEditor
+          v-model="dialogContent"
+          label="Note"
+          :custom-error="
+            dialogError ? 'The note could not be saved.' : undefined
+          "
+        />
+      </div>
+    </Dialog>
   </div>
 </template>
 
@@ -399,10 +522,6 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
     margin-block-end: 0;
   }
 
-  .section-topbar h3 {
-    margin-block: 0;
-  }
-
   .markdown-demo-image {
     inline-size: 1.5rem;
     vertical-align: middle;
@@ -410,20 +529,20 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
 
   .markdown-cases {
     display: grid;
-    gap: 1.5rem;
+    gap: var(--space-xl);
 
     @media (min-width: 768px) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     h3 {
-      margin-block: 0 0.5rem;
+      margin-block: 0 var(--space-xs);
       font-size: var(--font-size-md);
     }
   }
 
   .markdown-notation + .markdown-notation {
-    margin-block-start: 1.5rem;
+    margin-block-start: var(--space-xl);
   }
 
   .markdown-notation-result img {
@@ -436,12 +555,29 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
     overflow-wrap: anywhere;
   }
 
+  .markdown-plain-result {
+    margin: 0;
+  }
+
   .markdown-notes {
-    margin-block: 1.5rem 0;
+    margin-block: var(--space-xl) 0;
   }
 
   .markdown-editor-switch {
-    margin-block-end: 1rem;
+    margin-block-end: var(--space-md);
   }
+}
+
+.markdown-editor-dialog {
+  --dialog-max-width: 600px;
+
+  .dialog-content {
+    padding: var(--space-xl);
+  }
+}
+
+.markdown-editor-dialog-fields {
+  display: grid;
+  gap: var(--space-md);
 }
 </style>

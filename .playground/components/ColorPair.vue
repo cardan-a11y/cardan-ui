@@ -49,8 +49,12 @@ const level = computed(() => {
     </span>
 
     <span class="color-pair-tokens">
-      <span>FG: <code>{{ fg }}</code></span>
-      <span>BG: <code>{{ bg }}</code></span>
+      <span
+        >FG: <code>{{ fg }}</code></span
+      >
+      <span
+        >BG: <code>{{ bg }}</code></span
+      >
     </span>
 
     <span class="color-pair-result">
@@ -64,7 +68,7 @@ const level = computed(() => {
 .color-pair {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--space-sm);
   padding: 1.125rem;
   border: 1px solid var(--card-border-color);
   border-radius: var(--radius-lg);
@@ -106,7 +110,7 @@ const level = computed(() => {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-xs);
     min-block-size: 1.5rem;
     margin-block-start: auto;
     font-weight: var(--font-weight-bold);
@@ -114,7 +118,7 @@ const level = computed(() => {
   }
 
   .color-pair-level {
-    padding: 0.125rem 0.5rem;
+    padding: 0.125rem var(--space-xs);
     border-radius: var(--radius-sm);
     background-color: var(--color-white);
     color: var(--color-text);

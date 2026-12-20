@@ -1,6 +1,7 @@
 {
   "name": "@cardan/auth-ui",
   "type": "module",
+  "license": "UNLICENSED",
   "main": "./nuxt.config.ts",
   "repository": {
     "type": "git",

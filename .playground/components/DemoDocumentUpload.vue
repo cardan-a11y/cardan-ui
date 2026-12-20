@@ -85,7 +85,7 @@ function remove(upload: Upload) {
 <style>
 .demo-document-upload {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-md);
   max-width: 300px;
 
   h2 {
@@ -96,7 +96,7 @@ function remove(upload: Upload) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--space-xxs);
     font-size: var(--font-size-sm);
     word-break: break-all;
   }

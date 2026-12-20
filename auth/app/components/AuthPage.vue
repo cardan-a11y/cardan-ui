@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /**
  * The frame of the sign-in pages: the Cardan symbol, title, description, the
- * form and an optional footer. Give `.auth-page-content` a `min-height` from
- * your layout to centre it in the viewport.
+ * form and an optional footer, centred in a frame of at least
+ * `--auth-page-min-height`: the viewport less the header and 5rem by default.
+ * A project whose layout has more around it sets that in its `main.css`.
  */
 const { title = undefined, description = undefined } = defineProps<{
   /** The page's h1. Leave it out when the content brings its own. */
@@ -41,7 +42,7 @@ onMounted(() => {
         <slot />
 
         <template v-if="$slots.footer">
-          <hr />
+          <Divider size-start="lg" size-end="lg" class="auth-page-divider" />
 
           <p class="auth-page-footer">
             <slot name="footer" />
@@ -63,20 +64,20 @@ onMounted(() => {
   /* The password requirements on the page colour, set off from this frame's */
   --password-requirements-bg: var(--color-bg);
   display: grid;
+  min-height: var(
+    --auth-page-min-height,
+    calc(100svh - var(--app-header-height) - 5rem)
+  );
   /* At least 18rem where it fits, the full width below that, at most 28rem */
   grid-template-columns: minmax(min(18rem, 100%), 28rem);
   place-content: center;
-  padding: 2rem;
+  padding: var(--space-xxl);
   border-radius: var(--radius-xl);
   background-color: var(--color-secondary);
 
-  .auth-page-copy {
-    > hr {
-      block-size: 1px;
-      border: 0;
-      background-color: var(--color-card-bg);
-      margin-block: 2rem 1rem;
-    }
+  /* The frame is --color-secondary, the Divider's line colour in light mode */
+  .auth-page-divider {
+    border-block-start-color: var(--color-card-bg);
   }
 
   /* Its own title, or the h1 of the challenge or setup flow inside it */
@@ -91,7 +92,7 @@ onMounted(() => {
   width: 3rem;
   height: 3rem;
   margin-inline: auto;
-  margin-block-end: 1.5rem;
+  margin-block-end: var(--space-xl);
   border-radius: var(--radius-lg);
   background-color: var(--color-white);
 }
@@ -103,16 +104,14 @@ onMounted(() => {
 
 .auth-page-description {
   margin-inline: auto;
-  margin-block-end: 2.5rem;
+  margin-block-end: var(--flow-xxl);
   text-align: center;
 }
 
 .auth-page-footer {
   margin-block: 0;
   text-align: center;
-  font-weight: var(--font-weight-medium);
   font-size: var(--font-size-sm);
-  color: var(--color-grey-text);
 
   a:hover {
     color: var(--color-accent-text);

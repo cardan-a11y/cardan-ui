@@ -153,13 +153,13 @@ const describedBy = computed(
     min-width: 0;
     max-width: max-content;
     font-size: var(--font-size-sm);
-    padding-inline-start: 0.5rem;
+    padding-inline-start: var(--space-xs);
   }
 
   .instruction {
     flex-basis: 100%;
-    margin-block: 0.25rem 0;
-    padding-inline-start: calc(var(--checkbox-size) + 0.5rem);
+    margin-block: var(--flow-xs) 0;
+    padding-inline-start: calc(var(--checkbox-size) + var(--space-xs));
     font-size: var(--font-size-xs);
     color: var(--color-grey-text);
   }

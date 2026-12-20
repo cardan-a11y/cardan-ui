@@ -27,7 +27,7 @@ with the Skill tool when that work starts:
 
 ## Review Before Commit, Push and PR
 
-Run a review **before every `git commit`, `git push` and `gh pr create`** in a Cardan repository. There is no review in GitHub Actions, so this local review is the only one. The plugin's hook blocks those commands until the `cardan:cardan-reviewer` agent, or the `cardan:plugin-reviewer` for a change to the Claude Code setup alone, has reviewed the files exactly as they are now; any change after that, a fix included, needs a new review. `cardan:review` has the round: the cases that need no review, the checks to run first, the reviewer's brief, the check in Chrome, Firefox and WebKit, what to do with the findings and the report to the user. Never review your own changes in your own context, never record the reviewed state yourself, and skip the review only when the user explicitly says to skip it for this change. Every commit is a review round, so commit a finished piece of work, not each step of it.
+Run a review **before every `git commit`, `git push` and `gh pr create`** in a Cardan repository. There is no review in GitHub Actions, so this local review is the only one. The plugin's hook blocks those commands until the `cardan:cardan-reviewer` agent, or the `cardan:plugin-reviewer` for a change to the Claude Code setup alone, has reviewed the files exactly as they are now; any change after that, a fix included, needs a new review. `cardan:review` has the round: the cases that need no review, the checks to run first, the reviewer's brief, the browser check in Chrome, what to do with the findings and the report to the user. Never review your own changes in your own context, never record the reviewed state yourself, and skip the review only when the user explicitly says to skip it for this change. Every commit is a review round, so commit a finished piece of work, not each step of it.
 
 ## Dependencies
 
@@ -49,11 +49,11 @@ A comment is at most two lines; a public docblock as short as its consumer needs
 
 ## Tests in the projects
 
-A project that extends Cardan UI tests against the sibling checkout `../cardan-ui`, and its production build extends the layer's `main` on GitHub, so a change that needs a newer layer merges once that release is on `main`. That order is the standard way of working, not a question for the user: the final summary and the project's PR name the release it waits for. Always run `pnpm run typecheck`: a bare `nuxt typecheck` checks against the layer's `main` on GitHub. A defect a test finds is fixed, or left as a named `it.todo` or `test.fixme` with its cause, never tested around. The setup, the layer's helpers and its harness are in `cardan:project-tests`.
+A project that extends Cardan UI tests against the sibling checkout `../cardan-ui`, and its production build extends the layer's `main` on GitHub, so a change that needs a newer layer merges once that release is on `main`. That order is the standard way of working, not a question for the user: the final summary and the project's PR name the release it waits for. Always run `pnpm run typecheck`: a bare `nuxt typecheck` checks against the layer's `main` on GitHub. Run a browser spec with `pnpm test:browser <spec>` (in Cardan UI too), never a bare `playwright test`, which has no base URL. A defect a test finds is fixed, or left as a named `it.todo` or `test.fixme` with its cause, never tested around. The setup, the layer's helpers and its harness are in `cardan:project-tests`.
 
 ## Browser checks while you work
 
-- Check a change in the browser while you work on it: the plugin's `playwright` MCP server (Chrome) loads the dev server, walks a page with the keyboard, reads the console and screenshots at 320px. Firefox and WebKit join in the review round (`cardan:review`, step 4).
+- Check a change in the browser while you work on it: the plugin's `playwright` MCP server (Chrome) loads the dev server, walks a page with the keyboard, reads the console and screenshots at 320px. The review round runs its Chrome check (`cardan:review`, step 4); Firefox and WebKit run once per release, locally (`cardan:release`).
 - A browser check reads what it needs, not the whole page: `browser_snapshot` with `target` or `depth` for the element under test, `browser_evaluate` for a value, a screenshot only for layout.
 
 ---

@@ -419,14 +419,14 @@ const description = computed(() =>
   .invitation-accept-loading {
     display: grid;
     justify-items: center;
-    padding-block: 2rem;
+    padding-block: var(--space-xxl);
     font-size: var(--font-size-xxl);
   }
 
   .invitation-accept-result {
     display: grid;
-    gap: 1.5rem;
-    margin-block-start: 1.5rem;
+    gap: var(--space-xl);
+    margin-block-start: var(--space-xl);
     /* Focused by script only; a ring in forced-colors mode still, as on AuthPage */
     outline: 1px solid transparent;
   }
@@ -438,7 +438,7 @@ const description = computed(() =>
   /* On the beige frame: the card color, as PasswordForgotForm's message;
      inside the result, so it outranks the outline variant in any CSS order */
   .invitation-accept-result .invitation-accept-callout {
-    padding: 0.75rem 1rem;
+    padding: var(--space-sm) var(--space-md);
     border-color: transparent;
     background-color: var(--color-card-bg);
   }

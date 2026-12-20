@@ -191,12 +191,12 @@ const { customErrorActive, clearCustomError, errorShown } = useCustomError(
 
 .radios-wrapper {
   legend {
-    margin-block-end: 0.5rem;
+    margin-block-end: var(--flow-lg);
   }
 
   legend {
     display: inline-flex;
-    gap: 0.35rem;
+    gap: var(--flow-sm);
     align-items: center;
     font-weight: var(--font-weight-semibold);
     font-size: var(--font-size-md);
@@ -208,17 +208,17 @@ const { customErrorActive, clearCustomError, errorShown } = useCustomError(
 
   .radio-list {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--space-xs);
 
     &.inline {
       display: flex;
       flex-wrap: wrap;
-      column-gap: 1rem;
+      column-gap: var(--space-md);
     }
 
     &.radio-list--cards {
       grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-      gap: 1rem;
+      gap: var(--space-md);
     }
   }
 }
