@@ -421,7 +421,9 @@ const followers = [
         A project sets the space under the headers in its
         <code>main.css</code>: <code>--page-header-gap</code> and
         <code>--section-header-gap</code> are both <code>var(--flow-lg)</code>
-        by default, in the em of the text around the header. The gap between the buttons is
+        by default, in the em of the text around the header. A SectionHeader
+        with a description has <code>var(--flow-xl)</code> under it, so the
+        description stays closer to its heading than to the content. The gap between the buttons is
         ButtonGroup’s <code>--button-group-gap</code>.
       </p>
 
