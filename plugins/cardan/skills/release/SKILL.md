@@ -100,6 +100,15 @@ projects. See changelog for details.`, without details: the changelog says what 
    test; one that waits for this release is tested with `--branch` before
    going on. A checkout with uncommitted changes is not switched: ask the
    user to commit or stash them.
+   Then the look, for each project with a `test/browser/look.spec.ts`:
+   `pnpm look <project>` (after `pnpm test:projects`, one at a time) writes
+   a before/after report of the project's pages, `origin/main` of both
+   against the checkouts, and prints its path and per page how much there
+   is to look at. It fails nothing. Read the rows it lists (a screenshot
+   only for a row you cannot place): a change the branch's commits or
+   MIGRATION.md name is intended; one nobody named is a finding, fixed or
+   put to the user with the report's path, and the PR description lists
+   what was left as intended. A new layout fault is 🔴 Important.
 7. **Cross-browser check**: the only time a change runs in Firefox and
    WebKit, after `pnpm test:projects` finished, on this machine only: in a
    cloud session, stop here and ask the user to run the release locally.

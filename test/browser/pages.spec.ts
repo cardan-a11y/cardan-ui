@@ -8,6 +8,7 @@ import {
   sideScroll,
   skipLinkLanding,
 } from './helpers';
+import { layoutFaults } from './layout';
 import {
   AUTH_PAGES,
   OPEN_STATES,
@@ -51,6 +52,12 @@ const KNOWN_VIOLATIONS: {
     rule: 'color-contrast',
     target: /dp--cell-offset/,
   },
+];
+
+// Layout faults today, each with its cause: take one out once it is fixed
+const KNOWN_LAYOUT_FAULTS: { route: string; fault: RegExp }[] = [
+  // At 320px the demo sidebar's 16.25rem leaves the demo's page no room
+  { route: '/layout', fault: /^cut off: p\.sidebar-demo-page "The page"/ },
 ];
 
 // Known defects: a page asks a third party unasked; fails once the request is gone
@@ -100,6 +107,18 @@ async function expectAxe(
     .toEqual([]);
 }
 
+/** Nothing overlaps, is cut off or stands without space (./layout.ts); light mode only, as the layout is the same in dark */
+async function expectNoLayoutFaults(page: Page, route: string, when: string) {
+  const known = KNOWN_LAYOUT_FAULTS.filter((k) => k.route === route);
+  const faults = await layoutFaults(page);
+  expect
+    .soft(
+      faults.filter((fault) => !known.some((k) => k.fault.test(fault))),
+      `layout faults (${when})`,
+    )
+    .toEqual([]);
+}
+
 /** Narrows the viewport to 320px; the page must not scroll sideways. */
 async function expectNoSideScroll(page: Page) {
   await page.setViewportSize({ width: 320, height: 640 });
@@ -131,11 +150,14 @@ for (const mode of modes) {
         );
 
         await expectAxe(page, route, mode.name, 'desktop');
+        if (mode.name === 'light')
+          await expectNoLayoutFaults(page, route, 'desktop');
         await expectNoSideScroll(page);
         // Layout and language do not change with the mode: once is enough
         if (mode.name === 'dark') return;
 
         await expectAxe(page, route, mode.name, '320px');
+        await expectNoLayoutFaults(page, route, '320px');
         const reopenDialog = await closeDialogOnLoad(page);
         // The skip link lands on the one target, past what repeats (WCAG 2.4.1)
         expect
