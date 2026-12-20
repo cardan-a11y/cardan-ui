@@ -26,7 +26,7 @@
     "format": "prettier . --write"
   },
   "devDependencies": {
-    "@iconify-json/material-symbols": "^1.2.102",
+    "@iconify-json/material-symbols": "^1.2.103",
     "@iconify-json/svg-spinners": "^1.2.4",
     "@mdit/plugin-attrs": "^1.5.1",
     "@mdit/plugin-mark": "^2.2.0",
@@ -35,11 +35,11 @@
     "@nuxt/icon": "^2.6.5",
     "@nuxt/image": "^2.2.1",
     "@nuxt/scripts": "^1.3.15",
-    "@nuxt/test-utils": "^4.4.0",
+    "@nuxt/test-utils": "^4.5.0",
     "@nuxtjs/color-mode": "^4.2.0",
     "@nuxtjs/html-validator": "^2.1.0",
     "@nuxtjs/i18n": "^10.8.0",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "@vue/test-utils": "^2.6.0",
     "@vuepic/vue-datepicker": "^14.1.0",
     "@vueuse/core": "^15.1.0",
@@ -48,7 +48,7 @@
     "axe-core": "^4.14.1",
     "compressorjs": "^1.4.0",
     "date-fns": "^4.4.0",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "happy-dom": "^21.0.4",
     "highlight.js": "^11.12.0",
     "markdown-it": "^15.0.3",
@@ -61,7 +61,7 @@
     "vitest-axe": "^0.1.0",
     "vue": "^3.5.47",
     "vue-axe": "^3.1.2",
-    "vue-router": "^5.6.1",
+    "vue-router": "^5.7.1",
     "vue-tsc": "^3.4.1"
   }
 }
