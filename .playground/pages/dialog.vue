@@ -225,6 +225,22 @@ function makeToast() {
         the menus, before they slide out; a menu in the layout, such as this
         site's own, slides out on every link.
       </p>
+      <p class="demo-hint">
+        With a <code>breakpoint</code> (<code>md</code>, <code>lg</code> or
+        <code>xl</code>: 768px, 1024px or 1280px) the button is hidden from that
+        width and an open menu closes when the window reaches it; the third
+        button below is there under 1024px only. Without one the button shows at
+        every width, and <code>close-on-desktop</code> closes the menu at
+        1024px. The <code>trigger</code> slot replaces the button with one of
+        the project's own, and gives it <code>openDialog</code>,
+        <code>closeDialog</code>, <code>isVisible</code> for its
+        <code>aria-expanded</code> and the dialog's <code>id</code> for its
+        <code>aria-controls</code>, as the fourth button has. On the dialog's
+        class, <code>--mobile-menu-padding-inline</code> sets the padding of the
+        content at the screen's edge and of a <code>.mobile-nav</code> in the
+        slot, and <code>--mobile-menu-nav-padding-inline</code> that of the
+        <code>.mobile-nav</code> alone.
+      </p>
 
       <Card>
         <ButtonGroup>
@@ -247,6 +263,31 @@ function makeToast() {
             menu-button-size="lg"
             position="inline-end"
           />
+
+          <MobileMenu
+            :list="menuList"
+            :hide-button-label="false"
+            button-label="Open menu under 1024px"
+            label="Menu with a breakpoint"
+            menu-button-size="lg"
+            breakpoint="lg"
+          />
+
+          <MobileMenu
+            :list="menuList"
+            label="Menu with its own trigger"
+            menu-button-size="lg"
+          >
+            <template #trigger="{ openDialog, isVisible, id }">
+              <Button
+                label="Open with own button"
+                variant="secondary"
+                :aria-expanded="isVisible"
+                :aria-controls="id"
+                @click="openDialog"
+              />
+            </template>
+          </MobileMenu>
         </ButtonGroup>
       </Card>
     </section>

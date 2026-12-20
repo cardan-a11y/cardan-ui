@@ -1,7 +1,13 @@
 <script setup lang="ts">
+/**
+ * A button and the modal menu it opens. On the dialog's class:
+ * `--mobile-menu-padding-inline` (the content's padding at the screen's edge,
+ * with the safe area, and a `.mobile-nav` in the slot) and
+ * `--mobile-menu-nav-padding-inline` (that `.mobile-nav` alone).
+ */
 defineOptions({ inheritAttrs: false });
 
-const { isLargeScreen } = useScreenSize();
+const { isMediumScreen, isLargeScreen, isExtraLargeScreen } = useScreenSize();
 
 const {
   width = 360,
@@ -28,6 +34,7 @@ const {
   hideCloseButton = false,
   closeOnDesktop = true,
   closeOnNavigate = true,
+  breakpoint = false,
 } = defineProps<{
   width?: number;
   position?: MobileMenuPosition;
@@ -51,9 +58,15 @@ const {
   closeButtonSize?: ButtonSize;
   closeButtonIconSize?: FontSize;
   hideCloseButton?: boolean;
+  /** Without a `breakpoint`: close when the window reaches 1024px */
   closeOnDesktop?: boolean;
   /** Close when the route's path changes, such as after a link in the menu */
   closeOnNavigate?: boolean;
+  /**
+   * The width from which the menu is gone: its button (or `trigger` slot) is
+   * hidden and an open menu closes. `false` keeps the button at every width.
+   */
+  breakpoint?: MobileMenuBreakpoint | false;
 }>();
 
 const dialogTriggerRef = useTemplateRef<ButtonComponent>('dialogTrigger');
@@ -143,14 +156,21 @@ watch(
   },
 );
 
-watch(
-  () => isLargeScreen.value,
-  (value) => {
-    if (closeOnDesktop && value && isVisible.value) {
-      closeDialog();
-    }
-  },
+const breakpointScreens = {
+  md: isMediumScreen,
+  lg: isLargeScreen,
+  xl: isExtraLargeScreen,
+};
+
+const isPastBreakpoint = computed(() =>
+  breakpoint
+    ? breakpointScreens[breakpoint].value
+    : closeOnDesktop && isLargeScreen.value,
 );
+
+watch(isPastBreakpoint, (past) => {
+  if (past && isVisible.value) closeDialog();
+});
 
 const emit = defineEmits<{
   click: [item: MenuItem];
@@ -158,11 +178,16 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="mobile-menu-wrapper">
+  <div
+    :class="[
+      'mobile-menu-wrapper',
+      breakpoint && `mobile-menu-wrapper--until-${breakpoint}`,
+    ]"
+  >
     <slot
       v-if="$slots.trigger"
       name="trigger"
-      v-bind="{ openDialog, closeDialog }"
+      v-bind="{ openDialog, closeDialog, isVisible, id }"
     />
 
     <Button
@@ -233,6 +258,25 @@ const emit = defineEmits<{
 <style>
 @import '../assets/css/keyframes/fade.css';
 
+/* The widths of useScreenSize(), in CSS: no button on the server's first paint */
+@media (width >= 768px) {
+  .mobile-menu-wrapper--until-md {
+    display: none;
+  }
+}
+
+@media (width >= 1024px) {
+  .mobile-menu-wrapper--until-lg {
+    display: none;
+  }
+}
+
+@media (width >= 1280px) {
+  .mobile-menu-wrapper--until-xl {
+    display: none;
+  }
+}
+
 body:has(.mobile-dialog[open]) {
   overflow: hidden;
 }
@@ -284,7 +328,10 @@ body:has(.mobile-dialog[open]) {
   }
 
   .mobile-nav {
-    padding-inline: var(--mobile-menu-padding-inline);
+    padding-inline: var(
+      --mobile-menu-nav-padding-inline,
+      var(--mobile-menu-padding-inline)
+    );
   }
 }
 

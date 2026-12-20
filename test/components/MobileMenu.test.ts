@@ -228,6 +228,52 @@ describe('MobileMenu', () => {
     expect(staying.dialog.open).toBe(true);
   });
 
+  it('closes at its breakpoint, whatever close-on-desktop says', async () => {
+    setViewportWidth(400);
+    const medium = await mountMenu({
+      id: 'medium',
+      breakpoint: 'md',
+      closeOnDesktop: false,
+    });
+    const extraLarge = await mountMenu({ id: 'extra-large', breakpoint: 'xl' });
+    await medium.open();
+    await extraLarge.open();
+
+    setViewportWidth(800);
+    await vi.waitFor(() => expect(medium.dialog.open).toBe(false));
+    expect(extraLarge.dialog.open).toBe(true);
+
+    setViewportWidth(1100);
+    await nextTick();
+    expect(extraLarge.dialog.open).toBe(true);
+
+    setViewportWidth(1280);
+    await vi.waitFor(() => expect(extraLarge.dialog.open).toBe(false));
+  });
+
+  it("gives the trigger slot the menu's state and the dialog's id", async () => {
+    const wrapper = await mountSuspended(MobileMenu, {
+      props: { list, id: 'own-trigger' },
+      slots: {
+        trigger: `<template #trigger="{ openDialog, isVisible, id }">
+          <button :aria-expanded="isVisible" :aria-controls="id" @click="openDialog">Sections</button>
+        </template>`,
+      },
+      attachTo: document.body,
+    });
+    const trigger = wrapper.get('button');
+    const dialog = document.getElementById('own-trigger') as HTMLDialogElement;
+
+    expect(trigger.attributes('aria-controls')).toBe('own-trigger');
+    expect(trigger.attributes('aria-expanded')).toBe('false');
+
+    trigger.element.click();
+    await nextTick();
+
+    expect(dialog.open).toBe(true);
+    expect(trigger.attributes('aria-expanded')).toBe('true');
+  });
+
   it('closes when the path of the route changes, unless close-on-navigate is off', async () => {
     const closing = await mountMenu({ id: 'closing' });
     const staying = await mountMenu({ id: 'staying', closeOnNavigate: false });

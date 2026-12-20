@@ -17,6 +17,17 @@ useHead({ title: 'Changelog' });
           New
           <ul>
             <li>
+              A <code>breakpoint</code> prop on MobileMenu (<code>md</code>,
+              <code>lg</code> or <code>xl</code>): from that width its button is
+              hidden and an open menu closes. Its <code>trigger</code> slot also
+              gets <code>isVisible</code> and the dialog's <code>id</code>, for
+              the <code>aria-expanded</code> and <code>aria-controls</code> of a
+              project's own button, and
+              <code>--mobile-menu-nav-padding-inline</code> sets the padding of
+              a <code>.mobile-nav</code> in its slot alone. The playground's
+              <code>/dialog</code> shows them.
+            </li>
+            <li>
               A <code>font-size</code> prop on Switch: <code>md</code> for a
               setting in a form on a page, with its instruction at
               <code>sm</code>; <code>sm</code> stays the default. The auth
