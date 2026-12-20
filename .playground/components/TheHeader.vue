@@ -1,7 +1,7 @@
 <template>
   <AppHeader class="the-header">
     <template #start>
-      <MobileMenu class="left-menu" position="inline-start">
+      <MobileMenu shell class="left-menu" position="inline-start">
         <PlaygroundNav label="Menu" />
       </MobileMenu>
 
@@ -31,12 +31,6 @@
 <style>
 .the-header {
   --app-header-gap: var(--space-sm);
-
-  .mobile-menu-wrapper {
-    @media (min-width: 1024px) {
-      display: none;
-    }
-  }
 
   .home-link {
     display: grid;

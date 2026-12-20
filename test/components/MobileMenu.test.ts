@@ -228,27 +228,15 @@ describe('MobileMenu', () => {
     expect(staying.dialog.open).toBe(true);
   });
 
-  it('closes at its breakpoint, whatever close-on-desktop says', async () => {
+  it("stays open at desktop width as the shell's menu, which the shell hides", async () => {
     setViewportWidth(400);
-    const medium = await mountMenu({
-      id: 'medium',
-      breakpoint: 'md',
-      closeOnDesktop: false,
-    });
-    const extraLarge = await mountMenu({ id: 'extra-large', breakpoint: 'xl' });
-    await medium.open();
-    await extraLarge.open();
-
-    setViewportWidth(800);
-    await vi.waitFor(() => expect(medium.dialog.open).toBe(false));
-    expect(extraLarge.dialog.open).toBe(true);
+    const { dialog, open } = await mountMenu({ shell: true });
+    await open();
 
     setViewportWidth(1100);
     await nextTick();
-    expect(extraLarge.dialog.open).toBe(true);
 
-    setViewportWidth(1280);
-    await vi.waitFor(() => expect(extraLarge.dialog.open).toBe(false));
+    expect(dialog.open).toBe(true);
   });
 
   it("gives the trigger slot the menu's state and the dialog's id", async () => {

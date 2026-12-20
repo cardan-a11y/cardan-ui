@@ -22,7 +22,10 @@
  *
  * `sidebar-beside` is the viewport width from which the sidebar shows (`md`
  * 768px, `lg` 1024px, `xl` 1280px); below it the shell sets
- * `--app-sidebar-display: none` and the menu takes over.
+ * `--app-sidebar-display: none` and the menu takes over: from it the shell
+ * sets `--app-menu-display: none`, which hides a `<MobileMenu shell>`. An app
+ * with a width of its own sets both variables in one media query on a class
+ * of its own on the shell.
  */
 const {
   skipLinks = undefined,
@@ -162,18 +165,21 @@ useRouteFocus(shellRef);
 @media (min-width: 768px) {
   :where(.app-shell--sidebar-beside-md) {
     --app-sidebar-display: grid;
+    --app-menu-display: none;
   }
 }
 
 @media (min-width: 1024px) {
   :where(.app-shell--sidebar-beside-lg) {
     --app-sidebar-display: grid;
+    --app-menu-display: none;
   }
 }
 
 @media (min-width: 1280px) {
   :where(.app-shell--sidebar-beside-xl) {
     --app-sidebar-display: grid;
+    --app-menu-display: none;
   }
 }
 </style>

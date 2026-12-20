@@ -290,8 +290,6 @@ declare global {
   type DialogPosition =
     'inline-start' | 'center' | 'inline-end' | 'block-start' | 'block-end';
   type MobileMenuPosition = 'inline-start' | 'inline-end';
-  /** The widths of `useScreenSize()`: 768px, 1024px and 1280px */
-  type MobileMenuBreakpoint = 'md' | 'lg' | 'xl';
 
   /** A link of SkipLink; without a label it reads "Skip to main content" */
   type SkipLinkItem = { href: string; label?: string };

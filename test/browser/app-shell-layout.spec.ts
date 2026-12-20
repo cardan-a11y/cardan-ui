@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './test';
-import { gotoHydrated, sideScroll } from './helpers';
+import { gotoHydrated, inertElements, sideScroll } from './helpers';
 
 /**
  * AppShell's `layout`, on the playground's `/shell/*` pages (the
@@ -67,6 +67,56 @@ test.describe('AppShell layout', () => {
     await page.setViewportSize({ width: 767, height: 800 });
     await expect(sidebar).toBeHidden();
     await expectStack(page, 0, await viewportWidth(page));
+  });
+
+  test("sidebar: the shell's menu button shows below 768px only, and an open menu closes there", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 767, height: 800 });
+    await gotoHydrated(page, '/shell/sidebar');
+    const { sidebar } = parts(page);
+    const trigger = page.getByRole('button', { name: 'Arrangements' });
+    const menu = page.getByRole('dialog', { name: 'Arrangements menu' });
+
+    await trigger.click();
+    await expect(menu).toBeVisible();
+
+    await page.setViewportSize({ width: 768, height: 800 });
+    await expect(menu).toBeHidden();
+    expect(await inertElements(page)).toEqual([]);
+    await expect(trigger).toBeHidden();
+    await expect(sidebar).toBeVisible();
+
+    await page.setViewportSize({ width: 767, height: 800 });
+    await expect(trigger).toBeVisible();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(sidebar).toBeHidden();
+  });
+
+  test("centered: an app's own width on the shell moves the sidebar and the menu button together", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1139, height: 800 });
+    await gotoHydrated(page, '/shell/centered');
+    await page.addStyleTag({
+      content: `.shell-demo { --app-sidebar-display: none; --app-menu-display: block; }
+        @media (min-width: 1140px) {
+          .shell-demo { --app-sidebar-display: grid; --app-menu-display: none; }
+        }`,
+    });
+    const { sidebar } = parts(page);
+    const trigger = page.getByRole('button', { name: 'Arrangements' });
+    const menu = page.getByRole('dialog', { name: 'Arrangements menu' });
+
+    await expect(sidebar).toBeHidden();
+    await trigger.click();
+    await expect(menu).toBeVisible();
+
+    await page.setViewportSize({ width: 1140, height: 800 });
+    await expect(menu).toBeHidden();
+    expect(await inertElements(page)).toEqual([]);
+    await expect(trigger).toBeHidden();
+    await expect(sidebar).toBeVisible();
   });
 
   test('centered: header and band across, the sidebar beside main in a box of --app-max-width from 1024px, hidden below', async ({

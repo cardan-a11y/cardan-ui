@@ -1,13 +1,17 @@
 <script setup lang="ts">
 /**
- * A button and the modal menu it opens. On the dialog's class:
- * `--mobile-menu-padding-inline` (the content's padding at the screen's edge,
- * with the safe area, and a `.mobile-nav` in the slot) and
- * `--mobile-menu-nav-padding-inline` (that `.mobile-nav` alone).
+ * A button and the modal menu it opens. The menu closes when its button stops
+ * being displayed, whatever hid it: with `shell` AppShell does, from its
+ * `sidebar-beside`; else the project's own CSS on a class around it.
+ * On the dialog's class: `--mobile-menu-padding-inline` (the content's padding
+ * at the screen's edge, with the safe area, and a `.mobile-nav` in the slot)
+ * and `--mobile-menu-nav-padding-inline` (that `.mobile-nav` alone).
  */
+import { useResizeObserver } from '@vueuse/core';
+
 defineOptions({ inheritAttrs: false });
 
-const { isMediumScreen, isLargeScreen, isExtraLargeScreen } = useScreenSize();
+const { isLargeScreen } = useScreenSize();
 
 const {
   width = 360,
@@ -34,7 +38,7 @@ const {
   hideCloseButton = false,
   closeOnDesktop = true,
   closeOnNavigate = true,
-  breakpoint = false,
+  shell = false,
 } = defineProps<{
   width?: number;
   position?: MobileMenuPosition;
@@ -58,15 +62,15 @@ const {
   closeButtonSize?: ButtonSize;
   closeButtonIconSize?: FontSize;
   hideCloseButton?: boolean;
-  /** Without a `breakpoint`: close when the window reaches 1024px */
+  /** Close when the window reaches 1024px; not with `shell` */
   closeOnDesktop?: boolean;
   /** Close when the route's path changes, such as after a link in the menu */
   closeOnNavigate?: boolean;
   /**
-   * The width from which the menu is gone: its button (or `trigger` slot) is
-   * hidden and an open menu closes. `false` keeps the button at every width.
+   * The menu of an AppShell with a `layout`: its button (or `trigger` slot)
+   * is hidden where the shell shows the sidebar (`--app-menu-display`).
    */
-  breakpoint?: MobileMenuBreakpoint | false;
+  shell?: boolean;
 }>();
 
 const dialogTriggerRef = useTemplateRef<ButtonComponent>('dialogTrigger');
@@ -156,20 +160,18 @@ watch(
   },
 );
 
-const breakpointScreens = {
-  md: isMediumScreen,
-  lg: isLargeScreen,
-  xl: isExtraLargeScreen,
-};
-
-const isPastBreakpoint = computed(() =>
-  breakpoint
-    ? breakpointScreens[breakpoint].value
-    : closeOnDesktop && isLargeScreen.value,
+watch(
+  () => isLargeScreen.value,
+  (large) => {
+    if (closeOnDesktop && !shell && large && isVisible.value) closeDialog();
+  },
 );
 
-watch(isPastBreakpoint, (past) => {
-  if (past && isVisible.value) closeDialog();
+const wrapperRef = useTemplateRef<HTMLDivElement>('wrapper');
+
+useResizeObserver(wrapperRef, () => {
+  const isDisplayed = !!wrapperRef.value?.getClientRects().length;
+  if (!isDisplayed && isVisible.value) closeDialog();
 });
 
 const emit = defineEmits<{
@@ -179,10 +181,8 @@ const emit = defineEmits<{
 
 <template>
   <div
-    :class="[
-      'mobile-menu-wrapper',
-      breakpoint && `mobile-menu-wrapper--until-${breakpoint}`,
-    ]"
+    ref="wrapper"
+    :class="['mobile-menu-wrapper', shell && 'mobile-menu-wrapper--shell']"
   >
     <slot
       v-if="$slots.trigger"
@@ -258,23 +258,8 @@ const emit = defineEmits<{
 <style>
 @import '../assets/css/keyframes/fade.css';
 
-/* The widths of useScreenSize(), in CSS: no button on the server's first paint */
-@media (width >= 768px) {
-  .mobile-menu-wrapper--until-md {
-    display: none;
-  }
-}
-
-@media (width >= 1024px) {
-  .mobile-menu-wrapper--until-lg {
-    display: none;
-  }
-}
-
-@media (width >= 1280px) {
-  .mobile-menu-wrapper--until-xl {
-    display: none;
-  }
+.mobile-menu-wrapper--shell {
+  display: var(--app-menu-display, block);
 }
 
 body:has(.mobile-dialog[open]) {

@@ -226,16 +226,20 @@ function makeToast() {
         site's own, slides out on every link.
       </p>
       <p class="demo-hint">
-        With a <code>breakpoint</code> (<code>md</code>, <code>lg</code> or
-        <code>xl</code>: 768px, 1024px or 1280px) the button is hidden from that
-        width and an open menu closes when the window reaches it; the third
-        button below is there under 1024px only. Without one the button shows at
-        every width, and <code>close-on-desktop</code> closes the menu at
-        1024px. The <code>trigger</code> slot replaces the button with one of
-        the project's own, and gives it <code>openDialog</code>,
+        A menu closes when its button stops being displayed, whatever hid it.
+        With <code>shell</code>, AppShell hides the button from its
+        <code>sidebar-beside</code>, where the sidebar shows, as this site's own
+        menu in the header has; an app with a width of its own sets
+        <code>--app-sidebar-display</code> and
+        <code>--app-menu-display</code> in one media query on its shell (see
+        <NuxtLink to="/layout">App layout</NuxtLink>). A menu that is not the
+        shell's, such as a filter panel, is hidden by a class of the project's
+        own around it, and <code>close-on-desktop</code> closes it at 1024px.
+        The <code>trigger</code> slot replaces the button with one of the
+        project's own, and gives it <code>openDialog</code>,
         <code>closeDialog</code>, <code>isVisible</code> for its
         <code>aria-expanded</code> and the dialog's <code>id</code> for its
-        <code>aria-controls</code>, as the fourth button has. On the dialog's
+        <code>aria-controls</code>, as the third button has. On the dialog's
         class, <code>--mobile-menu-padding-inline</code> sets the padding of the
         content at the screen's edge and of a <code>.mobile-nav</code> in the
         slot, and <code>--mobile-menu-nav-padding-inline</code> that of the
@@ -262,15 +266,6 @@ function makeToast() {
             button-icon-pos="end"
             menu-button-size="lg"
             position="inline-end"
-          />
-
-          <MobileMenu
-            :list="menuList"
-            :hide-button-label="false"
-            button-label="Open menu under 1024px"
-            label="Menu with a breakpoint"
-            menu-button-size="lg"
-            breakpoint="lg"
           />
 
           <MobileMenu

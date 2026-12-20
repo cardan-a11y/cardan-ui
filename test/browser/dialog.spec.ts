@@ -83,27 +83,6 @@ test('MobileMenu: focus inside, Tab wraps both ways, Escape closes and returns f
   );
 });
 
-test('MobileMenu: its button and the open menu are gone from the breakpoint', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1000, height: 800 });
-  await gotoHydrated(page, '/dialog');
-  const trigger = page.getByRole('button', { name: 'Open menu under 1024px' });
-  const menu = page.getByRole('dialog', { name: 'Menu with a breakpoint' });
-
-  await trigger.click();
-  await expect(menu).toBeVisible();
-
-  await page.setViewportSize({ width: 1024, height: 800 });
-  await expect(menu).toBeHidden();
-  await expect(trigger).toBeHidden();
-  expect(await inertElements(page)).toEqual([]);
-
-  await page.setViewportSize({ width: 1023, height: 800 });
-  await expect(trigger).toBeVisible();
-  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-});
-
 test("MobileMenu: a project's own trigger says whether the menu is open and which dialog it controls", async ({
   page,
 }) => {

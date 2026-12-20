@@ -31,6 +31,15 @@ const nav: MenuItem[] = shellArrangements.map((item) => ({
   >
     <AppHeader>
       <template #start>
+        <MobileMenu
+          v-if="hasSidebar"
+          shell
+          :list="nav"
+          button-label="Arrangements"
+          label="Arrangements menu"
+          nav-label="Arrangements"
+        />
+
         <Button
           variant="link"
           to="/layout"

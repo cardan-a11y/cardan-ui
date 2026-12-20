@@ -249,7 +249,13 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
             <code>sidebar-beside</code> is the viewport width from which the
             sidebar shows: <code>md</code> (768px), <code>lg</code> (1024px, the
             default) or <code>xl</code> (1280px). Below it the shell hides the
-            sidebar and the app's menu takes over.
+            sidebar and the app's menu takes over: a
+            <code>&lt;MobileMenu shell&gt;</code> in the header shows its button
+            below that width only, and closes when the window reaches it. An app
+            with a width of its own sets
+            <code>--app-sidebar-display: grid</code> and
+            <code>--app-menu-display: none</code> in one media query on a class
+            of its own on the shell.
           </li>
         </ul>
 

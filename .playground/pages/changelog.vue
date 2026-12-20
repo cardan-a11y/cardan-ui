@@ -17,15 +17,19 @@ useHead({ title: 'Changelog' });
           New
           <ul>
             <li>
-              A <code>breakpoint</code> prop on MobileMenu (<code>md</code>,
-              <code>lg</code> or <code>xl</code>): from that width its button is
-              hidden and an open menu closes. Its <code>trigger</code> slot also
-              gets <code>isVisible</code> and the dialog's <code>id</code>, for
-              the <code>aria-expanded</code> and <code>aria-controls</code> of a
+              AppShell's <code>sidebar-beside</code> also hides the menu button:
+              a <code>&lt;MobileMenu shell&gt;</code> shows its button below
+              that width only, and every MobileMenu closes when its button stops
+              being displayed. An app with a width of its own sets
+              <code>--app-sidebar-display</code> and
+              <code>--app-menu-display</code> in one media query on its shell.
+              MobileMenu's <code>trigger</code> slot also gets
+              <code>isVisible</code> and the dialog's <code>id</code>, for the
+              <code>aria-expanded</code> and <code>aria-controls</code> of a
               project's own button, and
               <code>--mobile-menu-nav-padding-inline</code> sets the padding of
               a <code>.mobile-nav</code> in its slot alone. The playground's
-              <code>/dialog</code> shows them.
+              <code>/dialog</code> and <code>/layout</code> show them.
             </li>
             <li>
               A <code>font-size</code> prop on Switch: <code>md</code> for a
