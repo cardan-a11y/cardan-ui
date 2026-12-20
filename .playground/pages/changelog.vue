@@ -43,7 +43,7 @@ useHead({ title: 'Changelog' });
               Auth layer: <code>layout="cards"</code> on ProfileForm, for an
               account page: two cards on the page's width, the details with the
               address first, then the picture with the language and the theme,
-              and a <code>description</code> slot under the first heading. The
+              and a <code>description</code> slot under the heading. The
               playground's <code>/auth/account</code> shows it in the All-Access
               tab.
             </li>

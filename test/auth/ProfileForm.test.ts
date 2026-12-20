@@ -427,17 +427,16 @@ describe('ProfileForm (All-Access)', () => {
       ...fields,
     });
 
-  it('is two labelled cards with layout cards, the address first, and still one form that saves', async () => {
+  it('is two cards with layout cards, the details under a heading with the address first, and still one form that saves', async () => {
     signIn(grace());
     fortify({ 'PATCH /api/v1/profile': () => ({ data: grace() }) });
     const wrapper = await mountForm({ fields: ALL, layout: 'cards' });
 
     const sections = wrapper.findAll('section.profile-form-card');
-    expect(sections.map(accessibleName)).toEqual([
-      'Your details',
-      'Picture and preferences',
-    ]);
     const [details, preferences] = sections;
+    expect(accessibleName(details!)).toBe('Your details');
+    expect(preferences!.find('h2').exists()).toBe(false);
+    expect(preferences!.attributes('aria-labelledby')).toBeUndefined();
     expect(
       details!
         .findAll('input[name], input[type="email"]')[0]!

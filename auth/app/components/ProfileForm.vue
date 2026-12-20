@@ -13,9 +13,9 @@ import { Card, SectionHeader } from '#components';
  * language, a toast confirms (unless `hideSuccessToast`) and `saved` fires.
  * Nothing renders with the endpoint `false`. `--profile-form-max-width` on its
  * class sets its width (600px by default). With `layout="cards"` it takes the
- * page's width as two cards side by side where they fit, each a section with
- * its heading: the details, the address first, then the picture with the
- * language and the theme; the `description` slot is a line under the first
+ * page's width as two cards side by side where they fit: the details, a section
+ * with its heading and the address first, then the picture with the language
+ * and the theme, without a heading; the `description` slot is a line under the
  * heading.
  */
 const {
@@ -78,10 +78,9 @@ defineSlots<{
 
 const cards = computed(() => layout === 'cards');
 const detailsId = useId();
-const preferencesId = useId();
 
-/** In the `cards` layout a card with its heading around a group of fields; else the fields alone */
-const FormPart: FunctionalComponent<{ id: string; title: string }> = (
+/** In the `cards` layout a card around a group of fields, a labelled section with a `title`; else the fields alone */
+const FormPart: FunctionalComponent<{ id?: string; title?: string }> = (
   props,
   { slots },
 ) =>
@@ -91,14 +90,15 @@ const FormPart: FunctionalComponent<{ id: string; title: string }> = (
         {
           is: 'section',
           class: 'profile-form-card',
-          'aria-labelledby': props.id,
+          'aria-labelledby': props.title ? props.id : undefined,
         },
         () => [
-          h(
-            SectionHeader,
-            { id: props.id, level: 2, title: props.title },
-            slots.description ? { default: slots.description } : undefined,
-          ),
+          props.title &&
+            h(
+              SectionHeader,
+              { id: props.id, level: 2, title: props.title },
+              slots.description ? { default: slots.description } : undefined,
+            ),
           h('div', { class: 'form-content' }, slots.default?.()),
         ],
       )
@@ -642,8 +642,6 @@ async function handleSubmit(data: FormData) {
             $slots.after
           : true
       "
-      :id="preferencesId"
-      :title="$t('profile.preferences-heading')"
     >
       <FileInput
         v-if="shows('avatar') && cards"
@@ -729,6 +727,11 @@ async function handleSubmit(data: FormData) {
     .form-content {
       --form-col-width: initial;
     }
+  }
+
+  /* The legends' size beside it; until FileInput takes a label style, as the weight above */
+  .file-input-label {
+    font-size: var(--font-size-md);
   }
 
   @container (min-width: 32rem) {
