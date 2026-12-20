@@ -214,11 +214,11 @@ describe('MobileMenu', () => {
     expect(dialog.open).toBe(true);
   });
 
-  it('closes when the window grows to desktop width, unless close-on-desktop is off', async () => {
+  it('stays open when the window grows to desktop width, unless close-on-desktop is on', async () => {
     setViewportWidth(400);
     // Each mount is an app of its own, with the same useId(): ids of their own
-    const closing = await mountMenu({ id: 'closing' });
-    const staying = await mountMenu({ id: 'staying', closeOnDesktop: false });
+    const closing = await mountMenu({ id: 'closing', closeOnDesktop: true });
+    const staying = await mountMenu({ id: 'staying' });
     await closing.open();
     await staying.open();
 

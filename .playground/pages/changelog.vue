@@ -234,6 +234,13 @@ useHead({ title: 'Changelog' });
           Changed
           <ul>
             <li>
+              MobileMenu's <code>close-on-desktop</code> is off by default: a
+              menu closes when its button stops being displayed, so the 1024px
+              rule only closed a menu whose button still showed at another
+              width. A menu whose button no rule hides sets it (MIGRATION.md,
+              2.9).
+            </li>
+            <li>
               Breadcrumbs keeps <code>--space-md</code> under it, as PageHeader
               spaces itself, so a page's content, its loading state and its
               error start at the same height below the trail.

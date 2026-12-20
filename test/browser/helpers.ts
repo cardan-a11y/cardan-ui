@@ -29,6 +29,17 @@ export async function settled(page: Page) {
   );
 }
 
+/** After a resize: its observers ran, and an exit animation they started ended, so a menu that should stay open is seen once it could have closed. */
+export async function resizeSettled(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(done)),
+      ),
+  );
+  await settled(page);
+}
+
 /** Where the skip link put focus, and what it should have passed */
 export interface SkipLinkLanding {
   /** Focus is on the one element with `id="main"` */

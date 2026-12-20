@@ -234,7 +234,8 @@ function makeToast() {
         <code>--app-menu-display</code> in one media query on its shell (see
         <NuxtLink to="/layout">App layout</NuxtLink>). A menu that is not the
         shell's, such as a filter panel, is hidden by a class of the project's
-        own around it, and <code>close-on-desktop</code> closes it at 1024px.
+        own around it; <code>close-on-desktop</code> also closes a menu at
+        1024px whose button stays displayed there.
         The <code>trigger</code> slot replaces the button with one of the
         project's own, and gives it <code>openDialog</code>,
         <code>closeDialog</code>, <code>isVisible</code> for its

@@ -1,6 +1,6 @@
 import type { Locator } from '@playwright/test';
 import { expect, test } from './test';
-import { gotoHydrated, lineContrast } from './helpers';
+import { gotoHydrated, lineContrast, settled } from './helpers';
 
 /**
  * MenuList's lines between its groups: forced colors draw them, in a Popover
@@ -154,6 +154,32 @@ for (const dir of ['ltr', 'rtl'])
         0,
       );
     });
+
+test("a project's one class on a MobileMenu sets its padding, also from a stylesheet before the layer's", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await gotoHydrated(page, '/dialog');
+  await page.evaluate(() => {
+    const style = document.createElement('style');
+    style.textContent = '.project-menu { --mobile-menu-padding-inline: 0px; }';
+    document.head.prepend(style);
+  });
+  await page.getByRole('button', { name: 'Open left menu' }).click();
+  const menu = page
+    .getByRole('dialog', { name: 'Mobile menu' })
+    .and(page.locator(':visible'));
+  const link = menu.getByRole('navigation').getByRole('link').first();
+  await expect(link).toBeVisible();
+  await settled(page);
+  const menuLeft = (await menu.boundingBox())!.x;
+  const linkLeft = async () => (await link.boundingBox())!.x - menuLeft;
+  const padded = await linkLeft();
+
+  await menu.evaluate((el) => el.classList.add('project-menu'));
+
+  expect(await linkLeft()).toBeLessThan(padded);
+});
 
 /**
  * Tab from the first focusable in `area` to the last and Shift+Tab back: each

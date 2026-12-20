@@ -36,7 +36,7 @@ const {
   closeButtonSize = 'md',
   closeButtonIconSize = undefined,
   hideCloseButton = false,
-  closeOnDesktop = true,
+  closeOnDesktop = false,
   closeOnNavigate = true,
   shell = false,
 } = defineProps<{
@@ -62,7 +62,7 @@ const {
   closeButtonSize?: ButtonSize;
   closeButtonIconSize?: FontSize;
   hideCloseButton?: boolean;
-  /** Close when the window reaches 1024px; not with `shell` */
+  /** Also close when the window reaches 1024px, for a menu whose button stays displayed there; not with `shell` */
   closeOnDesktop?: boolean;
   /** Close when the route's path changes, such as after a link in the menu */
   closeOnNavigate?: boolean;
@@ -272,9 +272,11 @@ body:has(.mobile-dialog[open]) {
   scroll-padding-block: 0.5rem;
 }
 
-.mobile-dialog {
+:where(.mobile-dialog) {
   --mobile-menu-padding-inline: var(--app-padding-inline);
+}
 
+.mobile-dialog {
   padding: 0;
   overscroll-behavior: contain;
   min-height: 100dvh;
