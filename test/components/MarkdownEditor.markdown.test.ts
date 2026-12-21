@@ -1,8 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { getSchema } from '@tiptap/core';
+import { Editor, getSchema } from '@tiptap/core';
+import { EditorState } from '@tiptap/pm/state';
+import { closeHistory } from '@tiptap/pm/history';
 import type { Node as EditorNode } from '@tiptap/pm/model';
 import { markdownEditorExtensions } from '../../app/components/Markdown/editorExtensions';
-import { createMarkdownCodec } from '../../app/components/Markdown/editorMarkdown';
+import {
+  bareLinks,
+  createMarkdownCodec,
+} from '../../app/components/Markdown/editorMarkdown';
+import { linkHref } from '../../app/components/Markdown/editorLink';
 import { renderMarkdown } from '../../app/components/Markdown/renderer';
 
 /**
@@ -181,5 +187,115 @@ describe("MarkdownEditor's markdown", () => {
     ]);
 
     expect(codec.serialize(edited)).toBe(text);
+  });
+
+  it('keeps the source of a block whose edit was undone, while another edit stays', () => {
+    const editor = new Editor({
+      extensions: markdownEditorExtensions({
+        imageHosts: () => [],
+        onLink: () => {},
+      }),
+    });
+    const codec = createMarkdownCodec(editor.schema);
+    editor.view.updateState(
+      EditorState.create({
+        doc: codec.parse('* item\n\nOne'),
+        plugins: editor.state.plugins,
+      }),
+    );
+    codec.keep(editor.state.doc);
+    const loaded = editor.state.doc.firstChild;
+
+    // An edit in the paragraph, then one in the list, which is undone
+    const end = editor.state.doc.content.size - 1;
+    editor.view.dispatch(closeHistory(editor.state.tr.insertText('!', end)));
+    editor.view.dispatch(editor.state.tr.insertText('s', 7));
+    expect(codec.serialize(editor.state.doc)).toBe('- items\n\nOne!');
+    editor.commands.undo();
+
+    // The undo rebuilt the list: a node of its own, equal to the one loaded
+    expect(editor.state.doc.firstChild).not.toBe(loaded);
+    expect(codec.serialize(editor.state.doc)).toBe('* item\n\nOne!');
+    editor.destroy();
+  });
+
+  it('gives a block that an undo rebuilt, equal to the one loaded at its place, its own source back', () => {
+    const text = '* item\n* other\n\nOne.';
+    const { codec, document } = load(text);
+    // An undo puts back a new node, equal to the one it replaced
+    const edited = withBlocks(document, ([list]) => [
+      schema.nodeFromJSON(list!.toJSON()),
+      paragraph('Two.'),
+    ]);
+
+    expect(codec.serialize(edited)).toBe('* item\n* other\n\nTwo.');
+  });
+
+  it('rewrites a block that differs from the one loaded at its place', () => {
+    const { codec, document } = load('* item\n\nOne.');
+    const edited = withBlocks(document, ([, last]) => [
+      schema.nodeFromJSON({
+        type: 'bulletList',
+        content: [
+          {
+            type: 'listItem',
+            content: [
+              { type: 'paragraph', content: [{ type: 'text', text: 'items' }] },
+            ],
+          },
+        ],
+      }),
+      last!,
+    ]);
+
+    expect(codec.serialize(edited)).toBe('- items\n\nOne.');
+  });
+});
+
+describe("MarkdownEditor's link dialog", () => {
+  it.each([
+    ['example.com/page', 'https://example.com/page'],
+    ['www.example.com', 'https://www.example.com'],
+    ['example.com:8080/x', 'https://example.com:8080/x'],
+    ['localhost:3000', 'https://localhost:3000'],
+    ['info@example.com', 'mailto:info@example.com'],
+    ['  https://example.com  ', 'https://example.com'],
+    ['HTTP://example.com', 'HTTP://example.com'],
+    ['mailto:info@example.com', 'mailto:info@example.com'],
+    ['tel:+31201234567', 'tel:+31201234567'],
+    ['tel:0201234567', 'tel:0201234567'],
+    ['/contact', '/contact'],
+    ['//example.com', '//example.com'],
+    ['#prices', '#prices'],
+    ['?page=2', '?page=2'],
+    ['./guide', './guide'],
+  ])('writes %s as %s', (address, href) => {
+    expect(linkHref(address)).toBe(href);
+  });
+
+  it.each([
+    'javascript:alert(1)',
+    'JavaScript:alert(1)',
+    'data:text/html,<script>alert(1)</script>',
+    'vbscript:msgbox',
+    'ftp://example.com',
+    'file:///etc/passwd',
+  ])('refuses %s', (address) => {
+    expect(linkHref(address)).toBeNull();
+  });
+});
+
+describe("MarkdownEditor's bare links", () => {
+  it('finds what MarkdownPreview links, and only that, as typed', () => {
+    const text =
+      'See https://example.com/a_b, www.example.com and a@b.nl or example.com now.';
+    const found = bareLinks(text);
+    const hrefs = [...render(text).matchAll(/href="([^"]+)"/g)].map(
+      (match) => match[1],
+    );
+
+    expect(found.map((link) => link.href)).toEqual(hrefs);
+    expect(found.map((link) => link.text)).toContain('https://example.com/a_b');
+    expect(found.map((link) => link.text)).toContain('a@b.nl');
   });
 });

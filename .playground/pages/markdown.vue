@@ -1,76 +1,9 @@
 <script setup lang="ts">
 import md from '~/data/demo.md?raw';
-import {
-  markdownEditorShortcuts,
-  shortcutKeys,
-} from '../../app/components/Markdown/editorKeys';
 
 useHead({ title: 'Markdown components' });
 
 const content = ref(md);
-// autofocus works on mount: the switch remounts the editor
-const editorAutofocus = ref(false);
-const editorDialogRef = useTemplateRef<DialogComponent>('editorDialog');
-const dialogContent = ref('A note in a **dialog**.');
-const dialogError = ref(false);
-const note = ref('');
-
-const FORMAT_NAMES: Record<string, string> = {
-  bold: 'Bold',
-  italic: 'Italic',
-  code: 'Inline code',
-  heading2: 'Heading 2',
-  heading3: 'Heading 3',
-  heading4: 'Heading 4',
-  bulletList: 'Bulleted list',
-  orderedList: 'Numbered list',
-  outdent: 'Outdent a list item',
-  indent: 'Indent a list item',
-  blockquote: 'Quote',
-  codeBlock: 'Code block',
-  link: 'Add or edit a link',
-  undo: 'Undo',
-  redo: 'Redo',
-};
-
-// The server does not know the platform: the keys follow after mount
-const mac = ref(false);
-const keymap = computed(() =>
-  Object.entries(markdownEditorShortcuts(mac.value)).flatMap(
-    ([format, shortcut]) =>
-      shortcut
-        ? [
-            {
-              name: FORMAT_NAMES[format] ?? format,
-              keys: shortcutKeys(shortcut, mac.value),
-            },
-          ]
-        : [],
-  ),
-);
-
-// A page-level shortcut as a project binds one: cancelled on `window`
-const pageShortcut = ref(false);
-const pageShortcutCount = ref(0);
-
-function onPageShortcut(event: KeyboardEvent) {
-  if (!event.altKey || event.ctrlKey || event.metaKey) return;
-  if (event.code !== 'KeyS' && event.code !== 'KeyN') return;
-
-  event.preventDefault();
-  pageShortcutCount.value++;
-}
-
-watch(pageShortcut, (bound) => {
-  if (bound) window.addEventListener('keydown', onPageShortcut);
-  else window.removeEventListener('keydown', onPageShortcut);
-});
-
-onMounted(() => {
-  mac.value = /Mac|iP(hone|ad|od)/.test(navigator.platform);
-});
-onBeforeUnmount(() => window.removeEventListener('keydown', onPageShortcut));
-
 const untrusted = [
   'A <b onclick="alert(1)">bold</b> word and <img src="x" onerror="alert(1)">.',
   '',
@@ -179,8 +112,8 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
     <h1>Markdown components</h1>
     <p class="demo-lead">
       <code>MarkdownPreview</code> renders markdown as HTML, safe by default.
-      <code>MarkdownEditor</code> is the rich text field that writes it, built
-      on Tiptap.
+      <NuxtLink to="/markdown-editor">MarkdownEditor</NuxtLink> is the rich text
+      field that writes it, built on Tiptap.
     </p>
 
     <section class="demo-section" aria-labelledby="markdown-preview">
@@ -274,8 +207,9 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
               >defineAppConfig({ cardan: { markdownImageHosts:
               ['cdn.example.com'] } })</code
             >. The list holds first-party hosts only: a third party's host on it
-            would learn who reads the text after all. MarkdownEditor's preview
-            follows the same list.
+            would learn who reads the text after all.
+            <NuxtLink to="/markdown-editor">MarkdownEditor</NuxtLink> follows
+            the same list.
           </li>
           <li>
             A link to another origin opens in a new window with
@@ -321,8 +255,9 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
         Three notations give a text the HTML element a screen reader announces:
         a quote with its source, an image with its caption and a key on the
         keyboard. They are plain markdown, so they work without
-        <code>trusted</code>, and MarkdownEditor's preview shows them the same
-        way.
+        <code>trusted</code>, and
+        <NuxtLink to="/markdown-editor">MarkdownEditor</NuxtLink> shows them the
+        same way.
       </p>
 
       <Card>
@@ -515,167 +450,6 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
         </ul>
       </Card>
     </section>
-
-    <section class="demo-section" aria-labelledby="markdown-editor">
-      <h2 id="markdown-editor">Markdown Editor</h2>
-      <p class="demo-hint">
-        <code>MarkdownEditor</code> is a rich text field: the text shows as
-        <code>MarkdownPreview</code> renders it, and there is no second pane
-        with a preview. <code>v-model</code> is still the markdown, so the API
-        stores what it stored before; this editor edits the demo text at the top
-        of the page. A text nobody edited is emitted unchanged, byte for byte,
-        and an edit rewrites only the block it is in: every other block keeps
-        its own source, also a notation the editor has no button for.
-        <code>autofocus</code> works on mount, so the switch remounts the
-        editor.
-      </p>
-
-      <Card>
-        <div class="markdown-editor-switch">
-          <Switch v-model="editorAutofocus" label="autofocus (remounts)" />
-        </div>
-
-        <MarkdownEditor
-          :key="String(editorAutofocus)"
-          v-model="content"
-          :autofocus="editorAutofocus"
-          label="Markdown Editor"
-          hide-label
-        />
-      </Card>
-
-      <p class="demo-hint">
-        An empty editor, with a <code>placeholder</code> and an
-        <code>instruction</code>. Under it stands the markdown it emits, as the
-        API would store it.
-      </p>
-
-      <Card>
-        <MarkdownEditor
-          v-model="note"
-          label="Note"
-          placeholder="Write a note"
-          instruction="Markdown works: type ## for a heading or - for a list."
-        />
-
-        <pre
-          class="markdown-notation-source markdown-note-source"
-          data-case="note-source"
-          >{{ note }}</pre>
-      </Card>
-
-      <h3 id="markdown-editor-writing">Writing</h3>
-      <Card>
-        <ul class="markdown-notes markdown-notes--first">
-          <li>
-            Typing markdown formats the text: <code>## </code> starts a heading,
-            <code>- </code> and <code>1. </code> a list, <code>&gt; </code> a
-            quote and three backticks a code block; <code>**bold**</code>,
-            <code>*italic*</code>, a pair of backticks,
-            <code>==marked==</code> and <code>[[Ctrl]]</code> format the words
-            between them. Pasted text is read as markdown, and pasted HTML is
-            reduced to what the editor knows: no styles, no scripts.
-          </li>
-          <li>
-            Raw HTML stays text, as in <code>MarkdownPreview</code>'s safe mode,
-            and so do the <code>{…}</code> attributes, which the reader's page
-            applies. An image loads only from this site or a host in
-            <code>cardan.markdownImageHosts</code>; any other shows as its alt
-            text. A bare YouTube or Vimeo link is a link here and a player for
-            the reader.
-          </li>
-          <li>
-            Where an edit rewrites a block, it writes one notation:
-            <code>-</code> for a bullet, <code>*</code> and <code>**</code> for
-            italic and bold, <code>#</code> for a heading, <code>---</code> for
-            a rule and a fence of backticks for code, also for code that was
-            indented. A line break inside a paragraph, which a reader sees as a
-            space, becomes a space.
-          </li>
-        </ul>
-      </Card>
-
-      <h3 id="markdown-editor-keyboard">The keyboard</h3>
-      <p class="demo-hint">
-        <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> always leave the
-        text, as in every other field, also in a list, a table and a Dialog:
-        there is no mode to switch. The toolbar is one tab stop before the text;
-        the arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> move between its
-        buttons, and a button pressed from the keyboard keeps the focus, so its
-        new state is read out. Each button shows its shortcut on hover and on
-        focus. This is the editor's whole keymap on your platform, for a project
-        to check before it binds a key of its own:
-      </p>
-
-      <Card>
-        <ul class="markdown-keymap">
-          <li v-for="entry in keymap" :key="entry.name">
-            <span>{{ entry.name }}</span>
-            <span class="markdown-keymap-keys">
-              <template v-for="(key, index) in entry.keys" :key="key">
-                <template v-if="index">+</template><kbd>{{ key }}</kbd>
-              </template>
-            </span>
-          </li>
-        </ul>
-      </Card>
-
-      <h3 id="markdown-editor-page-keys">The page's own shortcuts</h3>
-      <p class="demo-hint">
-        The editor binds nothing to <kbd>Option</kbd> (<kbd>Alt</kbd>) with a
-        letter, with <kbd>Enter</kbd> or with an arrow up or down, and it does
-        not act on a key the page has cancelled. So a project can bind such a
-        key on <code>window</code> and cancel its <code>keydown</code>: the
-        shortcut runs and nothing is typed, where macOS would otherwise type ß
-        for <kbd>Option</kbd>+<kbd>S</kbd> or start an accent for
-        <kbd>Option</kbd>+<kbd>N</kbd>. Without a binding the same keys type
-        their character, as do the <kbd>AltGr</kbd> combinations of a Windows or
-        Linux layout. Switch the shortcut on and press <kbd>Option</kbd>+<kbd
-          >S</kbd
-        >
-        or <kbd>Option</kbd>+<kbd>N</kbd> in an editor above.
-      </p>
-
-      <Card>
-        <Switch
-          v-model="pageShortcut"
-          label="Bind Option+S and Option+N on the page"
-        />
-        <p class="markdown-page-shortcut" role="status">
-          The page's shortcut ran {{ pageShortcutCount }} times.
-        </p>
-      </Card>
-
-      <p class="demo-hint">
-        In a Dialog the editor behaves the same: <kbd>Tab</kbd> walks on to the
-        dialog's next control and <kbd>Escape</kbd> closes the dialog.
-      </p>
-
-      <Card>
-        <Button
-          label="Open editor in a dialog"
-          @click="editorDialogRef?.openDialog()"
-        />
-      </Card>
-    </section>
-
-    <Dialog
-      ref="editorDialog"
-      label="Edit a note"
-      class="markdown-editor-dialog"
-    >
-      <div class="markdown-editor-dialog-fields">
-        <Input label="Title" />
-        <Switch v-model="dialogError" label="custom-error" />
-        <MarkdownEditor
-          v-model="dialogContent"
-          label="Note"
-          :custom-error="
-            dialogError ? 'The note could not be saved.' : undefined
-          "
-        />
-      </div>
-    </Dialog>
   </div>
 </template>
 
@@ -725,57 +499,5 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
   .markdown-notes {
     margin-block: var(--space-xl) 0;
   }
-
-  .markdown-notes--first {
-    margin-block-start: 0;
-  }
-
-  .markdown-editor-switch {
-    margin-block-end: var(--space-md);
-  }
-
-  .markdown-keymap {
-    display: grid;
-    gap: var(--space-xs) var(--space-xl);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-
-    @media (min-width: 768px) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    li {
-      display: flex;
-      justify-content: space-between;
-      gap: var(--space-md);
-    }
-  }
-
-  .markdown-keymap-keys {
-    white-space: nowrap;
-  }
-
-  .markdown-note-source {
-    min-block-size: 1lh;
-    margin-block-start: var(--space-md);
-  }
-
-  .markdown-page-shortcut {
-    margin-block: var(--space-md) 0;
-  }
-}
-
-.markdown-editor-dialog {
-  --dialog-max-width: 600px;
-
-  .dialog-content {
-    padding: var(--space-xl);
-  }
-}
-
-.markdown-editor-dialog-fields {
-  display: grid;
-  gap: var(--space-md);
 }
 </style>

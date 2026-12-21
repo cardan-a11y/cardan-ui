@@ -6,9 +6,13 @@ import {
   mergeAttributes,
 } from '@tiptap/core';
 import { Plugin } from '@tiptap/pm/state';
+import type { EditorState, Transaction } from '@tiptap/pm/state';
+import { Mark as PMMark } from '@tiptap/pm/model';
+import type { MarkType, Node as PMNode } from '@tiptap/pm/model';
 import { codeLanguages, isMac, isPageKey, isTabForward } from './editorKeys';
 import { highlightPlugin } from './editorHighlight';
 import { imageLoads } from './extensions';
+import { bareLinks } from './editorMarkdown';
 import MarkdownEditorCodeBlock from './MarkdownEditorCodeBlock.vue';
 import StarterKit from '@tiptap/starter-kit';
 import { CodeBlock as StockCodeBlock } from '@tiptap/extension-code-block';
@@ -108,6 +112,116 @@ const MarkdownAttributes = Extension.create({
   ],
 });
 
+type Run = { from: number; text: string; marks: readonly PMMark[] };
+
+/** The runs of plain text in a block that linkify reads: no code, no link of the user's */
+function textRuns(block: PMNode, start: number, link: MarkType) {
+  const runs: Run[] = [];
+  let run: Run | undefined;
+
+  block.forEach((child, offset) => {
+    const own = child.marks.some(
+      (mark) => mark.type.spec.code || (mark.type === link && !mark.attrs.bare),
+    );
+    if (!child.isText || own) {
+      run = undefined;
+      return;
+    }
+    const marks = child.marks.filter((mark) => mark.type !== link);
+    if (run && PMMark.sameSet(run.marks, marks)) run.text += child.text;
+    else runs.push((run = { from: start + offset, text: child.text!, marks }));
+  });
+
+  return runs;
+}
+
+/** The bare links in a range now: offsets, text and address */
+function linkedNow(
+  state: EditorState,
+  from: number,
+  to: number,
+  link: MarkType,
+) {
+  const found: { from: number; to: number; text: string; href: string }[] = [];
+  state.doc.nodesBetween(from, to, (node, pos) => {
+    const mark = link.isInSet(node.marks);
+    if (!node.isText || !mark) return;
+    const last = found.at(-1);
+    if (last && last.to === pos && last.href === mark.attrs.href) {
+      last.to += node.nodeSize;
+      last.text += node.text;
+    } else {
+      found.push({
+        from: pos,
+        to: pos + node.nodeSize,
+        text: node.text!,
+        href: mark.attrs.href,
+      });
+    }
+  });
+  return found;
+}
+
+/**
+ * Shows a bare address as a link while it is typed, where markdown-it's
+ * linkify would link it, with `bare` so the value keeps it as typed
+ */
+function bareLinkPlugin(link: MarkType) {
+  return new Plugin({
+    appendTransaction(transactions, before, state) {
+      if (!transactions.some((tr) => tr.docChanged)) return null;
+      const start = before.doc.content.findDiffStart(state.doc.content);
+      if (start === null) return null;
+      const end = Math.max(
+        before.doc.content.findDiffEnd(state.doc.content)?.b ?? start,
+        start,
+      );
+
+      let tr: Transaction | undefined;
+      state.doc.nodesBetween(
+        start,
+        Math.min(end + 1, state.doc.content.size),
+        (node, pos) => {
+          if (!node.isTextblock) return true;
+          if (node.type.spec.code) return false;
+
+          for (const run of textRuns(node, pos + 1, link)) {
+            const to = run.from + run.text.length;
+            const wanted = bareLinks(run.text).map((found) => ({
+              ...found,
+              from: run.from + found.from,
+              to: run.from + found.to,
+            }));
+            const now = linkedNow(state, run.from, to, link);
+            const same =
+              wanted.length === now.length &&
+              wanted.every(
+                (want, index) =>
+                  want.from === now[index]!.from &&
+                  want.to === now[index]!.to &&
+                  want.href === now[index]!.href,
+              );
+            if (same) continue;
+
+            tr ??= state.tr;
+            tr.removeMark(run.from, to, link);
+            for (const want of wanted) {
+              tr.addMark(
+                want.from,
+                want.to,
+                link.create({ href: want.href, bare: want.text }),
+              );
+            }
+          }
+          return false;
+        },
+      );
+
+      return tr ?? null;
+    },
+  });
+}
+
 type Options = {
   imageHosts: () => readonly string[];
   /** Mod+K: the component opens its link dialog */
@@ -148,27 +262,30 @@ const PageKeys = Extension.create<Options>({
     };
   },
 
-  addProseMirrorPlugins: () => [
-    new Plugin({
-      props: {
-        // A DOM handler that returns true skips ProseMirror's keymaps and
-        // leaves the browser's default, where `handleKeyDown` would cancel it
-        handleDOMEvents: {
-          keydown: (view, event) => {
-            if (isTabForward(event)) {
-              const language = codeLanguages(view.dom)[0];
-              if (language) {
-                event.preventDefault();
-                language.focus();
-                return true;
+  addProseMirrorPlugins() {
+    return [
+      bareLinkPlugin(this.editor.schema.marks.link!),
+      new Plugin({
+        props: {
+          // A DOM handler that returns true skips ProseMirror's keymaps and
+          // leaves the browser's default, where `handleKeyDown` would cancel it
+          handleDOMEvents: {
+            keydown: (view, event) => {
+              if (isTabForward(event)) {
+                const language = codeLanguages(view.dom)[0];
+                if (language) {
+                  event.preventDefault();
+                  language.focus();
+                  return true;
+                }
               }
-            }
-            return isPageKey(event);
+              return isPageKey(event);
+            },
           },
         },
-      },
-    }),
-  ],
+      }),
+    ];
+  },
 });
 
 export function markdownEditorExtensions(options: Options) {

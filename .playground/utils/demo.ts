@@ -86,6 +86,11 @@ export const navGroups: { id: string; label: string; items: NavItem[] }[] = [
     items: [
       { id: 'prose', to: '/prose', label: 'Prose' },
       { id: 'md', to: '/markdown', label: 'Markdown' },
+      {
+        id: 'markdown-editor',
+        to: '/markdown-editor',
+        label: 'Markdown Editor',
+      },
       { id: 'video', to: '/video', label: 'Video Player' },
     ],
   },

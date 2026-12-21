@@ -87,6 +87,7 @@ const {
   /** The id of the textbox */
   controls: string;
   states?: MarkdownEditorToolStates;
+  /** Disabled or read-only: no button is available, and none is a tab stop */
   disabled?: boolean;
 }>();
 
@@ -227,7 +228,7 @@ defineExpose({ hasFocus });
         :aria-keyshortcuts="ariaShortcuts[tool.format]"
         :aria-pressed="pressedOf(tool.format)"
         :aria-disabled="!isAvailable(tool.format)"
-        :tabindex="tool.format === stop ? 0 : -1"
+        :tabindex="!disabled && tool.format === stop ? 0 : -1"
         :data-format="tool.format"
         @click="press(tool.format)"
       />

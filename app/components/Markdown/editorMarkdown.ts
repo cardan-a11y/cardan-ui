@@ -35,6 +35,26 @@ md.core.ruler.push('cell_paragraphs', (state) => {
   state.tokens = tokens;
 });
 
+/**
+ * The addresses in a run of text that markdown-it's linkify makes a link of:
+ * the offsets, the text as typed and the link's address
+ */
+export function bareLinks(text: string) {
+  return (md.linkify.match(text) ?? []).flatMap((match) => {
+    const href = md.normalizeLink(match.url);
+    return md.validateLink(href)
+      ? [
+          {
+            from: match.index,
+            to: match.lastIndex,
+            text: text.slice(match.index, match.lastIndex),
+            href,
+          },
+        ]
+      : [];
+  });
+}
+
 function isTight(tokens: readonly Token[], index: number) {
   for (let i = index + 1; i < tokens.length; i++) {
     if (tokens[i]!.type !== 'list_item_open') return tokens[i]!.hidden;
@@ -252,6 +272,8 @@ export type MarkdownCodec = {
 export function createMarkdownCodec(schema: Schema): MarkdownCodec {
   const parser = createParser(schema);
   let sources = new WeakMap<EditorNode, Source>();
+  /** The blocks as loaded, by index */
+  let kept: EditorNode[] = [];
   let gaps: string[] = [];
   let parsed: { blocks: string[]; gaps: string[] } | undefined;
 
@@ -289,12 +311,27 @@ export function createMarkdownCodec(schema: Schema): MarkdownCodec {
 
   function keep(document: EditorNode) {
     sources = new WeakMap();
+    kept = [];
     gaps = parsed?.gaps ?? [];
 
     parsed?.blocks.forEach((text, index) => {
       const node = document.maybeChild(index);
-      if (node) sources.set(node, { text, index });
+      if (!node) return;
+      sources.set(node, { text, index });
+      kept[index] = node;
     });
+  }
+
+  /** A block's source; an undo rebuilds a block, which equals the one loaded at its place */
+  function sourceOf(node: EditorNode, index: number) {
+    const source = sources.get(node);
+    if (source) return source;
+
+    const loaded = kept[index];
+    if (!loaded || !loaded.eq(node)) return undefined;
+    const found = sources.get(loaded);
+    if (found) sources.set(node, found);
+    return found;
   }
 
   function serialize(document: EditorNode) {
@@ -304,8 +341,8 @@ export function createMarkdownCodec(schema: Schema): MarkdownCodec {
     let previous: number | undefined;
     let first = true;
 
-    document.forEach((node) => {
-      const source = sources.get(node);
+    document.forEach((node, _, index) => {
+      const source = sourceOf(node, index);
       const text = source?.text ?? serializeBlock(schema, node);
       // An empty paragraph or heading, such as the one the editor keeps at the end
       const blank =

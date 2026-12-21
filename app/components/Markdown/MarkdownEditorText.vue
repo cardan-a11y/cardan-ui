@@ -12,6 +12,7 @@ import { createMarkdownCodec } from './editorMarkdown';
 import type { MarkdownCodec } from './editorMarkdown';
 import { markdownEditorExtensions } from './editorExtensions';
 import { editorDisabledKey, type MarkdownEditorFormat } from './editorKeys';
+import { linkHref } from './editorLink';
 import type { MarkdownEditorToolStates } from './MarkdownEditorToolbar.vue';
 
 const {
@@ -19,13 +20,15 @@ const {
   placeholder = undefined,
   attributes,
   disabled,
+  readonly,
   autofocus,
 } = defineProps<{
   id: string;
   placeholder?: string;
-  /** The textbox's ARIA attributes, which the field works out */
+  /** The textbox's attributes, which the field works out */
   attributes: Record<string, string | undefined>;
   disabled?: boolean;
+  readonly?: boolean;
   autofocus?: boolean;
 }>();
 
@@ -42,8 +45,13 @@ const appConfig = useAppConfig();
 
 provide(
   editorDisabledKey,
-  computed(() => disabled),
+  computed(() => disabled || readonly),
 );
+
+/** The space above the caret that the sticky toolbar covers; none where it does not stick */
+let scrollMargin: number | undefined;
+/** Room between the caret and the toolbar's lower edge, in px */
+const CARET_GAP = 8;
 
 const editor = shallowRef<Editor>();
 let codec: MarkdownCodec | undefined;
@@ -69,6 +77,9 @@ function editorProps() {
           role: 'textbox',
           'aria-multiline': 'true',
           'aria-disabled': disabled ? 'true' : undefined,
+          'aria-readonly': readonly && !disabled ? 'true' : undefined,
+          // A read-only text is not editable, but is read and selected as a textarea's
+          tabindex: readonly && !disabled ? '0' : undefined,
           'aria-placeholder': placeholder,
           'data-placeholder': placeholder,
           class: [
@@ -83,7 +94,61 @@ function editorProps() {
     // Pasted text is markdown
     clipboardTextParser: (text: string) =>
       Slice.maxOpen(codec!.parse(text).content),
+    ...(scrollMargin && {
+      scrollMargin: { top: scrollMargin, right: 5, bottom: 5, left: 5 },
+      scrollThreshold: { top: scrollMargin, right: 0, bottom: 0, left: 0 },
+    }),
   };
+}
+
+/** The caret stays clear of the toolbar, and of the AppHeader it sticks under */
+function measureToolbar() {
+  const box = editor.value?.view.dom.closest<HTMLElement>(
+    '.markdown-editor-box',
+  );
+  const toolbar = box?.querySelector<HTMLElement>('.markdown-editor-toolbar');
+  if (!box || !toolbar) return;
+
+  const style = getComputedStyle(toolbar);
+  const sticky = style.position === 'sticky';
+  const margin = sticky
+    ? Math.ceil((parseFloat(style.top) || 0) + toolbar.offsetHeight) + CARET_GAP
+    : undefined;
+  // A control in the text (a code block's Language) scrolls clear of it too
+  if (sticky) {
+    box.style.setProperty(
+      '--markdown-editor-toolbar-cover',
+      `${toolbar.offsetHeight + CARET_GAP}px`,
+    );
+  } else {
+    box.style.removeProperty('--markdown-editor-toolbar-cover');
+  }
+  if (margin === scrollMargin) return;
+
+  scrollMargin = margin;
+  editor.value?.setOptions({ editorProps: editorProps() });
+}
+
+let covering = false;
+
+/**
+ * The page's scroll padding while the text has focus: the browser's own caret
+ * moves (an arrow key within a paragraph) keep clear of the toolbar too
+ */
+function coverPage(focused: boolean) {
+  const root = document.documentElement.style;
+  if (focused && scrollMargin) {
+    root.setProperty('scroll-padding-block-start', `${scrollMargin}px`);
+    covering = true;
+  } else if (covering) {
+    root.removeProperty('scroll-padding-block-start');
+    covering = false;
+  }
+}
+
+function onResize() {
+  measureToolbar();
+  coverPage(!!editor.value?.isFocused);
 }
 
 function load(text: string) {
@@ -127,36 +192,47 @@ onMounted(() => {
     }),
     // The styles a ProseMirror view needs are in this file
     injectCSS: false,
-    editable: !disabled,
+    editable: !disabled && !readonly,
+    autofocus: autofocus ? 'start' : false,
     editorProps: editorProps(),
     onUpdate,
     onTransaction: report,
-    onBlur: ({ event }) => emit('blur', event),
+    onFocus: () => {
+      measureToolbar();
+      coverPage(true);
+    },
+    onBlur: ({ event }) => {
+      coverPage(false);
+      emit('blur', event);
+    },
   });
+  window.addEventListener('resize', onResize);
 
   codec = createMarkdownCodec(instance.schema);
   editor.value = instance;
   load(content.value ?? '');
 
-  nextTick(() => {
-    if (autofocus) focus();
-  });
+  nextTick(measureToolbar);
 });
 
-onBeforeUnmount(() => editor.value?.destroy());
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', onResize);
+  coverPage(false);
+  editor.value?.destroy();
+});
 
 watch(content, (value) => {
   if ((value ?? '') !== shown) load(value ?? '');
 });
 
+// As text: the field passes a new object at each render
 watch(
-  () => [attributes, placeholder, disabled],
+  () => JSON.stringify([attributes, placeholder, disabled, readonly]),
   () => {
-    editor.value?.setEditable(!disabled, false);
+    editor.value?.setEditable(!disabled && !readonly, false);
     editor.value?.setOptions({ editorProps: editorProps() });
     report();
   },
-  { deep: true },
 );
 
 function focus() {
@@ -210,17 +286,16 @@ function report() {
   });
 }
 
-const status = ref('');
+const { status, say } = useStatusMessage();
 
 function announce(text: string) {
-  status.value = '';
-  nextTick(() => (status.value = text));
+  say(() => text);
 }
 
 /** Runs a format of the toolbar; from the keyboard the focus stays on its button */
 function press(format: MarkdownEditorFormat, fromKeyboard: boolean) {
   const instance = editor.value;
-  if (!instance || disabled) return;
+  if (!instance || disabled || readonly) return;
   if (format === 'link') return openLink(fromKeyboard);
   if (!fromKeyboard) focus();
 
@@ -257,26 +332,25 @@ function press(format: MarkdownEditorFormat, fromKeyboard: boolean) {
 defineExpose({ focus, press });
 
 const linkDialogRef = useTemplateRef<DialogComponent>('linkDialog');
+const linkInputRef = useTemplateRef<InputComponent>('linkInput');
 const linkAddress = ref('');
 const linkActive = ref(false);
+/** An address that is no link, such as `javascript:`: said on the field, nothing written */
+const linkError = ref<string>();
+const linkFormId = `${id}-link`;
 let linkFromToolbar = false;
+
+watch(linkAddress, () => (linkError.value = undefined));
 
 function openLink(fromToolbar = false) {
   const instance = editor.value;
-  if (!instance || disabled) return;
+  if (!instance || disabled || readonly) return;
 
   linkFromToolbar = fromToolbar;
   linkActive.value = instance.isActive('link');
   linkAddress.value = instance.getAttributes('link').href ?? '';
+  linkError.value = undefined;
   linkDialogRef.value?.openDialog();
-}
-
-/** A bare host gets `https://`; a path, an anchor and a scheme stay */
-function linkHref(address: string) {
-  const trimmed = address.trim();
-  return /^([a-z][a-z\d+.-]*:|[/#?.])/i.test(trimmed)
-    ? trimmed
-    : `https://${trimmed}`;
 }
 
 async function closeLink() {
@@ -290,6 +364,11 @@ async function applyLink() {
   if (!linkAddress.value.trim()) return removeLink();
 
   const href = linkHref(linkAddress.value);
+  if (!href) {
+    linkError.value = t('markdown-editor.link-refused');
+    linkInputRef.value?.focusElement();
+    return;
+  }
   const chain = instance.chain();
 
   if (instance.state.selection.empty && !linkActive.value) {
@@ -323,39 +402,50 @@ async function removeLink() {
 
     <p class="visuallyhidden" role="status">{{ status }}</p>
 
-    <Dialog
-      ref="linkDialog"
-      :label="t('markdown-editor.link')"
-      position="center"
-      class="markdown-editor-link-dialog"
-    >
-      <Input
-        v-model="linkAddress"
-        class="markdown-editor-link-address"
-        :label="t('markdown-editor.link-address')"
-        :instruction="t('markdown-editor.link-instruction')"
-        autofocus
-        autocomplete="off"
-        autocapitalize="off"
-        spellcheck="false"
-        @keydown.enter.prevent="applyLink"
-      />
+    <!-- Outside the field: no form in the page's form, no field style in the field's -->
+    <Teleport to="body">
+      <Dialog
+        ref="linkDialog"
+        :label="t('markdown-editor.link')"
+        position="center"
+        class="markdown-editor-link-dialog"
+      >
+        <Form
+          :id="linkFormId"
+          class="markdown-editor-link-form"
+          @submit="applyLink"
+        >
+          <Input
+            ref="linkInput"
+            v-model="linkAddress"
+            class="markdown-editor-link-address"
+            :label="t('markdown-editor.link-address')"
+            :instruction="t('markdown-editor.link-instruction')"
+            :custom-error="linkError"
+            autofocus
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+        </Form>
 
-      <template #buttons>
-        <Button
-          v-if="linkActive"
-          variant="danger"
-          icon="material-symbols:link-off-rounded"
-          :label="t('markdown-editor.link-remove')"
-          @click="removeLink"
-        />
-        <Button
-          variant="black"
-          :label="t('general.apply')"
-          @click="applyLink"
-        />
-      </template>
-    </Dialog>
+        <template #buttons>
+          <Button
+            v-if="linkActive"
+            variant="danger"
+            icon="material-symbols:link-off-rounded"
+            :label="t('markdown-editor.link-remove')"
+            @click="removeLink"
+          />
+          <Button
+            type="submit"
+            :form="linkFormId"
+            variant="black"
+            :label="t('general.apply')"
+          />
+        </template>
+      </Dialog>
+    </Teleport>
   </div>
 </template>
 
@@ -367,14 +457,17 @@ async function removeLink() {
 }
 
 .markdown-editor-text {
-  min-block-size: 9rem;
+  min-block-size: var(--markdown-editor-min-block-size);
   padding: var(--space-sm);
   border-end-start-radius: inherit;
   border-end-end-radius: inherit;
   overflow-wrap: anywhere;
-  /* The field's box draws the ring; forced colors still get one here */
-  outline: 2px solid transparent;
-  outline-offset: -2px;
+  /* The field's box shows the focus, as an input's border does */
+  &:focus {
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+  }
+
   position: relative;
   font-variant-ligatures: none;
 
@@ -426,10 +519,12 @@ async function removeLink() {
     }
   }
 
-  &.markdown-editor-text--empty > :first-child::before {
+  /* On the text itself, whose attribute `attr()` reads, over its empty first line */
+  &.markdown-editor-text--empty::before {
     content: attr(data-placeholder);
-    float: inline-start;
-    block-size: 0;
+    position: absolute;
+    inset-block-start: var(--space-sm);
+    inset-inline: var(--space-sm);
     color: var(--color-grey-text);
     pointer-events: none;
   }
@@ -466,6 +561,16 @@ async function removeLink() {
     background-color: var(--color-grey-bg);
   }
 
+  /* The field's error is about its text, not a code block's language */
+  .markdown-editor-code-block-bar .markdown-editor-code-block-language .select {
+    scroll-margin-block-start: var(--markdown-editor-toolbar-cover, 0px);
+    border-color: var(--color-grey-graphic);
+
+    &:focus {
+      border-color: var(--focus-color);
+    }
+  }
+
   .markdown-editor-code-block-label {
     font-size: var(--font-size-sm);
   }
@@ -499,6 +604,7 @@ async function removeLink() {
 .markdown-editor-link-dialog {
   --dialog-max-width: 28rem;
 
+  .markdown-editor-link-form,
   .markdown-editor-link-address {
     inline-size: 100%;
   }

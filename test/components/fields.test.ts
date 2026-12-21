@@ -16,6 +16,7 @@ import {
   ComboBox,
   DatePicker,
   Input,
+  MarkdownEditor,
   RadioGroup,
   Select,
   SpinButton,
@@ -64,6 +65,8 @@ interface Field {
   describedby?: boolean;
   /** Takes `readonly`, which the browser does not check either */
   readonly?: boolean;
+  /** Waits for a control that renders after mount; a tick without it */
+  settle?: () => Promise<void>;
 }
 
 const fields: Record<string, Field> = {
@@ -167,14 +170,42 @@ const fields: Record<string, Field> = {
     hide: 'hideLabel',
     attrs: true,
   },
+  MarkdownEditor: {
+    component: MarkdownEditor,
+    props: { modelValue: '' },
+    control: (w) => w.get('[role="textbox"]'),
+    missing: 'Colour is missing',
+    filled: 'red',
+    // Typed as the browser does into a contenteditable: the editor reads the DOM
+    change: async (w) => {
+      w.get('[role="textbox"] p').element.textContent = 'green';
+      await vi.waitFor(() =>
+        expect(w.emitted('update:modelValue')?.at(-1)).toEqual(['green']),
+      );
+    },
+    readonly: true,
+    hide: 'hideLabel',
+    attrs: true,
+    describedby: true,
+    // The text loads on demand, in a ClientOnly
+    settle: async () => {
+      await vi.waitFor(() =>
+        expect(document.querySelector('[role="textbox"]')).not.toBeNull(),
+      );
+      await nextTick();
+    },
+  },
 };
+
+/** After a mount or a change: the field's control is in, its attributes current */
+const settle = (field: Field) => (field.settle ?? nextTick)();
 
 async function mountField(field: Field, props: Record<string, unknown> = {}) {
   const wrapper = await mountSuspended(field.component, {
     props: { label: 'Colour', ...field.props, ...props } as never,
     attachTo: document.body,
   });
-  await nextTick();
+  await settle(field);
   return { wrapper, control: field.control(wrapper) };
 }
 
@@ -196,7 +227,7 @@ describe.each(Object.entries(fields))('%s, as a field', (_, field) => {
     expect(wrapper.text()).toContain(field.missing);
 
     await wrapper.setProps({ showInvalid: true } as never);
-    await nextTick();
+    await settle(field);
     expect(description(control)).toContain(field.missing);
     expect(control.attributes('aria-invalid')).toBe(
       field.group ? undefined : 'true',
@@ -220,11 +251,11 @@ describe.each(Object.entries(fields))('%s, as a field', (_, field) => {
         required: true,
       } as never),
     ]);
-    await nextTick();
+    await settle(field);
     const control = field.control(wrapper);
 
     await wrapper.get('form').trigger('submit');
-    await nextTick();
+    await settle(field);
 
     expect(description(control)).toContain(field.missing);
     expect(control.attributes('aria-invalid')).toBe(
@@ -245,11 +276,11 @@ describe.each(Object.entries(fields))('%s, as a field', (_, field) => {
         // Another field fails, so the Form shows errors
         h('input', { required: true, 'aria-label': 'Other' }),
       ]);
-      await nextTick();
+      await settle(field);
       const control = field.control(wrapper.findComponent(field.component));
 
       await wrapper.get('form').trigger('submit');
-      await nextTick();
+      await settle(field);
 
       expect(description(control)).not.toContain(field.missing);
       expect(control.attributes('aria-invalid')).toBeUndefined();
@@ -266,7 +297,7 @@ describe.each(Object.entries(fields))('%s, as a field', (_, field) => {
       expect(description(control)).toContain(field.missing);
 
       await wrapper.setProps({ [state]: true } as never);
-      await nextTick();
+      await settle(field);
       expect(description(control)).not.toContain(field.missing);
       expect(control.attributes('aria-invalid')).toBeUndefined();
     },
@@ -294,15 +325,15 @@ describe.each(Object.entries(fields))('%s, as a field', (_, field) => {
       await expectNoViolations();
 
       await field.change!(wrapper);
-      await nextTick();
+      await settle(field);
       expect(description(control)).not.toContain('Sold out');
       expect(control.attributes('aria-invalid')).toBeUndefined();
 
       await wrapper.setProps({ customError: 'Sold out again' } as never);
-      await nextTick();
+      await settle(field);
       expect(description(control)).toContain('Sold out again');
       await wrapper.setProps({ customError: undefined } as never);
-      await nextTick();
+      await settle(field);
       expect(description(control)).not.toContain('Sold out again');
     },
   );
@@ -326,12 +357,12 @@ describe.each(Object.entries(fields))('%s, as a field', (_, field) => {
       ],
       { onSubmit: () => onSubmit(customError) },
     );
-    await nextTick();
+    await settle(field);
     const control = field.control(wrapper.findComponent(field.component));
     expect(description(control)).toContain('Sold out');
 
     await field.change!(wrapper.findComponent(field.component) as Wrapper);
-    await nextTick();
+    await settle(field);
     expect(description(control)).not.toContain('Sold out');
     return { wrapper, control };
   }
@@ -342,7 +373,7 @@ describe.each(Object.entries(fields))('%s, as a field', (_, field) => {
       const { wrapper, control } = await mountWithCustomError(() => {});
 
       await wrapper.get('form').trigger('submit');
-      await nextTick();
+      await settle(field);
       expect(description(control)).toContain('Sold out');
       expect(control.attributes('aria-invalid')).toBe(
         field.group ? undefined : 'true',
@@ -358,7 +389,7 @@ describe.each(Object.entries(fields))('%s, as a field', (_, field) => {
       ]);
 
       await wrapper.get('form').trigger('submit');
-      await nextTick();
+      await settle(field);
       expect(description(control)).not.toContain('Sold out');
       expect(control.attributes('aria-invalid')).toBeUndefined();
     },
@@ -379,8 +410,8 @@ describe.each(Object.entries(fields))('%s, as a field', (_, field) => {
       });
 
       await wrapper.get('form').trigger('submit');
-      await nextTick();
-      await nextTick();
+      await settle(field);
+      await settle(field);
       changes.push(
         ...observer.takeRecords().map((record) => record.attributeName!),
       );
@@ -409,7 +440,7 @@ describe.each(Object.entries(fields))('%s, as a field', (_, field) => {
       }),
       { attachTo: document.body },
     );
-    await nextTick();
+    await settle(field);
 
     const named = wrapper.findAllComponents(field.component).map((child) => {
       const control = field.control(child as Wrapper);
@@ -430,7 +461,7 @@ describe.each(Object.entries(fields))('%s, as a field', (_, field) => {
         attrs: { 'data-test': 'colour', class: 'wide', style: 'color: red' },
         attachTo: document.body,
       });
-      await nextTick();
+      await settle(field);
 
       const control = field.control(wrapper);
       expect(control.attributes('data-test')).toBe('colour');

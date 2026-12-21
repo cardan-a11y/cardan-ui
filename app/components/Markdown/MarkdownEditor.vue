@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { StyleValue } from 'vue';
 import type { MarkdownEditorFormat } from './editorKeys';
 import type { MarkdownEditorToolStates } from './MarkdownEditorToolbar.vue';
 
@@ -7,34 +8,50 @@ import type { MarkdownEditorToolStates } from './MarkdownEditorToolbar.vue';
  * MarkdownPreview renders it, and typing markdown formats it. Tab and
  * Shift+Tab always leave the text; a list item is indented from the toolbar
  * or with Ctrl/Cmd+]. An untouched text is emitted unchanged, and an edit
- * rewrites only the block it is in.
+ * rewrites only the block it is in. An attribute with a text or number value
+ * goes to the textbox, `class` and `style` to the field, a listener nowhere
+ * (`blur` is the one event); `name` puts the value in a native form post.
  */
+
+defineOptions({ inheritAttrs: false });
 
 const {
   id = useId(),
   autofocus,
   disabled,
+  readonly,
   label = undefined,
   placeholder = undefined,
+  name = undefined,
+  ariaDescribedby = undefined,
   errorMessage = undefined,
   instruction = undefined,
   customError = undefined,
+  showInvalid = false,
   required,
 } = defineProps<{
   label?: string;
   placeholder?: string;
   id?: string;
+  /** The value goes in a native form post under this name */
+  name?: string;
+  ariaDescribedby?: string;
   required?: boolean;
   hideLabel?: boolean;
   autofocus?: boolean;
   disabled?: boolean;
+  /** The text is read and selected, not changed; the toolbar is unavailable */
+  readonly?: boolean;
   errorMessage?: string;
   instruction?: string;
   /** An error the browser cannot find, such as the server's: shown until the value changes, again at its Form's next valid submit */
   customError?: string;
+  /** Shows the error now; a Form shows it after a failed submit */
+  showInvalid?: boolean;
 }>();
 
 const { t } = useI18n();
+const { controlAttrs } = useControlAttrs();
 
 const content = defineModel<string>();
 const textRef = useTemplateRef<{
@@ -48,25 +65,44 @@ function focusEditor() {
   textRef.value?.focus();
 }
 
+const blank = computed(() => !content.value?.trim());
+
 const { customErrorActive, clearCustomError, errorShown } = useCustomError(
   () => customError,
   {
-    invalid: () => !!required && !content.value?.trim(),
-    exempt: () => disabled,
+    invalid: () => !!required && blank.value,
+    showInvalid: () => showInvalid,
+    exempt: () => disabled || readonly,
   },
 );
 
 watch(content, clearCustomError);
 
-const textAttributes = computed<Record<string, string | undefined>>(() => ({
-  'aria-labelledby': label ? `label-${id}` : undefined,
-  'aria-describedby':
-    [instruction && `instruction-${id}`, errorShown.value && `error-${id}`]
-      .filter(Boolean)
-      .join(' ') || undefined,
-  'aria-required': required ? 'true' : undefined,
-  'aria-invalid': errorShown.value ? 'true' : undefined,
-}));
+/** The textbox's own attributes, then those on the component (`aria-label`, `data-*`) */
+function textAttributes(): Record<string, string | undefined> {
+  const passed = Object.fromEntries(
+    Object.entries(controlAttrs()).flatMap(([key, value]) =>
+      typeof value === 'string' || typeof value === 'number'
+        ? [[key, String(value)]]
+        : [],
+    ),
+  );
+
+  return {
+    'aria-labelledby': label ? `label-${id}` : undefined,
+    'aria-describedby':
+      [
+        ariaDescribedby,
+        instruction && `instruction-${id}`,
+        errorShown.value && `error-${id}`,
+      ]
+        .filter(Boolean)
+        .join(' ') || undefined,
+    'aria-required': required ? 'true' : undefined,
+    'aria-invalid': errorShown.value ? 'true' : undefined,
+    ...passed,
+  };
+}
 
 defineExpose({
   focusEditor,
@@ -74,11 +110,13 @@ defineExpose({
 
 const computedErrorMessage = computed(() => {
   if (errorMessage) return errorMessage;
-  if (required && !content.value?.trim()) {
+  if (required && blank.value) {
     return t('form.missing-value', { item: label });
   }
   return t('form.invalid-value');
 });
+
+const attrs = useAttrs();
 
 const emit = defineEmits<{
   blur: [value: Event];
@@ -86,25 +124,45 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div :class="['markdown-editor', customErrorActive && 'custom-error']">
-    <div
-      :id="`label-${id}`"
-      :class="['markdown-editor-label', hideLabel && 'visuallyhidden']"
-      @click="focusEditor()"
-    >
-      <span>{{ label }}</span>
-
-      <RequiredChip v-if="required" />
-
+  <FormField
+    :id="id"
+    :label-for="`value-${id}`"
+    :class="[
+      'markdown-editor',
+      disabled && 'markdown-editor--disabled',
+      attrs.class,
+    ]"
+    :style="attrs.style as StyleValue"
+    :label="label"
+    :hide-label="hideLabel"
+    :required="required"
+    :disabled="disabled"
+    :instruction="instruction"
+    :error-text="
+      required || customError
+        ? customErrorActive
+          ? customError
+          : computedErrorMessage
+        : undefined
+    "
+    :show-invalid="showInvalid"
+    :custom-error="customErrorActive"
+  >
+    <template #label>
       <slot name="label" />
-    </div>
+    </template>
 
-    <div :class="['markdown-editor-box', disabled && 'disabled']">
+    <div
+      :class="[
+        'markdown-editor-box',
+        readonly && !disabled && 'markdown-editor-box--readonly',
+      ]"
+    >
       <MarkdownEditorToolbar
         :label="label"
         :controls="`text-${id}`"
         :states="toolStates"
-        :disabled="disabled"
+        :disabled="disabled || readonly"
         @press="(format, fromKeyboard) => textRef?.press(format, fromKeyboard)"
       />
 
@@ -116,66 +174,52 @@ const emit = defineEmits<{
             ref="text"
             v-model="content"
             :placeholder="placeholder"
-            :attributes="textAttributes"
+            :attributes="textAttributes()"
             :disabled="disabled"
+            :readonly="readonly"
             :autofocus="autofocus"
             @blur="emit('blur', $event)"
             @states="toolStates = $event"
           />
         </ClientOnly>
       </div>
+
+      <!-- The value for the form: its check, a native post, the label's click -->
+      <textarea
+        :id="`value-${id}`"
+        :value="blank ? '' : content"
+        :name="name"
+        :required="required"
+        :disabled="disabled"
+        :readonly="readonly"
+        class="visuallyhidden"
+        aria-hidden="true"
+        tabindex="-1"
+        @focus="focusEditor()"
+      />
     </div>
 
-    <p v-if="instruction" :id="`instruction-${id}`" class="instruction">
-      {{ instruction }}
-    </p>
-
-    <textarea
-      v-if="required"
-      :value="content?.trim()"
-      :required="required"
-      :disabled="disabled"
-      class="visuallyhidden"
-      aria-hidden="true"
-      tabindex="-1"
-      @focus="focusEditor()"
-    />
-
-    <InputError
-      v-if="required || customError"
-      :id="id"
-      :error-text="customErrorActive ? customError : computedErrorMessage"
-    />
-  </div>
+    <template v-if="$slots.end" #end>
+      <slot name="end" />
+    </template>
+  </FormField>
 </template>
 
 <style>
-:where(.markdown-editor) {
-  position: relative;
+/* A block, as wide as its container, where a field is an inline-grid */
+.markdown-editor {
   display: grid;
+}
+
+:where(.markdown-editor) {
+  --markdown-editor-min-block-size: 9rem;
+
   flex-grow: 1;
-  align-content: start;
   min-inline-size: 0;
+}
 
-  .markdown-editor-label {
-    display: inline-flex;
-    gap: var(--flow-sm);
-    min-height: 1.25rem;
-    align-items: center;
-    line-height: var(--line-height-ui, 1.25);
-    font-size: var(--font-size-sm);
-    /* A field label's weight: the `div` misses `:where(label)` */
-    font-weight: var(--font-weight-medium);
-    margin-block-end: var(--flow-xs);
-    color: var(--color-text);
-  }
-
-  .instruction {
-    margin-block-start: var(--flow-xs);
-    margin-block-end: 0;
-    font-size: var(--font-size-xs);
-    color: var(--color-grey-text);
-  }
+:where(.markdown-editor--disabled) {
+  opacity: 35%;
 }
 
 .markdown-editor-box {
@@ -186,29 +230,35 @@ const emit = defineEmits<{
   background-color: var(--color-input-bg);
   color: var(--color-text);
 
-  &:has(.markdown-editor-text:focus-visible) {
-    outline: 2px solid var(--focus-color);
-    outline-offset: 2px;
+  /* As an input: its border and a 1px outline in the focus colour */
+  &:has(.markdown-editor-text:focus) {
+    outline: 1px solid var(--focus-color);
+    border-color: var(--focus-color);
   }
+}
 
-  &.disabled {
-    opacity: 50%;
+.markdown-editor-box--readonly {
+  .markdown-editor-text {
+    color: var(--color-grey-text);
+    background-color: var(--color-grey-bg);
+    caret-color: transparent;
   }
 }
 
 /* An empty text's height, which `.markdown-editor-text` has too */
 .markdown-editor-frame {
   display: grid;
-  min-block-size: 9rem;
+  min-block-size: var(--markdown-editor-min-block-size);
   min-inline-size: 0;
   border-end-start-radius: inherit;
   border-end-end-radius: inherit;
 }
 
-.show-invalid .markdown-editor:has(:invalid),
-.markdown-editor.custom-error {
-  .error-wrapper .error {
-    display: flex;
+:where(.markdown-editor.show-invalid:has(:invalid)),
+:where(.markdown-editor.custom-error),
+:where(.show-invalid) .markdown-editor:has(:invalid) {
+  .markdown-editor-box {
+    border-color: var(--color-red-graphic);
   }
 }
 </style>

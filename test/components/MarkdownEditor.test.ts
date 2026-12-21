@@ -3,6 +3,7 @@ import { defineComponent, h, nextTick } from 'vue';
 import { mountSuspended } from '@nuxt/test-utils/runtime';
 import { MarkdownEditor } from '#components';
 import { accessibleName, description, expectFocused, roleOf } from '../a11y';
+import { addToPage } from '../dom';
 import { mountInForm } from '../form';
 
 /**
@@ -359,6 +360,157 @@ describe('MarkdownEditor', () => {
     const undo = buttons.find((button) => accessibleName(button) === 'Undo')!;
     expect(undo.getAttribute('aria-disabled')).toBe('true');
     expect(undo.disabled).toBe(false);
+  });
+});
+
+describe('MarkdownEditor: as a field', () => {
+  it('has no label box without a label, and takes its name from aria-label on the component', async () => {
+    const wrapper = await mountSuspended(MarkdownEditor, {
+      props: { modelValue: '' },
+      attrs: { 'aria-label': 'Answer', 'data-test': 'answer', class: 'wide' },
+      attachTo: document.body,
+    });
+    await rendered();
+
+    expect(wrapper.find('label').exists()).toBe(false);
+    expect(accessibleName(textbox())).toBe('Answer');
+    expect(textbox().dataset.test).toBe('answer');
+    expect(textbox().classList.contains('wide')).toBe(false);
+    expect(wrapper.classes()).toContain('wide');
+  });
+
+  it('takes its name from aria-labelledby on the component', async () => {
+    addToPage('<h2 id="question">Your answer</h2>');
+    await mountSuspended(MarkdownEditor, {
+      props: { modelValue: '' },
+      attrs: { 'aria-labelledby': 'question' },
+      attachTo: document.body,
+    });
+    await rendered();
+
+    expect(accessibleName(textbox())).toBe('Your answer');
+  });
+
+  it('shows its error above its instruction, as the other fields do', async () => {
+    const wrapper = await mountSuspended(MarkdownEditor, {
+      props: {
+        label: 'Answer',
+        instruction: 'Markdown works',
+        required: true,
+        showInvalid: true,
+        modelValue: '',
+      },
+      attachTo: document.body,
+    });
+    await rendered();
+
+    const error = wrapper.get(`[id^="error-"]`).element;
+    const instruction = wrapper.get(`[id^="instruction-"]`).element;
+    expect(
+      error.compareDocumentPosition(instruction) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(description(textbox())).toBe('Markdown works Answer is missing');
+    expect(textbox().getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it("keeps a parent's aria-describedby before its own description", async () => {
+    addToPage('<p id="hint">Weekdays only</p>');
+    await mountSuspended(MarkdownEditor, {
+      props: {
+        label: 'Answer',
+        instruction: 'Markdown works',
+        ariaDescribedby: 'hint',
+        modelValue: '',
+      },
+      attachTo: document.body,
+    });
+    await rendered();
+
+    expect(description(textbox())).toBe('Weekdays only Markdown works');
+  });
+
+  it('puts its value in the form data with name', async () => {
+    const wrapper = await mountInForm(() => [
+      h(MarkdownEditor, {
+        label: 'Answer',
+        name: 'answer',
+        modelValue: '* one\n* two',
+      }),
+    ]);
+    await rendered();
+
+    const data = new FormData(wrapper.get('form').element as HTMLFormElement);
+    expect(data.get('answer')).toBe('* one\n* two');
+  });
+
+  it('has no tab stop while disabled: not the text, not the toolbar', async () => {
+    await mountSuspended(MarkdownEditor, {
+      props: { label: 'Answer', disabled: true, modelValue: 'Text' },
+      attachTo: document.body,
+    });
+    await rendered();
+
+    expect(textbox().getAttribute('contenteditable')).toBe('false');
+    expect(textbox().hasAttribute('tabindex')).toBe(false);
+    expect(textbox().getAttribute('aria-disabled')).toBe('true');
+    const buttons = [...document.querySelectorAll('[role="toolbar"] button')];
+    expect(buttons.length).toBeGreaterThan(0);
+    expect(
+      buttons.filter((button) => (button as HTMLElement).tabIndex !== -1),
+    ).toEqual([]);
+  });
+
+  it('is read-only: a tab stop that is read, not changed, with no toolbar stop', async () => {
+    const wrapper = await mountSuspended(MarkdownEditor, {
+      props: {
+        label: 'Answer',
+        readonly: true,
+        required: true,
+        showInvalid: true,
+        modelValue: '',
+      },
+      attachTo: document.body,
+    });
+    await rendered();
+
+    expect(textbox().getAttribute('contenteditable')).toBe('false');
+    expect(textbox().getAttribute('tabindex')).toBe('0');
+    expect(textbox().getAttribute('aria-readonly')).toBe('true');
+    // The browser does not check a read-only field: no error
+    expect(textbox().hasAttribute('aria-invalid')).toBe(false);
+    expect(
+      [...document.querySelectorAll('[role="toolbar"] button')].filter(
+        (button) => (button as HTMLElement).tabIndex !== -1,
+      ),
+    ).toEqual([]);
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+  });
+
+  it('shows a typed web address as a link, and keeps it as typed', async () => {
+    const wrapper = await mountSuspended(MarkdownEditor, {
+      props: {
+        label: 'Answer',
+        modelValue: '',
+        'onUpdate:modelValue': (value?: string) => {
+          void wrapper.setProps({ modelValue: value });
+        },
+      },
+      attachTo: document.body,
+    });
+    await rendered();
+
+    await type(wrapper, 'See https://example.com now');
+
+    await vi.waitFor(() =>
+      expect(textbox().querySelector('a')?.getAttribute('href')).toBe(
+        'https://example.com',
+      ),
+    );
+    expect(textbox().querySelector('a')?.textContent).toBe(
+      'https://example.com',
+    );
+    expect(wrapper.props('modelValue')).toBe('See https://example.com now');
   });
 });
 

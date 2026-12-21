@@ -3,6 +3,7 @@
 import { NodeViewContent, NodeViewWrapper } from '@tiptap/vue-3';
 import type { NodeViewProps } from '@tiptap/vue-3';
 import { codeLanguages, editorDisabledKey } from './editorKeys';
+import { HIGHLIGHT_LANGUAGES } from './highlightLanguages';
 import 'highlight.js/styles/stackoverflow-dark.css';
 
 const { node, updateAttributes, editor } = defineProps<NodeViewProps>();
@@ -13,14 +14,10 @@ const disabled = inject(editorDisabledKey, ref(false));
 // it can go once @tiptap/vue-3 renders node views in the editor's tree
 const id = `markdown-editor-code-language-${++count}`;
 
-const LANGUAGES = [
-  { value: 'html', label: 'HTML' },
-  { value: 'css', label: 'CSS' },
-  { value: 'js', label: 'JavaScript' },
-  { value: 'ts', label: 'TypeScript' },
-  { value: 'json', label: 'JSON' },
-  { value: 'bash', label: 'Bash' },
-];
+const LANGUAGES = HIGHLIGHT_LANGUAGES.map(({ value, label }) => ({
+  value,
+  label,
+}));
 
 const language = computed<string>(() => node.attrs.language ?? '');
 
