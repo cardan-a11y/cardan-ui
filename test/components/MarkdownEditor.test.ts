@@ -296,6 +296,10 @@ describe('MarkdownEditor', () => {
     expect(buttons.filter((button) => button.tabIndex === 0)).toHaveLength(1);
     expect(accessibleName(buttons[0]!)).toBe('Bold');
     expect(buttons[0]!.getAttribute('aria-pressed')).toBe('false');
+    expect(description(buttons[0]!)).toBe('');
+    expect(buttons[0]!.getAttribute('aria-keyshortcuts')).toMatch(
+      /^(Meta|Control)\+B$/,
+    );
     // Nothing to undo yet: unavailable, and still in the toolbar's walk
     const undo = buttons.find((button) => accessibleName(button) === 'Undo')!;
     expect(undo.getAttribute('aria-disabled')).toBe('true');

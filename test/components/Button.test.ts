@@ -192,6 +192,30 @@ describe('Button', () => {
     expect(description(button)).toBe('');
   });
 
+  it('with tooltip-is-name shows the tooltip without reading it as the description', async () => {
+    const wrapper = await mountSuspended(Button, {
+      props: {
+        label: 'Bold',
+        hideLabel: true,
+        tooltipText: 'Bold (Ctrl+B)',
+        tooltipIsName: true,
+      },
+      attrs: { 'aria-keyshortcuts': 'Control+B' },
+      attachTo: document.body,
+    });
+    const button = wrapper.get('button');
+    const tooltip = fakePopover(
+      wrapper.get('.button-tooltip').element as HTMLElement,
+    );
+
+    expect(accessibleName(button)).toBe('Bold');
+    expect(description(button)).toBe('');
+    expect(button.attributes('aria-keyshortcuts')).toBe('Control+B');
+
+    await button.trigger('focus');
+    expect(tooltip.isOpen()).toBe(true);
+  });
+
   it('shows its tooltip on hover, on focus and on a press, and closes it on Escape, a blur, a press elsewhere and when the pointer leaves', async () => {
     const wrapper = await mountSuspended(Button, {
       props: {

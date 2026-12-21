@@ -25,6 +25,7 @@ const {
   ariaDescribedby = undefined,
   disabledTooltipText = undefined,
   tooltipText = undefined,
+  tooltipIsName = false,
   external = false,
   iconPos = 'start',
   exact = true,
@@ -72,9 +73,16 @@ const {
   /**
    * A short text in the same tooltip while the button is available, shown on
    * hover and on focus, and the button's description: the shortcut of a
-   * toolbar button, never what the button needs to be understood
+   * toolbar button, never what the button needs to be understood, but for an
+   * icon-only button's name with `tooltip-is-name`
    */
   tooltipText?: string;
+  /**
+   * The `tooltip-text` starts with the button's name, for an icon-only button:
+   * it is shown, not read as the description. Give the shortcut in
+   * `aria-keyshortcuts`
+   */
+  tooltipIsName?: boolean;
   loading?: boolean;
   download?: boolean;
   external?: boolean;
@@ -222,8 +230,12 @@ const tooltip = computed(() =>
 );
 const describedBy = computed(
   () =>
-    [ariaDescribedby, tooltip.value && tooltipId].filter(Boolean).join(' ') ||
-    undefined,
+    [
+      ariaDescribedby,
+      tooltip.value && !(tooltipIsName && !hasTooltip.value) && tooltipId,
+    ]
+      .filter(Boolean)
+      .join(' ') || undefined,
 );
 
 function isTooltipOpen() {
@@ -373,7 +385,7 @@ const emit = defineEmits<{
     </span>
 
     <!-- Inside the button, so a pointer on the tooltip is still on the button;
-         aria-hidden keeps it out of the name, the description still reads it -->
+         aria-hidden keeps it out of the name, the description reads it, unless it is the name -->
     <span
       v-if="tooltip"
       :id="tooltipId"
@@ -434,7 +446,7 @@ const emit = defineEmits<{
     <slot name="default" />
 
     <!-- Inside the button, so a pointer on the tooltip is still on the button;
-         aria-hidden keeps it out of the name, the description still reads it -->
+         aria-hidden keeps it out of the name, the description reads it, unless it is the name -->
     <span
       v-if="tooltip"
       :id="tooltipId"

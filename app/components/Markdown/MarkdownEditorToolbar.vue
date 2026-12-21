@@ -1,5 +1,10 @@
 <script lang="ts">
-import { isMac, markdownEditorShortcuts, shortcutKeys } from './editorKeys';
+import {
+  ariaShortcut,
+  isMac,
+  markdownEditorShortcuts,
+  shortcutKeys,
+} from './editorKeys';
 import type { MarkdownEditorFormat } from './editorKeys';
 
 /** What the text reports of a format at the caret */
@@ -112,11 +117,18 @@ const labels = computed<Record<MarkdownEditorFormat, string>>(() => ({
 
 // The server does not know the platform: the shortcuts follow after mount
 const shortcuts = ref<Partial<Record<MarkdownEditorFormat, string>>>({});
+const ariaShortcuts = ref<Partial<Record<MarkdownEditorFormat, string>>>({});
 
 onMounted(() => {
   const mac = isMac();
+  const keymap = markdownEditorShortcuts(mac);
+  ariaShortcuts.value = Object.fromEntries(
+    Object.entries(keymap).flatMap(([format, keys]) =>
+      keys ? [[format, ariaShortcut(keys, mac)]] : [],
+    ),
+  );
   shortcuts.value = Object.fromEntries(
-    Object.entries(markdownEditorShortcuts(mac)).flatMap(([format, keys]) =>
+    Object.entries(keymap).flatMap(([format, keys]) =>
       keys ? [[format, `(${shortcutKeys(keys, mac).join('+')})`]] : [],
     ),
   );
@@ -211,6 +223,8 @@ defineExpose({ hasFocus });
             .filter(Boolean)
             .join(' ')
         "
+        tooltip-is-name
+        :aria-keyshortcuts="ariaShortcuts[tool.format]"
         :aria-pressed="pressedOf(tool.format)"
         :aria-disabled="!isAvailable(tool.format)"
         :tabindex="tool.format === stop ? 0 : -1"

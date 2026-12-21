@@ -62,6 +62,19 @@ export function shortcutKeys(shortcut: string, mac: boolean) {
     .map((key) => names[key] ?? (key.length === 1 ? key.toUpperCase() : key));
 }
 
+/** `Mod-Shift-8` as an `aria-keyshortcuts` value: `Control+Shift+8` */
+export function ariaShortcut(shortcut: string, mac: boolean) {
+  const names: Record<string, string> = {
+    Mod: mac ? 'Meta' : 'Control',
+    Ctrl: 'Control',
+  };
+
+  return shortcut
+    .split('-')
+    .map((key) => names[key] ?? (key.length === 1 ? key.toUpperCase() : key))
+    .join('+');
+}
+
 export function isMac() {
   return /Mac|iP(hone|ad|od)/.test(navigator.platform);
 }

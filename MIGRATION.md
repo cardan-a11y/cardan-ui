@@ -13,7 +13,7 @@ Changed: **MarkdownEditor is a rich text field on Tiptap**, in place of md-edito
 3. Removes styles of its own on md-editor-v3's classes (`.md-editor…`). The label's class is still `markdown-editor-label`.
 4. Checks its page-level shortcuts against the editor's keymap, which the playground lists on `/markdown`. The editor binds nothing to Option (Alt) with a letter, with Enter or with an arrow up or down, nor to Tab, and does not act on a key the page has cancelled: a shortcut bound on `window` that cancels its `keydown` runs and types nothing. Tab and Shift+Tab always leave the text, so the Ctrl+M (Alt+Shift+M) mode of 2.8 is gone; a list item is indented with Ctrl/Cmd+] and the toolbar.
 
-New: **Button's `tooltip-text`**, a short text in the button's tooltip while it is available, shown on hover and on focus and read as its description: the shortcut of a toolbar button. `disabled-tooltip-text` still says why a button is unavailable. Nothing to do.
+New: **Button's `tooltip-text`**, a short text in the button's tooltip while it is available, shown on hover and on focus and read as its description: the shortcut of a toolbar button. With `tooltip-is-name` the text starts with the name of an icon-only button and is shown only, not read as the description; the shortcut then goes in `aria-keyshortcuts`. `disabled-tooltip-text` still says why a button is unavailable. Nothing to do.
 
 ## Upgrading to 2.9
 
