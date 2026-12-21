@@ -238,9 +238,12 @@ const emit = defineEmits<{
 }
 
 .markdown-editor-box--readonly {
+  .markdown-editor-frame {
+    background-color: var(--color-grey-bg);
+  }
+
   .markdown-editor-text {
     color: var(--color-grey-text);
-    background-color: var(--color-grey-bg);
     caret-color: transparent;
   }
 }
