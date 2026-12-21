@@ -566,7 +566,7 @@ async function removeLink() {
     scroll-margin-block-start: var(--markdown-editor-toolbar-cover, 0px);
     border-color: var(--color-grey-graphic);
 
-    &:focus {
+    &:focus-visible {
       border-color: var(--focus-color);
     }
   }

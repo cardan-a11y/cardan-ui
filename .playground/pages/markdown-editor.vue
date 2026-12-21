@@ -478,7 +478,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageShortcut));
 }
 
 .markdown-editor-page-dialog {
-  --dialog-max-width: 600px;
+  --dialog-max-width: 640px;
 
   .dialog-content {
     padding: var(--space-xl);
