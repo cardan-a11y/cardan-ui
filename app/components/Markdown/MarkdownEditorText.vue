@@ -340,13 +340,13 @@ async function removeLink() {
       <template #buttons>
         <Button
           v-if="linkActive"
-          variant="ghost-red"
+          variant="danger"
           icon="material-symbols:link-off-rounded"
           :label="t('markdown-editor.link-remove')"
           @click="removeLink"
         />
         <Button
-          variant="primary"
+          variant="black"
           :label="t('general.apply')"
           @click="applyLink"
         />
@@ -478,6 +478,10 @@ async function removeLink() {
 
   .markdown-editor-link-address {
     inline-size: 100%;
+  }
+
+  .dialog-buttons {
+    margin-block-start: var(--space-xl);
   }
 }
 </style>
