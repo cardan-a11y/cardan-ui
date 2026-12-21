@@ -70,6 +70,7 @@ const onlyOpen = ref(false);
 
 // Not in the template, where Prettier would format them as HTML
 const htmlFence = (code: string) => ['```html', code, '```'].join('\n');
+const cssFence = (code: string) => ['```css', code, '```'].join('\n');
 
 const shellExample =
   htmlFence(`<!-- app/layouts/default.vue: also around the error page -->
@@ -88,6 +89,30 @@ const shellExample =
 
   <AuthHosts />
 </AppShell>`);
+
+const widthExample = cssFence(`/* A width of the app's own: the header's navigation from 1110px */
+.auditor-shell {
+  --app-nav-display: none;
+  --app-menu-display: initial;
+}
+
+@media (min-width: 1110px) {
+  .auditor-shell {
+    --app-nav-display: initial;
+    --app-menu-display: none;
+  }
+}
+
+.header-nav {
+  display: var(--app-nav-display, flex);
+}
+
+/* A page that keeps the menu button up to 1280px */
+@media (max-width: 1279px) {
+  .app-shell.has-course-nav {
+    --app-menu-display: initial;
+  }
+}`);
 
 const bandExample = htmlFence(`<AppBand>
   <section v-if="preview" aria-label="Preview" class="preview-banner">
@@ -251,11 +276,35 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
             default) or <code>xl</code> (1280px). Below it the shell hides the
             sidebar and the app's menu takes over: a
             <code>&lt;MobileMenu shell&gt;</code> in the header shows its button
-            below that width only, and closes when the window reaches it. An app
-            with a width of its own sets
-            <code>--app-sidebar-display: grid</code> and
-            <code>--app-menu-display: none</code> in one media query on a class
-            of its own on the shell.
+            below that width only, and closes when the window reaches it. When
+            the menu closes because its button went, or is unmounted while it is
+            open, focus goes to the shell, so the next Tab reaches the skip
+            link.
+          </li>
+          <li>
+            A stacked layout has no sidebar, but often a navigation in the
+            header that the menu replaces on a small screen. The shell sets
+            <code>--app-nav-display</code> for it, in every layout (in a stacked
+            one only when it is given <code>sidebar-beside</code>):
+            <code>none</code> below <code>sidebar-beside</code> and
+            <code>initial</code> from it, so the navigation reads
+            <code>display: var(--app-nav-display, flex)</code> and chooses its
+            own display where it shows. <code>--app-sidebar-display</code> stays
+            the sidebar's. The stacked arrangement below shows it.
+          </li>
+          <li>
+            An app with a width of its own sets
+            <code>--app-sidebar-display</code> (or
+            <code>--app-nav-display</code>) and
+            <code>--app-menu-display</code> on a class of its own on the shell,
+            each below that width and from it, as in the example below: where
+            the app sets nothing, the shell's own value from
+            <code>sidebar-beside</code> applies. A page that keeps the
+            menu button past that width, such as a course page whose sidebar
+            holds the course and whose menu holds the site, sets
+            <code>--app-menu-display: initial</code> on a class on the shell up
+            to the width where the menu should go: the button shows again, and
+            MobileMenu still closes the menu once it is hidden.
           </li>
         </ul>
 
@@ -266,6 +315,7 @@ const orderExample = htmlFence(`<SidebarLayout sticky side-label="Your order">
         </ul>
 
         <MarkdownPreview :content="shellExample" class="layout-demo-code" />
+        <MarkdownPreview :content="widthExample" class="layout-demo-code" />
       </Card>
     </section>
 

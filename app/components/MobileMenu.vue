@@ -3,6 +3,8 @@
  * A button and the modal menu it opens. The menu closes when its button stops
  * being displayed, whatever hid it: with `shell` AppShell does, from its
  * `sidebar-beside`; else the project's own CSS on a class around it.
+ * Where its button cannot take focus back (hidden, or the menu unmounted while
+ * open), focus goes to the AppShell around it, so Tab goes on at the skip link.
  * On the dialog's class: `--mobile-menu-padding-inline` (the content's padding
  * at the screen's edge, with the safe area, and a `.mobile-nav` in the slot)
  * and `--mobile-menu-nav-padding-inline` (that `.mobile-nav` alone).
@@ -75,6 +77,7 @@ const {
 
 const dialogTriggerRef = useTemplateRef<ButtonComponent>('dialogTrigger');
 const dialogElementRef = useTemplateRef<HTMLDialogElement>('dialogElement');
+const wrapperRef = useTemplateRef<HTMLDivElement>('wrapper');
 const isVisible = ref(false);
 
 const backdrop = useBackdropClick(() => {
@@ -122,13 +125,23 @@ function openDialog() {
   isVisible.value = true;
 }
 
+const focusIsLost = () =>
+  !document.activeElement || document.activeElement === document.body;
+
+function focusShell(shell: HTMLElement | null | undefined) {
+  if (focusIsLost() && shell?.isConnected) shell.focus({ preventScroll: true });
+}
+
+const shellAround = (element: Element | null | undefined) =>
+  element?.closest<HTMLElement>('.app-shell') ??
+  element?.closest<HTMLElement>('[tabindex="-1"]');
+
 async function focusDialogTrigger() {
   await nextTick();
-  if (document.activeElement && document.activeElement !== document.body) {
-    return;
-  }
+  if (!focusIsLost()) return;
 
   dialogTriggerRef.value?.focusElement();
+  focusShell(shellAround(wrapperRef.value));
 }
 
 function handleCancel(event: Event) {
@@ -167,7 +180,11 @@ watch(
   },
 );
 
-const wrapperRef = useTemplateRef<HTMLDivElement>('wrapper');
+let shellOnUnmount: HTMLElement | null | undefined;
+onBeforeUnmount(() => {
+  shellOnUnmount = isVisible.value ? shellAround(wrapperRef.value) : undefined;
+});
+onUnmounted(() => focusShell(shellOnUnmount));
 
 useResizeObserver(wrapperRef, () => {
   const isDisplayed = !!wrapperRef.value?.getClientRects().length;

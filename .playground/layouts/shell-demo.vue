@@ -32,7 +32,7 @@ const nav: MenuItem[] = shellArrangements.map((item) => ({
     <AppHeader>
       <template #start>
         <MobileMenu
-          v-if="hasSidebar"
+          v-if="layout"
           shell
           :list="nav"
           button-label="Arrangements"
@@ -47,6 +47,18 @@ const nav: MenuItem[] = shellArrangements.map((item) => ({
           label="App layout"
         />
       </template>
+
+      <nav
+        v-if="arrangement === 'stacked'"
+        aria-label="Arrangements"
+        class="shell-demo-header-nav"
+      >
+        <ul role="list" class="shell-demo-header-list">
+          <li v-for="item in nav" :key="item.id">
+            <Button variant="link" :to="item.to" :label="item.label" />
+          </li>
+        </ul>
+      </nav>
 
       <template #end>
         <ThemeSwitch />
@@ -108,6 +120,17 @@ const nav: MenuItem[] = shellArrangements.map((item) => ({
   .shell-demo-band-text {
     margin: 0;
     font-weight: var(--font-weight-semibold);
+  }
+
+  /* What the shell's menu replaces in `stacked`, from `sidebar-beside` */
+  .shell-demo-header-nav {
+    display: var(--app-nav-display, block);
+    margin-inline-start: var(--space-lg);
+  }
+
+  .shell-demo-header-list {
+    display: flex;
+    gap: var(--space-xl);
   }
 
   .shell-demo-nav {

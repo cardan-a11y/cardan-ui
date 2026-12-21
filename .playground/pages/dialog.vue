@@ -7,6 +7,7 @@ const { dialogRef: menuRef } = useDialog<MobileMenuComponent>('demo-menu');
 const closeStatus = useState('demo:close-sequence', () => '');
 const position = ref<DialogPosition>('center');
 const date = ref();
+const { isLargeScreen } = useScreenSize();
 
 // Within this page: a link to another page would unmount the menus with it,
 // before their exit animation plays (a menu in the layout plays it)
@@ -235,7 +236,12 @@ function makeToast() {
         <NuxtLink to="/layout">App layout</NuxtLink>). A menu that is not the
         shell's, such as a filter panel, is hidden by a class of the project's
         own around it; <code>close-on-desktop</code> also closes a menu at
-        1024px whose button stays displayed there.
+        1024px whose button stays displayed there. The fourth menu is rendered
+        below 1024px only, in a <code>v-if</code>, as a project does with
+        content that must exist once on the page: when the window grows past
+        1024px while it is open, it is unmounted rather than closed. In both
+        cases focus goes to the AppShell around the menu, so the next Tab
+        reaches the skip link rather than nothing.
         The <code>trigger</code> slot replaces the button with one of the
         project's own, and gives it <code>openDialog</code>,
         <code>closeDialog</code>, <code>isVisible</code> for its
@@ -284,6 +290,17 @@ function makeToast() {
               />
             </template>
           </MobileMenu>
+
+          <ClientOnly>
+            <MobileMenu
+              v-if="!isLargeScreen"
+              :list="menuList"
+              :hide-button-label="false"
+              button-label="Open menu below 1024px"
+              label="Menu below 1024px"
+              menu-button-size="lg"
+            />
+          </ClientOnly>
         </ButtonGroup>
       </Card>
     </section>

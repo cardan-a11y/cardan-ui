@@ -19,7 +19,12 @@ New: **Button's `tooltip-text`**, a short text in the button's tooltip while it 
 
 New: **`cardanAuth.mfaRequiredNotice`**, off by default: `MfaSettings` shows a notice in place of the disable and reset button for an account that must keep MFA. Projects need do nothing; cardan-auditor-nuxt sets `mfaRequiredNotice: true`.
 
+New: **`--app-nav-display`**, which AppShell sets beside `--app-sidebar-display`: `none` below `sidebar-beside`, `initial` from it, and in the `stacked` layout too when it is given `sidebar-beside` (without it, `stacked` sets none of the variables, as before). What the menu replaces reads `display: var(--app-nav-display, flex)`, with the display of its own as the fallback. cardan-cms-nuxt and cardan-auditor-nuxt, whose stacked header nav reads `--app-sidebar-display` with a width of their own, read `--app-nav-display` instead and set it in place of `--app-sidebar-display` on their shell class, `none` below their width and `initial` from it, next to `--app-menu-display`. Other projects need do nothing.
+
+Fixed: **a MobileMenu whose button cannot take focus back gives it to the AppShell**: after a close because its button was hidden, and when it is unmounted while open (cardan-auditor-nuxt's `MobileToolbar.vue`, cardan-all-access-nuxt's header `start` slot). The first Tab reached nothing; now it reaches the skip link. Nothing to do.
+
 ## Upgrading to 2.9
+
 
 Changed: **the space scale `--space-xxs` to `--space-xxxxl` replaces `--size-*`.** Nine steps for the space between whole components (a gap, a margin, a padding): 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5 and 4rem, with `md` at 1rem. The layer's components read them without a fallback, so a project does three things:
 

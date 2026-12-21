@@ -106,6 +106,30 @@ test("MobileMenu: a project's own trigger says whether the menu is open and whic
   await expect(trigger).toBeFocused();
 });
 
+test('MobileMenu: unmounted while open, it leaves focus on the shell without scrolling to the top, and the first Tab on the skip link', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1023, height: 800 });
+  await gotoHydrated(page, '/dialog');
+  const trigger = page.getByRole('button', { name: 'Open menu below 1024px' });
+  const menu = page.getByRole('dialog', { name: 'Menu below 1024px' });
+
+  await trigger.click();
+  await expect(menu).toBeVisible();
+
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await expect(trigger).toHaveCount(0);
+  await expect(menu).toHaveCount(0);
+  expect(await inertElements(page)).toEqual([]);
+  await expect(page.locator('.app-shell')).toBeFocused();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
+  await page.keyboard.press('Tab');
+  await expect(
+    page.getByRole('link', { name: 'Skip to main content' }),
+  ).toBeFocused();
+});
+
 test('MobileMenu: a click on the backdrop closes and returns focus', async ({
   page,
 }) => {
