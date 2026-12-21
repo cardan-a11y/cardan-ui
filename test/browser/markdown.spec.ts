@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from './test';
 import {
   focusStop,
@@ -66,43 +67,284 @@ for (const [width, height] of [
 }
 
 /**
- * MarkdownEditor: Tab and Shift+Tab leave CodeMirror's textbox, as in every
- * other field, also in a Dialog, where Escape closes the dialog.
+ * MarkdownEditor on /markdown: what only a browser shows. Tab and Shift+Tab
+ * leave the text, the toolbar is the APG toolbar, and a key the page binds
+ * and cancels types nothing.
  */
-test('MarkdownEditor: Tab and Shift+Tab move focus out of the text', async ({
+const section = (page: Page) =>
+  page.locator('section[aria-labelledby="markdown-editor"]');
+const editor = (page: Page) =>
+  section(page).getByRole('textbox', { name: 'Markdown Editor' });
+const toolbar = (page: Page) =>
+  section(page).getByRole('toolbar', { name: 'Formatting of Markdown Editor' });
+/** The empty editor, and the markdown it emits */
+const note = (page: Page) =>
+  section(page).getByRole('textbox', { name: 'Note', exact: true });
+const noteToolbar = (page: Page) =>
+  section(page).getByRole('toolbar', { name: 'Formatting of Note' });
+const source = (page: Page) =>
+  page.locator('[data-case="note-source"]').textContent();
+const mod = (page: Page) =>
+  page.evaluate(() => (/Mac/.test(navigator.platform) ? 'Meta' : 'Control'));
+
+test('MarkdownEditor: Tab and Shift+Tab leave the text, and the toolbar is one stop walked with the arrow keys', async ({
   page,
 }) => {
   await gotoHydrated(page, '/markdown');
-  const section = page.locator('section[aria-labelledby="markdown-editor"]');
-  const before = section.getByRole('switch', { name: 'autofocus (remounts)' });
-  const textbox = section.getByRole('textbox', { name: 'Markdown Editor' });
-  const after = page.getByRole('button', { name: 'Open editor in a dialog' });
-  // CodeMirror renders only the lines in view; Tab would indent the first
-  const firstLine = textbox.locator('.cm-line').first();
-  await expect(textbox).toBeVisible();
-  const text = await firstLine.textContent();
+  const before = section(page).getByRole('switch', {
+    name: 'autofocus (remounts)',
+  });
+  await expect(editor(page)).toBeVisible();
+  const text = await editor(page).textContent();
+  const buttons = toolbar(page).getByRole('button');
 
   await before.focus();
-  const toolbar: string[] = [];
-  for (let i = 0; i < 40; i++) {
-    await page.keyboard.press(tabKey(page));
-    if (await textbox.evaluate((el) => el === document.activeElement)) break;
-    toolbar.push((await focusStop(page)).label);
-  }
-  await expect(textbox).toBeFocused();
-  expect(toolbar.length).toBeGreaterThan(0);
-  expect(toolbar.every((label) => /^button/.test(label))).toBe(true);
+  await page.keyboard.press(tabKey(page));
+  await expect(buttons.first()).toBeFocused();
+  await page.keyboard.press(tabKey(page));
+  await expect(editor(page)).toBeFocused();
+  await page.keyboard.press(tabKey(page));
+  await expect(editor(page)).not.toBeFocused();
+  expect(
+    await toolbar(page).evaluate((element) =>
+      element.contains(document.activeElement),
+    ),
+  ).toBe(false);
+
+  await page.keyboard.press(tabKey(page, { reverse: true }));
+  await expect(editor(page)).toBeFocused();
+  await page.keyboard.press(tabKey(page, { reverse: true }));
+  await expect(buttons.first()).toBeFocused();
+
+  await page.keyboard.press('ArrowRight');
+  await expect(buttons.nth(1)).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(buttons.last()).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(buttons.first()).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(buttons.last()).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(buttons.first()).toBeFocused();
+
+  // The stop is the button the user left, and the text is as it was
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press(tabKey(page));
+  await page.keyboard.press(tabKey(page, { reverse: true }));
+  await expect(buttons.nth(1)).toBeFocused();
+  expect(await editor(page).textContent()).toBe(text);
+});
+
+test('MarkdownEditor: Tab leaves a list item, and Ctrl/Cmd+] and [ indent it', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/markdown');
+  await note(page).click();
+  await page.keyboard.type('- one');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('two');
+  await expect.poll(() => source(page)).toBe('- one\n- two');
 
   await page.keyboard.press(tabKey(page));
-  await expect(after).toBeFocused();
-  expect(await firstLine.textContent()).toBe(text);
+  await expect(note(page)).not.toBeFocused();
+  expect(await source(page)).toBe('- one\n- two');
 
   await page.keyboard.press(tabKey(page, { reverse: true }));
-  await expect(textbox).toBeFocused();
-  await page.keyboard.press(tabKey(page, { reverse: true }));
-  await expect(textbox).not.toBeFocused();
-  expect((await focusStop(page)).label).toBe(toolbar.at(-1));
-  expect(await firstLine.textContent()).toBe(text);
+  await expect(note(page)).toBeFocused();
+  await page.keyboard.press(`${await mod(page)}+]`);
+  await expect.poll(() => source(page)).toBe('- one\n  - two');
+
+  await page.keyboard.press(`${await mod(page)}+[`);
+  await expect.poll(() => source(page)).toBe('- one\n- two');
+});
+
+test('MarkdownEditor: every format is applied and removed from the toolbar with the keyboard alone', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/markdown');
+  await note(page).click();
+  await page.keyboard.type('word');
+  const formats: [name: string, markdown: string][] = [
+    ['Bold', '**word**'],
+    ['Italic', '*word*'],
+    ['Inline code', '`word`'],
+    ['Heading 2', '## word'],
+    ['Heading 3', '### word'],
+    ['Heading 4', '#### word'],
+    ['Bulleted list', '- word'],
+    ['Numbered list', '1. word'],
+    ['Quote', '> word'],
+    ['Code block', '```\nword\n```'],
+  ];
+
+  for (const [name, markdown] of formats) {
+    await note(page).focus();
+    await page.keyboard.press(`${await mod(page)}+a`);
+    const button = noteToolbar(page).getByRole('button', { name, exact: true });
+    await button.focus();
+    await expect(button).toHaveAttribute('aria-pressed', 'false');
+
+    await page.keyboard.press('Enter');
+    await expect(button, name).toHaveAttribute('aria-pressed', 'true');
+    await expect(button).toBeFocused();
+    await expect.poll(() => source(page), name).toBe(markdown);
+
+    await page.keyboard.press('Space');
+    await expect(button, name).toHaveAttribute('aria-pressed', 'false');
+    await expect.poll(() => source(page), name).toBe('word');
+  }
+});
+
+test('MarkdownEditor: a link is added, edited and removed from the keyboard', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/markdown');
+  await note(page).click();
+  await page.keyboard.type('word');
+  await page.keyboard.press(`${await mod(page)}+a`);
+  const dialog = page.getByRole('dialog', { name: 'Link' });
+  const address = dialog.getByRole('textbox', { name: 'Address' });
+
+  await page.keyboard.press(`${await mod(page)}+k`);
+  await expect(address).toBeFocused();
+  await page.keyboard.type('example.com/page');
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(note(page)).toBeFocused();
+  await expect
+    .poll(() => source(page))
+    .toBe('[word](https://example.com/page)');
+
+  await page.keyboard.press(`${await mod(page)}+k`);
+  await expect(address).toHaveValue('https://example.com/page');
+  await address.fill('/contact');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => source(page)).toBe('[word](/contact)');
+
+  await page.keyboard.press(`${await mod(page)}+k`);
+  await dialog.getByRole('button', { name: 'Remove link' }).click();
+  await expect(note(page)).toBeFocused();
+  await expect.poll(() => source(page)).toBe('word');
+  await expect(
+    section(page).getByRole('status').filter({ hasText: 'Link removed' }),
+  ).toHaveCount(1);
+});
+
+test('MarkdownEditor: a word is typed, selected and deleted as in a plain field', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/markdown');
+  await note(page).click();
+  await page.keyboard.type('hello brave world');
+  const word = (await mod(page)) === 'Meta' ? 'Alt' : 'Control';
+
+  // Select "brave" from the keyboard and type over it: the caret stays there
+  await page.keyboard.press(`${word}+ArrowLeft`);
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press(`${word}+Shift+ArrowLeft`);
+  await page.keyboard.type('new');
+  await expect.poll(() => source(page)).toBe('hello new world');
+  await page.keyboard.type('er');
+  await expect.poll(() => source(page)).toBe('hello newer world');
+
+  // Delete the last word: the space before it stays, and so does the caret
+  await page.keyboard.press(`${await mod(page)}+a`);
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press(`${word}+Backspace`);
+  await expect.poll(() => source(page)).toBe('hello newer ');
+  await page.keyboard.type('x');
+  await expect.poll(() => source(page)).toBe('hello newer x');
+});
+
+/** A key with Option held, as macOS sends it: the character it types goes with it */
+async function optionKey(page: Page, code: string, key: string, text = key) {
+  const client = await page.context().newCDPSession(page);
+  const event = {
+    modifiers: 1,
+    code,
+    key,
+    windowsVirtualKeyCode: code.charCodeAt(3),
+  };
+  await client.send('Input.dispatchKeyEvent', {
+    type: 'keyDown',
+    ...event,
+    text,
+  });
+  await client.send('Input.dispatchKeyEvent', { type: 'keyUp', ...event });
+  await client.detach();
+}
+
+test('MarkdownEditor: a key the page binds and cancels runs the shortcut and types nothing; unbound, it types its character', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/markdown');
+  const undo = noteToolbar(page).getByRole('button', { name: 'Undo' });
+  const ran = section(page).getByText(/The page's shortcut ran/);
+  const bind = section(page).getByRole('switch', { name: /Bind Option/ });
+
+  await bind.click();
+  await note(page).click();
+  await optionKey(page, 'KeyS', 'ß');
+  // A dead key: Option+N starts an accent
+  await optionKey(page, 'KeyN', 'Dead', '');
+
+  await expect(ran).toHaveText("The page's shortcut ran 2 times.");
+  expect(await source(page)).toBe('');
+  await expect(undo).toHaveAttribute('aria-disabled', 'true');
+
+  // Without the binding the same key types: the test measures the typing
+  await bind.click();
+  await note(page).click();
+  await optionKey(page, 'KeyS', 'ß');
+  await optionKey(page, 'KeyD', '∂');
+
+  await expect.poll(() => source(page)).toBe('ß∂');
+  await expect(ran).toHaveText("The page's shortcut ran 2 times.");
+});
+
+test('MarkdownEditor: Option with an arrow up or down moves the caret, and joins no blocks', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/markdown');
+  await note(page).click();
+  await page.keyboard.type('one');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('two');
+
+  await page.keyboard.press('Alt+ArrowUp');
+  await page.keyboard.press('Alt+ArrowDown');
+  await page.keyboard.press('Alt+ArrowUp');
+
+  expect(await source(page)).toBe('one\n\ntwo');
+});
+
+test('MarkdownEditor: pasted markdown is read as markdown, and an image from another host asks for nothing', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/markdown');
+  await note(page).click();
+
+  await note(page).evaluate((element) => {
+    const data = new DataTransfer();
+    data.setData(
+      'text/plain',
+      '## Pasted\n\n![A pixel](https://example.com/pixel.png) and https://youtube.com/watch?v=PGvgdZuQu6w',
+    );
+    element.dispatchEvent(
+      new ClipboardEvent('paste', {
+        clipboardData: data,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  });
+
+  await expect(
+    note(page).getByRole('heading', { name: 'Pasted', level: 2 }),
+  ).toBeVisible();
+  await expect(note(page).getByText('A pixel')).toBeVisible();
+  await expect(note(page).locator('img[src*="example.com"]')).toHaveCount(0);
+  // `otherOrigins` fails this test on a request to example.com or YouTube
 });
 
 test('MarkdownEditor: in a Dialog, Tab walks round to the first stop both ways', async ({
@@ -128,54 +370,29 @@ test('MarkdownEditor: in a Dialog, Tab walks round to the first stop both ways',
     expect(stops.at(-1)!.key).toBe(first.key);
     expect(stops.filter((stop) => !stop.inside)).toEqual([]);
     expect(stops.some((stop) => /textbox.*Note/.test(stop.label))).toBe(true);
+    // The toolbar is one stop, whichever way round
+    expect(
+      stops.filter((stop) => /^button.*(Bold|Redo)/.test(stop.label)),
+    ).toHaveLength(1);
   }
 
   expect(await textbox.textContent()).toBe(text);
 });
 
-test('MarkdownEditor: Ctrl+M (Alt+Shift+M on macOS) makes Tab indent, and back', async ({
-  page,
-}) => {
-  await gotoHydrated(page, '/markdown');
-  await page.getByRole('button', { name: 'Open editor in a dialog' }).click();
-  const textbox = page
-    .getByRole('dialog', { name: 'Edit a note' })
-    .getByRole('textbox', { name: 'Note' });
-  await textbox.click();
-  await page.keyboard.press('Home');
-  const mac = await page.evaluate(() => /Mac/.test(navigator.platform));
-  const toggle = mac ? 'Alt+Shift+m' : 'Control+m';
-  const text = await textbox.textContent();
-
-  await page.keyboard.press(toggle);
-  await page.keyboard.press('Tab');
-  await expect(textbox).toBeFocused();
-  await expect(textbox).toHaveText(`  ${text}`);
-
-  await page.keyboard.press(toggle);
-  await page.keyboard.press('Tab');
-  await expect(textbox).not.toBeFocused();
-});
-
-test("MarkdownEditor: after Ctrl+M, Tab keeps indenting when the field's error clears", async ({
+test('MarkdownEditor: the space kept for it while its code loads is that of an empty editor', async ({
   page,
 }) => {
   await gotoHydrated(page, '/markdown');
   await page.getByRole('button', { name: 'Open editor in a dialog' }).click();
   const dialog = page.getByRole('dialog', { name: 'Edit a note' });
-  const textbox = dialog.getByRole('textbox', { name: 'Note' });
-  await dialog.getByRole('switch', { name: 'custom-error' }).click();
-  await expect(textbox).toHaveAttribute('aria-invalid', 'true');
-  await textbox.click();
-  await page.keyboard.press('Home');
-  const mac = await page.evaluate(() => /Mac/.test(navigator.platform));
-  const text = await textbox.textContent();
+  await expect(dialog.getByRole('textbox', { name: 'Note' })).toBeVisible();
 
-  await page.keyboard.press(mac ? 'Alt+Shift+m' : 'Control+m');
-  await page.keyboard.press('Tab');
-  await expect(textbox).not.toHaveAttribute('aria-invalid');
-  await page.keyboard.press('Tab');
+  const frame = await dialog
+    .locator('.markdown-editor-frame')
+    .evaluate((element) => ({
+      kept: parseFloat(getComputedStyle(element).minBlockSize),
+      taken: element.getBoundingClientRect().height,
+    }));
 
-  await expect(textbox).toBeFocused();
-  await expect(textbox).toHaveText(`    ${text}`);
+  expect(frame.taken).toBe(frame.kept);
 });

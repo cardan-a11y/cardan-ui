@@ -276,5 +276,31 @@
     "heading": "Video",
     "play": "Play video",
     "title": "Video: {title}"
+  },
+  "markdown-editor": {
+    "toolbar": "Formatting",
+    "toolbar-of": "Formatting of {label}",
+    "bold": "Bold",
+    "italic": "Italic",
+    "code": "Inline code",
+    "heading": "Heading {level}",
+    "bullet-list": "Bulleted list",
+    "ordered-list": "Numbered list",
+    "outdent": "Outdent list item",
+    "indent": "Indent list item",
+    "blockquote": "Quote",
+    "code-block": "Code block",
+    "link": "Link",
+    "undo": "Undo",
+    "redo": "Redo",
+    "link-address": "Address",
+    "link-instruction": "A web address, or a path on this site such as /contact.",
+    "link-remove": "Remove link",
+    "status-undo": "Undone",
+    "status-redo": "Redone",
+    "status-indent": "List item indented",
+    "status-outdent": "List item outdented",
+    "status-link": "Link added",
+    "status-unlink": "Link removed"
   }
 }

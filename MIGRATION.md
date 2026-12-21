@@ -4,6 +4,17 @@ This guide is for developers of projects that extend the layer. Each section say
 
 A release that needs nothing from projects has a one-line section that says so; what it changed is in the playground's changelog ([`.playground/pages/changelog.vue`](.playground/pages/changelog.vue)). The newest minor is at the top. Within a minor, its own notes come first, by topic, and its patch releases follow, newest first. The projects are kept up to date, so the file only holds the five most recent releases that ask something of them, with the one-line sections in between: each release that asks something removes the notes older than that. Older notes are in the history of this file (`git log -p MIGRATION.md`).
 
+## Upgrading to 2.10
+
+Changed: **MarkdownEditor is a rich text field on Tiptap**, in place of md-editor-v3's source editor with a preview. The text shows formatted, as MarkdownPreview renders it; typing markdown (`## `, `- `, `**bold**`, a backtick) formats it, and the toolbar is the layer's: an APG toolbar of Buttons, one tab stop. `v-model` is still the markdown, and a text nobody edited is emitted unchanged; an edit rewrites only the block it is in, in one notation (`-` for a bullet, `*` and `**` for italic and bold). Its props, `label` slot, `blur` and `focusEditor()` are as they were, but for one. Only cardan-auditor-nuxt uses the component. A project that does:
+
+1. Replaces the package: `pnpm remove md-editor-v3` and `pnpm add @tiptap/core @tiptap/vue-3 @tiptap/pm @tiptap/starter-kit @tiptap/extension-table prosemirror-markdown`. `highlight.js` stays for MarkdownPreview. A project whose tests mount the editor from the sibling checkout needs no `inline` entry: `cardanVitestConfig()` inlines `@tiptap/vue-3` as it did md-editor-v3.
+2. Removes the `preview` prop where it passes one: there is no preview pane and no fullscreen button, the text is the preview.
+3. Removes styles of its own on md-editor-v3's classes (`.md-editor…`). The label's class is still `markdown-editor-label`.
+4. Checks its page-level shortcuts against the editor's keymap, which the playground lists on `/markdown`. The editor binds nothing to Option (Alt) with a letter, with Enter or with an arrow up or down, nor to Tab, and does not act on a key the page has cancelled: a shortcut bound on `window` that cancels its `keydown` runs and types nothing. Tab and Shift+Tab always leave the text, so the Ctrl+M (Alt+Shift+M) mode of 2.8 is gone; a list item is indented with Ctrl/Cmd+] and the toolbar.
+
+New: **Button's `tooltip-text`**, a short text in the button's tooltip while it is available, shown on hover and on focus and read as its description: the shortcut of a toolbar button. `disabled-tooltip-text` still says why a button is unavailable. Nothing to do.
+
 ## Upgrading to 2.9
 
 Changed: **the space scale `--space-xxs` to `--space-xxxxl` replaces `--size-*`.** Nine steps for the space between whole components (a gap, a margin, a padding): 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5 and 4rem, with `md` at 1rem. The layer's components read them without a fallback, so a project does three things:

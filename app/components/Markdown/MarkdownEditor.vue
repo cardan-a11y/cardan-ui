@@ -1,41 +1,17 @@
-<script lang="ts">
-import { MdEditor, config } from 'md-editor-v3';
-import type { ToolbarNames, Footers, ExposeParam } from 'md-editor-v3';
-import type { MarkdownIt } from 'markdown-it';
-import { attrs } from '@mdit/plugin-attrs';
-import { mark } from '@mdit/plugin-mark';
-import {
-  figureExtension,
-  swatchExtension,
-  imageHostsExtension,
-  italicExtension,
-  keyExtension,
-  quoteSourceExtension,
-  targetBlankExtension,
-} from './extensions';
-import { hljs } from './highlight';
-import { SAFE_ATTRIBUTES } from './renderer';
-import 'md-editor-v3/lib/style.css';
-// md-editor-v3 adds no <link> for a theme when it is given an instance
-import 'highlight.js/styles/stackoverflow-dark.css';
-
-// md-editor-v3's config is global: set once, not by every editor
-let configured = false;
-
-let translateOfLatestEditor = (key: string) => key;
-let imageHostsOfLatestEditor: () => readonly string[] = () => [];
-</script>
-
 <script setup lang="ts">
+import type { MarkdownEditorFormat } from './editorKeys';
+import type { MarkdownEditorToolStates } from './MarkdownEditorToolbar.vue';
+
 /**
- * A markdown field on md-editor-v3 (CodeMirror 6). Tab and Shift+Tab move
- * focus out of the text, as in every other field: CodeMirror's tab-focus mode
- * is on. Ctrl+M (Alt+Shift+M on macOS) toggles it, so Tab indents.
+ * A rich text field that stores markdown, on Tiptap: the text shows as
+ * MarkdownPreview renders it, and typing markdown formats it. Tab and
+ * Shift+Tab always leave the text; a list item is indented from the toolbar
+ * or with Ctrl/Cmd+]. An untouched text is emitted unchanged, and an edit
+ * rewrites only the block it is in.
  */
 
 const {
   id = useId(),
-  preview = false,
   autofocus,
   disabled,
   label = undefined,
@@ -48,7 +24,6 @@ const {
   label?: string;
   placeholder?: string;
   id?: string;
-  preview?: boolean;
   required?: boolean;
   hideLabel?: boolean;
   autofocus?: boolean;
@@ -59,86 +34,18 @@ const {
   customError?: string;
 }>();
 
-const footers: Footers[] = [];
-
-const toolbars: ToolbarNames[] = [
-  'bold',
-  'italic',
-  '-',
-  'unorderedList',
-  'orderedList',
-  'quote',
-  '-',
-  'codeRow',
-  'code',
-  '-',
-  'revoke',
-  'next',
-  '=',
-  'pageFullscreen',
-  'preview',
-];
-
-const { t, locale } = useI18n();
-
-translateOfLatestEditor = t;
-
-const appConfig = useAppConfig();
-imageHostsOfLatestEditor = () => appConfig.cardan?.markdownImageHosts ?? [];
-
-if (!configured) {
-  configured = true;
-
-  config({
-    markdownItConfig(mdit) {
-      // md-editor-v3 types markdown-it 14, the plugins 15: same API. The
-      // typecheck fails once md-editor-v3 is on 15; then this line can go.
-      // @ts-expect-error -- markdown-it 14 is not assignable to 15
-      const md: MarkdownIt = mdit;
-
-      // md-editor-v3's default, set here so that no update turns it on: the
-      // preview shows raw HTML as text, as MarkdownPreview's safe mode does
-      md.set({ html: false });
-      md.use(swatchExtension);
-      md.use(targetBlankExtension, {
-        label: () => translateOfLatestEditor('aria.open-new-window'),
-      });
-      md.use(italicExtension);
-      md.use(attrs, { allowed: SAFE_ATTRIBUTES });
-      md.use(imageHostsExtension, { hosts: () => imageHostsOfLatestEditor() });
-      md.use(figureExtension);
-      md.use(keyExtension);
-      md.use(quoteSourceExtension);
-      md.use(mark);
-    },
-    // Its own figure takes the alt text as caption and wraps a blocked image
-    markdownItPlugins: (plugins) =>
-      plugins.filter(({ type }) => type !== 'image'),
-    codeMirrorExtensions: (extensions) =>
-      extensions.filter(({ type }) => type !== 'linkShortener'),
-    editorExtensions: {
-      highlight: {
-        instance: hljs,
-      },
-    },
-  });
-}
-
-onMounted(async () => {
-  if (!autofocus) return;
-
-  // In a ClientOnly, the editor renders the tick after mount
-  await nextTick();
-  focusEditor();
-});
-
-const colorMode = useColorMode();
+const { t } = useI18n();
 
 const content = defineModel<string>();
-const markdownEditorRef = useTemplateRef<ExposeParam>('markdownEditor');
+const textRef = useTemplateRef<{
+  focus: () => void;
+  press: (format: MarkdownEditorFormat, fromKeyboard: boolean) => void;
+}>('text');
+/** Empty until the editor's code is in: the toolbar's buttons are unavailable */
+const toolStates = ref<MarkdownEditorToolStates>({});
 
 function focusEditor() {
-  markdownEditorRef.value?.focus();
+  textRef.value?.focus();
 }
 
 const { customErrorActive, clearCustomError, errorShown } = useCustomError(
@@ -149,9 +56,9 @@ const { customErrorActive, clearCustomError, errorShown } = useCustomError(
   },
 );
 
-// md-editor-v3 passes no attributes to CodeMirror's textbox, and a <label>
-// cannot point to it: set on the element itself
-const editorAttributes = computed<Record<string, string | undefined>>(() => ({
+watch(content, clearCustomError);
+
+const textAttributes = computed<Record<string, string | undefined>>(() => ({
   'aria-labelledby': label ? `label-${id}` : undefined,
   'aria-describedby':
     [instruction && `instruction-${id}`, errorShown.value && `error-${id}`]
@@ -160,34 +67,6 @@ const editorAttributes = computed<Record<string, string | undefined>>(() => ({
   'aria-required': required ? 'true' : undefined,
   'aria-invalid': errorShown.value ? 'true' : undefined,
 }));
-
-type EditorView = NonNullable<ReturnType<ExposeParam['getEditorView']>>;
-
-let viewInTabFocusMode: EditorView | undefined;
-
-function describeEditor(retry = true) {
-  const editor = markdownEditorRef.value;
-  const view = editor?.getEditorView();
-
-  if (!view) {
-    if (editor && retry) nextTick(() => describeEditor(false));
-    return;
-  }
-
-  if (view !== viewInTabFocusMode) {
-    view.setTabFocusMode(true);
-    viewInTabFocusMode = view;
-  }
-
-  for (const [name, value] of Object.entries(editorAttributes.value)) {
-    if (value) view.contentDOM.setAttribute(name, value);
-    else view.contentDOM.removeAttribute(name);
-  }
-}
-
-watch([markdownEditorRef, editorAttributes], () => describeEditor(), {
-  flush: 'post',
-});
 
 defineExpose({
   focusEditor,
@@ -207,73 +86,77 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <ClientOnly>
-    <div :class="['markdown-editor', customErrorActive && 'custom-error']">
-      <div
-        :id="`label-${id}`"
-        :class="['markdown-editor-label', hideLabel && 'visuallyhidden']"
-        @click="focusEditor()"
-      >
-        <span>{{ label }}</span>
+  <div :class="['markdown-editor', customErrorActive && 'custom-error']">
+    <div
+      :id="`label-${id}`"
+      :class="['markdown-editor-label', hideLabel && 'visuallyhidden']"
+      @click="focusEditor()"
+    >
+      <span>{{ label }}</span>
 
-        <RequiredChip v-if="required" />
+      <RequiredChip v-if="required" />
 
-        <slot name="label" />
-      </div>
-
-      <MdEditor
-        ref="markdownEditor"
-        v-model="content"
-        :language="locale"
-        no-upload-img
-        :preview="preview"
-        :footers="footers"
-        :toolbars="toolbars"
-        :placeholder="placeholder"
-        :disabled="disabled"
-        :theme="colorMode.value === 'light' ? 'light' : 'dark'"
-        no-mermaid
-        no-katex
-        no-echarts
-        no-prettier
-        @change="clearCustomError"
-        @blur="emit('blur', $event)"
-      />
-
-      <p v-if="instruction" :id="`instruction-${id}`" class="instruction">
-        {{ instruction }}
-      </p>
-
-      <textarea
-        v-if="required"
-        :value="content?.trim()"
-        :required="required"
-        :disabled="disabled"
-        class="visuallyhidden"
-        aria-hidden="true"
-        tabindex="-1"
-        @focus="focusEditor()"
-      />
-
-      <InputError
-        v-if="required || customError"
-        :id="id"
-        :error-text="customErrorActive ? customError : computedErrorMessage"
-      />
+      <slot name="label" />
     </div>
-  </ClientOnly>
+
+    <div :class="['markdown-editor-box', disabled && 'disabled']">
+      <MarkdownEditorToolbar
+        :label="label"
+        :controls="`text-${id}`"
+        :states="toolStates"
+        :disabled="disabled"
+        @press="(format, fromKeyboard) => textRef?.press(format, fromKeyboard)"
+      />
+
+      <!-- The text's space, kept while the editor's code loads -->
+      <div class="markdown-editor-frame">
+        <ClientOnly>
+          <LazyMarkdownEditorText
+            :id="`text-${id}`"
+            ref="text"
+            v-model="content"
+            :placeholder="placeholder"
+            :attributes="textAttributes"
+            :disabled="disabled"
+            :autofocus="autofocus"
+            @blur="emit('blur', $event)"
+            @states="toolStates = $event"
+          />
+        </ClientOnly>
+      </div>
+    </div>
+
+    <p v-if="instruction" :id="`instruction-${id}`" class="instruction">
+      {{ instruction }}
+    </p>
+
+    <textarea
+      v-if="required"
+      :value="content?.trim()"
+      :required="required"
+      :disabled="disabled"
+      class="visuallyhidden"
+      aria-hidden="true"
+      tabindex="-1"
+      @focus="focusEditor()"
+    />
+
+    <InputError
+      v-if="required || customError"
+      :id="id"
+      :error-text="customErrorActive ? customError : computedErrorMessage"
+    />
+  </div>
 </template>
 
 <style>
 :where(.markdown-editor) {
   position: relative;
-  display: inline-grid;
-  align-items: center;
+  display: grid;
+  flex-grow: 1;
   align-content: start;
-  transition-property: opacity;
-  transition-duration: var(--duration-sm);
+  min-inline-size: 0;
 
-  label,
   .markdown-editor-label {
     display: inline-flex;
     gap: var(--flow-sm);
@@ -295,105 +178,31 @@ const emit = defineEmits<{
   }
 }
 
-.md-editor-preview {
-  font-size: inherit !important;
-  word-break: break-word !important;
-
-  p {
-    white-space: normal;
-  }
-  ol {
-    list-style-position: outside !important;
-    padding-inline-start: var(--space-xxl) !important;
-  }
-  ul {
-    list-style-position: outside !important;
-    padding-inline-start: var(--space-lg) !important;
-  }
-
-  &.default-theme {
-    ol,
-    ul {
-      margin: 0 !important;
-      > li {
-        margin: 0 !important;
-        > ul,
-        > ol {
-          margin-block-end: var(--space-xs) !important;
-        }
-      }
-    }
-  }
-}
-
-.md-editor {
-  --md-color: var(--color-text) !important;
-  --md-bk-color-outstand: var(--color-grey-bg) !important;
-  --md-border-color: var(--color-grey-graphic) !important;
-  --md-border-active-color: var(--focus-color) !important;
-
-  a {
-    --md-theme-link-color: var(--color-text);
-    --md-theme-link-hover-color: var(--color-accent-text);
-    text-decoration: underline;
-    transition-duration: var(--duration-sm);
-  }
-
-  code {
-    line-height: var(--line-height, 1.5);
-    --md-theme-code-inline-color: var(--color-text);
-    --md-theme-code-inline-bg-color: var(--color-grey-bg);
-
-    &[data-color]::before {
-      display: inline-block;
-      content: '';
-      width: 1em;
-      height: 1em;
-      border: 1px solid var(--color-card-bg);
-      border-radius: var(--radius-full);
-      vertical-align: middle;
-      margin-inline-end: var(--space-xxs);
-      margin-block-start: -2px;
-      background-color: var(--markdown-swatch-color);
-    }
-  }
-
-  blockquote {
-    --md-theme-quote-color: var(--color-text);
-    --md-theme-quote-bg-color: var(--color-accent-bg);
-    --md-theme-quote-border: 5px solid var(--color-accent-graphic);
-  }
-}
-
-.md-editor-toolbar-wrapper .md-editor-toolbar-item {
-  cursor: default !important;
-}
-
-.md-editor-toolbar-item svg.md-editor-icon {
-  width: 1.5rem;
-  height: 1.5rem;
-}
-
-.md-editor-resize-operate {
-  background-color: var(--color-grey-graphic);
-}
-
-.markdown-editor {
+.markdown-editor-box {
   display: grid;
-  flex-grow: 1;
+  min-inline-size: 0;
+  border: 1px solid var(--color-grey-graphic);
+  border-radius: var(--radius-md);
+  background-color: var(--color-input-bg);
+  color: var(--color-text);
 
-  .md-editor {
-    --md-bk-color: var(--color-input-bg) !important;
+  &:has(.markdown-editor-text:focus-visible) {
+    outline: 2px solid var(--focus-color);
+    outline-offset: 2px;
+  }
+
+  &.disabled {
+    opacity: 50%;
   }
 }
 
-.md-editor {
-  height: auto;
-  border-radius: var(--radius-md);
-}
-
-.md-editor-content {
-  min-height: 9rem;
+/* An empty text's height, which `.markdown-editor-text` has too */
+.markdown-editor-frame {
+  display: grid;
+  min-block-size: 9rem;
+  min-inline-size: 0;
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
 }
 
 .show-invalid .markdown-editor:has(:invalid),

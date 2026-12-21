@@ -138,7 +138,7 @@ pnpm add compressorjs
 pnpm add markdown-it @mdit/plugin-attrs @mdit/plugin-mark highlight.js
 
 # MarkdownEditor
-pnpm add md-editor-v3 markdown-it @mdit/plugin-attrs @mdit/plugin-mark highlight.js
+pnpm add @tiptap/core @tiptap/vue-3 @tiptap/pm @tiptap/starter-kit @tiptap/extension-table prosemirror-markdown markdown-it @mdit/plugin-attrs @mdit/plugin-mark
 
 # DatePicker
 pnpm add @vuepic/vue-datepicker date-fns

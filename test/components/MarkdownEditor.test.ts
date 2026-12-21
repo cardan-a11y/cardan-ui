@@ -6,33 +6,38 @@ import { accessibleName, description, expectFocused, roleOf } from '../a11y';
 import { mountInForm } from '../form';
 
 /**
- * What the layer adds to md-editor-v3, not the library itself: the textbox
- * is CodeMirror's content element, which the component names, describes and
- * marks invalid, and a hidden textarea that carries `required` to the form.
+ * The field around the rich text: the textbox is the editor's content
+ * element, which the component names, describes and marks invalid, and a
+ * hidden textarea that carries `required` to the form. What the editor reads
+ * and writes is in MarkdownEditor.markdown.test.ts, the keyboard in
+ * test/browser/markdown.spec.ts.
  */
 
-/** The editor renders in a ClientOnly, and CodeMirror after it */
+/** The editor's code loads on demand, in a ClientOnly */
 async function rendered() {
-  await nextTick();
+  await vi.waitFor(() =>
+    expect(document.querySelector('[role="textbox"]')).not.toBeNull(),
+  );
   await nextTick();
 }
 
-/** CodeMirror's content element, the textbox a screen reader meets */
-function textbox() {
-  const found = document.querySelector<HTMLElement>('[role="textbox"]');
+/** The editor's content element, the textbox a screen reader meets */
+function textbox(index = 0) {
+  const found =
+    document.querySelectorAll<HTMLElement>('[role="textbox"]')[index];
   if (!found) throw new Error('No textbox');
   return found;
 }
 
 /**
  * Types as the browser does into a contenteditable: the text changes in the
- * DOM, and CodeMirror reads it from there and updates the model
+ * DOM, and the editor reads it from there and updates the model
  */
 async function type(
   wrapper: { emitted: (name: string) => unknown[][] | undefined },
   text: string,
 ) {
-  textbox().querySelector('.cm-line')!.textContent = text;
+  textbox().querySelector('p')!.textContent = text;
   await vi.waitFor(() =>
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([text]),
   );
@@ -188,6 +193,9 @@ describe('MarkdownEditor', () => {
     );
     await rendered();
 
+    await vi.waitFor(() =>
+      expect(document.querySelectorAll('[role="textbox"]')).toHaveLength(2),
+    );
     const textboxes = Array.from(document.querySelectorAll('[role="textbox"]'));
     expect(textboxes.map((element) => accessibleName(element))).toEqual([
       'Question',
@@ -199,11 +207,10 @@ describe('MarkdownEditor', () => {
     ]);
   });
 
-  it('shows raw HTML as text in its preview, and an image from another host as a link', async () => {
+  it('shows raw HTML as text, and an image from another host as its alt text', async () => {
     await mountSuspended(MarkdownEditor, {
       props: {
         label: 'Answer',
-        preview: true,
         modelValue: [
           'A <b onclick="alert(1)">bold</b> word <img src="x" onerror="alert(1)">',
           '',
@@ -214,38 +221,26 @@ describe('MarkdownEditor', () => {
       },
       attachTo: document.body,
     });
+    await rendered();
 
-    const preview = await vi.waitFor(() => {
-      const found = document.querySelector('.md-editor-preview');
-      expect(found?.textContent).toContain('bold');
-      return found!;
-    });
-
-    expect(preview.querySelector('b, [onclick], [onerror]')).toBeNull();
-    expect(preview.textContent).toContain('<b onclick="alert(1)">bold</b>');
+    expect(textbox().querySelector('b, [onclick], [onerror]')).toBeNull();
+    expect(textbox().textContent).toContain('<b onclick="alert(1)">bold</b>');
     expect(
-      [...preview.querySelectorAll('img')].map((img) =>
+      [...textbox().querySelectorAll('img[src]')].map((img) =>
         img.getAttribute('alt'),
       ),
     ).toEqual(['Own']);
-    expect(
-      preview.querySelector('a[href="https://evil.example/track.png"]')
-        ?.textContent,
-    ).toContain('Pixel');
+    expect(textbox().textContent).toContain('Pixel');
   });
-  it('shows quotes with a source, figures and keys in its preview as MarkdownPreview does', async () => {
+
+  it('shows a key, a quote with its source and an image as the text they are', async () => {
     await mountSuspended(MarkdownEditor, {
       props: {
         label: 'Answer',
-        preview: true,
         modelValue: [
           'Press [[Ctrl]]+[[A]].',
           '',
           `![A bar chart](${window.location.origin}/media/chart.png "Visitors per month")`,
-          '',
-          `![No title](${window.location.origin}/media/plain.png)`,
-          '',
-          '![Pixel](https://evil.example/track.png "A caption")',
           '',
           '> A quote',
           '>',
@@ -254,36 +249,57 @@ describe('MarkdownEditor', () => {
       },
       attachTo: document.body,
     });
-
-    const preview = await vi.waitFor(() => {
-      const found = document.querySelector('.md-editor-preview');
-      expect(found?.textContent).toContain('A quote');
-      return found!;
-    });
+    await rendered();
 
     expect(
-      [...preview.querySelectorAll('kbd')].map((kbd) => kbd.textContent),
+      [...textbox().querySelectorAll('kbd')].map((kbd) => kbd.textContent),
     ).toEqual(['Ctrl', 'A']);
-    const figures = [...preview.querySelectorAll('figure')];
-    expect(
-      figures.map(
-        (figure) => figure.querySelector(':scope > figcaption')?.textContent,
-      ),
-    ).toEqual(['Visitors per month', 'A source']);
-    expect(figures[0]!.querySelector('img')?.getAttribute('alt')).toBe(
+    expect(textbox().querySelector('img[src]')?.getAttribute('alt')).toBe(
       'A bar chart',
     );
     expect(
-      figures[1]!.querySelector(':scope > blockquote')?.textContent?.trim(),
-    ).toBe('A quote');
-    expect(
-      preview.querySelector('img[alt="No title"]')?.closest('figure'),
-    ).toBeNull();
-    expect(
-      preview
-        .querySelector('a[href="https://evil.example/track.png"]')
-        ?.closest('figure'),
-    ).toBeNull();
+      [...textbox().querySelectorAll('blockquote p')].map(
+        (paragraph) => paragraph.textContent,
+      ),
+    ).toEqual(['A quote', '-- A source']);
+  });
+
+  it('emits nothing for a text nobody edited, on focus and blur either', async () => {
+    const wrapper = await mountSuspended(MarkdownEditor, {
+      props: {
+        label: 'Answer',
+        modelValue: '* one\n* two \n\n```\ncode\n```\n',
+      },
+      attachTo: document.body,
+    });
+    await rendered();
+
+    textbox().dispatchEvent(new FocusEvent('focus'));
+    textbox().dispatchEvent(new FocusEvent('blur'));
+    await nextTick();
+
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+  });
+
+  it('has a toolbar named after the field, with one button in the Tab order', async () => {
+    await mountSuspended(MarkdownEditor, {
+      props: { label: 'Answer', modelValue: 'Text' },
+      attachTo: document.body,
+    });
+    await rendered();
+
+    const toolbar = document.querySelector('[role="toolbar"]')!;
+    const buttons = [...toolbar.querySelectorAll('button')];
+
+    expect(accessibleName(toolbar)).toBe('Formatting of Answer');
+    expect(toolbar.getAttribute('aria-controls')).toBe(textbox().id);
+    expect(buttons.filter((button) => button.tabIndex === 0)).toHaveLength(1);
+    expect(accessibleName(buttons[0]!)).toBe('Bold');
+    expect(buttons[0]!.getAttribute('aria-pressed')).toBe('false');
+    // Nothing to undo yet: unavailable, and still in the toolbar's walk
+    const undo = buttons.find((button) => accessibleName(button) === 'Undo')!;
+    expect(undo.getAttribute('aria-disabled')).toBe('true');
+    expect(undo.disabled).toBe(false);
   });
 });
 
