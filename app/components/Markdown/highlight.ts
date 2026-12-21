@@ -1,5 +1,4 @@
-// Bundled, not md-editor-v3's CDN copy. Kept out of the renderer: MarkdownPreview
-// imports it only for a text with a code block.
+// Kept out of the renderer: MarkdownPreview imports it only for a text with a code block.
 import hljs from 'highlight.js/lib/core';
 import xml from 'highlight.js/lib/languages/xml';
 import css from 'highlight.js/lib/languages/css';

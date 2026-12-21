@@ -276,5 +276,33 @@
     "heading": "Video",
     "play": "Video afspelen",
     "title": "Video: {title}"
+  },
+  "markdown-editor": {
+    "toolbar": "Opmaak",
+    "toolbar-of": "Opmaak van {label}",
+    "bold": "Vet",
+    "italic": "Cursief",
+    "code": "Code in de tekst",
+    "heading": "Kop {level}",
+    "bullet-list": "Opsomming",
+    "ordered-list": "Genummerde lijst",
+    "outdent": "Lijstitem minder inspringen",
+    "indent": "Lijstitem inspringen",
+    "blockquote": "Citaat",
+    "code-block": "Codeblok",
+    "code-language": "Taal",
+    "code-language-none": "Platte tekst",
+    "link": "Link",
+    "undo": "Ongedaan maken",
+    "redo": "Opnieuw uitvoeren",
+    "link-address": "Adres",
+    "link-instruction": "Een webadres, of een pad op deze site zoals /contact.",
+    "link-remove": "Link verwijderen",
+    "status-undo": "Ongedaan gemaakt",
+    "status-redo": "Opnieuw uitgevoerd",
+    "status-indent": "Lijstitem ingesprongen",
+    "status-outdent": "Lijstitem minder ingesprongen",
+    "status-link": "Link toegevoegd",
+    "status-unlink": "Link verwijderd"
   }
 }

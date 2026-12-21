@@ -190,6 +190,7 @@ html:has(.dialog[open]) {
   --dialog-padding-inline: var(--space-xl);
   --dialog-padding-block: var(--space-xl);
   --color-input-bg: transparent;
+  --markdown-editor-toolbar-position: static;
 
   border-radius: 0;
   padding: 0;

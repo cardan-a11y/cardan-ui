@@ -90,23 +90,15 @@ async function obscuredStops(
   const obscured = new Set<string>();
   const seen = new Set<string>();
   const key = tabKey(page, { reverse });
-  let previous = '';
 
   for (let presses = 0; presses < MAX_STOPS; presses++) {
     await page.keyboard.press(key);
-    let stop = await focusStop(page, within);
-    if (stop.key && stop.key === previous) {
-      // A code editor keeps Tab for itself until Escape (md-editor-v3's CodeMirror)
-      await page.keyboard.press('Escape');
-      await page.keyboard.press(key);
-      stop = await focusStop(page, within);
-    }
+    const stop = await focusStop(page, within);
     if (within && !stop.inside) break;
     // The browser's own controls, between the last stop and the first
     if (stop.onBody) continue;
     if (seen.has(stop.key)) break;
     seen.add(stop.key);
-    previous = stop.key;
 
     const cover = await focusObscuredBy(page);
     if (cover) obscured.add(`${stop.label} under ${cover}`);

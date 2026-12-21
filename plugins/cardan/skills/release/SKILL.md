@@ -147,8 +147,12 @@ projects. See changelog for details.`, without details: the changelog says what 
    `Done`, and treat each the same way. Its work is in the release when its
    commits are on `origin/main` or the changelog entry names it; an issue
    whose work is not gets no Live line, keeps its status and is named to
-   the user. That skill's sweep runs the same query for a release
-   merged in GitHub.
+   the user. What the release itself checked meets the boxes that wait
+   for it: a box that waits for `pnpm test:projects` or the cross-browser
+   check is ticked when step 6 or 7 passed it, one that waits for the look
+   when its rows were read and each change was named or accepted, with the
+   PR as its link, so that box does not keep the issue from Done. That
+   skill's sweep runs the same query for a release merged in GitHub.
 
 ## Release a project
 

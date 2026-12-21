@@ -97,7 +97,7 @@ export interface CardanVitestOptions {
 }
 
 /** The libraries the layer's components wrap: from the checkout they load a second Vue */
-const wrappedLibraries = [/@vuepic\//, /md-editor-v3/];
+const wrappedLibraries = [/@vuepic\//, /@tiptap\/vue-3/];
 
 /** This checkout's `test/` */
 const layerTest = resolve(dirname(fileURLToPath(import.meta.url)), '..');
