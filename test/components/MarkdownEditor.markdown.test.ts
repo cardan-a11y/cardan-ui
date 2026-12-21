@@ -162,6 +162,16 @@ describe("MarkdownEditor's markdown", () => {
     );
   });
 
+  it('writes a link whose address has a space or angle bracket as a link', () => {
+    const link = schema.marks.link!.create({ href: 'https://a.test/a b<c>' });
+    const edited = schema.node('doc', null, [
+      schema.node('paragraph', null, [schema.text('text', [link])]),
+    ]);
+    const text = createMarkdownCodec(schema).serialize(edited);
+
+    expect(render(text)).toContain('href="https://a.test/a%20b%3Cc%3E"');
+  });
+
   it('leaves out the empty paragraph the editor keeps after a last block', () => {
     const text = '```\ncode\n```\n';
     const { codec, document } = load(text);

@@ -346,6 +346,25 @@ test("MarkdownEditor: a code block's language is typed after the fence or picked
   await expect(code.locator('.hljs-selector-tag')).toHaveCount(0);
 });
 
+test('MarkdownEditor: a code block turned into a paragraph loses its colours', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/markdown');
+  await note(page).click();
+  await page.keyboard.type('```js');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('const a = 1;');
+  await expect(note(page).locator('pre .hljs-keyword')).toHaveText('const');
+
+  await noteToolbar(page)
+    .getByRole('button', { name: 'Code block', exact: true })
+    .click();
+
+  await expect.poll(() => source(page)).toBe('const a = 1;');
+  await expect(note(page).locator('p').first()).toHaveText('const a = 1;');
+  await expect(note(page).locator('[class*="hljs-"]')).toHaveCount(0);
+});
+
 test('MarkdownEditor: pasted markdown is read as markdown, and an image from another host asks for nothing', async ({
   page,
 }) => {

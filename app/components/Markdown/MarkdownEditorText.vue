@@ -125,7 +125,6 @@ onMounted(() => {
       imageHosts: () => appConfig.cardan?.markdownImageHosts ?? [],
       onLink: openLink,
     }),
-    enableCoreExtensions: { keymap: false },
     // The styles a ProseMirror view needs are in this file
     injectCSS: false,
     editable: !disabled,

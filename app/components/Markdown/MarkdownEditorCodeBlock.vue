@@ -72,10 +72,7 @@ let count = 0;
       contenteditable="false"
       @keydown="walk"
     >
-      <label
-        :for="id"
-        :class="['markdown-editor-code-block-label', disabled && 'disabled']"
-      >
+      <label :for="id" class="markdown-editor-code-block-label">
         {{ t('markdown-editor.code-language') }}
       </label>
       <Select

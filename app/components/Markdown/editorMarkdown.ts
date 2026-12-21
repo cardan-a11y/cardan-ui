@@ -226,7 +226,9 @@ const serializer: MarkdownSerializer = new MarkdownSerializer(
         if (opening === '') return '';
         if (opening === '<') return '>';
 
-        const href = String(link.attrs.href).replace(/[()"]/g, '\\$&');
+        const href = String(link.attrs.href)
+          .replace(/[\s<>]/g, encodeURIComponent)
+          .replace(/[()"]/g, '\\$&');
         const title = link.attrs.title
           ? ` "${String(link.attrs.title).replace(/"/g, '\\"')}"`
           : '';

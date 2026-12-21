@@ -2,13 +2,13 @@ import {
   Extension,
   Mark,
   Node,
-  extensions as coreExtensions,
   markInputRule,
   mergeAttributes,
 } from '@tiptap/core';
 import { Plugin } from '@tiptap/pm/state';
 import { codeLanguages, isMac, isPageKey, isTabForward } from './editorKeys';
 import { highlightPlugin } from './editorHighlight';
+import { imageLoads } from './extensions';
 import MarkdownEditorCodeBlock from './MarkdownEditorCodeBlock.vue';
 import StarterKit from '@tiptap/starter-kit';
 import { CodeBlock as StockCodeBlock } from '@tiptap/extension-code-block';
@@ -19,26 +19,6 @@ import {
   TableHeader,
   TableRow,
 } from '@tiptap/extension-table';
-
-/** Whether an image may load: MarkdownPreview's rule, for the page's origin and `hosts` */
-export function imageLoads(src: string, hosts: readonly string[]) {
-  if (/^data:image\//i.test(src)) return true;
-
-  const origins = hosts.map((host) => {
-    try {
-      return new URL(host.includes('://') ? host : `https://${host}`).origin;
-    } catch {
-      return undefined;
-    }
-  });
-
-  try {
-    const { origin } = new URL(src, window.location.origin);
-    return origin === window.location.origin || origins.includes(origin);
-  } catch {
-    return false;
-  }
-}
 
 const Image = Node.create<{ hosts: () => readonly string[] }>({
   name: 'image',
@@ -61,7 +41,7 @@ const Image = Node.create<{ hosts: () => readonly string[] }>({
   renderHTML({ node, HTMLAttributes }) {
     const { src, alt } = node.attrs;
 
-    return imageLoads(String(src), this.options.hosts())
+    return imageLoads(String(src), window.location.origin, this.options.hosts())
       ? ['img', mergeAttributes(HTMLAttributes)]
       : ['span', { class: 'markdown-editor-blocked-image' }, alt || src];
   },
@@ -126,14 +106,6 @@ const MarkdownAttributes = Extension.create({
       },
     },
   ],
-});
-
-// Tiptap binds Option+D on macOS (delete forward), which a page may bind
-const Keymap = coreExtensions.Keymap.extend({
-  addKeyboardShortcuts() {
-    const { 'Alt-d': _, ...shortcuts } = this.parent?.() ?? {};
-    return shortcuts;
-  },
 });
 
 type Options = {
@@ -201,8 +173,6 @@ const PageKeys = Extension.create<Options>({
 
 export function markdownEditorExtensions(options: Options) {
   return [
-    // First, as Tiptap lists its own: every other extension's keys come before
-    Keymap,
     StarterKit.configure({
       underline: false,
       codeBlock: false,

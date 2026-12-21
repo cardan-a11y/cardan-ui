@@ -207,6 +207,26 @@ function hostOrigin(host: string) {
   }
 }
 
+/** Whether an image may load: from `site`, a listed host or a `data:` address */
+export function imageLoads(
+  src: string,
+  site: string | undefined,
+  hosts: readonly string[],
+) {
+  // A data: image makes no request
+  if (/^data:image\//i.test(src)) return true;
+
+  const allowed = new Set([site, ...hosts.map(hostOrigin)].filter(Boolean));
+  // Without a site, a relative address resolves here: never allowed
+  const base = site ?? 'https://no-site.invalid';
+
+  try {
+    return allowed.has(new URL(src, base).origin);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Lets an image load only from the site's origin (`env.origin`, else the
  * browser's), a host in `env.imageHosts`, else the `hosts` option, or a
@@ -228,22 +248,7 @@ export function imageHostsExtension(
       : typeof hosts === 'function'
         ? hosts()
         : hosts;
-    const allowed = new Set(
-      [site, ...listed.map((host) => hostOrigin(String(host)))].filter(Boolean),
-    );
-    // Without a site, a relative address resolves here: never allowed
-    const base = site ?? 'https://no-site.invalid';
-
-    const loads = (src: string) => {
-      // markdown-it lets only raster images through as data: no request
-      if (/^data:image\//i.test(src)) return true;
-
-      try {
-        return allowed.has(new URL(src, base).origin);
-      } catch {
-        return false;
-      }
-    };
+    const loads = (src: string) => imageLoads(src, site, listed.map(String));
 
     for (const block of state.tokens) {
       if (block.type !== 'inline' || !block.children) continue;

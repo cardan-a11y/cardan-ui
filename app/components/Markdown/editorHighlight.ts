@@ -1,5 +1,6 @@
 import { Plugin, PluginKey } from '@tiptap/pm/state';
-import type { EditorState } from '@tiptap/pm/state';
+import type { EditorState, Transaction } from '@tiptap/pm/state';
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import type { HLJSApi } from 'highlight.js';
 
@@ -35,21 +36,61 @@ function decorate(code: string, language: string, from: number) {
   return decorations;
 }
 
+function blockDecorations(node: ProseMirrorNode, pos: number) {
+  if (node.type.name !== 'codeBlock') return [];
+  const language = node.attrs.language as string | null;
+  return language && hljs!.getLanguage(language)
+    ? decorate(node.textContent, language, pos + 1)
+    : [];
+}
+
 function decorations(state: EditorState) {
   if (!hljs) return DecorationSet.empty;
 
   const found: Decoration[] = [];
   state.doc.descendants((node, pos) => {
     if (node.type.name !== 'codeBlock') return true;
-
-    const language = node.attrs.language as string | null;
-    if (language && hljs!.getLanguage(language)) {
-      found.push(...decorate(node.textContent, language, pos + 1));
-    }
+    found.push(...blockDecorations(node, pos));
     return false;
   });
 
   return DecorationSet.create(state.doc, found);
+}
+
+/** The textblocks a transaction touched, by their position after it: a code block that became a paragraph too */
+function changedBlocks(tr: Transaction) {
+  const blocks = new Map<number, ProseMirrorNode>();
+  const size = tr.doc.content.size;
+
+  tr.mapping.maps.forEach((map, index) => {
+    const rest = tr.mapping.slice(index + 1);
+    map.forEach((_oldFrom, _oldTo, from, to) => {
+      tr.doc.nodesBetween(
+        Math.min(rest.map(from, -1), size),
+        Math.min(rest.map(to, 1), size),
+        (node, pos) => {
+          if (!node.isTextblock) return true;
+          blocks.set(pos, node);
+          return false;
+        },
+      );
+    });
+  });
+
+  return blocks;
+}
+
+/** The set after an edit: only the blocks it touched highlighted again */
+function update(tr: Transaction, set: DecorationSet) {
+  if (!hljs) return set;
+
+  let next = set.map(tr.mapping, tr.doc);
+  for (const [pos, node] of changedBlocks(tr)) {
+    next = next
+      .remove(next.find(pos, pos + node.nodeSize))
+      .add(tr.doc, blockDecorations(node, pos));
+  }
+  return next;
 }
 
 /** Colours a code block in a language `highlight.ts` knows, as MarkdownPreview does */
@@ -59,7 +100,11 @@ export function highlightPlugin() {
     state: {
       init: (_, state) => decorations(state),
       apply: (tr, set, _, state) =>
-        tr.docChanged || tr.getMeta(key) ? decorations(state) : set,
+        tr.getMeta(key)
+          ? decorations(state)
+          : tr.docChanged
+            ? update(tr, set)
+            : set,
     },
     props: {
       decorations: (state) => key.getState(state),
