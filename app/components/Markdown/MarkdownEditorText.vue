@@ -11,7 +11,7 @@ import type { EditorState as State } from '@tiptap/pm/state';
 import { createMarkdownCodec } from './editorMarkdown';
 import type { MarkdownCodec } from './editorMarkdown';
 import { markdownEditorExtensions } from './editorExtensions';
-import type { MarkdownEditorFormat } from './editorKeys';
+import { editorDisabledKey, type MarkdownEditorFormat } from './editorKeys';
 import type { MarkdownEditorToolStates } from './MarkdownEditorToolbar.vue';
 
 const {
@@ -39,6 +39,11 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const appConfig = useAppConfig();
+
+provide(
+  editorDisabledKey,
+  computed(() => disabled),
+);
 
 const editor = shallowRef<Editor>();
 let codec: MarkdownCodec | undefined;
@@ -436,15 +441,26 @@ async function removeLink() {
     cursor: text;
   }
 
-  pre {
-    padding: var(--space-sm);
+  .markdown-editor-code-block {
+    border: 1px solid var(--color-grey-light);
     border-radius: var(--radius-md);
-    background-color: var(--color-grey-bg);
+    overflow: hidden;
 
-    code {
-      padding: 0;
-      background: none;
+    .markdown-editor-code-block-pre {
+      margin: 0;
     }
+
+    .markdown-editor-code-block-code {
+      display: block;
+      padding: var(--space-sm);
+      border-radius: 0;
+      font-size: inherit;
+    }
+  }
+
+  .markdown-editor-code-block-bar {
+    padding: var(--space-xs) var(--space-sm);
+    background-color: var(--color-grey-bg);
   }
 
   table {

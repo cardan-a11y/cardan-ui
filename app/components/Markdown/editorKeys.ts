@@ -1,3 +1,4 @@
+import type { InjectionKey, Ref } from 'vue';
 /**
  * MarkdownEditor's keys, without the editor's code: the toolbar and a
  * project's page read them before Tiptap is loaded.
@@ -93,5 +94,32 @@ export function isPageKey(event: KeyboardEvent, mac = isMac()) {
   return (
     /^Key[A-Z]$/.test(event.code) ||
     ['Enter', 'ArrowUp', 'ArrowDown'].includes(event.key)
+  );
+}
+
+export function isTabForward(event: KeyboardEvent) {
+  return (
+    event.key === 'Tab' &&
+    !event.defaultPrevented &&
+    !event.shiftKey &&
+    !event.ctrlKey &&
+    !event.metaKey
+  );
+}
+
+/** Whether the field is disabled, for a node view, which `editor.isEditable` does not update */
+export const editorDisabledKey: InjectionKey<Ref<boolean>> = Symbol(
+  'markdownEditorDisabled',
+);
+
+/**
+ * The code blocks' language selects Tab walks from the text. Firefox skips
+ * a control in a contenteditable; this can go once it tabs to one.
+ */
+export function codeLanguages(root: Element) {
+  return Array.from(
+    root.querySelectorAll<HTMLSelectElement>(
+      '.markdown-editor-code-block select:enabled',
+    ),
   );
 }

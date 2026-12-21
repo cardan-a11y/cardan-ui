@@ -290,6 +290,8 @@
     "indent": "Indent list item",
     "blockquote": "Quote",
     "code-block": "Code block",
+    "code-language": "Language",
+    "code-language-none": "Plain text",
     "link": "Link",
     "undo": "Undo",
     "redo": "Redo",

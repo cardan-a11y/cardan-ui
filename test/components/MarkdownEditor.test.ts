@@ -264,6 +264,61 @@ describe('MarkdownEditor', () => {
     ).toEqual(['A quote', '-- A source']);
   });
 
+  it("names a code block's language in a select, which sets it in the fence and keeps one it does not list", async () => {
+    const wrapper = await mountSuspended(MarkdownEditor, {
+      props: {
+        label: 'Answer',
+        modelValue: '```css\na {}\n```\n\n```python\nprint(1)\n```',
+      },
+      attachTo: document.body,
+    });
+    await rendered();
+
+    const selects = [...textbox().querySelectorAll('select')];
+    expect(selects.map((select) => accessibleName(select))).toEqual([
+      'Language',
+      'Language',
+    ]);
+    expect(selects.map((select) => select.value)).toEqual(['css', 'python']);
+    expect(new Set(selects.map((select) => select.id)).size).toBe(2);
+
+    selects[0]!.value = 'js';
+    selects[0]!.dispatchEvent(new Event('change'));
+    await vi.waitFor(() =>
+      expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([
+        '```js\na {}\n```\n\n```python\nprint(1)\n```',
+      ]),
+    );
+
+    selects[0]!.value = '';
+    selects[0]!.dispatchEvent(new Event('change'));
+    await vi.waitFor(() =>
+      expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([
+        '```\na {}\n```\n\n```python\nprint(1)\n```',
+      ]),
+    );
+  });
+
+  it("disables a code block's language select with the field, and enables it again", async () => {
+    const wrapper = await mountSuspended(MarkdownEditor, {
+      props: {
+        label: 'Answer',
+        disabled: true,
+        modelValue: '```css\na {}\n```',
+      },
+      attachTo: document.body,
+    });
+    await rendered();
+    const select = () => textbox().querySelector('select')!;
+    expect(select().disabled).toBe(true);
+
+    await wrapper.setProps({ disabled: false });
+    await vi.waitFor(() => expect(select().disabled).toBe(false));
+
+    await wrapper.setProps({ disabled: true });
+    await vi.waitFor(() => expect(select().disabled).toBe(true));
+  });
+
   it('emits nothing for a text nobody edited, on focus and blur either', async () => {
     const wrapper = await mountSuspended(MarkdownEditor, {
       props: {

@@ -290,6 +290,8 @@
     "indent": "Lijstitem inspringen",
     "blockquote": "Citaat",
     "code-block": "Codeblok",
+    "code-language": "Taal",
+    "code-language-none": "Platte tekst",
     "link": "Link",
     "undo": "Ongedaan maken",
     "redo": "Opnieuw uitvoeren",

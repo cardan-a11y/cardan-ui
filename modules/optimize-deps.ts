@@ -28,6 +28,8 @@ export const LAYER_DEPENDENCIES = [
   '@tiptap/vue-3',
   '@tiptap/starter-kit',
   '@tiptap/extension-table',
+  '@tiptap/extension-code-block',
+  '@tiptap/pm/view',
   '@tiptap/pm/state',
   '@tiptap/pm/model',
   'prosemirror-markdown',

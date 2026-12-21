@@ -318,6 +318,34 @@ test('MarkdownEditor: Option with an arrow up or down moves the caret, and joins
   expect(await source(page)).toBe('one\n\ntwo');
 });
 
+test("MarkdownEditor: a code block's language is typed after the fence or picked in its select, which Tab reaches, and colours the code", async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/markdown');
+  await note(page).click();
+  await page.keyboard.type('```css');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('a { color: red; }');
+
+  const language = note(page).getByRole('combobox', { name: 'Language' });
+  await expect(language).toHaveValue('css');
+  await expect.poll(() => source(page)).toBe('```css\na { color: red; }\n```');
+  const code = note(page).locator('pre code');
+  await expect(code.locator('.hljs-selector-tag')).toHaveText('a');
+
+  await note(page).focus();
+  await page.keyboard.press(tabKey(page));
+  await expect(language).toBeFocused();
+  await page.keyboard.press(tabKey(page, { reverse: true }));
+  await expect(note(page)).toBeFocused();
+  await page.keyboard.press(tabKey(page));
+  await expect(language).toBeFocused();
+
+  await language.selectOption('JavaScript');
+  await expect.poll(() => source(page)).toBe('```js\na { color: red; }\n```');
+  await expect(code.locator('.hljs-selector-tag')).toHaveCount(0);
+});
+
 test('MarkdownEditor: pasted markdown is read as markdown, and an image from another host asks for nothing', async ({
   page,
 }) => {

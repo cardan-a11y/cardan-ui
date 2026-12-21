@@ -7,8 +7,12 @@ import {
   mergeAttributes,
 } from '@tiptap/core';
 import { Plugin } from '@tiptap/pm/state';
-import { isMac, isPageKey } from './editorKeys';
+import { codeLanguages, isMac, isPageKey, isTabForward } from './editorKeys';
+import { highlightPlugin } from './editorHighlight';
+import MarkdownEditorCodeBlock from './MarkdownEditorCodeBlock.vue';
 import StarterKit from '@tiptap/starter-kit';
+import { CodeBlock as StockCodeBlock } from '@tiptap/extension-code-block';
+import { VueNodeViewRenderer } from '@tiptap/vue-3';
 import {
   Table,
   TableCell,
@@ -60,6 +64,13 @@ const Image = Node.create<{ hosts: () => readonly string[] }>({
     return imageLoads(String(src), this.options.hosts())
       ? ['img', mergeAttributes(HTMLAttributes)]
       : ['span', { class: 'markdown-editor-blocked-image' }, alt || src];
+  },
+});
+
+const CodeBlock = StockCodeBlock.extend({
+  addNodeView: () => VueNodeViewRenderer(MarkdownEditorCodeBlock),
+  addProseMirrorPlugins() {
+    return [...(this.parent?.() ?? []), highlightPlugin()];
   },
 });
 
@@ -170,7 +181,19 @@ const PageKeys = Extension.create<Options>({
       props: {
         // A DOM handler that returns true skips ProseMirror's keymaps and
         // leaves the browser's default, where `handleKeyDown` would cancel it
-        handleDOMEvents: { keydown: (_, event) => isPageKey(event) },
+        handleDOMEvents: {
+          keydown: (view, event) => {
+            if (isTabForward(event)) {
+              const language = codeLanguages(view.dom)[0];
+              if (language) {
+                event.preventDefault();
+                language.focus();
+                return true;
+              }
+            }
+            return isPageKey(event);
+          },
+        },
       },
     }),
   ],
@@ -182,6 +205,7 @@ export function markdownEditorExtensions(options: Options) {
     Keymap,
     StarterKit.configure({
       underline: false,
+      codeBlock: false,
       // An empty paragraph only after a block the caret cannot leave downwards
       trailingNode: {
         notAfter: ['heading', 'bulletList', 'orderedList', 'blockquote'],
@@ -193,6 +217,7 @@ export function markdownEditorExtensions(options: Options) {
         HTMLAttributes: { target: null, rel: null },
       },
     }),
+    CodeBlock,
     Table.configure({ resizable: false }),
     TableRow,
     TableHeader,
