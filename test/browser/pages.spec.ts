@@ -30,13 +30,6 @@ const KNOWN_VIOLATIONS: {
   /** Matched against axe's target, which may carry generated class names */
   target: RegExp;
 }[] = [
-  // md-editor-v3's syntax colours on the light card: 1.65:1 to 3.29:1
-  {
-    route: '/markdown',
-    mode: 'light',
-    rule: 'color-contrast',
-    target: /\.cm-line|ͼ/,
-  },
   // Vue DatePicker names its weekday header cells "Monday" over the text "Mo";
   // they are no controls, so voice control (2.5.3) does not need the text
   {

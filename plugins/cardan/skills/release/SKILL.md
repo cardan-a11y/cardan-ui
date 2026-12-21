@@ -74,6 +74,11 @@ projects. See changelog for details.`, without details: the changelog says what 
    commits. In this order, since the two browser steps are the long ones
    and never run side by side:
    - `pnpm run lint`, `pnpm run typecheck` and `pnpm test`.
+   - `node .github/scripts/semgrep-pins.mjs`: the Semgrep pins of the
+     `static` job in `ci.yml` must equal `versions.env` of `cardan-a11y/ci`.
+     When they differ, copy the central values into `ci.yml` in this release.
+     When it cannot read `versions.env` (exit 2: `gh` signed out or no
+     access to the private repository), stop and ask the user.
    - `pnpm test:browser --if-changed`: it skips the suite when a full run
      already passed on this code, as in the round of the fix just before,
      and says so; the PR description repeats that line. What a release
@@ -147,8 +152,12 @@ projects. See changelog for details.`, without details: the changelog says what 
    `Done`, and treat each the same way. Its work is in the release when its
    commits are on `origin/main` or the changelog entry names it; an issue
    whose work is not gets no Live line, keeps its status and is named to
-   the user. That skill's sweep runs the same query for a release
-   merged in GitHub.
+   the user. What the release itself checked meets the boxes that wait
+   for it: a box that waits for `pnpm test:projects` or the cross-browser
+   check is ticked when step 6 or 7 passed it, one that waits for the look
+   when its rows were read and each change was named or accepted, with the
+   PR as its link, so that box does not keep the issue from Done. That
+   skill's sweep runs the same query for a release merged in GitHub.
 
 ## Release a project
 

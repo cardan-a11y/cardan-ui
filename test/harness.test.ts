@@ -147,14 +147,14 @@ describe('the config functions', () => {
 
     const inline = (options = {}) =>
       cardanVitestConfig({ root: dir, ...options }).test.server.deps.inline;
-    const wrapped = ['@vuepic/vue-datepicker', 'md-editor-v3'];
+    const wrapped = ['@vuepic/vue-datepicker', '@tiptap/vue-3'];
 
     for (const id of wrapped) {
       expect(inline().some((pattern) => new RegExp(pattern).test(id))).toBe(
         true,
       );
     }
-    expect(inline({ inline: [/@tiptap\//] })).toContainEqual(/@tiptap\//);
+    expect(inline({ inline: [/vue-chartjs/] })).toContainEqual(/vue-chartjs/);
   });
 
   it("cardanVitestConfig lists the API fake's setup file before the project's", () => {

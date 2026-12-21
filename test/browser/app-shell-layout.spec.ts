@@ -93,6 +93,85 @@ test.describe('AppShell layout', () => {
     await expect(sidebar).toBeHidden();
   });
 
+  test('sidebar: after the menu closes because its button went, the first Tab reaches the skip link', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 767, height: 800 });
+    await gotoHydrated(page, '/shell/sidebar');
+    const menu = page.getByRole('dialog', { name: 'Arrangements menu' });
+
+    await page.getByRole('button', { name: 'Arrangements' }).click();
+    await expect(menu).toBeVisible();
+
+    await page.setViewportSize({ width: 768, height: 800 });
+    await expect(menu).toBeHidden();
+    await expect(page.locator('.app-shell')).toBeFocused();
+
+    await page.keyboard.press('Tab');
+    await expect(
+      page.getByRole('link', { name: 'Skip to main content' }),
+    ).toBeFocused();
+  });
+
+  test("stacked: the header's navigation shows from 1024px, where the menu button goes, and an open menu closes there", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1023, height: 800 });
+    await gotoHydrated(page, '/shell/stacked');
+    const headerNav = page
+      .getByRole('banner')
+      .getByRole('navigation', { name: 'Arrangements' });
+    const trigger = page.getByRole('button', { name: 'Arrangements' });
+    const menu = page.getByRole('dialog', { name: 'Arrangements menu' });
+
+    await expect(headerNav).toBeHidden();
+    await trigger.click();
+    await expect(menu).toBeVisible();
+
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await expect(menu).toBeHidden();
+    expect(await inertElements(page)).toEqual([]);
+    await expect(trigger).toBeHidden();
+    await expect(headerNav).toBeVisible();
+  });
+
+  test('sidebar: --app-sidebar-padding-block-start and -end pad its top and its end apart', async ({
+    page,
+  }) => {
+    // Short, so the navigation scrolls and its end padding shows at the end
+    await page.setViewportSize({ width: 1280, height: 200 });
+    await gotoHydrated(page, '/shell/sidebar');
+    const nav = parts(page).sidebar.getByRole('navigation', {
+      name: 'Arrangements',
+    });
+    const measure = () =>
+      nav.evaluate((el) => {
+        const aside = el.closest('aside')!;
+        const area = el.parentElement!;
+        area.scrollTop = area.scrollHeight;
+        const logo = aside.querySelector('svg')!.getBoundingClientRect();
+        return {
+          top: logo.top - aside.getBoundingClientRect().top,
+          end:
+            area.getBoundingClientRect().bottom -
+            el.getBoundingClientRect().bottom,
+        };
+      });
+    const shared = await measure();
+
+    await page.addStyleTag({
+      content: `.shell-demo {
+        --app-sidebar-padding-block-start: 36px;
+        --app-sidebar-padding-block-end: 60px;
+      }`,
+    });
+    const apart = await measure();
+
+    // From the demo's --app-sidebar-padding-block, 12px at both
+    expect(apart.top - shared.top).toBeCloseTo(24, 0);
+    expect(apart.end - shared.end).toBeCloseTo(48, 0);
+  });
+
   test("centered: an app's own width on the shell moves the sidebar and the menu button together", async ({
     page,
   }) => {

@@ -11,7 +11,7 @@ const about = {
   centered:
     'The header and the band run across; the sidebar sits beside main in a centred box as wide as the app, from 1024px wide. As in this playground and Cardan Support.',
   stacked:
-    'Header, band, main and footer, one under the other, without a sidebar. As in the Auditor and the website.',
+    'Header, band, main and footer, one under the other, without a sidebar. The header shows its navigation from 1024px wide, where the menu button goes: it reads --app-nav-display. As in the Auditor and the website.',
   none: 'AppShell without layout, as before 2.9: its parts follow each other as blocks and the shell is as tall as they are.',
 };
 

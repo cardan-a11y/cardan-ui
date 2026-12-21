@@ -324,6 +324,33 @@ async function onSend() {
           />
         </ButtonGroup>
       </Card>
+
+      <p class="demo-hint">
+        <code>tooltip-text</code> puts a short text in the same tooltip while
+        the button is available, on hover and on focus, and a screen reader
+        reads it as the button's description. It is for an extra such as the
+        shortcut of a toolbar button, as MarkdownEditor's toolbar shows; what a
+        user needs to understand the button belongs in its label. An icon-only
+        button shows no label, so its tooltip starts with its name:
+        <code>tooltip-is-name</code> then keeps the tooltip out of the
+        description, where a screen reader would hear the name twice, and the
+        shortcut goes in <code>aria-keyshortcuts</code>.
+      </p>
+
+      <Card>
+        <ButtonGroup>
+          <Button
+            variant="ghost"
+            icon="material-symbols:format-bold-rounded"
+            label="Bold"
+            hide-label
+            tooltip-text="Bold (Ctrl+B)"
+            tooltip-is-name
+            aria-keyshortcuts="Control+B"
+          />
+          <Button label="Save" tooltip-text="Ctrl+S" />
+        </ButtonGroup>
+      </Card>
     </section>
 
     <section class="demo-section" aria-labelledby="buttons-unavailable">

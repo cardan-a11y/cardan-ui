@@ -11,6 +11,88 @@ useHead({ title: 'Changelog' });
       release is in <code>MIGRATION.md</code>.
     </p>
 
+    <ChangelogEntry v="2.9.1" date="2026-12-21">
+      <ul>
+        <li>
+          New
+          <ul>
+            <li>
+              A <code>tooltip-text</code> prop on Button, a short text in its
+              tooltip while it is available, shown on hover and on focus and
+              read as its description, such as a toolbar button's shortcut. With
+              <code>tooltip-is-name</code> the text starts with the name of an
+              icon-only button and is only shown, not read a second time. The
+              playground's <code>/buttons</code> shows it.
+            </li>
+            <li>
+              Auth layer: <code>cardanAuth.mfaRequiredNotice</code>, off by
+              default. MfaSettings then shows a notice in place of the disable
+              and reset button for an account that must keep MFA, for an API
+              that refuses to remove its last factor.
+            </li>
+            <li>
+              <code>--app-nav-display</code>, which AppShell sets beside
+              <code>--app-sidebar-display</code> for what the menu replaces, in
+              the <code>stacked</code> layout too when it is given
+              <code>sidebar-beside</code>. MobileMenu takes
+              <code>--mobile-menu-padding-inline-inner</code>,
+              <code>--mobile-menu-padding-block</code> and
+              <code>--mobile-menu-gap</code>, and AppSidebar
+              <code>--app-sidebar-padding-block-start</code> and
+              <code>-end</code>, so a project sets them in place of its own
+              rules on the layer's classes. The playground's
+              <code>/layout</code> and <code>/shell/stacked</code> show them.
+            </li>
+          </ul>
+        </li>
+        <li>
+          Changed
+          <ul>
+            <li>
+              MarkdownEditor is a rich text field on Tiptap, in place of
+              md-editor-v3's source editor with a preview: the text shows
+              formatted, as MarkdownPreview renders it, typing markdown formats
+              it, and the toolbar is an APG toolbar of the layer's Buttons with
+              its shortcuts in <code>aria-keyshortcuts</code>.
+              <code>v-model</code> is still the markdown: a text nobody edited
+              is emitted unchanged, and an edit rewrites only its own block. A
+              link goes in through a Dialog, a code block has a Language select
+              and its code is highlighted as in MarkdownPreview, and Tab and
+              Shift+Tab always leave the text. It renders through FormField, as
+              Input and Textarea do, and takes <code>name</code>,
+              <code>readonly</code>, <code>show-invalid</code>,
+              <code>aria-describedby</code> and the <code>end</code> slot; the
+              <code>preview</code> prop is gone (MIGRATION.md, 2.9.1). The
+              playground's new <code>/markdown-editor</code> shows it with its
+              keymap.
+            </li>
+            <li>
+              <code>useComboBoxStatus()</code> is
+              <code>useStatusMessage()</code>, the status text ComboBox and
+              MarkdownEditor share.
+            </li>
+          </ul>
+        </li>
+        <li>
+          Fixed
+          <ul>
+            <li>
+              A MobileMenu whose button cannot take focus back, because it was
+              hidden or the menu was unmounted while open, gives focus to the
+              AppShell, so the first Tab reaches the skip link instead of
+              nothing.
+            </li>
+            <li>
+              A <code>topbar</code> MenuList's Popover lines up with its links,
+              so <code>--menu-list-gap</code> is the same between every item,
+              and a <code>sidebar</code> Button's icon changes colour with its
+              text on hover, not after it.
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </ChangelogEntry>
+
     <ChangelogEntry v="2.9.0" date="2026-12-20">
       <ul>
         <li>

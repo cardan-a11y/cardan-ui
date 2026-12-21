@@ -3,9 +3,14 @@
  * A button and the modal menu it opens. The menu closes when its button stops
  * being displayed, whatever hid it: with `shell` AppShell does, from its
  * `sidebar-beside`; else the project's own CSS on a class around it.
+ * Where its button cannot take focus back (hidden, or the menu unmounted while
+ * open), focus goes to the AppShell around it, so Tab goes on at the skip link.
  * On the dialog's class: `--mobile-menu-padding-inline` (the content's padding
- * at the screen's edge, with the safe area, and a `.mobile-nav` in the slot)
- * and `--mobile-menu-nav-padding-inline` (that `.mobile-nav` alone).
+ * at the screen's edge, with the safe area, and a `.mobile-nav` in the slot),
+ * `--mobile-menu-padding-inline-inner` (at the dialog's other edge, 0.25rem at
+ * most by default), `--mobile-menu-nav-padding-inline` (that `.mobile-nav`
+ * alone), `--mobile-menu-padding-block` (one or two values, 4rem by default)
+ * and `--mobile-menu-gap` (between the content's children).
  */
 import { useResizeObserver } from '@vueuse/core';
 
@@ -75,6 +80,7 @@ const {
 
 const dialogTriggerRef = useTemplateRef<ButtonComponent>('dialogTrigger');
 const dialogElementRef = useTemplateRef<HTMLDialogElement>('dialogElement');
+const wrapperRef = useTemplateRef<HTMLDivElement>('wrapper');
 const isVisible = ref(false);
 
 const backdrop = useBackdropClick(() => {
@@ -122,13 +128,23 @@ function openDialog() {
   isVisible.value = true;
 }
 
+const focusIsLost = () =>
+  !document.activeElement || document.activeElement === document.body;
+
+function focusShell(shell: HTMLElement | null | undefined) {
+  if (focusIsLost() && shell?.isConnected) shell.focus({ preventScroll: true });
+}
+
+const shellAround = (element: Element | null | undefined) =>
+  element?.closest<HTMLElement>('.app-shell') ??
+  element?.closest<HTMLElement>('[tabindex="-1"]');
+
 async function focusDialogTrigger() {
   await nextTick();
-  if (document.activeElement && document.activeElement !== document.body) {
-    return;
-  }
+  if (!focusIsLost()) return;
 
   dialogTriggerRef.value?.focusElement();
+  focusShell(shellAround(wrapperRef.value));
 }
 
 function handleCancel(event: Event) {
@@ -167,7 +183,11 @@ watch(
   },
 );
 
-const wrapperRef = useTemplateRef<HTMLDivElement>('wrapper');
+let shellOnUnmount: HTMLElement | null | undefined;
+onBeforeUnmount(() => {
+  shellOnUnmount = isVisible.value ? shellAround(wrapperRef.value) : undefined;
+});
+onUnmounted(() => focusShell(shellOnUnmount));
 
 useResizeObserver(wrapperRef, () => {
   const isDisplayed = !!wrapperRef.value?.getClientRects().length;
@@ -294,7 +314,8 @@ body:has(.mobile-dialog[open]) {
     display: grid;
     min-height: 100svh;
     align-content: start;
-    padding-block: var(--space-xxxxl);
+    gap: var(--mobile-menu-gap, 0);
+    padding-block: var(--mobile-menu-padding-block, var(--space-xxxxl));
     /* A Divider with bleed reaches past the side with the ring's room only: cut off, no scroll */
     overflow-x: clip;
   }
@@ -335,21 +356,24 @@ body:has(.mobile-dialog[open]) {
 }
 
 /* Room for a focus ring 2px outside a link that runs to the side without
-   padding, at the dialog's edge; no specificity, so a project's padding wins */
+   padding, at the dialog's edge */
 :where(.mobile-dialog-position--inline-start)
   > :where(.vue-focus-loop)
   > :where(div)
   > :where(.dialog-content) {
-  padding-inline-end: min(var(--mobile-menu-padding-inline), var(--space-xxs));
+  padding-inline-end: var(
+    --mobile-menu-padding-inline-inner,
+    min(var(--mobile-menu-padding-inline), var(--space-xxs))
+  );
 }
 
 :where(.mobile-dialog-position--inline-end)
   > :where(.vue-focus-loop)
   > :where(div)
   > :where(.dialog-content) {
-  padding-inline-start: min(
-    var(--mobile-menu-padding-inline),
-    var(--space-xxs)
+  padding-inline-start: var(
+    --mobile-menu-padding-inline-inner,
+    min(var(--mobile-menu-padding-inline), var(--space-xxs))
   );
 }
 

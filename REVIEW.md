@@ -94,7 +94,8 @@ following `auth/README.md` (Usage and Accessibility):
   Fortify's `force` re-enable only behind `cardanAuth.mfaReplace` (off by
   default), for an API that keeps the current app until the new one is
   confirmed: MfaSettings then offers such an account another app in place
-  of disable and `/mfa-setup`.
+  of disable and `/mfa-setup`. With `cardanAuth.mfaRequiredNotice`, for an API
+  that refuses both, such an account gets a notice and no button.
 - **Password confirmation**: a `423` opens `PasswordConfirmationDialog`,
   then the call is retried once; cancelling leaves the user where they
   were.

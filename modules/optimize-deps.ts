@@ -24,7 +24,15 @@ export const LAYER_DEPENDENCIES = [
   // FileInput
   'compressorjs',
   // MarkdownEditor
-  'md-editor-v3',
+  '@tiptap/core',
+  '@tiptap/vue-3',
+  '@tiptap/starter-kit',
+  '@tiptap/extension-table',
+  '@tiptap/extension-code-block',
+  '@tiptap/pm/view',
+  '@tiptap/pm/state',
+  '@tiptap/pm/model',
+  'prosemirror-markdown',
 ];
 
 /**

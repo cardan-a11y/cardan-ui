@@ -4,12 +4,6 @@ import md from '~/data/demo.md?raw';
 useHead({ title: 'Markdown components' });
 
 const content = ref(md);
-// autofocus works on mount: the switch remounts the editor
-const editorAutofocus = ref(false);
-const editorDialogRef = useTemplateRef<DialogComponent>('editorDialog');
-const dialogContent = ref('A note in a **dialog**.');
-const dialogError = ref(false);
-
 const untrusted = [
   'A <b onclick="alert(1)">bold</b> word and <img src="x" onerror="alert(1)">.',
   '',
@@ -118,8 +112,8 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
     <h1>Markdown components</h1>
     <p class="demo-lead">
       <code>MarkdownPreview</code> renders markdown as HTML, safe by default.
-      <code>MarkdownEditor</code> is the editor for it, a wrapper around
-      md-editor-v3.
+      <NuxtLink to="/markdown-editor">MarkdownEditor</NuxtLink> is the rich text
+      field that writes it, built on Tiptap.
     </p>
 
     <section class="demo-section" aria-labelledby="markdown-preview">
@@ -155,7 +149,11 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
           </template>
         </SectionHeader>
 
-        <MarkdownPreview :content="content" :font-size="fontSize" />
+        <MarkdownPreview
+          :content="content"
+          :font-size="fontSize"
+          data-case="demo"
+        />
       </Card>
     </section>
 
@@ -209,8 +207,9 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
               >defineAppConfig({ cardan: { markdownImageHosts:
               ['cdn.example.com'] } })</code
             >. The list holds first-party hosts only: a third party's host on it
-            would learn who reads the text after all. MarkdownEditor's preview
-            follows the same list.
+            would learn who reads the text after all.
+            <NuxtLink to="/markdown-editor">MarkdownEditor</NuxtLink> follows
+            the same list.
           </li>
           <li>
             A link to another origin opens in a new window with
@@ -256,8 +255,9 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
         Three notations give a text the HTML element a screen reader announces:
         a quote with its source, an image with its caption and a key on the
         keyboard. They are plain markdown, so they work without
-        <code>trusted</code>, and MarkdownEditor's preview shows them the same
-        way.
+        <code>trusted</code>, and
+        <NuxtLink to="/markdown-editor">MarkdownEditor</NuxtLink> shows them the
+        same way.
       </p>
 
       <Card>
@@ -447,72 +447,9 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
             <code>app/components/Markdown/highlight.ts</code>, so every project
             gets it: the layer has no per-project list.
           </li>
-          <li>
-            <code>MarkdownEditor</code> always loads the same instance, so
-            md-editor-v3 loads nothing from a CDN.
-          </li>
         </ul>
       </Card>
     </section>
-
-    <section class="demo-section" aria-labelledby="markdown-editor">
-      <h2 id="markdown-editor">Markdown Editor</h2>
-      <p class="demo-hint">
-        <code>v-model</code> is the markdown; this one edits the demo text at
-        the top of the page. <code>autofocus</code> works on mount, so the
-        switch remounts the editor.
-      </p>
-
-      <Card>
-        <div class="markdown-editor-switch">
-          <Switch v-model="editorAutofocus" label="autofocus (remounts)" />
-        </div>
-
-        <MarkdownEditor
-          :key="String(editorAutofocus)"
-          v-model="content"
-          :autofocus="editorAutofocus"
-          label="Markdown Editor"
-          hide-label
-        />
-      </Card>
-
-      <p class="demo-hint">
-        The keyboard: <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> move
-        focus out of the text, as in every other field, also in a Dialog, where
-        <kbd>Escape</kbd> closes the dialog. To indent with <kbd>Tab</kbd>, a
-        user turns CodeMirror's tab-focus mode off with <kbd>Ctrl</kbd>+<kbd
-          >M</kbd
-        >
-        (<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> on macOS), and on again
-        with the same keys. The editor does not announce this shortcut yet.
-      </p>
-
-      <Card>
-        <Button
-          label="Open editor in a dialog"
-          @click="editorDialogRef?.openDialog()"
-        />
-      </Card>
-    </section>
-
-    <Dialog
-      ref="editorDialog"
-      label="Edit a note"
-      class="markdown-editor-dialog"
-    >
-      <div class="markdown-editor-dialog-fields">
-        <Input label="Title" />
-        <Switch v-model="dialogError" label="custom-error" />
-        <MarkdownEditor
-          v-model="dialogContent"
-          label="Note"
-          :custom-error="
-            dialogError ? 'The note could not be saved.' : undefined
-          "
-        />
-      </div>
-    </Dialog>
   </div>
 </template>
 
@@ -562,22 +499,5 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
   .markdown-notes {
     margin-block: var(--space-xl) 0;
   }
-
-  .markdown-editor-switch {
-    margin-block-end: var(--space-md);
-  }
-}
-
-.markdown-editor-dialog {
-  --dialog-max-width: 600px;
-
-  .dialog-content {
-    padding: var(--space-xl);
-  }
-}
-
-.markdown-editor-dialog-fields {
-  display: grid;
-  gap: var(--space-md);
 }
 </style>

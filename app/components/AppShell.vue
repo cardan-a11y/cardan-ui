@@ -20,17 +20,21 @@
  *   viewport where the header does not stick (under 480px high).
  * - `stacked`: header, band, main and footer, without a sidebar.
  *
- * `sidebar-beside` is the viewport width from which the sidebar shows (`md`
- * 768px, `lg` 1024px, `xl` 1280px); below it the shell sets
- * `--app-sidebar-display: none` and the menu takes over: from it the shell
- * sets `--app-menu-display: none`, which hides a `<MobileMenu shell>`. An app
- * with a width of its own sets both variables in one media query on a class
- * of its own on the shell.
+ * `sidebar-beside` is the viewport width from which the sidebar, or in
+ * `stacked` the header's navigation, shows (`md` 768px, `lg` 1024px, `xl`
+ * 1280px; `lg` by default, and nothing in `stacked` unless given). Below it the shell sets `--app-sidebar-display` and
+ * `--app-nav-display` to `none` and the menu takes over; from it the shell sets
+ * `--app-menu-display: none`, which hides a `<MobileMenu shell>`, and
+ * `--app-nav-display: initial`, so what the menu replaces reads
+ * `display: var(--app-nav-display, flex)` with its own display. An app with a
+ * width of its own sets each variable below that width and from it, on a class
+ * of its own on the shell; a page keeps the menu button past it with
+ * `--app-menu-display: initial` there.
  */
 const {
   skipLinks = undefined,
   layout = undefined,
-  sidebarBeside = 'lg',
+  sidebarBeside = undefined,
 } = defineProps<{
   skipLinks?: SkipLinkItem[];
   layout?: 'sidebar' | 'centered' | 'stacked';
@@ -40,6 +44,10 @@ const {
 const shellRef = useTemplateRef<HTMLDivElement>('shell');
 
 useRouteFocus(shellRef);
+
+const beside = computed(
+  () => sidebarBeside ?? (layout === 'stacked' ? undefined : 'lg'),
+);
 </script>
 
 <template>
@@ -49,9 +57,7 @@ useRouteFocus(shellRef);
     :class="[
       'app-shell',
       layout && `app-shell--${layout}`,
-      layout &&
-        layout !== 'stacked' &&
-        `app-shell--sidebar-beside-${sidebarBeside}`,
+      layout && beside && `app-shell--sidebar-beside-${beside}`,
     ]"
   >
     <NuxtRouteAnnouncer />
@@ -158,14 +164,20 @@ useRouteFocus(shellRef);
   }
 }
 
-:where(.app-shell--sidebar, .app-shell--centered) {
+:where(
+    .app-shell--sidebar-beside-md,
+    .app-shell--sidebar-beside-lg,
+    .app-shell--sidebar-beside-xl
+  ) {
   --app-sidebar-display: none;
+  --app-nav-display: none;
 }
 
 @media (min-width: 768px) {
   :where(.app-shell--sidebar-beside-md) {
     --app-sidebar-display: grid;
     --app-menu-display: none;
+    --app-nav-display: initial;
   }
 }
 
@@ -173,6 +185,7 @@ useRouteFocus(shellRef);
   :where(.app-shell--sidebar-beside-lg) {
     --app-sidebar-display: grid;
     --app-menu-display: none;
+    --app-nav-display: initial;
   }
 }
 
@@ -180,6 +193,7 @@ useRouteFocus(shellRef);
   :where(.app-shell--sidebar-beside-xl) {
     --app-sidebar-display: grid;
     --app-menu-display: none;
+    --app-nav-display: initial;
   }
 }
 </style>

@@ -24,6 +24,8 @@ const {
   ariaDisabled = false,
   ariaDescribedby = undefined,
   disabledTooltipText = undefined,
+  tooltipText = undefined,
+  tooltipIsName = false,
   external = false,
   iconPos = 'start',
   exact = true,
@@ -68,6 +70,19 @@ const {
    * `disabled` a press emits no `click`
    */
   disabledTooltipText?: string;
+  /**
+   * A short text in the same tooltip while the button is available, shown on
+   * hover and on focus, and the button's description: the shortcut of a
+   * toolbar button, never what the button needs to be understood, but for an
+   * icon-only button's name with `tooltip-is-name`
+   */
+  tooltipText?: string;
+  /**
+   * The `tooltip-text` starts with the button's name, for an icon-only button:
+   * it is shown, not read as the description. Give the shortcut in
+   * `aria-keyshortcuts`
+   */
+  tooltipIsName?: boolean;
   loading?: boolean;
   download?: boolean;
   external?: boolean;
@@ -210,9 +225,15 @@ const hasTooltip = computed(
 const isUnavailable = computed(
   () => !loading && (hasTooltip.value || (ariaDisabled && !disabled)),
 );
+const tooltip = computed(() =>
+  hasTooltip.value ? disabledTooltipText : tooltipText || undefined,
+);
 const describedBy = computed(
   () =>
-    [ariaDescribedby, hasTooltip.value && tooltipId]
+    [
+      ariaDescribedby,
+      tooltip.value && !(tooltipIsName && !hasTooltip.value) && tooltipId,
+    ]
       .filter(Boolean)
       .join(' ') || undefined,
 );
@@ -253,8 +274,8 @@ function onKeydown(event: KeyboardEvent) {
   event.stopPropagation();
 }
 
-watch(hasTooltip, (has) => {
-  if (!has) hideTooltip();
+watch(tooltip, (text) => {
+  if (!text) hideTooltip();
 });
 onBeforeUnmount(hideTooltip);
 
@@ -322,7 +343,7 @@ const emit = defineEmits<{
       loading && 'button--loading',
       (loading || disabled || ariaDisabled) && 'disabled',
       isUnavailable && 'button--unavailable',
-      hasTooltip && 'button--has-tooltip',
+      tooltip && 'button--has-tooltip',
       isDisabledActive && 'router-link-active',
       (isDisabledCurrent || isCurrentSection) && 'router-link-exact-active',
       isCurrent && 'button--current',
@@ -364,16 +385,16 @@ const emit = defineEmits<{
     </span>
 
     <!-- Inside the button, so a pointer on the tooltip is still on the button;
-         aria-hidden keeps it out of the name, the description still reads it -->
+         aria-hidden keeps it out of the name, the description reads it, unless it is the name -->
     <span
-      v-if="hasTooltip"
+      v-if="tooltip"
       :id="tooltipId"
       ref="tooltip"
       popover="manual"
       aria-hidden="true"
       class="button-tooltip"
     >
-      {{ disabledTooltipText }}
+      {{ tooltip }}
     </span>
   </NuxtLink>
 
@@ -395,7 +416,7 @@ const emit = defineEmits<{
       loading && 'button--loading',
       (loading || ariaDisabled || hasTooltip) && 'disabled',
       isUnavailable && 'button--unavailable',
-      hasTooltip && 'button--has-tooltip',
+      tooltip && 'button--has-tooltip',
     ]"
     :style="computedStyle"
     :title="disabled ? undefined : title"
@@ -425,16 +446,16 @@ const emit = defineEmits<{
     <slot name="default" />
 
     <!-- Inside the button, so a pointer on the tooltip is still on the button;
-         aria-hidden keeps it out of the name, the description still reads it -->
+         aria-hidden keeps it out of the name, the description reads it, unless it is the name -->
     <span
-      v-if="hasTooltip"
+      v-if="tooltip"
       :id="tooltipId"
       ref="tooltip"
       popover="manual"
       aria-hidden="true"
       class="button-tooltip"
     >
-      {{ disabledTooltipText }}
+      {{ tooltip }}
     </span>
   </button>
 </template>
@@ -856,6 +877,7 @@ const emit = defineEmits<{
   transition-duration: 0s;
 
   .iconify {
+    transition-duration: 0s;
     color: inherit;
   }
 

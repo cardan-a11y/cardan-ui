@@ -216,7 +216,7 @@ const isOpen = ref(false);
 
 const query = computed(() => (isEdited.value ? text.value.trim() : ''));
 
-const { status, say } = useComboBoxStatus();
+const { status, say } = useStatusMessage();
 
 const optionsOfField = useComboBoxOptions<T>(
   {

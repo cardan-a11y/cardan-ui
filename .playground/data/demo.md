@@ -1,6 +1,6 @@
 The `<MarkdownPreview>` component is powered by markdown-it and highlight.js.
 
-The `<MarkdownEditor>` component is a wrapper for [md-editor-v3](https://github.com/imzbf/md-editor-v3).
+The `<MarkdownEditor>` component is a rich text field on [Tiptap](https://tiptap.dev) that stores markdown.
 
 ```js
 <script setup lang="ts">

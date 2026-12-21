@@ -421,6 +421,80 @@ describe('MfaSettings: moving to another app (All-Access, mfaReplace)', () => {
   });
 });
 
+describe('MfaSettings: a notice for a required account (`mfaRequiredNotice`)', () => {
+  useScenario(academy);
+
+  const notice =
+    'Multi-factor authentication is required for your account, so you cannot turn it off.';
+
+  /** The buttons outside the dialogs, with `mfaRequiredNotice` set to `on` */
+  async function mountNotice(on: boolean, flags: Record<string, unknown>) {
+    useAppConfig().cardanAuth.mfaRequiredNotice = on;
+    const { wrapper } = await mountSettings(flags);
+
+    return {
+      wrapper,
+      buttons: wrapper
+        .findAll('button')
+        .filter((button) => !button.element.closest('dialog'))
+        .map((button) => accessibleName(button)),
+    };
+  }
+
+  it('shows the notice and no disable or reset button, keeping the recovery codes', async () => {
+    const { wrapper, buttons } = await mountNotice(true, {
+      mfa_required: true,
+    });
+
+    expect(buttons).toEqual(['Regenerate recovery codes']);
+    expect(wrapper.text()).toContain(notice);
+    expect(wrapper.text()).not.toContain('To move to a new authenticator app');
+    await expectNoViolations();
+  });
+
+  it('keeps focus on the status line when a dialog closes', async () => {
+    const { wrapper } = await mountNotice(true, { mfa_required: true });
+    const dialog = wrapper.findAll('dialog')[1]!;
+
+    (document.activeElement as HTMLElement | null)?.blur();
+    dialog.element.dispatchEvent(new Event('close'));
+
+    expectFocused(wrapper.get('.mfa-settings-status'));
+  });
+
+  it('resets as before with the option off', async () => {
+    const { wrapper, buttons } = await mountNotice(false, {
+      mfa_required: true,
+    });
+
+    expect(buttons).toEqual(['Regenerate recovery codes', 'Set up MFA again']);
+    expect(wrapper.text()).not.toContain(notice);
+  });
+
+  it.each([
+    ['optional', { mfa_required: false }],
+    [
+      'required of an exempted account',
+      { mfa_required: true, mfa_exempt: true },
+    ],
+  ])('keeps Disable MFA when it is %s', async (_, flags) => {
+    const { wrapper, buttons } = await mountNotice(true, flags);
+
+    expect(buttons).toEqual(['Regenerate recovery codes', 'Disable MFA']);
+    expect(wrapper.text()).not.toContain(notice);
+  });
+
+  it('offers the replacement when `mfaReplace` is on too', async () => {
+    useAppConfig().cardanAuth.mfaReplace = true;
+    const { wrapper, buttons } = await mountNotice(true, {
+      mfa_required: true,
+    });
+
+    expect(buttons).toEqual(['Regenerate recovery codes', 'Use another app']);
+    expect(wrapper.text()).not.toContain(notice);
+  });
+});
+
 describe('MfaSettings: the `enabled` prop (Auditor API’s `2fa-status`)', () => {
   useScenario(academy);
 

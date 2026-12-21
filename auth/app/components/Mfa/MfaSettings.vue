@@ -3,12 +3,13 @@
  * MFA on or off and new recovery codes, for an account settings page, by the
  * payload's `mfa_enabled` or the `enabled` prop. A user required to have MFA
  * who switches it off goes straight on to the setup page; with `cardanAuth.mfaReplace` they move to
- * another app in the dialog instead. When a dialog closes with its button gone
+ * another app in the dialog instead, and with `mfaRequiredNotice` they get a
+ * notice and no button. When a dialog closes with its button gone
  * (Enable became Disable), focus goes to the status line.
  */
 const route = useRoute();
 const { loadingDisableMfa } = useMfa();
-const { mfaReplace } = useCardanAuthConfig();
+const { mfaReplace, mfaRequiredNotice } = useCardanAuthConfig();
 
 const { enabled = undefined } = defineProps<{
   /**
@@ -36,7 +37,12 @@ const {
 
 const mustKeepMfa = computed(() => mfaRequired.value && !mfaExempt.value);
 const replacesMfa = computed(() => mustKeepMfa.value && mfaReplace);
-const resetsMfa = computed(() => mustKeepMfa.value && !mfaReplace);
+const resetsMfa = computed(
+  () => mustKeepMfa.value && !mfaReplace && !mfaRequiredNotice,
+);
+const showsNotice = computed(
+  () => mustKeepMfa.value && !mfaReplace && mfaRequiredNotice,
+);
 
 const settingsRef = useTemplateRef<HTMLElement>('settings');
 const statusRef = useTemplateRef<HTMLElement>('status');
@@ -100,7 +106,11 @@ const emit = defineEmits<{
       {{ $t('mfa.recovery-codes-lost') }}
     </p>
 
-    <p v-if="mfaEnabled && mustKeepMfa" class="mfa-settings-description">
+    <p v-if="mfaEnabled && showsNotice" class="mfa-settings-description">
+      {{ $t('mfa.required-notice') }}
+    </p>
+
+    <p v-else-if="mfaEnabled && mustKeepMfa" class="mfa-settings-description">
       {{
         replacesMfa
           ? $t('mfa.replace-app-description')
@@ -127,7 +137,7 @@ const emit = defineEmits<{
         />
 
         <Button
-          v-else
+          v-else-if="!showsNotice"
           variant="danger"
           :icon="
             resetsMfa

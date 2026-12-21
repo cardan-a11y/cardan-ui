@@ -314,6 +314,12 @@ declare global {
      */
     mfaReplace: boolean;
     /**
+     * `true` for an API that refuses to switch MFA off for an account that must
+     * keep it: MfaSettings then shows `mfa.required-notice` in place of the
+     * disable and reset button. `mfaReplace` takes precedence.
+     */
+    mfaRequiredNotice: boolean;
+    /**
      * The app's own sign-in paths, for `isAuthPage()` next to the layer's: an
      * exact path, or a prefix that ends in `/` (`/invitations/`).
      */

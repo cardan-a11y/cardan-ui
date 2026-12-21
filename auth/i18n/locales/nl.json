@@ -55,6 +55,7 @@
     "organization-required-on": "Multi-factor authenticatie is nu verplicht voor je organisatie.",
     "organization-required-off": "Multi-factor authenticatie is niet langer verplicht voor je organisatie.",
     "change-app-description": "Om over te stappen op een nieuwe authenticatie-app of telefoon wordt multi-factor authenticatie uitgeschakeld en stel je het meteen opnieuw in. Tot die tijd kun je alleen de instelpagina gebruiken.",
+    "required-notice": "Multi-factor authenticatie is verplicht voor je account, dus je kunt het niet uitschakelen. Telefoon kwijt? Gebruik een herstelcode of vraag je beheerder om je MFA opnieuw in te laten stellen.",
     "session-expired": "Je sessie is verlopen. Log opnieuw in om verder te gaan."
   },
   "password-confirmation": {

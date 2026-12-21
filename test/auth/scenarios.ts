@@ -70,6 +70,7 @@ export const layerDefaults: CardanAuthConfig = {
   localeFields: [],
   themeField: false,
   mfaReplace: false,
+  mfaRequiredNotice: false,
   authPages: [],
 };
 
@@ -140,7 +141,8 @@ export const academy: AuthScenario = {
 
 /**
  * cardan-auditor-nuxt: Fortify's own password routes (`PUT`), no policy
- * endpoint, no MFA flags; Laravel's errors in English without `Content-Language`.
+ * endpoint, a notice in place of disable for a required account (`mfaRequiredNotice`);
+ * Laravel's errors in English without `Content-Language`.
  */
 export const auditor: AuthScenario = {
   name: 'Auditor',
@@ -175,6 +177,7 @@ export const auditor: AuthScenario = {
     localeFields: ['language', 'team.language'],
     themeField: false,
     mfaReplace: false,
+    mfaRequiredNotice: true,
     authPages: [],
   },
   user: (fields = {}) => ({
