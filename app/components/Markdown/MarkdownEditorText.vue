@@ -459,8 +459,16 @@ async function removeLink() {
   }
 
   .markdown-editor-code-block-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
     padding: var(--space-xs) var(--space-sm);
     background-color: var(--color-grey-bg);
+  }
+
+  .markdown-editor-code-block-label {
+    font-size: var(--font-size-sm);
   }
 
   table {

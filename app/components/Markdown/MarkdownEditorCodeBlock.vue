@@ -72,11 +72,16 @@ let count = 0;
       contenteditable="false"
       @keydown="walk"
     >
+      <label
+        :for="id"
+        :class="['markdown-editor-code-block-label', disabled && 'disabled']"
+      >
+        {{ t('markdown-editor.code-language') }}
+      </label>
       <Select
         :id="id"
         v-model="model"
         class="markdown-editor-code-block-language"
-        :label="t('markdown-editor.code-language')"
         :options="options"
         :disabled="disabled"
         size="sm"
