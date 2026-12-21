@@ -59,6 +59,7 @@ const cardanAuth: CardanAuthConfig = {
   localeFields: [],
   themeField: false,
   mfaReplace: false,
+  mfaRequiredNotice: false,
   authPages: [],
 };
 

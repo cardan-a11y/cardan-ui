@@ -4,6 +4,10 @@ This guide is for developers of projects that extend the layer. Each section say
 
 A release that needs nothing from projects has a one-line section that says so; what it changed is in the playground's changelog ([`.playground/pages/changelog.vue`](.playground/pages/changelog.vue)). The newest minor is at the top. Within a minor, its own notes come first, by topic, and its patch releases follow, newest first. The projects are kept up to date, so the file only holds the five most recent releases that ask something of them, with the one-line sections in between: each release that asks something removes the notes older than that. Older notes are in the history of this file (`git log -p MIGRATION.md`).
 
+## Next
+
+New: **`cardanAuth.mfaRequiredNotice`**, off by default: `MfaSettings` shows a notice in place of the disable and reset button for an account that must keep MFA. Projects need do nothing; cardan-auditor-nuxt sets `mfaRequiredNotice: true`.
+
 ## Upgrading to 2.9
 
 Changed: **the space scale `--space-xxs` to `--space-xxxxl` replaces `--size-*`.** Nine steps for the space between whole components (a gap, a margin, a padding): 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5 and 4rem, with `md` at 1rem. The layer's components read them without a fallback, so a project does three things:

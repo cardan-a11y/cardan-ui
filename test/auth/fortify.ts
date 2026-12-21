@@ -186,6 +186,7 @@ export function useScenario(scenario: AuthScenario) {
         localeFields: [...cardanAuth.localeFields],
         themeField: cardanAuth.themeField,
         mfaReplace: cardanAuth.mfaReplace,
+        mfaRequiredNotice: cardanAuth.mfaRequiredNotice,
         authPages: [...cardanAuth.authPages],
       },
     });
@@ -202,6 +203,7 @@ export function useScenario(scenario: AuthScenario) {
     cardanAuth.localeFields = [...scenario.cardanAuth.localeFields];
     cardanAuth.themeField = scenario.cardanAuth.themeField;
     cardanAuth.mfaReplace = scenario.cardanAuth.mfaReplace;
+    cardanAuth.mfaRequiredNotice = scenario.cardanAuth.mfaRequiredNotice;
     cardanAuth.authPages = [...scenario.cardanAuth.authPages];
 
     restore = () => {
@@ -214,6 +216,7 @@ export function useScenario(scenario: AuthScenario) {
       cardanAuth.localeFields = saved.cardanAuth.localeFields;
       cardanAuth.themeField = saved.cardanAuth.themeField;
       cardanAuth.mfaReplace = saved.cardanAuth.mfaReplace;
+      cardanAuth.mfaRequiredNotice = saved.cardanAuth.mfaRequiredNotice;
       cardanAuth.authPages = saved.cardanAuth.authPages;
     };
   });
