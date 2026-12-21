@@ -250,7 +250,12 @@ function makeToast() {
         class, <code>--mobile-menu-padding-inline</code> sets the padding of the
         content at the screen's edge and of a <code>.mobile-nav</code> in the
         slot, and <code>--mobile-menu-nav-padding-inline</code> that of the
-        <code>.mobile-nav</code> alone.
+        <code>.mobile-nav</code> alone. The other side keeps 0.25rem at most,
+        room for a link's focus ring, unless
+        <code>--mobile-menu-padding-inline-inner</code> sets it;
+        <code>--mobile-menu-padding-block</code> (one or two values, 4rem by
+        default) pads the top and bottom, and <code>--mobile-menu-gap</code>
+        spaces the content's parts.
       </p>
 
       <Card>

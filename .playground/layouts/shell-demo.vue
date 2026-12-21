@@ -21,6 +21,18 @@ const nav: MenuItem[] = shellArrangements.map((item) => ({
   to: item.to,
   icon: 'material-symbols:dashboard-outline-rounded',
 }));
+
+// Two links and a Popover, as a project's header nav
+const headerNav: MenuItem[] = [
+  ...nav.slice(0, 2),
+  {
+    id: 'more',
+    label: 'More',
+    icon: 'material-symbols:more-horiz',
+    showArrowIcon: true,
+    items: nav.slice(2),
+  },
+];
 </script>
 
 <template>
@@ -48,17 +60,15 @@ const nav: MenuItem[] = shellArrangements.map((item) => ({
         />
       </template>
 
-      <nav
+      <MenuList
         v-if="arrangement === 'stacked'"
+        :list="headerNav"
         aria-label="Arrangements"
+        inline
+        button-variant="topbar"
+        font-size="sm"
         class="shell-demo-header-nav"
-      >
-        <ul role="list" class="shell-demo-header-list">
-          <li v-for="item in nav" :key="item.id">
-            <Button variant="link" :to="item.to" :label="item.label" />
-          </li>
-        </ul>
-      </nav>
+      />
 
       <template #end>
         <ThemeSwitch />
@@ -124,13 +134,10 @@ const nav: MenuItem[] = shellArrangements.map((item) => ({
 
   /* What the shell's menu replaces in `stacked`, from `sidebar-beside` */
   .shell-demo-header-nav {
+    --menu-list-gap: var(--space-xl);
+
     display: var(--app-nav-display, block);
     margin-inline-start: var(--space-lg);
-  }
-
-  .shell-demo-header-list {
-    display: flex;
-    gap: var(--space-xl);
   }
 
   .shell-demo-nav {

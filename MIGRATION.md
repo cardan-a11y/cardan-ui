@@ -21,6 +21,14 @@ New: **`cardanAuth.mfaRequiredNotice`**, off by default: `MfaSettings` shows a n
 
 New: **`--app-nav-display`**, which AppShell sets beside `--app-sidebar-display`: `none` below `sidebar-beside`, `initial` from it, and in the `stacked` layout too when it is given `sidebar-beside` (without it, `stacked` sets none of the variables, as before). What the menu replaces reads `display: var(--app-nav-display, flex)`, with the display of its own as the fallback. cardan-cms-nuxt and cardan-auditor-nuxt, whose stacked header nav reads `--app-sidebar-display` with a width of their own, read `--app-nav-display` instead and set it in place of `--app-sidebar-display` on their shell class, `none` below their width and `initial` from it, next to `--app-menu-display`. Other projects need do nothing.
 
+New: **MobileMenu's `--mobile-menu-padding-inline-inner`, `--mobile-menu-padding-block` and `--mobile-menu-gap`**, on a class of the project's own on the menu: the content's padding at the dialog's edge (0.25rem at most by default, the room for a focus ring), its block padding (one or two values, 4rem by default) and the space between its parts (none by default). A project that sets `padding` or `gap` on the layer's `.dialog-content` in a MobileMenu sets these instead: cardan-auditor-nuxt's main menu (`AppSidebarLeft.vue`), filter menus (`main.css`, which also drops its own offset of `.close-button` for the layer's 1.25rem) and criteria menus. Other projects need do nothing.
+
+New: **AppSidebar's `--app-sidebar-padding-block-start` and `--app-sidebar-padding-block-end`**, each falling back to `--app-sidebar-padding-block`. cardan-support-nuxt sets them in place of its `.app-sidebar > .app-sidebar-content` rule. Other projects need do nothing.
+
+Fixed: **a `topbar` MenuList's Popover lines up with its links**: its trigger reaches into the `inline` list's gap by its padding, so `--menu-list-gap` is the same between every item. cardan-auditor-nuxt's header nav sets `--menu-list-gap: var(--space-xxxl)` in place of its margins on `.menu-list-item` and `.popover-wrapper`. Other projects need do nothing.
+
+Fixed: **a `sidebar` Button's icon changes colour with its text on hover**, not after it. cardan-auditor-nuxt drops its `transition-duration: 0s` on `.menu-list-item .iconify`. Nothing else to do.
+
 Fixed: **a MobileMenu whose button cannot take focus back gives it to the AppShell**: after a close because its button was hidden, and when it is unmounted while open (cardan-auditor-nuxt's `MobileToolbar.vue`, cardan-all-access-nuxt's header `start` slot). The first Tab reached nothing; now it reaches the skip link. Nothing to do.
 
 ## Upgrading to 2.9

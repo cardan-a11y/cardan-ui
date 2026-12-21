@@ -7,9 +7,9 @@
  * a choice kept in the browser (`useAppSidebar()`); the app styles the rest
  * under `.app-sidebar.is-collapsed`. The app hides it with
  * `--app-sidebar-display: none` and sizes it with `--app-sidebar-top`,
- * `--app-sidebar-padding-inline`, `--app-sidebar-padding-block`,
- * `--app-sidebar-width`, `--app-sidebar-collapsed-width` and
- * `--app-sidebar-border-color`, and colours it with `--app-sidebar-bg` (the
+ * `--app-sidebar-padding-inline`, `--app-sidebar-padding-block` (or
+ * `--app-sidebar-padding-block-start` and `-end` apart), `--app-sidebar-width`,
+ * `--app-sidebar-collapsed-width` and `--app-sidebar-border-color`, and colours it with `--app-sidebar-bg` (the
  * card colour). The navigation keeps at least
  * `--app-sidebar-scrollbar-room` (0.75rem) at its inline end, where an overlay
  * scrollbar (macOS, phones) would cover its links; a wider
@@ -110,16 +110,26 @@ if (import.meta.server && collapsible) {
 }
 
 .app-sidebar > :first-child {
-  padding-block-start: var(--app-sidebar-padding-block, 0px);
+  padding-block-start: var(
+    --app-sidebar-padding-block-start,
+    var(--app-sidebar-padding-block, 0px)
+  );
 }
 
 .app-sidebar > :last-child {
-  padding-block-end: var(--app-sidebar-padding-block, 0px);
+  padding-block-end: var(
+    --app-sidebar-padding-block-end,
+    var(--app-sidebar-padding-block, 0px)
+  );
 }
 
 .app-sidebar > .app-sidebar-header:first-child {
   padding-block-start: calc(
-    var(--app-sidebar-padding-block, 0px) + var(--space-xs)
+    var(
+        --app-sidebar-padding-block-start,
+        var(--app-sidebar-padding-block, 0px)
+      ) +
+      var(--space-xs)
   );
 }
 

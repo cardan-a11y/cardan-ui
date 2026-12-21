@@ -135,6 +135,43 @@ test.describe('AppShell layout', () => {
     await expect(headerNav).toBeVisible();
   });
 
+  test('sidebar: --app-sidebar-padding-block-start and -end pad its top and its end apart', async ({
+    page,
+  }) => {
+    // Short, so the navigation scrolls and its end padding shows at the end
+    await page.setViewportSize({ width: 1280, height: 200 });
+    await gotoHydrated(page, '/shell/sidebar');
+    const nav = parts(page).sidebar.getByRole('navigation', {
+      name: 'Arrangements',
+    });
+    const measure = () =>
+      nav.evaluate((el) => {
+        const aside = el.closest('aside')!;
+        const area = el.parentElement!;
+        area.scrollTop = area.scrollHeight;
+        const logo = aside.querySelector('svg')!.getBoundingClientRect();
+        return {
+          top: logo.top - aside.getBoundingClientRect().top,
+          end:
+            area.getBoundingClientRect().bottom -
+            el.getBoundingClientRect().bottom,
+        };
+      });
+    const shared = await measure();
+
+    await page.addStyleTag({
+      content: `.shell-demo {
+        --app-sidebar-padding-block-start: 36px;
+        --app-sidebar-padding-block-end: 60px;
+      }`,
+    });
+    const apart = await measure();
+
+    // From the demo's --app-sidebar-padding-block, 12px at both
+    expect(apart.top - shared.top).toBeCloseTo(24, 0);
+    expect(apart.end - shared.end).toBeCloseTo(48, 0);
+  });
+
   test("centered: an app's own width on the shell moves the sidebar and the menu button together", async ({
     page,
   }) => {

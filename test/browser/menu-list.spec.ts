@@ -181,6 +181,113 @@ test("a project's one class on a MobileMenu sets its padding, also from a styles
   expect(await linkLeft()).toBeLessThan(padded);
 });
 
+test("a project's class on a MobileMenu sets the padding at the dialog's edge, above the content and between its parts", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await gotoHydrated(page, '/dialog');
+  await page.addStyleTag({
+    content: `.project-menu {
+      --mobile-menu-padding-inline: 24px;
+      --mobile-menu-padding-inline-inner: 24px;
+      --mobile-menu-padding-block: 16px 48px;
+      --mobile-menu-gap: 40px;
+    }`,
+  });
+  await page.getByRole('button', { name: 'Open left menu' }).click();
+  const menu = page
+    .getByRole('dialog', { name: 'Mobile menu' })
+    .and(page.locator(':visible'));
+  const nav = menu.getByRole('navigation').first();
+  await expect(nav).toBeVisible();
+  await settled(page);
+  const spaces = () =>
+    nav.evaluate((el) => {
+      const dialog = el.closest('dialog')!;
+      const d = dialog.getBoundingClientRect();
+      const n = el.getBoundingClientRect();
+      const next = el.nextElementSibling!.getBoundingClientRect();
+      return {
+        start: n.left - d.left,
+        end:
+          d.right -
+          parseFloat(getComputedStyle(dialog).borderRightWidth) -
+          n.right,
+        top: n.top - d.top,
+        between: next.top - n.bottom,
+      };
+    });
+  const own = await spaces();
+
+  await menu.evaluate((el) => el.classList.add('project-menu'));
+  const set = await spaces();
+
+  expect(set.start).toBeCloseTo(24, 0);
+  expect(set.end).toBeCloseTo(24, 0);
+  expect(set.top).toBeCloseTo(16, 0);
+  expect(set.between - own.between).toBeCloseTo(40, 0);
+});
+
+test("an inline topbar list's items stand the same distance apart, a Popover's too", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await gotoHydrated(page, '/shell/stacked');
+  const nav = page
+    .getByRole('banner')
+    .getByRole('navigation', { name: 'Arrangements' });
+  await expect(nav.getByRole('button', { name: 'More' })).toBeVisible();
+
+  const gaps = await nav.evaluate((el) => {
+    const items = [...el.querySelectorAll(':scope > ul > li')];
+    const ink = items.map((li) => {
+      const root = li.querySelector('button') ?? li;
+      const rects = [...root.querySelectorAll('svg, .iconify')].map((i) =>
+        i.getBoundingClientRect(),
+      );
+      const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let t = texts.nextNode(); t; t = texts.nextNode()) {
+        if (!t.textContent?.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(t);
+        rects.push(range.getBoundingClientRect());
+      }
+      const shown = rects.filter((r) => r.width > 0);
+      return {
+        left: Math.min(...shown.map((r) => r.left)),
+        right: Math.max(...shown.map((r) => r.right)),
+      };
+    });
+    return ink.slice(1).map((box, i) => box.left - ink[i]!.right);
+  });
+
+  expect(gaps).toHaveLength(2);
+  expect(gaps[1]!).toBeCloseTo(gaps[0]!, 0);
+});
+
+/** A sidebar item has no transition: its icon takes the hover colour with its text */
+test("a sidebar item's icon changes colour with its text on hover", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await gotoHydrated(page, '/shell/sidebar');
+  const link = page
+    .getByRole('complementary', { name: 'Demo sidebar' })
+    .getByRole('link', { name: 'Stacked' });
+
+  await link.hover();
+
+  expect(
+    await link.evaluate((el) => {
+      const icon = el.querySelector('svg, .iconify')!;
+      return {
+        transitions: icon.getAnimations().length,
+        same: getComputedStyle(icon).color === getComputedStyle(el).color,
+      };
+    }),
+  ).toEqual({ transitions: 0, same: true });
+});
+
 /**
  * Tab from the first focusable in `area` to the last and Shift+Tab back: each
  * one's ring is in view when it gets focus, also where Tab scrolled the area.

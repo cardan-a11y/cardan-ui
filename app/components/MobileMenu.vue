@@ -6,8 +6,11 @@
  * Where its button cannot take focus back (hidden, or the menu unmounted while
  * open), focus goes to the AppShell around it, so Tab goes on at the skip link.
  * On the dialog's class: `--mobile-menu-padding-inline` (the content's padding
- * at the screen's edge, with the safe area, and a `.mobile-nav` in the slot)
- * and `--mobile-menu-nav-padding-inline` (that `.mobile-nav` alone).
+ * at the screen's edge, with the safe area, and a `.mobile-nav` in the slot),
+ * `--mobile-menu-padding-inline-inner` (at the dialog's other edge, 0.25rem at
+ * most by default), `--mobile-menu-nav-padding-inline` (that `.mobile-nav`
+ * alone), `--mobile-menu-padding-block` (one or two values, 4rem by default)
+ * and `--mobile-menu-gap` (between the content's children).
  */
 import { useResizeObserver } from '@vueuse/core';
 
@@ -311,7 +314,8 @@ body:has(.mobile-dialog[open]) {
     display: grid;
     min-height: 100svh;
     align-content: start;
-    padding-block: var(--space-xxxxl);
+    gap: var(--mobile-menu-gap, 0);
+    padding-block: var(--mobile-menu-padding-block, var(--space-xxxxl));
     /* A Divider with bleed reaches past the side with the ring's room only: cut off, no scroll */
     overflow-x: clip;
   }
@@ -352,21 +356,24 @@ body:has(.mobile-dialog[open]) {
 }
 
 /* Room for a focus ring 2px outside a link that runs to the side without
-   padding, at the dialog's edge; no specificity, so a project's padding wins */
+   padding, at the dialog's edge */
 :where(.mobile-dialog-position--inline-start)
   > :where(.vue-focus-loop)
   > :where(div)
   > :where(.dialog-content) {
-  padding-inline-end: min(var(--mobile-menu-padding-inline), var(--space-xxs));
+  padding-inline-end: var(
+    --mobile-menu-padding-inline-inner,
+    min(var(--mobile-menu-padding-inline), var(--space-xxs))
+  );
 }
 
 :where(.mobile-dialog-position--inline-end)
   > :where(.vue-focus-loop)
   > :where(div)
   > :where(.dialog-content) {
-  padding-inline-start: min(
-    var(--mobile-menu-padding-inline),
-    var(--space-xxs)
+  padding-inline-start: var(
+    --mobile-menu-padding-inline-inner,
+    min(var(--mobile-menu-padding-inline), var(--space-xxs))
   );
 }
 

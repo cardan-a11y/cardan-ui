@@ -440,7 +440,8 @@ const emit = defineEmits<{
   height: 1.25rem;
   min-width: 1.25rem;
   font-size: var(--popover-font-size, var(--font-size-xs));
-  padding-inline: 0.125rem;
+  --popover-trigger-padding-inline: 0.125rem;
+  padding-inline: var(--popover-trigger-padding-inline);
 
   /* Enlarge the click target to at least 24×24px (WCAG 2.5.8) */
   &::after {
@@ -467,7 +468,8 @@ const emit = defineEmits<{
   height: 1.5rem;
   min-width: 1.5rem;
   font-size: var(--popover-font-size, var(--font-size-sm));
-  padding-inline: var(--space-xxs);
+  --popover-trigger-padding-inline: var(--space-xxs);
+  padding-inline: var(--popover-trigger-padding-inline);
 
   .popover-label {
     padding-inline: var(--space-sm);
@@ -482,7 +484,8 @@ const emit = defineEmits<{
   height: 2rem;
   min-width: 2rem;
   font-size: var(--popover-font-size, var(--font-size-sm));
-  padding-inline: 0.35rem;
+  --popover-trigger-padding-inline: 0.35rem;
+  padding-inline: var(--popover-trigger-padding-inline);
 
   .popover-label {
     padding-inline: 0.1rem;
@@ -497,7 +500,8 @@ const emit = defineEmits<{
   height: 2.5rem;
   min-width: 2.5rem;
   font-size: var(--popover-font-size, var(--font-size-md));
-  padding-inline: var(--space-xs);
+  --popover-trigger-padding-inline: var(--space-xs);
+  padding-inline: var(--popover-trigger-padding-inline);
 
   .popover-label {
     padding-inline: 0.2rem;
@@ -512,7 +516,8 @@ const emit = defineEmits<{
   height: 2.75rem;
   min-width: 2.75rem;
   font-size: var(--popover-font-size, var(--font-size-md));
-  padding-inline: var(--space-xs);
+  --popover-trigger-padding-inline: var(--space-xs);
+  padding-inline: var(--popover-trigger-padding-inline);
 
   .popover-label {
     padding-inline: 0.2rem;
@@ -527,7 +532,8 @@ const emit = defineEmits<{
   height: 3rem;
   min-width: 3rem;
   font-size: var(--popover-font-size, var(--font-size-lg));
-  padding-inline: var(--space-sm);
+  --popover-trigger-padding-inline: var(--space-sm);
+  padding-inline: var(--popover-trigger-padding-inline);
 
   .popover-label {
     padding-inline: var(--space-xxs);

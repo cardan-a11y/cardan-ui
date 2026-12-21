@@ -2,7 +2,8 @@
 /**
  * A navigation with a list of links and buttons (no menu roles); an item
  * with `items` is a list of its own in the same landmark, or a Popover in the
- * `topbar` variant. An item is current on its own page only; with
+ * `topbar` variant; in an `inline` list `--menu-list-gap` is the same between
+ * every item's icon and text, a Popover's too. An item is current on its own page only; with
  * `exact: false` also on the pages below its path, as a section's link
  * (Button's `exact`). A `sidebar` item has Button's rounded focus ring, 2px
  * outside it (AppSidebar keeps room for it); the other variants' rows run to
@@ -255,6 +256,9 @@ const emit = defineEmits<{
 
   > .menu-list-item {
     display: inline-block;
+  }
+  &.menu-list--topbar > .menu-list-item > .popover-wrapper > .popover-trigger {
+    margin-inline: calc(-1 * var(--popover-trigger-padding-inline));
   }
   .popover-content-wrapper {
     border-start-end-radius: 0;

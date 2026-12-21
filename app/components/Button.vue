@@ -877,6 +877,7 @@ const emit = defineEmits<{
   transition-duration: 0s;
 
   .iconify {
+    transition-duration: 0s;
     color: inherit;
   }
 
