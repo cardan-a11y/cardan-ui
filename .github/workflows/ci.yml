@@ -12,6 +12,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -40,3 +43,39 @@ jobs:
       # that does not exist
       - name: Build the playground
         run: pnpm build
+
+  # The static checks of the CI policy. cardan-ui is public, so it cannot call
+  # the central workflow of the private cardan-a11y/ci and runs them itself
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+
+      # As the secrets job of project.yml runs it
+      - name: Scan the history and the tree for secrets
+        run: |
+          docker run --rm --volume "${{ github.workspace }}:/repo" \
+            --entrypoint sh \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            -c 'git config --global --add safe.directory /repo \
+                && gitleaks git /repo --redact --verbose --ignore-gitleaks-allow \
+                && gitleaks dir /repo --redact --verbose --ignore-gitleaks-allow'
+
+      # The image brings shellcheck, which checks each run script
+      - name: Check the workflows
+        run: |
+          docker run --rm --volume "${{ github.workspace }}:/repo" --workdir /repo \
+            rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 \
+            -color .github/workflows/*.yml
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+
+      # Reports only; the CI policy acts on a high finding at a release
+      - name: Audit the dependencies
+        continue-on-error: true
+        run: pnpm audit
