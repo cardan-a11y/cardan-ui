@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime';
-import { PasswordConfirmationDialog } from '#components';
-import { usePasswordConfirmation } from '#imports';
+import { ConfirmDialogHost, PasswordConfirmationDialog } from '#components';
+import { useConfirm, usePasswordConfirmation } from '#imports';
 import { accessibleName, expectFocused, expectNoViolations } from '../a11y';
 import { fetchError } from '../fetch';
 import {
@@ -114,6 +114,37 @@ describe('usePasswordConfirmation', () => {
     await expect(result).resolves.toMatchObject({ status: 423 });
     expect(request).toHaveBeenCalledOnce();
     expect(requests(confirmPassword)).toEqual([]);
+  });
+
+  it('leaves a confirm dialog open without an error when the user cancels, to try again', async () => {
+    fortify({ [confirmPassword]: () => ({}) });
+    const host = await mountSuspended(ConfirmDialogHost, {
+      attachTo: document.body,
+    });
+    const confirmDialog = host.get('dialog');
+    const { dialog, confirmWith } = await mountDialog();
+    const { request, unlock } = lockedRequest();
+
+    const result = useConfirm().confirm({
+      label: 'Delete the monitor?',
+      onConfirm: () =>
+        usePasswordConfirmation().withPasswordConfirmation(request),
+    });
+    await flushPromises();
+    await buttonNamed(confirmDialog, 'Delete').trigger('click');
+    await flushPromises();
+    await buttonNamed(dialog, 'Cancel').trigger('click');
+    await flushPromises();
+
+    expect(confirmDialog.attributes('open')).toBeDefined();
+    expect(confirmDialog.find('[role="alert"]').text()).toBe('');
+
+    await buttonNamed(confirmDialog, 'Delete').trigger('click');
+    await flushPromises();
+    unlock();
+    await confirmWith('secret');
+
+    await expect(result).resolves.toBe(true);
   });
 
   it('finishes the work it was for before closing, with Confirm still busy', async () => {

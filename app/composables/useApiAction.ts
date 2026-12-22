@@ -55,7 +55,7 @@ export function useApiAction() {
     } catch (error) {
       handleError(error);
       options.onError?.(error);
-      if (options.errorToast) showToast(errorToast());
+      if (options.errorToast && !isCancelled(error)) showToast(errorToast());
 
       return { ok: false, error };
     } finally {

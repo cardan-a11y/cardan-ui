@@ -144,7 +144,7 @@ export function usePasswordConfirmation() {
 
   /**
    * Runs `request`; on a 423 asks for the password and runs it once more. A
-   * cancelled confirmation rethrows the 423 (`isPasswordConfirmationRequired()`).
+   * cancelled confirmation rethrows the 423, marked as `isCancelled()`.
    */
   async function withPasswordConfirmation<T>(
     request: () => Promise<T>,
@@ -153,7 +153,10 @@ export function usePasswordConfirmation() {
       return await request();
     } catch (error) {
       if (!isPasswordConfirmationRequired(error)) throw error;
-      if (!(await requestPasswordConfirmation())) throw error;
+      if (!(await requestPasswordConfirmation())) {
+        markCancelled(error);
+        throw error;
+      }
 
       return await request();
     }

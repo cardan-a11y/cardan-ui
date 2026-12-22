@@ -66,7 +66,9 @@ async function handleConfirm() {
     await current.request.options.onConfirm();
     current.succeeded = true;
   } catch (thrown) {
-    if (run === current) error.value = extractApiError(thrown);
+    if (run === current && !isCancelled(thrown)) {
+      error.value = extractApiError(thrown);
+    }
   } finally {
     current.running = false;
     if (run === current) loading.value = false;

@@ -783,6 +783,8 @@ await withPasswordConfirmation(() =>
 );
 ```
 
+When the user cancels the password dialog, `withPasswordConfirmation()` rethrows the 423, marked as a cancel. A confirmation from `useConfirm()`, `useErrorMessage()` and `useApiAction()` show nothing for it, so the API's own sentence never appears; a `catch` of your own asks `isCancelled(error)`.
+
 `requestPasswordConfirmation(afterConfirm)` takes an optional function that runs once the password is accepted, before the dialog closes, with its Confirm button still loading: for the request the confirmation was for, so the user sees one action in progress from Confirm until its result appears. Either way the promise settles once the dialog has closed, so what you do next, such as moving focus, lands on a page that is no longer behind a modal.
 
 ### Changing the authenticator app
