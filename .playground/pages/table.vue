@@ -127,6 +127,25 @@ const linkRows = [
   { to: '/nav-tabs', name: 'Nav tabs', text: 'Pages as a row of tabs' },
 ];
 
+const pagedListExample = `const { rows, meta, page, perPage, loading, errorData, goTo } =
+  await usePagedList<Criterion>(
+    'criteria',
+    (paging, { signal }) =>
+      client('/api/criteria', {
+        query: { ...paging, 'filter[level]': level.value || undefined },
+        signal,
+      }),
+    { perPage: 5, watch: [level] },
+  );
+
+<Pagination
+  v-model:per-page="perPage"
+  :page
+  :meta
+  :loading
+  @update:page="turnPage"
+/>`;
+
 function handlePageChange(pageNumber: number) {
   const start = (pageNumber - 1) * pageSize.value;
   const end = start + pageSize.value;
@@ -214,7 +233,8 @@ function handleFilter() {
         pages passes the answer's <code>meta</code> (the global type
         <code>PaginationMeta</code>) in place of <code>last-page</code>:
         <code>&lt;Pagination v-model:page="page" :meta="users?.meta" /&gt;</code
-        >. The filter is a ComboBox with <code>multiple</code>.
+        >, and <code>usePagedList()</code> below holds the rest. The filter is a
+        ComboBox with <code>multiple</code>.
       </p>
 
       <Card>
@@ -281,6 +301,87 @@ function handleFilter() {
           @update:per-page="handleFilter()"
         />
       </Card>
+    </section>
+
+    <section class="demo-section" aria-labelledby="table-paged">
+      <h2 id="table-paged">A list that an API pages</h2>
+      <p class="demo-hint">
+        <code>usePagedList()</code> holds what every list from a Laravel API
+        repeats around its request: the page, the page size, the reload and the
+        return to page 1. You give it a key, as for <code>useAsyncData()</code>,
+        and the request itself. The request receives <code>page</code> and
+        <code>per_page</code> for its query, and a <code>signal</code> that
+        aborts it once a newer request replaces it. It returns the API's
+        <code>{ data, meta }</code>.
+      </p>
+      <p class="demo-hint">
+        Each change sends one request. Another page loads that page. Another
+        page size, or a change of a source in <code>watch</code> such as a
+        filter or the sort order, loads page 1. Only the answer to the last
+        request counts. The rows stay while the next page loads and when it
+        fails, and a page that no longer exists, such as after a delete, gives
+        way to the last page.
+      </p>
+
+      <Card>
+        <DemoPagedList />
+      </Card>
+
+      <pre><code>{{ pagedListExample }}</code></pre>
+
+      <h3>What it returns</h3>
+      <ul class="demo-hint">
+        <li>
+          <code>rows</code> and <code>meta</code> are the answer's rows and its
+          <code>PaginationMeta</code>, which Pagination takes whole.
+        </li>
+        <li>
+          <code>page</code> and <code>perPage</code> are refs that Pagination
+          can write with <code>v-model</code>.
+        </li>
+        <li>
+          <code>goTo(page)</code> resolves once the page is shown, and
+          <code>refresh()</code> loads the current page again. Focus stays with
+          your page: call <code>focusResults()</code> of
+          <code>useResultsFocus()</code> after <code>goTo()</code>, as this
+          example does.
+        </li>
+        <li>
+          <code>loading</code> is true while any request runs.
+          <code>loaded</code> turns true at the first answer, a failure
+          included, so <code>:skeleton="!loaded"</code> shows Table's
+          placeholder rows until then.
+        </li>
+        <li>
+          <code>errorData</code> is the failure for ErrorMessage, and
+          <code>error</code> the same failure as <code>useAsyncData()</code>
+          gives it.
+        </li>
+      </ul>
+
+      <h3>Options</h3>
+      <ul class="demo-hint">
+        <li>
+          <code>perPage</code> is the page size, 10 by default. Pass a ref of
+          your own, such as one from the user's preferences, and a new size is
+          written to it.
+        </li>
+        <li>
+          <code>page</code> takes a ref of your own for the page. The composable
+          does nothing with the route's query itself.
+        </li>
+        <li><code>watch</code> lists what else the request reads.</li>
+        <li>
+          <code>enabled</code> holds the request back while it is false. Name
+          what it depends on in <code>watch</code> too, so the list loads once
+          it turns true, at the page your <code>page</code> ref holds.
+        </li>
+        <li>
+          <code>lazy</code> does not hold the navigation until the first page is
+          in, and <code>server: false</code> loads the first page in the browser
+          only.
+        </li>
+      </ul>
     </section>
 
     <section class="demo-section" aria-labelledby="table-links">

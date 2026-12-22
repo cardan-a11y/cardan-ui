@@ -28,7 +28,7 @@ One file per component in [app/components/](app/components/), auto-imported by f
 - `datepicker.md`: DatePicker, and where its library's flaws are fixed.
 - `combobox.md`: ComboBox, single and `multiple`.
 - `overlays.md`: Dialog, MobileMenu, Tooltip, Popover, UserMenu, FocusLoop, ConfirmDialog, `useDialog()`.
-- `feedback.md`: ErrorMessage and the helpers that read a failed request, EmptyMessage, Callout, the error page, `useToast()`, `useApiAction()`, `useResultsFocus()`, `useHashFocus()`, the shared types.
+- `feedback.md`: ErrorMessage and the helpers that read a failed request, EmptyMessage, Callout, the error page, `useToast()`, `useApiAction()`, `usePagedList()`, `useResultsFocus()`, `useHashFocus()`, the shared types.
 - `app-shell.md`: AppShell and its `layout`, AppHeader, AppBand, AppSidebar, AppMain and its content box, PageContainer, SidebarLayout, the skip link's target, Tabs and NavTabs, `useScreenSize()`, `<html lang>`.
 - `formatting.md`: `useDate()`, `useNumber()`, `formatDateTime()`, DateTime.
 - `cookies.md`: CookiesDialog, `useCookiesDialog()`, GTM.

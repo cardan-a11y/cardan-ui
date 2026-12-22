@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router';
 import { useMemberLabels } from '../composables/useMemberLabels';
-import { usePagedList } from '../composables/usePagedList';
+import { useEndpointList } from '../composables/useEndpointList';
 
 /**
  * The members of an organisation, from `cardanAuth.endpoints.users`, page by
@@ -55,8 +55,8 @@ const endpoint = computed(() =>
 const term = ref<string | number>('');
 const name = ref('');
 
-const { page, perPage, rows, meta, loaded, loading, error, goTo } =
-  usePagedList<OrganizationMember>(endpoint, () => ({ name: name.value }));
+const { page, perPage, rows, meta, loaded, loading, errorData, goTo } =
+  useEndpointList<OrganizationMember>(endpoint, () => ({ name: name.value }));
 
 let typing: ReturnType<typeof setTimeout> | undefined;
 
@@ -83,7 +83,7 @@ watch(name, () => {
 watch(loading, (now) => {
   if (now || !announce) return;
   announce = false;
-  if (error.value) return;
+  if (errorData.value) return;
   const total = meta.value?.total ?? rows.value.length;
   status.value = t('organization.users-found', total);
 });
@@ -139,7 +139,7 @@ function mfaChip(user: OrganizationMember): {
 
     <p class="visuallyhidden" role="status">{{ status }}</p>
 
-    <ErrorMessage v-if="error" :data="error" />
+    <ErrorMessage v-if="errorData" :data="errorData" />
 
     <Table
       v-if="!loaded || rows.length"
@@ -238,7 +238,7 @@ function mfaChip(user: OrganizationMember): {
     </Table>
 
     <EmptyMessage
-      v-if="loaded && !rows.length && !error"
+      v-if="loaded && !rows.length && !errorData"
       :text="
         name
           ? $t('organization.users-none-found', { term: name })
