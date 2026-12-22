@@ -5,7 +5,7 @@ description: The review round before a commit, push or pull request in a Cardan 
 
 # Review Before Commit, Push and PR
 
-## 🚨 MANDATORY: a fresh reviewer checks every change before it leaves the machine
+## A fresh reviewer checks every change before it leaves the machine
 
 Run a review **before every `git commit`, `git push` and `gh pr create`** in a Cardan repository. There is no review in GitHub Actions, so this local review is the only one. Four cases need no review, each run as a command of its own (not chained with another commit, push or PR):
 
