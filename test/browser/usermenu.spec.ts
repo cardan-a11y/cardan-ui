@@ -46,14 +46,14 @@ test('opens from its trigger with focus on the first item, the trigger stays usa
   page,
 }) => {
   const { trigger, panel, theme } = parts(page);
-  expect(await expanded(page)).toBe(false);
+  await expect.poll(() => expanded(page)).toBe(false);
   await expect(panel).toBeHidden();
 
   await trigger.focus();
   await page.keyboard.press('Enter');
   await expect(panel).toBeVisible();
   await expect(theme).toBeFocused();
-  expect(await expanded(page)).toBe(true);
+  await expect.poll(() => expanded(page)).toBe(true);
   expect(await inertElements(page)).toEqual([]);
 
   await expect(trigger).toBeVisible();
@@ -64,7 +64,7 @@ test('opens from its trigger with focus on the first item, the trigger stays usa
   await page.keyboard.press('Enter');
   await expect(panel).toBeHidden();
   await expect(trigger).toBeFocused();
-  expect(await expanded(page)).toBe(false);
+  await expect.poll(() => expanded(page)).toBe(false);
 
   await trigger.click();
   await expect(panel).toBeVisible();
@@ -119,7 +119,7 @@ test('Tab past the last item leaves and closes it', async ({ page }) => {
   const stop = await focusStop(page);
   expect(stop.onBody).toBe(false);
   await expect(trigger).not.toBeFocused();
-  expect(await expanded(page)).toBe(false);
+  await expect.poll(() => expanded(page)).toBe(false);
 });
 
 test('Escape closes it and gives focus back to the trigger, also after a click opened it', async ({
@@ -132,7 +132,7 @@ test('Escape closes it and gives focus back to the trigger, also after a click o
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await expect(trigger).toBeFocused();
-  expect(await expanded(page)).toBe(false);
+  await expect.poll(() => expanded(page)).toBe(false);
 });
 
 test('a click outside it closes it, one on its text does not', async ({
@@ -146,7 +146,7 @@ test('a click outside it closes it, one on its text does not', async ({
 
   await page.getByRole('main').click({ position: { x: 5, y: 5 } });
   await expect(panel).toBeHidden();
-  expect(await expanded(page)).toBe(false);
+  await expect.poll(() => expanded(page)).toBe(false);
 });
 
 for (const width of [320, 1280]) {

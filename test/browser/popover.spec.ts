@@ -12,19 +12,25 @@ test('Popover: opens from its trigger, expanded follows, focus on the first item
   const trigger = page.getByRole('button', { name: 'More options' });
   const list = page.getByRole('navigation', { name: 'More options' });
 
-  expect((await axNode(trigger)).properties.expanded).toBe(false);
+  await expect
+    .poll(async () => (await axNode(trigger)).properties.expanded)
+    .toBe(false);
   await expect(list).toBeHidden();
 
   await trigger.focus();
   await page.keyboard.press('Enter');
   await expect(list).toBeVisible();
-  expect((await axNode(trigger)).properties.expanded).toBe(true);
+  await expect
+    .poll(async () => (await axNode(trigger)).properties.expanded)
+    .toBe(true);
   await expect(list.getByRole('button', { name: 'Edit' })).toBeFocused();
 
   await page.keyboard.press('Escape');
   await expect(list).toBeHidden();
   await expect(trigger).toBeFocused();
-  expect((await axNode(trigger)).properties.expanded).toBe(false);
+  await expect
+    .poll(async () => (await axNode(trigger)).properties.expanded)
+    .toBe(false);
 });
 
 // Safari's state after a click on the trigger: a click does not focus a
