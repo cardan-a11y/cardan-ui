@@ -252,17 +252,9 @@ const description = computed(() =>
         : $t('organization.invitation-title')
     "
     :description
+    :loading="state === 'loading'"
   >
-    <div
-      v-if="state === 'loading'"
-      class="invitation-accept-loading"
-      role="status"
-    >
-      <Icon name="svg-spinners:90-ring-with-bg" />
-      <span class="visuallyhidden">{{ $t('general.loading') }}</span>
-    </div>
-
-    <ErrorMessage v-else-if="state === 'error'" :data="loadError" />
+    <ErrorMessage v-if="state === 'error'" :data="loadError" />
 
     <div
       v-else-if="state !== 'form'"
@@ -414,13 +406,6 @@ const description = computed(() =>
   .invitation-accept-note {
     margin-block: 0;
     color: var(--color-grey-text);
-  }
-
-  .invitation-accept-loading {
-    display: grid;
-    justify-items: center;
-    padding-block: var(--space-xxl);
-    font-size: var(--font-size-xxl);
   }
 
   .invitation-accept-result {

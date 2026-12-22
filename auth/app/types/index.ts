@@ -321,7 +321,8 @@ declare global {
     mfaRequiredNotice: boolean;
     /**
      * The app's own sign-in paths, for `isAuthPage()` next to the layer's: an
-     * exact path, or a prefix that ends in `/` (`/invitations/`).
+     * exact path, or a prefix that ends in `/` (`/invitations/`). They are open
+     * to a user who still has to set up MFA, and no `?redirect=` holds their address.
      */
     authPages: string[];
   };
