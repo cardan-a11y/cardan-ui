@@ -147,6 +147,13 @@ async function toggleUseRecoveryCode() {
     width: 100%;
   }
 
+  .mfa-code-input .input {
+    --mfa-code-digits-width: calc(6ch + 5 * var(--mfa-code-spacing));
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding-inline-start: calc((100% - var(--mfa-code-digits-width)) / 2);
+  }
+
   .mfa-card {
     max-width: 20rem;
     margin-inline: auto;

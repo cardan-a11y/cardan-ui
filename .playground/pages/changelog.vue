@@ -88,6 +88,11 @@ useHead({ title: 'Changelog' });
               and a <code>sidebar</code> Button's icon changes colour with its
               text on hover, not after it.
             </li>
+            <li>
+              Auth layer: the code field of MfaChallenge is as wide as its submit
+              button, and LoginForm's "Use a different email address" is centred,
+              as the links under the form are.
+            </li>
           </ul>
         </li>
       </ul>

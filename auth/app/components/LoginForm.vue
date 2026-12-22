@@ -309,6 +309,7 @@ defineExpose({ submitting, error });
       variant="link"
       :loading="busy === 'restart'"
       :label="$t('sign-in.other-address')"
+      class="login-form-other-address"
       @click="restart"
     />
 
@@ -392,6 +393,7 @@ defineExpose({ submitting, error });
       variant="link"
       :loading="busy === 'restart'"
       :label="$t('sign-in.other-address')"
+      class="login-form-other-address"
       @click="restart"
     />
 
@@ -433,6 +435,10 @@ defineExpose({ submitting, error });
     margin-block-start: 0;
     min-width: 100%;
     max-width: none;
+  }
+
+  .login-form-other-address {
+    justify-content: center;
   }
 
   &.show-invalid:has(:invalid) .button[type='button'] {
