@@ -51,3 +51,26 @@ for (const width of [1280, 320]) {
     ).toBe(true);
   });
 }
+
+for (const width of [1280, 320]) {
+  test(`the field is six digits wide and the button below follows it at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const code = page.getByRole('textbox', { name: 'Confirmation code' });
+    const submit = page.getByRole('button', { name: 'Sign in' });
+
+    const field = (await code.boundingBox())!;
+    const button = (await submit.boundingBox())!;
+    expect(button.x).toBeCloseTo(field.x, 0);
+    expect(button.width).toBeCloseTo(field.width, 0);
+
+    expect(
+      await code.evaluate((input: HTMLInputElement) => {
+        input.value = '0000000';
+        return input.scrollWidth > input.clientWidth;
+      }),
+      'a seventh digit has no room',
+    ).toBe(true);
+  });
+}

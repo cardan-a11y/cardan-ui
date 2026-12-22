@@ -87,6 +87,10 @@ useHead({ title: 'Changelog' });
               Auth layer: the title of OrganizationInvitationAccept no longer
               moves up once the link is checked.
             </li>
+            <li>
+              Auth layer: MfaCode's field is six digits wide in MfaChallenge
+              too, and the submit button under it has the same width.
+            </li>
           </ul>
         </li>
       </ul>
