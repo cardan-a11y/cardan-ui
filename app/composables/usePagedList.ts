@@ -13,6 +13,13 @@ export type PagedListOptions = {
   lazy?: boolean;
   /** `false` loads the first page in the browser only */
   server?: boolean;
+  /**
+   * For a `page` that follows something of the caller's, such as the address
+   * (`useQueryFilters()`): a change in `watch` loads the page it holds, and
+   * the last page, when the one asked for is past it, comes here to be put
+   * there in place of a write to `page`.
+   */
+  correctPage?: (page: number) => void;
 };
 
 type PagedAnswer<T> = { data?: T[]; meta?: PaginationMeta };
@@ -20,7 +27,8 @@ type PagedAnswer<T> = { data?: T[]; meta?: PaginationMeta };
 /**
  * A Laravel API's paged list, on `useAsyncData()` under `key`, for a table or
  * list with Pagination: a new `page` loads that page, a new `perPage` or a
- * change in `watch` loads page 1 (the current page while nothing was sent yet), each with one request. Only the last
+ * change in `watch` loads page 1 (the current page while nothing was sent yet,
+ * or with `correctPage`), each with one request. Only the last
  * request's answer counts, the rows stay while another page loads or when it
  * fails, and a page past the last one, such as after a delete, loads the last.
  *
@@ -44,6 +52,12 @@ export function usePagedList<T>(
   const perPage = ref(options.perPage ?? 10);
   let requested = page.value;
 
+  function correct(number: number) {
+    requested = number;
+    if (options.correctPage) options.correctPage(number);
+    else page.value = number;
+  }
+
   const asyncData = useAsyncData<PagedAnswer<T>>(
     key,
     async (_, { signal }) => {
@@ -59,8 +73,7 @@ export function usePagedList<T>(
         !answer.data?.length && !!lastPage && requested > lastPage;
       if (!pastLastPage || signal.aborted) return answer;
 
-      requested = lastPage;
-      page.value = lastPage;
+      correct(lastPage);
       return load(lastPage);
     },
     {
@@ -83,23 +96,27 @@ export function usePagedList<T>(
 
   // Answers the server's HTML came with, where the handler may have corrected the page
   const answeredPage = data.value?.meta?.current_page;
-  if (answeredPage && answeredPage !== requested) {
-    requested = answeredPage;
-    page.value = answeredPage;
-  }
+  if (answeredPage && answeredPage !== requested) correct(answeredPage);
 
   // Counted apart from the page: a page change must not run the caller's getters again
   const changes = ref(0);
-  watch([perPage, ...(options.watch ?? [])], () => changes.value++, {
-    flush: 'sync',
-  });
+  const sizeChanges = ref(0);
+  watch(options.watch ?? [], () => changes.value++, { flush: 'sync' });
+  watch(perPage, () => sizeChanges.value++, { flush: 'sync' });
 
-  watch([page, changes], ([number, change], [, previousChange]) => {
-    const nothingAsked = status.value === 'idle' && !answer.value;
+  watch(
+    [page, changes, sizeChanges],
+    ([number, change, sizeChange], [, previousChange, previousSizeChange]) => {
+      const nothingAsked = status.value === 'idle' && !answer.value;
+      const resized = sizeChange !== previousSizeChange;
+      const keepsPage = nothingAsked || (!!options.correctPage && !resized);
 
-    if (change !== previousChange) goTo(nothingAsked ? number : 1);
-    else if (number !== requested) load(number);
-  });
+      if (change !== previousChange || resized) {
+        if (keepsPage) load(number);
+        else goTo(1);
+      } else if (number !== requested) load(number);
+    },
+  );
 
   // A failed request empties `data`: the last answer stays
   const answer = computed<PagedAnswer<T> | undefined>(

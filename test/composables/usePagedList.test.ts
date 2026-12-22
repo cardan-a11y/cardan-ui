@@ -169,6 +169,43 @@ describe('usePagedList', () => {
     expect(request).toHaveBeenCalledTimes(2);
   });
 
+  it('loads the page the caller holds for a named change, and hands them a page past the last one, with `correctPage`', async () => {
+    const request = answers(5);
+    const sort = ref('name');
+    const page = ref(1);
+    const correctPage = vi.fn((number: number) => {
+      page.value = number;
+    });
+    const { list } = await mountList(request, {
+      page,
+      watch: [sort],
+      correctPage,
+    });
+
+    page.value = 4;
+    sort.value = 'date';
+    await flushPromises();
+    expect(list.rows.value).toEqual(['page 4 by 10']);
+    expect(correctPage).not.toHaveBeenCalled();
+
+    page.value = 9;
+    sort.value = 'name';
+    await flushPromises();
+    expect(correctPage).toHaveBeenCalledExactlyOnceWith(5);
+    expect(list.rows.value).toEqual(['page 5 by 10']);
+
+    list.perPage.value = 20;
+    await flushPromises();
+    expect(page.value).toBe(1);
+    expect(pagings(request)).toEqual([
+      { page: 1, per_page: 10 },
+      { page: 4, per_page: 10 },
+      { page: 9, per_page: 10 },
+      { page: 5, per_page: 10 },
+      { page: 1, per_page: 20 },
+    ]);
+  });
+
   it('starts at the caller’s page and keeps it in their ref', async () => {
     const request = answers();
     const page: Ref<number> = ref(4);
