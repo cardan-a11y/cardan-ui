@@ -5,10 +5,16 @@
  * `--auth-page-min-height`: the viewport less the header and 5rem by default.
  * A project whose layout has more around it sets that in its `main.css`.
  */
-const { title = undefined, description = undefined } = defineProps<{
+const {
+  title = undefined,
+  description = undefined,
+  loading = false,
+} = defineProps<{
   /** The page's h1. Leave it out when the content brings its own. */
   title?: string;
   description?: string;
+  /** Only a spinner in the frame, until the content's height is known: centred, it would move */
+  loading?: boolean;
 }>();
 
 const pageRef = useTemplateRef<HTMLDivElement>('page');
@@ -28,7 +34,12 @@ onMounted(() => {
 <template>
   <div ref="page" class="auth-page" tabindex="-1">
     <div class="auth-page-content">
-      <div class="auth-page-copy">
+      <div v-if="loading" class="auth-page-loading" role="status">
+        <Icon name="svg-spinners:90-ring-with-bg" />
+        <span class="visuallyhidden">{{ $t('general.loading') }}</span>
+      </div>
+
+      <div v-else class="auth-page-copy">
         <span class="auth-page-logo">
           <CardanLogo form="symbol" height="1.5rem" decorative />
         </span>
@@ -84,6 +95,12 @@ onMounted(() => {
   h1 {
     font-size: var(--font-size-xxl);
   }
+}
+
+.auth-page-loading {
+  display: grid;
+  justify-items: center;
+  font-size: var(--font-size-xxl);
 }
 
 .auth-page-logo {

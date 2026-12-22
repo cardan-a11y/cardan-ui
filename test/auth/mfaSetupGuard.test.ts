@@ -2,7 +2,12 @@ import type { RouteLocationNormalized } from 'vue-router';
 import { describe, it, expect, vi } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
 import { mockNuxtImport } from '@nuxt/test-utils/runtime';
-import { useMfaSetupReminder, useNuxtApp, useRouter } from '#imports';
+import {
+  useCardanAuthConfig,
+  useMfaSetupReminder,
+  useNuxtApp,
+  useRouter,
+} from '#imports';
 import mfaSetupMiddleware from '../../auth/app/middleware/mfa-setup.global';
 import { addRoutes } from '../dom';
 import { fetchError } from '../fetch';
@@ -23,7 +28,13 @@ mockNuxtImport(
       navigate(...args),
 );
 
-addRoutes('/courses/:id', '/profile', '/dashboard', '/audits');
+addRoutes(
+  '/courses/:id',
+  '/profile',
+  '/dashboard',
+  '/audits',
+  '/invitations/:invitation',
+);
 
 /** Runs the global middleware for a navigation to `path` */
 function navigateToPath(path: string) {
@@ -73,6 +84,25 @@ describe('mfa-setup middleware (Academy)', () => {
     await navigateToPath('/mfa-setup');
     expect(navigate).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ['required', { mfa_required: true }],
+    ['a pending reminder', {}],
+  ])(
+    'leaves an address with a secret alone, with MFA setup %s',
+    async (_, fields) => {
+      useCardanAuthConfig().authPages = ['/invitations/'];
+      signIn(academy.user({ mfa_enabled: false, ...fields }));
+      useMfaSetupReminder().remindMfaSetup();
+
+      await navigateToPath('/invitations/inv-1#token=secret');
+      await navigateToPath('/reset-password/secret?email=ada@example.com');
+      expect(navigate).not.toHaveBeenCalled();
+
+      await navigateToPath('/dashboard');
+      expect(navigate).toHaveBeenCalledExactlyOnceWith(toSetup('/dashboard'));
+    },
+  );
 
   it('reminds once after a sign-in without MFA, for that account only', async () => {
     signIn(academy.user({ mfa_enabled: false }));
@@ -197,6 +227,26 @@ describe('mfa-setup-required plugin (Academy)', () => {
 
     await refused(403, jsonApi('mfa_setup_required'));
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('stays on a page of the app that is open to guests, such as an invitation', async () => {
+    useCardanAuthConfig().authPages = ['/invitations/'];
+    signIn(required);
+    await useRouter().push('/invitations/inv-1#token=secret');
+    navigate.mockClear();
+
+    await refused(403, jsonApi('mfa_setup_required'));
+    expect(navigate).not.toHaveBeenCalled();
+    expect(requests(identity)).toEqual([]);
+  });
+
+  it('goes on from a password reset without its token, to the page it was for', async () => {
+    fortify({ [identity]: () => ({ data: required }) });
+    await useRouter().push('/reset-password/secret?redirect=/courses/1');
+    navigate.mockClear();
+
+    await refused(403, jsonApi('mfa_setup_required'));
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(toSetup('/courses/1'));
   });
 
   it('does not go round when re-reading the user is refused the same way', async () => {

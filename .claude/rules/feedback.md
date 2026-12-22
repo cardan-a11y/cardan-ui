@@ -4,16 +4,16 @@ paths:
   - "app/components/Toast/**"
   - "app/error.vue"
   - "auth/app/components/*Dialog.vue"
-  - "app/utils/{api,file}.ts"
+  - "app/utils/{api,cancelled,file,query}.ts"
   - "app/types/**"
-  - "app/composables/{useErrorMessage,useApiAction,useToast,useResultsFocus,useHashFocus}.ts"
+  - "app/composables/{useErrorMessage,useApiAction,usePagedList,useQueryFilters,useToast,useResultsFocus,useHashFocus}.ts"
   - ".playground/pages/empty-message.vue"
   - ".playground/pages/error-page/**"
   - "test/fetch.ts"
   - "test/components/{ErrorMessage,EmptyMessage,ErrorPageContent,Callout,Toast}.test.ts"
-  - "test/composables/{useApiAction,useResultsFocus,useHashFocus}.test.ts"
-  - "test/utils/{api,file}.test.ts"
-  - "test/browser/{error-page,toast,api}.spec.ts"
+  - "test/composables/{useApiAction,usePagedList,useQueryFilters,useResultsFocus,useHashFocus}.test.ts"
+  - "test/utils/{api,file,query}.test.ts"
+  - "test/browser/{error-page,toast,api,paged-list}.spec.ts"
 ---
 
 # Errors, empty lists, toasts and results
@@ -24,5 +24,8 @@ paths:
 - **Callout** has `solid` (default) and `outline` variants.
 - `useToast()` queues the toasts that **ToastManager** shows and hides one by its id (not for a message from an open modal Dialog or MobileMenu: the toast is under its backdrop, out of reach and unannounced, so that message shows in the dialog, with ErrorMessage). A navigation to another path closes the toasts, except one created since the user's last input (pointer, key, click, the back button), which stays on the next page so a "Saved" before `navigateTo()` is seen.
 - `useApiAction()` takes the steps around a save on `useErrorMessage()` and `useToast()`: `run(call, { success, errorToast, onError })` answers `{ ok, data }`, keeps `loading` and `errorData`, and refuses a run of the same action while one runs (one `useApiAction()` per action); `errorToast` follows the toast rule above.
+- An error the user caused by cancelling a step of the request is no failure: `withPasswordConfirmation()` marks its 423 with `markCancelled()`, and `useErrorMessage()`, `useApiAction()` (its `onError` still runs) and ConfirmDialogHost show nothing for it; a `catch` of one's own asks `isCancelled(error)` (`app/utils/cancelled.ts`).
+- `usePagedList(key, request, options)` holds a Laravel API's paged list on `useAsyncData()`: the caller's `request` gets `{ page, per_page }` and a `signal` and returns `{ data, meta }`, since the base layer does not know `useAuth()`. One request per change (a page loads that page; a page size or a source in `watch` loads page 1), only the last answer kept, the rows kept while another page loads or fails, a page past the last one replaced by the last inside the same load. `page` and `perPage` may be the caller's refs; focus stays with the caller (`goTo()` resolves once the page is shown). A key per list: two lists under one key share the first one's request. The auth layer's tables use it through `useEndpointList()`.
+- `useQueryFilters(schema)` keeps a list's filters and page number in the address's query, for a link that can be shared: `applied` is what the address says (for the request; it changes with a filter only, not with the page or the hash), `draft` what a form edits, `apply()` and `reset()` write the draft as one history entry on page 1 and answer whether that changed anything, and Back brings the draft along. Each filter is a `queryParam` (`app/utils/query.ts`: `string`, `number`, `boolean`, `list`, or an object with `default`, `parse` and `serialize`); a value equal to its default stays out of the address, and a cleared filter with a default is the empty parameter. `page` is the page's parameter. Its `paging` goes into `usePagedList()`'s options: `correctPage` there makes the caller's `page` the authority (a change in `watch` loads the page it holds, and a page past the last one is replaced in the address, without a history entry). It was shaped on two lists, the Auditor's finding filters and cardan-cms-nuxt's blog filter; focus, what a visitor may filter on and keeping secrets out of the address stay with the page.
 - `useResultsFocus()` brings a list of results to the reader after it changes in place (pagination, filters), and `useHashFocus()` focuses the element the address's hash names once a page's content has rendered.
 - Shared types are `declare global` in `app/types/index.ts`, `PaginationMeta` (the `meta` of a Laravel API's paged list, which Pagination takes whole as its `meta` prop, in place of `last-page`) among them. Next to `extractApiError()`, `responseStatus()`, `isNetworkError()` and `isRetryableError()` read a failed request (`app/utils/api.ts`; the auth layer's `isUnauthenticated()` builds on `responseStatus()`), and `saveBlob()` (`app/utils/file.ts`) saves a file the page holds to the downloads; one the API serves in the session is the auth layer's `fetchDownload()` (auth/CLAUDE.md).

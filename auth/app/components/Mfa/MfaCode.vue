@@ -2,7 +2,9 @@
 /**
  * The six-digit code from the authenticator app, which the phone or a password manager can fill in.
  * A typed or pasted `123 456` or `123-456` becomes `123456` (WCAG 3.3.8): the field keeps the first six
- * digits, with no `maxlength` to cut a pasted code short.
+ * digits, with no `maxlength` to cut a pasted code short. `.mfa-code-width`, on a wrapper
+ * around what is stacked under the field in the same Form, such as its submit button, gives it the
+ * field's width; the content sets its own font family and size, as the wrapper has the field's.
  */
 const { mfaCredentials, mfaError, codeInputRef } = useMfa();
 
@@ -54,6 +56,25 @@ function keepDigits(event: Event) {
   margin-inline: auto;
 }
 
+/* Six tabular digits (`ch`), each with its spacing after it, the padding and
+   the border; in em, so the width shrinks with the font */
+.mfa-code-input input[type='text'],
+.mfa-code-width {
+  --mfa-code-spacing: 0.33em;
+  --mfa-code-caret: 0.1em;
+  --mfa-code-padding-start: calc(2 * var(--mfa-code-spacing));
+  --mfa-code-padding-end: var(--mfa-code-spacing);
+  --mfa-code-border: 1px;
+  box-sizing: border-box;
+  max-inline-size: calc(
+    6ch + 6 * var(--mfa-code-spacing) + var(--mfa-code-caret) +
+      var(--mfa-code-padding-start) + var(--mfa-code-padding-end) + 2 *
+      var(--mfa-code-border)
+  );
+  font-family: var(--font-family-input);
+  font-size: min(var(--font-size-xxxxl), 13cqi);
+}
+
 .mfa-code-input {
   display: grid;
   margin-inline: auto;
@@ -68,22 +89,15 @@ function keepDigits(event: Event) {
     color: var(--color-text);
   }
 
-  /* Six tabular digits (`ch`), each with its spacing after it, so the same
-     goes before the first; in em, so the field shrinks with its font */
   input[type='text'] {
-    --mfa-code-spacing: 0.33em;
-    --mfa-code-caret: 0.1em;
     display: block;
-    box-sizing: content-box;
     margin-inline: auto;
-    inline-size: calc(
-      6ch + 6 * var(--mfa-code-spacing) + var(--mfa-code-caret)
-    );
+    inline-size: 100%;
     height: auto;
     letter-spacing: var(--mfa-code-spacing);
-    padding-inline: calc(2 * var(--mfa-code-spacing)) var(--mfa-code-spacing);
+    padding-inline: var(--mfa-code-padding-start) var(--mfa-code-padding-end);
+    border-width: var(--mfa-code-border);
     padding-block: var(--space-xs);
-    font-size: min(var(--font-size-xxxxl), 13cqi);
     background-color: var(--color-card-bg);
     font-variant-numeric: tabular-nums;
   }

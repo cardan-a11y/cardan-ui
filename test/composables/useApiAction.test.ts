@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
-import { useApiAction, useNuxtApp, useToast } from '#imports';
+import { markCancelled, useApiAction, useNuxtApp, useToast } from '#imports';
 import { fetchError } from '../fetch';
 
 /** A call that waits until the test settles it */
@@ -55,6 +55,25 @@ describe('useApiAction', () => {
       errors: { name: ['The name field is required.'] },
       language: 'en',
     });
+  });
+
+  it('shows nothing when the user cancelled a step of the call, and still undoes', async () => {
+    const { run, errorData } = useApiAction();
+    const error = fetchError(423, {
+      message: 'Password confirmation required.',
+    });
+    markCancelled(error);
+    const onError = vi.fn();
+
+    const result = await run(() => Promise.reject(error), {
+      errorToast: true,
+      onError,
+    });
+
+    expect(result).toEqual({ ok: false, error });
+    expect(onError).toHaveBeenCalledWith(error);
+    expect(errorData.value).toBeUndefined();
+    expect(toasts()).toEqual([]);
   });
 
   it('tells a success without a body (204) from a failure', async () => {

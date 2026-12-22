@@ -91,16 +91,19 @@ async function toggleUseRecoveryCode() {
 
         <MfaCode v-else />
 
-        <Button
-          type="submit"
-          :label="$t('general.sign-in')"
-          variant="black"
-          size="lg"
-          icon-pos="end"
-          icon="material-symbols:arrow-right-alt"
-          :loading="loadingSolveMfaChallenge"
-          :disabled="!canSubmit"
-        />
+        <div :class="['mfa-submit', !useRecoveryCode && 'mfa-code-width']">
+          <Button
+            type="submit"
+            :label="$t('general.sign-in')"
+            variant="black"
+            size="lg"
+            icon-pos="end"
+            icon="material-symbols:arrow-right-alt"
+            :loading="loadingSolveMfaChallenge"
+            :disabled="!canSubmit"
+            class="mfa-submit-button"
+          />
+        </div>
 
         <p v-if="useRecoveryCode" class="mfa-footer">
           <Button
@@ -147,21 +150,19 @@ async function toggleUseRecoveryCode() {
     width: 100%;
   }
 
-  .mfa-code-input .input {
-    --mfa-code-digits-width: calc(6ch + 5 * var(--mfa-code-spacing));
-    box-sizing: border-box;
-    inline-size: 100%;
-    padding-inline-start: calc((100% - var(--mfa-code-digits-width)) / 2);
-  }
-
   .mfa-card {
     max-width: 20rem;
     margin-inline: auto;
   }
 
-  button[type='submit'] {
-    --button-font-size: var(--font-size-md);
+  .mfa-submit {
+    display: grid;
     margin-inline: auto;
+  }
+
+  .mfa-submit-button {
+    --button-font-size: var(--font-size-md);
+    font-family: var(--font-family);
   }
 
   .mfa-footer {

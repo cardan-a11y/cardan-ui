@@ -9,6 +9,7 @@ import {
 import { SessionTimeoutDialog } from '#components';
 import {
   useAuth,
+  useCardanAuthConfig,
   useMfaSetupReminder,
   useNuxtApp,
   useRouter,
@@ -19,6 +20,7 @@ import {
 import { announceEndedSession } from '../../auth/app/plugins/session-ended.client';
 import { resolveLocale } from '../../auth/app/utils/locale';
 import { accessibleName } from '../a11y';
+import { addRoutes } from '../dom';
 import { expectConsole } from '../console';
 import { navigate, signIn, useScenario } from './fortify';
 import { academy } from './scenarios';
@@ -31,6 +33,8 @@ mockNuxtImport(
     (...args: unknown[]) =>
       navigate(...args),
 );
+
+addRoutes('/invitations/:invitation');
 
 const STORAGE = 'cardan-auth:session-ended';
 
@@ -95,6 +99,35 @@ describe('A session that ends during use', () => {
     );
     expect(sessionStorage.getItem(STORAGE)).toBe('1');
     expect(useMfaSetupReminder().isReminderPending.value).toBe(false);
+  });
+
+  it.each(['/invitations/inv-1#token=secret', '/reset-password/secret'])(
+    'keeps the secret of %s out of the login page’s address',
+    async (path) => {
+      useCardanAuthConfig().authPages = ['/invitations/'];
+      await useRouter().push(path);
+
+      await requestAfterTheEnd();
+      await nextTask();
+
+      expect(navigate).toHaveBeenCalledExactlyOnceWith(
+        { path: '/login', query: { locale: 'en' } },
+        { external: true },
+      );
+    },
+  );
+
+  it('goes back to the destination of the setup page it ended on', async () => {
+    await useRouter().push('/mfa-setup?redirect=/buttons?tab=2');
+    navigate.mockClear();
+
+    await requestAfterTheEnd();
+    await nextTask();
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      { path: '/login', query: { redirect: '/buttons?tab=2', locale: 'en' } },
+      { external: true },
+    );
   });
 
   it('keeps the language for the login page, apart from the way back', async () => {

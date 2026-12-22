@@ -16,7 +16,8 @@ export const SESSION_ENDED_STORAGE = 'cardan-auth:session-ended';
 
 /**
  * The login page after an ended session, in the interface's language
- * (`?locale=`), and back to `from` (`?redirect=`) when the app keeps the route.
+ * (`?locale=`), and back to `from` (`?redirect=`) when the app keeps the route,
+ * by `returnPath()`.
  */
 export function signInAgainLocation(
   path: string,
@@ -28,6 +29,6 @@ export function signInAgainLocation(
 ) {
   return {
     path,
-    query: keepRoute ? { redirect: from, locale } : { locale },
+    query: keepRoute ? { redirect: returnPath(from), locale } : { locale },
   };
 }

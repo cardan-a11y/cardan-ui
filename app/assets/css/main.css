@@ -246,6 +246,8 @@
 :where(:root) {
   --font-family: 'Hanken Grotesk', Arial, system-ui, sans-serif;
   --font-family-input: system-ui, sans-serif;
+  /* The x-height of --font-family's first font, as a part of its size */
+  --font-x-height: 0.49;
 
   --font-weight-regular: 400;
   --font-weight-medium: 500;
@@ -525,6 +527,13 @@
   color: var(--color-grey-text);
   font-weight: var(--font-weight-medium);
   font-variant-numeric: tabular-nums;
+}
+
+:where(code, kbd, samp, pre) {
+  /* Named twice: a bare `monospace` is 13px in text of the default size */
+  font-family: monospace, monospace;
+  /* The font differs per browser and system: each gets the text's x-height */
+  font-size-adjust: var(--font-x-height);
 }
 
 :where(code) {

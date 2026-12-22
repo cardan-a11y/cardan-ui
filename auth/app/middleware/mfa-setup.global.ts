@@ -1,6 +1,6 @@
 // To the setup page, with the destination, while `useMfaSetupReminder()` asks
 export default defineNuxtRouteMiddleware((to) => {
-  if (to.path === '/mfa-setup') return;
+  if (isAuthPage(to.path)) return;
 
   const { isAuthenticated } = useAuth();
   if (!isAuthenticated.value) return;

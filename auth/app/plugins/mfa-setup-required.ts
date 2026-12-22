@@ -14,7 +14,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     if (!code || !MFA_SETUP_CODES.includes(code)) return;
 
     const route = nuxtApp.$router.currentRoute.value;
-    if (route.path === '/mfa-setup') return;
+    if (route.path === '/mfa-setup' || isAppAuthPage(route.path)) return;
 
     redirecting = true;
 
@@ -29,7 +29,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 
         await navigateTo({
           path: '/mfa-setup',
-          query: { redirect: route.fullPath },
+          query: { redirect: returnPath(route.fullPath) },
         });
       })
       .catch(() => {

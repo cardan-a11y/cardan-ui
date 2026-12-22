@@ -7,6 +7,11 @@ export function useErrorMessage() {
   const errorData = ref<ApiErrorData>();
 
   function handleError(error: unknown) {
+    if (isCancelled(error)) {
+      errorData.value = undefined;
+      return;
+    }
+
     console.info(error);
 
     errorData.value = extractApiError(error);

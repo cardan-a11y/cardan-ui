@@ -11,6 +11,91 @@ useHead({ title: 'Changelog' });
       release is in <code>MIGRATION.md</code>.
     </p>
 
+    <ChangelogEntry v="2.9.2" date="2026-12-22">
+      <ul>
+        <li>
+          New
+          <ul>
+            <li>
+              <code>usePagedList()</code>, the page, the page size and the
+              reload of a list that a Laravel API pages, with the project's own
+              request: one request per change, only the last answer kept, and
+              the rows stay while another page loads. The playground's
+              <code>/table</code> shows it.
+            </li>
+            <li>
+              <code>useQueryFilters()</code>, a list's filters and page number
+              in the address, so its link can be shared and Back returns to the
+              filters before. <code>queryParam</code> names the kinds of
+              parameter: a string, a number, a boolean or a list. The
+              playground's <code>/table</code> shows it with
+              <code>usePagedList()</code>.
+            </li>
+            <li>
+              <code>isCancelled(error)</code>, whether a request failed because
+              the user cancelled a step of it, and
+              <code>markCancelled(error)</code>, which marks such an error.
+            </li>
+            <li>
+              Auth layer: a <code>loading</code> prop on AuthPage, which shows
+              only a spinner in the frame until the content is there.
+            </li>
+          </ul>
+        </li>
+        <li>
+          Changed
+          <ul>
+            <li>
+              Code, keys and sample output in the <code>main.css</code> template
+              have the size of the text around them, and its x-height in every
+              browser's monospace font, with the new token
+              <code>--font-x-height</code> (MIGRATION.md, 2.9.2).
+            </li>
+            <li>
+              Auth layer: OrganizationInvitationAccept shows the first and the
+              last name side by side, as ProfileForm does; they stack on a
+              narrow screen.
+            </li>
+            <li>
+              Auth layer: the text of PasswordConfirmationDialog fits every
+              action that asks for the password, where it named the multi-factor
+              authentication settings.
+            </li>
+            <li>
+              Auth layer: its own <code>usePagedList()</code> is
+              <code>useEndpointList()</code>, on the base layer's composable.
+            </li>
+          </ul>
+        </li>
+        <li>
+          Fixed
+          <ul>
+            <li>
+              Cancelling the password confirmation of a request shows no error
+              in a confirmation dialog, <code>useErrorMessage()</code> or
+              <code>useApiAction()</code>, where the API's "Password
+              confirmation required." appeared.
+            </li>
+            <li>
+              Auth layer: the token of an invitation or a password reset stays
+              out of <code>?redirect=</code>. The MFA setup no longer interrupts
+              a sign-in page, the app's own <code>authPages</code> included, and
+              an ended session keeps only the destination such a page already
+              had.
+            </li>
+            <li>
+              Auth layer: the title of OrganizationInvitationAccept no longer
+              moves up once the link is checked.
+            </li>
+            <li>
+              Auth layer: MfaCode's field is six digits wide in MfaChallenge
+              too, and the submit button under it has the same width.
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </ChangelogEntry>
+
     <ChangelogEntry v="2.9.1" date="2026-12-21">
       <ul>
         <li>
@@ -89,9 +174,9 @@ useHead({ title: 'Changelog' });
               text on hover, not after it.
             </li>
             <li>
-              Auth layer: the code field of MfaChallenge is as wide as its submit
-              button, and LoginForm's "Use a different email address" is centred,
-              as the links under the form are.
+              Auth layer: the code field of MfaChallenge is as wide as its
+              submit button, and LoginForm's "Use a different email address" is
+              centred, as the links under the form are.
             </li>
           </ul>
         </li>
@@ -181,9 +266,9 @@ useHead({ title: 'Changelog' });
               description in its default slot,
               <code>--section-header-description-gap</code> under the heading
               and <code>--flow-xl</code> under the header then, so the
-              description reads as the header's and not the content's. A
-              project keeps its own title weight with a custom property. They
-              replace the projects' own PageHeader components and
+              description reads as the header's and not the content's. A project
+              keeps its own title weight with a custom property. They replace
+              the projects' own PageHeader components and
               <code>.section-topbar</code> and <code>.title-wrapper</code>,
               which the playground no longer has (MIGRATION.md, 2.9). The
               playground's <code>/page-header</code> shows them.
@@ -435,9 +520,9 @@ useHead({ title: 'Changelog' });
             </li>
             <li>
               Escape in a DatePicker's calendar inside a Dialog closes only the
-              calendar, with focus back on the field; a second Escape closes
-              the dialog. The dialog closed with the calendar, as the calendar
-              kept Escape from the page. The playground's
+              calendar, with focus back on the field; a second Escape closes the
+              dialog. The dialog closed with the calendar, as the calendar kept
+              Escape from the page. The playground's
               <code>/dialog</code> shows it.
             </li>
             <li>
@@ -509,14 +594,15 @@ useHead({ title: 'Changelog' });
               OrganizationInviteDialog's Cancel and "Send invitations" are in
               the dialog's button row, as in the layer's other dialogs.
               OrganizationUserDetails with a <code>roles</code> prop offers no
-              delete for a member who holds a role outside it, such as an
-              owner seen by a manager; without <code>roles</code>,
+              delete for a member who holds a role outside it, such as an owner
+              seen by a manager; without <code>roles</code>,
               <code>deletable</code> alone decides, as before (MIGRATION.md,
               2.9).
             </li>
             <li>
-              MfaSettings' status line is semibold, and OrganizationSettingsForm's
-              default language is a select of the regular size.
+              MfaSettings' status line is semibold, and
+              OrganizationSettingsForm's default language is a select of the
+              regular size.
             </li>
             <li>
               MfaChallenge: the "Use a recovery code" prompt has the text's

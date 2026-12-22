@@ -3,6 +3,7 @@ import { describe, it, expect, onTestFinished, vi } from 'vitest';
 import { mockNuxtImport } from '@nuxt/test-utils/runtime';
 import { useRouter } from '#imports';
 import identityMiddleware from '../../auth/app/middleware/00.identity.global';
+import { addRoutes } from '../dom';
 import { navigate, signIn, useScenario } from './fortify';
 import { academy } from './scenarios';
 
@@ -12,6 +13,8 @@ mockNuxtImport(
     (...args: unknown[]) =>
       navigate(...args),
 );
+
+addRoutes('/dashboard');
 
 // `$identityReady` is provided once, at start-up: a test holds its own in place
 const identity = vi.hoisted(() => ({
@@ -51,7 +54,7 @@ describe('identity middleware', () => {
     // playground, and its place after this one is pinned in layerConfig.test.ts
     const answer = identityUnderWay();
 
-    const navigation = useRouter().push('/forgot-password');
+    const navigation = useRouter().push('/dashboard');
     expect(await settlesWithin(navigation)).toBe(false);
     expect(useRouter().currentRoute.value.path).toBe('/');
 
@@ -62,7 +65,7 @@ describe('identity middleware', () => {
 
     expect(navigate).toHaveBeenCalledExactlyOnceWith({
       path: '/mfa-setup',
-      query: { redirect: '/forgot-password' },
+      query: { redirect: '/dashboard' },
     });
   });
 
@@ -78,9 +81,7 @@ describe('identity middleware', () => {
 
   it('waits on its own, for a route without the flag', async () => {
     const answer = identityUnderWay();
-    const to = useRouter().resolve(
-      '/forgot-password',
-    ) as RouteLocationNormalized;
+    const to = useRouter().resolve('/dashboard') as RouteLocationNormalized;
 
     const result = identityMiddleware(to, useRouter().currentRoute.value);
     expect(await settlesWithin(Promise.resolve(result))).toBe(false);

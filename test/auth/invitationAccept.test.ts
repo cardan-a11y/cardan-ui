@@ -134,6 +134,26 @@ describe('OrganizationInvitationAccept on the Academy’s API', () => {
     ).not.toContain('from-the-mail');
   });
 
+  it('shows no title until the link is checked, so that none moves', async () => {
+    let answer!: () => void;
+    const checked = new Promise<void>((resolve) => (answer = resolve));
+    const wrapper = await mount({
+      [VERIFY]: async () => {
+        await checked;
+        return { data: invitation() };
+      },
+    });
+
+    expect(wrapper.find('h1').exists()).toBe(false);
+    expect(wrapper.get('[role="status"]').text()).toBe('Loading');
+    await expectNoViolations();
+
+    answer();
+    await flushPromises();
+    expect(heading(wrapper)).toBe('Accept invitation');
+    expect(wrapper.find('[role="status"]').exists()).toBe(false);
+  });
+
   it('asks a new account for a first and last name and a password, and says it was created', async () => {
     const wrapper = await mount({
       [VERIFY]: () => ({

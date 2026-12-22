@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useMemberLabels } from '../composables/useMemberLabels';
-import { usePagedList } from '../composables/usePagedList';
+import { useEndpointList } from '../composables/useEndpointList';
 
 /**
  * An organisation's invitations, from `cardanAuth.endpoints.invitations`,
@@ -42,8 +42,8 @@ const endpoint = computed(() =>
   organizationPath(endpoints.invitations, organization),
 );
 
-const { page, perPage, rows, meta, loaded, loading, error, goTo, refresh } =
-  usePagedList<MemberInvitation>(endpoint, () => ({ status }));
+const { page, perPage, rows, meta, loaded, loading, errorData, goTo, refresh } =
+  useEndpointList<MemberInvitation>(endpoint, () => ({ status }));
 
 const changed = useState('cardan-auth:invitations-changed', () => 0);
 watch(changed, () => refresh());
@@ -124,7 +124,7 @@ async function act(invitation: MemberInvitation, action: 'resend' | 'revoke') {
 
 <template>
   <div v-if="endpoint" class="organization-invitations">
-    <ErrorMessage v-if="error" :data="error" />
+    <ErrorMessage v-if="errorData" :data="errorData" />
 
     <Table
       v-if="!loaded || rows.length"
@@ -190,7 +190,7 @@ async function act(invitation: MemberInvitation, action: 'resend' | 'revoke') {
     </Table>
 
     <EmptyMessage
-      v-if="loaded && !rows.length && !error"
+      v-if="loaded && !rows.length && !errorData"
       ref="empty"
       class="organization-invitations-empty"
       tabindex="-1"
