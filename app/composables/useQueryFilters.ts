@@ -42,15 +42,13 @@ export function useQueryFilters<S extends QuerySchema>(schema: S) {
   const textOf = (key: keyof S, value: unknown) =>
     value == null ? '' : schema[key]!.serialize(value);
 
-  const appliedTexts = computed(() =>
-    JSON.stringify(
-      keys.map((key) => {
-        const text = inAddress(key);
-        const { default: fallback, parse } = schema[key]!;
-        return textOf(key, text === undefined ? fallback : parse(text));
-      }),
-    ),
-  );
+  function appliedText(key: keyof S & string): string {
+    const text = inAddress(key);
+    const { default: fallback, parse } = schema[key]!;
+    return textOf(key, text === undefined ? fallback : parse(text));
+  }
+
+  const appliedTexts = computed(() => JSON.stringify(keys.map(appliedText)));
 
   const applied = computed(() => {
     const texts = JSON.parse(appliedTexts.value) as string[];
