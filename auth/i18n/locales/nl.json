@@ -60,7 +60,7 @@
   },
   "password-confirmation": {
     "title": "Bevestig je wachtwoord",
-    "description": "Vul voor je veiligheid je wachtwoord in voordat je je instellingen voor multi-factor authenticatie wijzigt."
+    "description": "Vul voor je veiligheid je wachtwoord in om door te gaan."
   },
   "auth": {
     "login-title": "Welkom terug",
