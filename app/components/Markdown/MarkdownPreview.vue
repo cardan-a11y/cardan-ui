@@ -216,6 +216,11 @@ watch(segments, highlightCode, { flush: 'post' });
     padding: var(--space-xs);
     border: 1px solid var(--color-grey-light);
     text-align: start;
+
+    /* `anywhere` lets a narrow column break a word of code in the middle */
+    code {
+      overflow-wrap: break-word;
+    }
   }
 
   a {
