@@ -91,6 +91,10 @@ useHead({ title: 'Changelog' });
               Auth layer: MfaCode's field is six digits wide in MfaChallenge
               too, and the submit button under it has the same width.
             </li>
+            <li>
+              Code in a table cell of Prose and MarkdownPreview keeps its words
+              whole, where a narrow column broke them in the middle.
+            </li>
           </ul>
         </li>
       </ul>

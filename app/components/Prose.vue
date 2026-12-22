@@ -75,5 +75,10 @@ const computedStyle = computed(() => ({
 
 .cardan-prose {
   font-size: var(--prose-font-size, inherit);
+
+  /* `anywhere` lets a narrow column break a word of code in the middle */
+  :is(td, th) code {
+    overflow-wrap: break-word;
+  }
 }
 </style>

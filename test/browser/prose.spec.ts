@@ -336,3 +336,27 @@ test('a video between two Markdown chunks is a block of the flow', async ({
   }
   expect(await outerSpace(preview)).toEqual({ top: 0, bottom: 0 });
 });
+
+test('a word of code in a table cell stays on one line, in Prose and Markdown', async ({
+  page,
+}) => {
+  const text = 'A long text that takes the width of the table. '.repeat(4);
+  const table = `<table><tbody><tr><td><code>description</code></td><td>${text}</td></tr></tbody></table>`;
+
+  const lines = (root: Locator) =>
+    root.locator('td code').evaluate((code) => code.getClientRects().length);
+  const fixture = page.locator('[data-fixture]');
+
+  await page.setViewportSize({ width: 320, height: 800 });
+  await proseWith(page, 'block', table);
+  expect(await lines(fixture)).toBe(1);
+
+  await gotoHydrated(page, '/markdown');
+  const preview = page
+    .locator('.cardan-markdown-preview', { has: page.locator('td code') })
+    .first();
+  await preview.evaluate((element, html) => {
+    element.querySelector('table')!.outerHTML = html;
+  }, table);
+  expect(await lines(preview)).toBe(1);
+});
