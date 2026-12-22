@@ -216,6 +216,8 @@ Changed in the template: **code has the size of the text around it**. A bare `mo
 
 Changed: **a password confirmation the user cancels shows no error**. `withPasswordConfirmation()` still rethrows the 423, now marked, and `useConfirm()`, `useErrorMessage()` and `useApiAction()` show nothing for it, where they showed the API's "Password confirmation required.". A `catch` of your own can ask `isCancelled(error)`. Nothing to do.
 
+Changed in the auth layer: **OrganizationInvitationAccept shows the first and the last name side by side** with `name-fields="split"`, as ProfileForm does. Nothing to do.
+
 Changed in the auth layer: **its own `usePagedList(endpoint, filters)` is `useEndpointList()`**, on the base layer's composable, which takes over the name. OrganizationUsersTable and OrganizationInvitationsTable behave as before. No project calls it, so nothing to do.
 
 ### 2.9.1

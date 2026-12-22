@@ -321,6 +321,7 @@ const description = computed(() =>
             :maxlength="100"
             :custom-error="errorFor('first_name')"
             required
+            class="invitation-accept-name"
           />
 
           <Input
@@ -332,6 +333,7 @@ const description = computed(() =>
             :maxlength="100"
             :custom-error="errorFor('last_name')"
             required
+            class="invitation-accept-name"
           />
         </template>
 
@@ -406,6 +408,10 @@ const description = computed(() =>
   .invitation-accept-note {
     margin-block: 0;
     color: var(--color-grey-text);
+  }
+
+  .invitation-accept-name {
+    --form-col-width: var(--form-col-width-50);
   }
 
   .invitation-accept-result {
