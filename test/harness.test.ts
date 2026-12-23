@@ -127,7 +127,7 @@ describe('the config functions', () => {
   it('cardanVitestConfig dedupes every package of the project', () => {
     writeJson(join(dir, 'package.json'), {
       dependencies: { vue: '^3.5.0', 'nuxt-auth-sanctum': '^3.1.0' },
-      devDependencies: { vitest: '^5.1.0', 'vitest-axe': '^0.1.0' },
+      devDependencies: { vitest: '^5.1.0', 'happy-dom': '^21.0.0' },
     });
 
     const config = cardanVitestConfig({ root: dir });
@@ -136,7 +136,7 @@ describe('the config functions', () => {
       'vue',
       'nuxt-auth-sanctum',
       'vitest',
-      'vitest-axe',
+      'happy-dom',
     ]);
     expect(config.resolve.alias['#layer-test']).toBe(join(root, 'test'));
     expect(config.test.setupFiles).toEqual([]);

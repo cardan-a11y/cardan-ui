@@ -137,10 +137,10 @@ A project that uses one of these components also needs its packages. The two mod
 pnpm add compressorjs
 
 # MarkdownPreview
-pnpm add markdown-it @mdit/plugin-attrs @mdit/plugin-mark highlight.js
+pnpm add markdown-it @mdit/plugin-attrs highlight.js
 
 # MarkdownEditor
-pnpm add @tiptap/core @tiptap/vue-3 @tiptap/pm @tiptap/starter-kit @tiptap/extension-table @tiptap/extension-code-block prosemirror-markdown markdown-it @mdit/plugin-attrs @mdit/plugin-mark highlight.js
+pnpm add @tiptap/core @tiptap/vue-3 @tiptap/pm @tiptap/starter-kit @tiptap/extension-table @tiptap/extension-code-block prosemirror-markdown markdown-it @mdit/plugin-attrs highlight.js
 
 # DatePicker
 pnpm add @vuepic/vue-datepicker date-fns

@@ -1,4 +1,4 @@
-import type { MarkdownIt } from 'markdown-it';
+import type { MarkdownIt, StateInline } from 'markdown-it';
 import { isExternalUrl } from '../../utils/url';
 import { parseVideoUrl } from '../../utils/video';
 
@@ -355,6 +355,103 @@ export function keyExtension(md: MarkdownIt) {
     }
 
     state.pos += match[0].length;
+
+    return true;
+  });
+}
+
+const EQUALS = 0x3d;
+const LONE_EQUALS = '=';
+const NO_RULE_OF_THREE = 0;
+
+function moveBehindClosingMarks(tokens: StateInline['tokens'], from: number) {
+  let to = from + 1;
+  while (tokens[to]?.type === 'mark_close') to++;
+  to--;
+  const token = tokens[to]!;
+  tokens[to] = tokens[from]!;
+  tokens[from] = token;
+}
+
+function turnPairsIntoMarks(
+  state: StateInline,
+  delimiters: StateInline['delimiters'],
+) {
+  const loneEquals: number[] = [];
+
+  for (const start of delimiters) {
+    if (start.marker !== EQUALS || start.end === -1) continue;
+
+    const end = delimiters[start.end]!;
+
+    for (const [{ token }, type, nesting] of [
+      [start, 'mark_open', 1],
+      [end, 'mark_close', -1],
+    ] as const) {
+      Object.assign(state.tokens[token]!, {
+        type,
+        nesting,
+        tag: 'mark',
+        markup: '==',
+        content: '',
+      });
+    }
+
+    const before = state.tokens[end.token - 1]!;
+    if (before.type === 'text' && before.content === LONE_EQUALS) {
+      loneEquals.push(end.token - 1);
+    }
+  }
+
+  while (loneEquals.length) {
+    moveBehindClosingMarks(state.tokens, loneEquals.pop()!);
+  }
+}
+
+/**
+ * `==text==` renders as `<mark>`, delimited and nested as `~~` is by
+ * markdown-it's strikethrough
+ */
+export function markExtension(md: MarkdownIt) {
+  md.inline.ruler.before('emphasis', 'mark', (state, silent) => {
+    if (silent || state.src.charCodeAt(state.pos) !== EQUALS) return false;
+
+    const run = state.scanDelims(state.pos, true);
+    let { length } = run;
+    if (length < 2) return false;
+
+    const isOddRun = length % 2 === 1;
+    if (isOddRun) {
+      state.push('text', '', 0).content = LONE_EQUALS;
+      length--;
+    }
+
+    for (let i = 0; i < length; i += 2) {
+      state.push('text', '', 0).content = '==';
+
+      if (run.can_open || run.can_close) {
+        state.delimiters.push({
+          marker: EQUALS,
+          length: NO_RULE_OF_THREE,
+          token: state.tokens.length - 1,
+          end: -1,
+          open: run.can_open,
+          close: run.can_close,
+        });
+      }
+    }
+
+    state.pos += run.length;
+
+    return true;
+  });
+
+  md.inline.ruler2.before('emphasis', 'mark', (state) => {
+    turnPairsIntoMarks(state, state.delimiters);
+
+    for (const meta of state.tokens_meta) {
+      if (meta?.delimiters) turnPairsIntoMarks(state, meta.delimiters);
+    }
 
     return true;
   });

@@ -1,13 +1,12 @@
 import markdownit from 'markdown-it';
 import type { Token } from 'markdown-it';
-import { mark } from '@mdit/plugin-mark';
 import {
   MarkdownParser,
   MarkdownSerializer,
   defaultMarkdownSerializer,
 } from 'prosemirror-markdown';
 import type { Node as EditorNode, Schema } from '@tiptap/pm/model';
-import { keyExtension } from './extensions';
+import { keyExtension, markExtension } from './extensions';
 
 /**
  * Markdown to MarkdownEditor's document and back, with markdown-it as
@@ -17,7 +16,7 @@ import { keyExtension } from './extensions';
 
 const md = markdownit({ html: false, linkify: true });
 md.use(keyExtension);
-md.use(mark);
+md.use(markExtension);
 // A cell holds paragraphs in the editor, inline text in markdown
 md.core.ruler.push('cell_paragraphs', (state) => {
   const tokens: Token[] = [];

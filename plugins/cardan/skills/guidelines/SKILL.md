@@ -68,4 +68,4 @@ Cardan is an accessibility-first company: every frontend change must meet all 55
 - Empty alt text for decorative images, descriptive alt text for the rest.
 - Reflow from 320px wide, in every orientation.
 
-Test with the keyboard alone and with a screen reader, and run the automated accessibility tests where the project has them (`pnpm test`, with vitest-axe).
+Test with the keyboard alone and with a screen reader, and run the automated accessibility tests where the project has them (`pnpm test`, with axe-core).

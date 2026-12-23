@@ -532,3 +532,45 @@ describe('MarkdownPreview: quotes, figures and keys', () => {
     expect(after!.get('figure > figcaption').text()).toBe('A source');
   });
 });
+
+describe('MarkdownPreview: marked text', () => {
+  const inline = (text: string) => renderMarkdown(text, { inline: true });
+
+  it.each([
+    ['==text==', '<mark>text</mark>'],
+    [
+      '==*a* **b** `c` [d](/e)==',
+      '<mark><i>a</i> <strong>b</strong> <code>c</code> <a href="/e">d</a></mark>',
+    ],
+    [
+      '**==bold==** [==link==](/e)',
+      '<strong><mark>bold</mark></strong> <a href="/e"><mark>link</mark></a>',
+    ],
+    ['un==mark==ed', 'un<mark>mark</mark>ed'],
+    ['==a ==b== c==', '<mark>a <mark>b</mark> c</mark>'],
+    ['====a====', '<mark><mark>a</mark></mark>'],
+    ['===a===', '=<mark>a</mark>='],
+    ['=====a=====', '=<mark><mark>a</mark></mark>='],
+    ['==a== b==', '<mark>a</mark> b=='],
+    ['==a **b== c**', '<mark>a **b</mark> c**'],
+    ['==a\nb==', '<mark>a\nb</mark>'],
+  ])('renders %j as a mark', (text, html) => {
+    expect(inline(text)).toBe(html);
+  });
+
+  it.each([
+    '==unclosed',
+    'unopened==',
+    '==',
+    '====',
+    'a == b == c',
+    '== spaced ==',
+    '=one=',
+  ])('leaves %j as text', (text) => {
+    expect(inline(text)).toBe(text);
+  });
+
+  it('leaves an escaped == and one in code as text', () => {
+    expect(inline('\\==a== `==b==`')).toBe('==a== <code>==b==</code>');
+  });
+});

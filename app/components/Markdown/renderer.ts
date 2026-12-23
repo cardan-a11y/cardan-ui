@@ -1,7 +1,6 @@
 import markdownit from 'markdown-it';
 import type { Token } from 'markdown-it';
 import { attrs } from '@mdit/plugin-attrs';
-import { mark } from '@mdit/plugin-mark';
 import {
   figureExtension,
   headingOffsetExtension,
@@ -9,6 +8,7 @@ import {
   swatchExtension,
   italicExtension,
   keyExtension,
+  markExtension,
   quoteSourceExtension,
   tableScrollExtension,
   targetBlankExtension,
@@ -40,7 +40,7 @@ function createRenderer(trusted: boolean) {
   md.use(figureExtension);
   md.use(keyExtension);
   md.use(quoteSourceExtension);
-  md.use(mark);
+  md.use(markExtension);
 
   return md;
 }

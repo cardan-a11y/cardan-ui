@@ -9,7 +9,6 @@ export const LAYER_DEPENDENCIES = [
   // MarkdownPreview, and the languages in Markdown/highlight.ts
   'markdown-it',
   '@mdit/plugin-attrs',
-  '@mdit/plugin-mark',
   'highlight.js/lib/core',
   'highlight.js/lib/languages/xml',
   'highlight.js/lib/languages/css',

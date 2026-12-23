@@ -95,13 +95,6 @@ export default defineNuxtConfig({
 
   css: ['~/assets/playground.css'],
 
-  // The layer adds the packages of its components (modules/optimize-deps.ts)
-  vite: {
-    optimizeDeps: {
-      include: ['vue-axe'],
-    },
-  },
-
   devServer: {
     port: 3003,
   },
