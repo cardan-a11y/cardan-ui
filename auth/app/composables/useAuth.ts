@@ -94,7 +94,7 @@ export function useAuth() {
     return target;
   }
 
-  // nuxt-auth-sanctum 3.1.5's `logout()` throws on a 401 before its hook and redirect:
+  // nuxt-auth-sanctum 3.2.0's `logout()` throws on a 401 before its hook and redirect:
   // this is its cookie-mode remainder, until a release that signs out on a 401
   async function leaveAfterSignOut() {
     const target = config.redirect.onLogout;
