@@ -1,3 +1,5 @@
+type SignInRequest = { method?: string; body?: object };
+
 /**
  * The Sanctum client for a sign-in, challenge or password request: it rejects
  * after `cardanAuth.signInTimeout`, so the form can be sent again.
@@ -6,10 +8,7 @@ export function useSignInClient() {
   const client = useSanctumClient();
   const settings = useCardanAuthConfig();
 
-  return function send<T>(
-    url: string,
-    options?: Parameters<typeof client<T>>[1],
-  ): Promise<T> {
+  return function send<T>(url: string, options?: SignInRequest): Promise<T> {
     const signal = AbortSignal.timeout(settings.signInTimeout);
 
     // Raced too, until nuxt-auth-sanctum (3.2.0) passes the signal to the CSRF request
