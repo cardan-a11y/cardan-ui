@@ -148,6 +148,65 @@ test('MobileMenu: a click on the backdrop closes and returns focus', async ({
   expect(await inertElements(page)).toEqual([]);
 });
 
+// Safari's click: focus goes to the nearest focusable element around the
+// button, not to the button
+async function clickAsSafari(trigger: Locator) {
+  await trigger.evaluate((button: HTMLElement) => {
+    button.parentElement!.closest<HTMLElement>('[tabindex="-1"]')!.focus();
+    button.click();
+  });
+}
+
+for (const [name, label, close] of [
+  ['Dialog', 'Open dialog right', 'Close'],
+  ['MobileMenu', 'Open left menu', 'Close menu'],
+] as const) {
+  for (const way of ['Escape', 'the close button', 'the backdrop'] as const) {
+    test(`${name}: opened with a click in Safari, ${way} gives focus back to the trigger`, async ({
+      page,
+    }) => {
+      await gotoHydrated(page, '/dialog');
+      const trigger = page.getByRole('button', { name: label });
+      const dialog = page.locator('dialog[open]');
+
+      await clickAsSafari(trigger);
+      await expect(dialog).toBeVisible();
+      await settled(page);
+
+      if (way === 'Escape') await page.keyboard.press('Escape');
+      else if (way === 'the close button') {
+        await dialog.getByRole('button', { name: close, exact: true }).click();
+      } else {
+        const { x } = (await dialog.boundingBox())!;
+        const { width, height } = page.viewportSize()!;
+        await page.mouse.click(x > 10 ? 5 : width - 5, height / 2);
+      }
+
+      await expect(dialog).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+    });
+  }
+
+  test(`${name}: opened from script, it gives focus back to the element that had it`, async ({
+    page,
+  }) => {
+    await gotoHydrated(page, '/dialog');
+    const other = page.getByRole('button', { name: 'Open dialog center' });
+    const dialog = page.locator('dialog[open]');
+
+    await other.focus();
+    await page
+      .getByRole('button', { name: label })
+      .evaluate((button: HTMLElement) => button.click());
+    await expect(dialog).toBeVisible();
+    await settled(page);
+    await page.keyboard.press('Escape');
+
+    await expect(dialog).toHaveCount(0);
+    await expect(other).toBeFocused();
+  });
+}
+
 test('MobileMenu: a link in it closes it through its exit animation', async ({
   page,
 }) => {

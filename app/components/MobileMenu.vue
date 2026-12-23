@@ -87,6 +87,8 @@ const backdrop = useBackdropClick(() => {
   if (clickOutside) closeDialog();
 });
 
+const focusClicked = useClickedFocus();
+
 let closing: Promise<void> | undefined;
 let openAfterClose = false;
 
@@ -124,6 +126,7 @@ function openDialog() {
   openAfterClose = false;
   if (isVisible.value) return;
 
+  focusClicked();
   dialogElementRef.value?.showModal();
   isVisible.value = true;
 }

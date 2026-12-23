@@ -135,6 +135,24 @@ test('"Extend session" extends once, confirms it and gives focus back', async ({
   expect(api.bodies(EXTEND)).toHaveLength(1);
 });
 
+test('a warning that opens after the page moved focus gives it back there, not to a button clicked before', async ({
+  page,
+  api,
+}) => {
+  await signIn(page, api, inTurn(status(125), status(115)));
+  const shell = page.locator('.app-shell');
+  await page.getByRole('button', { name: 'Dark mode' }).click();
+  await shell.evaluate((el: HTMLElement) => el.focus());
+  await expect(shell).toBeFocused();
+  await forwardUntilVisible(page, warning(page));
+  api.answer({ [EXTEND]: () => status(28800) });
+
+  await extendButton(page).press('Enter');
+
+  await expect(warning(page)).toBeHidden();
+  await expect(shell).toBeFocused();
+});
+
 test('a session that ends says so, and "Sign in again" leads back to this page', async ({
   page,
   api,
