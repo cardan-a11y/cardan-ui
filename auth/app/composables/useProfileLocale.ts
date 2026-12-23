@@ -52,5 +52,8 @@ export function useProfileLocale() {
     await done;
   }
 
-  return { apply };
+  /** Whether a switch `apply()` started has yet to show */
+  const isSwitching = () => switchInProgress.has(nuxtApp);
+
+  return { apply, isSwitching };
 }

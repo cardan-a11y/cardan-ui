@@ -74,6 +74,19 @@ function firstNavigation(done: Promise<unknown> = new Promise(() => {})) {
   vi.spyOn(useRouter(), 'isReady').mockReturnValue(done.then(() => {}));
 }
 
+/** Holds the next `setLocale()` until the returned function releases it */
+function holdNextSetLocale() {
+  const { $i18n } = useNuxtApp();
+  const setLocale = $i18n.setLocale;
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  vi.spyOn($i18n, 'setLocale').mockImplementationOnce(async (code) => {
+    await held;
+    await setLocale(code);
+  });
+  return release;
+}
+
 beforeEach(async () => {
   for (const route of ROUTES)
     useRouter().addRoute({ ...route, component: Page });
@@ -94,6 +107,16 @@ describe('the profile language (Academy)', () => {
   it('is set before the first page, by the middleware', async () => {
     firstNavigation();
     signIn(user('nl'));
+
+    await useRouter().push('/dashboard');
+    expect(locale()).toBe('nl');
+  });
+
+  it('is set before the first page when the watcher is still switching to it', async () => {
+    const release = holdNextSetLocale();
+    onTestFinished(release);
+    await identity(user('nl'));
+    expect(locale()).toBe('en');
 
     await useRouter().push('/dashboard');
     expect(locale()).toBe('nl');
@@ -284,19 +307,6 @@ describe('the profile language (Auditor)', () => {
     expect(locale()).toBe('en');
   });
 });
-
-/** Holds the next `setLocale()` until the returned function releases it */
-function holdNextSetLocale() {
-  const { $i18n } = useNuxtApp();
-  const setLocale = $i18n.setLocale;
-  let release!: () => void;
-  const held = new Promise<void>((resolve) => (release = resolve));
-  vi.spyOn($i18n, 'setLocale').mockImplementationOnce(async (code) => {
-    await held;
-    await setLocale(code);
-  });
-  return release;
-}
 
 describe('useProfileLocale().apply()', () => {
   useScenario(auditor);
