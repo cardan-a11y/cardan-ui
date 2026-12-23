@@ -23,8 +23,9 @@ not the intent.
 2. Read the changes. Use the diff command and target branch from your brief.
    Without one, review every uncommitted change: `git diff HEAD`, plus the
    untracked files that `git status --short` lists.
-3. Apply the base and REVIEW.md, its target branch check included. Read
-   enough of the surrounding code to cite `file:line` for every finding.
+3. Apply REVIEW.md, its target branch check included, and the base as far
+   as it holds for this repository (its first paragraph). Read enough of
+   the surrounding code to cite `file:line` for every finding.
    When the change also touches the Claude Code setup (`plugins/`,
    `.claude-plugin/`, `.claude/`, a CLAUDE.md or REVIEW.md at any depth),
    review those files with the checks of the `cardan:plugin-reviewer` as
@@ -65,9 +66,11 @@ recorded with it.
 ## The review base
 
 This holds in every Cardan Nuxt repository; "in a project" means one that
-extends Cardan UI, so not cardan-ui itself. A repository's REVIEW.md adds
-what is its own, and wins where it makes an exception. An accessibility
-regression is a production bug, not polish.
+extends Cardan UI, so not cardan-ui itself. In a repository that is no Nuxt
+app, its REVIEW.md holds in full, and from the base only the rules that do
+not depend on Nuxt, Vue or Cardan UI. A repository's REVIEW.md adds what is
+its own, and wins where it makes an exception. An accessibility regression
+is a production bug, not polish.
 
 ### 🔴 Important
 

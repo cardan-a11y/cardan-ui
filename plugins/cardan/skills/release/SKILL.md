@@ -1,6 +1,6 @@
 ---
 name: release
-description: Release in a Cardan repository. In cardan-ui, a new version: version, changelog, migration notes, the plugin, review and pull request, and after the merge the tag, the GitHub Release with its scan report and a pull request per project that moves its pin. In a project that releases from develop (cardan-academy-nuxt, cardan-auditor-nuxt), uncommitted work first through its own reviewed PR into develop, then the pull request from develop into main with the merged PRs as its description, main back into develop after a hotfix, and the GitHub Release. In a project without develop (cardan-cms-nuxt, cardan-support-nuxt, cardan-all-access-nuxt), the GitHub Release of what was merged into main.
+description: Release in a Cardan repository. In cardan-ui, a new version: version, changelog, migration notes, the plugin, review and pull request, and after the merge the tag, the GitHub Release with its scan report and a pull request per project that moves its pin. In a project that releases from develop (cardan-academy-nuxt, cardan-auditor-nuxt), uncommitted work first through its own reviewed PR into develop, then the pull request from develop into main with the merged PRs as its description, main back into develop after a hotfix, and the GitHub Release. In a project without develop (cardan-cms-nuxt, cardan-support-nuxt, cardan-all-access-nuxt), a GitHub Release per version merged into main.
 disable-model-invocation: true
 ---
 
@@ -168,6 +168,8 @@ projects. See changelog for details.`, without details: the changelog says what 
    - **Changes**: what `MIGRATION.md` asks of this project in every version
      after its old pin (without a pin yet, in this one), and nothing else besides the work that waited on the
      branch. A `layer-ref` in its `ci.yml` goes.
+   - **Version**: in a project without `develop`, the pull request raises
+     the project's own version, as "A project's version" says.
    - **Review, push and pull request** as the `cardan:review` and
      `cardan:pr-body` skills describe. Merge only when the user says so.
 12. **Notion**: after the tag, the issues on the release PR's `Notion:`
@@ -226,14 +228,13 @@ origin/main..origin/develop` lists one line per pull request merged into
 3. **Open the release PR**: first do the steps of its own that the
    project's CLAUDE.md lists for a release, such as a version bump or
    release notes elsewhere, each through its own pull request as that
-   CLAUDE.md describes, then `gh pr create --base main --head develop`.
-   The title is `Release <version>` when `package.json` has a `version`
-   that the user wants to raise (set it on `develop` first, through its own
-   PR), otherwise `Release <today>`. The description is a list with one
-   bullet per merged PR, as `#<number> <title>`, in the order they were
-   merged, then a line that says what to check on production, a `Notion:`
-   line with the issues on those PRs' `Notion:` lines, and the attribution
-   line the session was given. Merge only when the user says
+   CLAUDE.md describes. Check that the version on `origin/develop` is
+   higher than on `origin/main` ("A project's version"), then
+   `gh pr create --base main --head develop`, titled `Release <version>`.
+   The description is a list with one bullet per merged PR, as
+   `#<number> <title>`, in the order they were merged, then a line that says
+   what to check on production, a `Notion:` line with the issues on those
+   PRs' `Notion:` lines, and the attribution line the session was given. Merge only when the user says
    so, with a merge commit, never a squash: a squash makes `main` and
    `develop` diverge and the next release shows the old commits again.
 4. **Bring main back into develop only after a hotfix** merged into
@@ -247,7 +248,8 @@ develop`), so the review hook lets the pull request through, and open it:
    `gh pr create --base develop --head main --title "Bring main into
 develop" --body "Hotfix #<number>, back into develop."`, with the
    attribution line the session was given under it. When `main` conflicts
-   with `develop`, merge `origin/main` into a branch
+   with `develop`, such as on the version both raised (keep the higher),
+   merge `origin/main` into a branch
    `chore/main-into-develop` cut from `origin/develop`, resolve it there,
    run a review round on it and open the pull request from that branch.
    Merge only when the user says so, with a merge commit.
@@ -258,7 +260,7 @@ develop" --body "Hotfix #<number>, back into develop."`, with the
    older cardan-ui releases are removed from the file over time; find them
    with `git log -p MIGRATION.md` in cardan-ui. A release does not move the
    pin itself: when cardan-ui has a newer release, say so.
-6. **GitHub Release**: after the merge, also of a hotfix into `main`, as
+6. **GitHub Release**: after the merge, also of a hotfix that deploys, as
    "The GitHub Release and its scan" describes. The notes are the release
    PR's list of merged PRs, or the hotfix's own `#<number> <title>`.
 7. **Notion**: after the merge, the issues on the `Notion:` lines of the
@@ -304,26 +306,55 @@ questions step 1 and the review round may raise.
 
 ## Release a project without `develop`
 
-A merge into `main` is the release; its pull request went through review
-like any other. Run this after the merge. While the pull request is still
-open, first do the steps of its own that the project's CLAUDE.md lists for a
-release (cardan-all-access-nuxt: its `release` skill), and merge only when
-the user says so.
+Every merge into `main` that deploys is a release; its pull request went
+through review like any other. Run this after the merge. While the pull
+request is still open, first see to its version ("A project's version"), and
+merge only when the user says so.
 
 1. **Collect the release**: `git fetch origin --tags`, then
    `git log --first-parent --format='%H %s' <tag>..origin/main` with the tag
    of the newest GitHub Release (`gh release list --limit 1`). When there is
-   none yet, take the newest merge alone. There is nothing to release when
-   the list is empty or Netlify skips the build of everything on it. In a
-   project whose `package.json` has a `version` (cardan-all-access-nuxt), the
-   list ends at the merge that raised it; without such a merge there is
-   nothing to release.
-2. **GitHub Release** on the newest merge of that list, as "The GitHub
-   Release and its scan" describes. The notes are one bullet per merged PR,
-   as `#<number> <title>`, in the order they were merged.
+   none yet, take the newest merge that raised the version alone. There is
+   nothing to release when nothing on the list deploys. A merge that deploys
+   after the last one that raised the version forgot it: see "A project's
+   version".
+2. **GitHub Release** on each merge of that list that raised the version,
+   the oldest first, as "The GitHub Release and its scan" describes. The
+   notes are one bullet per PR merged since the version before it, as
+   `#<number> <title>`, in the order they were merged.
 3. **Notion**: the issues on the `Notion:` lines of those PRs go live as the
    `cardan:notion-issue` skill's "The Notion issue follows the work"
    describes.
+
+## A project's version
+
+Every merge into a project's `main` that deploys raises `version` in
+`package.json`, so each has its own tag, GitHub Release and scan report. A
+merge that Netlify skips (only documentation, AI or CI setup: the paths in
+the guidelines, also for cardan-all-access-nuxt, which has another host)
+needs no version and no release.
+
+- **How much**: a patch above the version on `origin/main`, unless the user
+  says otherwise. When `origin/main` has none yet, the branch keeps the one
+  it brings: cardan-cms-nuxt and cardan-support-nuxt start at 1.0.0, in the
+  pull request that pins Cardan UI 2.10.0.
+- **Where**: a release from `develop` raises it on `develop`, through a pull
+  request of its own before the release PR. A hotfix, and every pull request
+  in a project without `develop`, raises it itself.
+- **Who**: the session that opens the pull request, in the last commit before
+  it does, with the changelog entry where the project keeps a changelog (its
+  own `release` skill or CLAUDE.md says how). On a Dependabot pull request
+  into `main`, the session that merges it does this first.
+- **Before the merge**, after a `git fetch`: the pull request's version must
+  be higher than `git show origin/main:package.json` has. When another one
+  took the number first, git merges the two without a conflict: merge
+  `origin/main` into the branch, raise the version again and run a review
+  round, since the branch now holds other code.
+- **After a merge that forgot it**: a pull request into `main` from
+  `chore/release-<version>`, cut from `origin/main`, with only the version
+  and its changelog entry. Its release covers the forgotten merge too, and
+  names both in its notes. In a project with `develop`, `main` then goes
+  back into `develop`, as after a hotfix.
 
 ## The GitHub Release and its scan
 
@@ -331,14 +362,13 @@ The release is already deployed or merged: the pull request was the gate,
 this is the record. Publishing the GitHub Release starts a scan of the whole
 released commit, which attaches its report to the release.
 
-1. **Tag name**: cardan-ui `<version>`. A project `release-<version>` where
-   `package.json` has a `version`, else `release-<date of the merge,
-   YYYY-MM-DD>`; when that tag exists (a second release that day, a hotfix
-   that kept the version), add `-2`, `-3`.
+1. **Tag name**: cardan-ui `<version>`, a project `release-<version>`. When
+   that tag exists on another commit, the merge forgot its version: see "A
+   project's version".
 2. **Commit**: the merge commit on `main`, by its full SHA
    (`gh pr view <number> --json mergeCommit --jq .mergeCommit.oid`), never a
-   branch name. When the tag has a version, check that
-   `git show <sha>:package.json` has the same one.
+   branch name. Check that `git show <sha>:package.json` has the tag's
+   version.
 3. **Publish**, with the notes in a file outside the repository:
    `gh release create <tag> --target <sha> --title <tag> --notes-file
 <file>`. It creates the tag too, which a ruleset allows a repository admin
