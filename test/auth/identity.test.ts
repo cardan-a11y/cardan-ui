@@ -409,6 +409,14 @@ describe('a page for signed-in users, before the user is known', () => {
     });
   });
 
+  /** Without it nuxt-auth-sanctum's guard asks for the user once more */
+  function setCsrfCookie() {
+    document.cookie = 'XSRF-TOKEN=token; path=/';
+    onTestFinished(
+      () => void (document.cookie = 'XSRF-TOKEN=; path=/; max-age=0'),
+    );
+  }
+
   /** Where a navigation ends */
   async function open(path: string) {
     await useRouter().push(path);
@@ -474,11 +482,7 @@ describe('a page for signed-in users, before the user is known', () => {
   });
 
   it('a navigation later on asks again, and goes by that answer', async () => {
-    // Without it nuxt-auth-sanctum's guard asks for the user once more
-    document.cookie = 'XSRF-TOKEN=token; path=/';
-    onTestFinished(
-      () => void (document.cookie = 'XSRF-TOKEN=; path=/; max-age=0'),
-    );
+    setCsrfCookie();
     const answers = [json({}, 500), json({ data: academy.user() })];
     const api = identityApi(user, () => answers.shift()!);
     await loadIdentity();
@@ -515,6 +519,7 @@ describe('a page for signed-in users, before the user is known', () => {
   ])(
     '/unreachable leads a known user on to %s',
     async (_, redirect, expected) => {
+      setCsrfCookie();
       signIn(academy.user());
 
       await useRouter().push({ path: '/unreachable', query: { redirect } });

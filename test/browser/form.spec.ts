@@ -221,9 +221,9 @@ test('Form: the submit of a ConfirmDialog nested in it is that dialog’s own', 
   const dialog = page.getByRole('alertdialog', {
     name: 'Delete the saved draft?',
   });
-  const field = dialog.getByRole('textbox', { name: 'Confirm number' });
+  const field = dialog.getByRole('spinbutton', { name: 'Confirm number' });
   await expect(field).toBeFocused();
-  await field.fill((await field.getAttribute('pattern'))!);
+  await field.fill((await dialog.innerText()).match(/Type (\d)/)![1]!);
   await field.press('Enter');
 
   await expect(dialog).toBeHidden();
