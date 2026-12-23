@@ -3,8 +3,9 @@
  * Asks before an action, such as a delete: an alertdialog named by `label`,
  * described by `description`, or by the default slot when that needs markup.
  * `confirm` asks the owner to act, which then closes it with `closeDialog()`
- * or shows its failure in `error`. Any other close (Cancel, the close button,
- * Escape, a click outside) emits `cancel`. Focus starts on Cancel. With
+ * or shows its failure in `error`, which takes focus. Any other close (Cancel,
+ * the close button, Escape, a click outside) emits `cancel`; while `loading`,
+ * none of them closes it. Focus starts on Cancel. With
  * `challenge`, the user first types the digit the dialog names, and focus
  * starts as in any Dialog, or in the digit's field with `autofocus`. From
  * script, `useConfirm()` opens the one in ConfirmDialogHost.
@@ -31,7 +32,7 @@ const {
   challenge?: boolean;
   /** With `challenge`, focus starts in the digit's field */
   autofocus?: boolean;
-  /** The action runs: the confirm button is busy */
+  /** The action runs: the confirm button is busy and the dialog stays open */
   loading?: boolean;
   /** A failed action, from `extractApiError()` */
   error?: ApiErrorData | null;
@@ -46,6 +47,7 @@ const emit = defineEmits<{
 const slots = defineSlots<{ default?: () => unknown }>();
 
 const dialogRef = useTemplateRef<DialogComponent>('dialog');
+const errorRef = useTemplateRef<{ $el: HTMLElement }>('error');
 
 const digit = ref<number>();
 const typed = ref<string | number>('');
@@ -93,6 +95,12 @@ function handleClose(event: Event) {
   const reopenedSince = (event.currentTarget as HTMLDialogElement).open;
   if (reopenedSince) return;
 
+  // Chrome closes on a second Escape despite `disable-escape`
+  if (loading && !closedByOwner) {
+    dialogRef.value?.openDialog();
+    return;
+  }
+
   digit.value = undefined;
   typed.value = '';
 
@@ -100,6 +108,14 @@ function handleClose(event: Event) {
   closedByOwner = false;
   if (cancelled) emit('cancel');
 }
+
+watch(
+  () => error,
+  (failure) => {
+    if (failure) errorRef.value?.$el.focus();
+  },
+  { flush: 'post' },
+);
 
 const isVisible = computed(() => !!dialogRef.value?.isVisible);
 
@@ -115,6 +131,8 @@ defineExpose({ openDialog, closeDialog, isVisible });
     :aria-describedby="describedBy"
     :focus-cancel="!asksDigit"
     :click-outside="!loading"
+    :disable-escape="loading"
+    :close-disabled="loading"
     @close="handleClose"
   >
     <div
@@ -145,7 +163,12 @@ defineExpose({ openDialog, closeDialog, isVisible });
       />
     </form>
 
-    <ErrorMessage :data="error" />
+    <ErrorMessage
+      ref="error"
+      :data="error"
+      tabindex="-1"
+      class="confirm-dialog-error"
+    />
 
     <template #buttons>
       <Button
@@ -177,6 +200,11 @@ defineExpose({ openDialog, closeDialog, isVisible });
 
   .confirm-dialog-challenge {
     font-weight: var(--font-weight-medium);
+  }
+
+  .confirm-dialog-error:focus {
+    width: fit-content;
+    outline: 1px solid transparent;
   }
 
   .error-message {

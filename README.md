@@ -47,6 +47,15 @@ A project gets this configuration from the layer and does not need to copy it; i
 - **The rest**: color mode with the class suffix `-mode`, `<html lang>` and `dir` from the locale, Nuxt DevTools off, and `runtimeConfig.public.gtmId` for CookiesDialog.
 - **Google Tag Manager**: with `runtimeConfig.public.gtmId` (`NUXT_PUBLIC_GTM_ID`) set, CookiesDialog registers Tag Manager behind a consent trigger, so the script loads only after Accept, or on a later visit when the stored choice is Accept. A project never registers Tag Manager itself, since a second `useScriptGoogleTagManager()` loads it at once; it sends its own events with `useCookiesDialog().pushDataLayer(event)`, which drops them until the visitor has accepted. A project whose layout mounts CookiesDialog sets a test id in its browser suite's server environment, as the layer's own suite does (`test/browser/serve.mjs`), and answers the request for `gtm.js` with `otherOrigins.answer()` in the tests that accept: the other-origin guard then fails any test in which Google is asked for something before an Accept. `/cookies` in the playground shows a first visit.
 
+## Confirming an action
+
+`useConfirm().confirm({ label, description, onConfirm })` asks before an action, in the dialog that `<ConfirmDialogHost />` (mounted once, in the layout) renders. It answers:
+
+- `true` once `onConfirm` succeeded and the dialog has closed;
+- `false` after a cancel: Cancel, the close button, Escape or a click outside. While `onConfirm` runs none of these closes the dialog;
+- nothing yet after `onConfirm` threw: the dialog stays open with the error, which takes focus, until a retry succeeds (`true`) or the user cancels (`false`);
+- `false` at once while another confirmation is open, or without a mounted host.
+
 ## Icons in an SPA
 
 An icon reaches the page in one of two ways. Either it is in the client bundle, the icon data that ships with the app's JavaScript, or the browser asks for it while the page runs. The client bundle holds three things: the layer's `bundledIcons` (in `app/utils/icons.ts`), the icons in the project's own `icon.clientBundle.icons`, and every icon name that `@nuxt/icon`'s scan finds in a `.vue`, `.jsx`, `.tsx`, Markdown or YAML file of the project or of one of its layers. The scan does not read `.ts` files, and it cannot know a name that is built while the app runs.

@@ -13,6 +13,7 @@ const {
   headerIcon = undefined,
   focusCancel = false,
   hideCloseButton = false,
+  closeDisabled = false,
 } = defineProps<{
   label?: string;
   ariaLabel?: string;
@@ -33,6 +34,8 @@ const {
   focusCancel?: boolean;
   /** No Close button: for a dialog whose own buttons are the only ways out, with `disable-escape` */
   hideCloseButton?: boolean;
+  /** Cancel and the close button are `aria-disabled` and do nothing; `disable-escape` and `click-outside` hold the other ways out */
+  closeDisabled?: boolean;
 }>();
 
 const dialogTemplateRef = useTemplateRef<HTMLDialogElement>('dialog');
@@ -83,6 +86,10 @@ function closeDialog(): Promise<void> {
   });
 
   return closing;
+}
+
+function closeByButton() {
+  if (!closeDisabled) void closeDialog();
 }
 
 function handleClose() {
@@ -140,7 +147,8 @@ defineExpose({
             :label="$t('general.close')"
             hide-label
             class="close-button"
-            @click="closeDialog"
+            :aria-disabled="closeDisabled"
+            @click="closeByButton"
           />
         </div>
 
@@ -156,7 +164,8 @@ defineExpose({
           :label="$t('general.cancel')"
           variant="outline"
           :autofocus="focusCancel || undefined"
-          @click="closeDialog"
+          :aria-disabled="closeDisabled"
+          @click="closeByButton"
         />
 
         <slot name="buttons" v-bind="{ closeDialog }" />

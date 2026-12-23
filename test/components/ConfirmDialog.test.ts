@@ -316,29 +316,6 @@ describe('useConfirm: a failing action', () => {
     await expect(result).resolves.toBe(true);
     expect(deleteFruit).toHaveBeenCalledTimes(2);
   });
-
-  it('resolves false once an action that fails after a cancel settles', async () => {
-    let fail!: () => void;
-    deleteFruit.mockImplementation(
-      () =>
-        new Promise<void>((_, reject) => (fail = () => reject(new Error()))),
-    );
-    const { dialogButton, ask } = await mountLists();
-
-    const { result } = await ask('Delete apple');
-    dialogButton('Delete').click();
-    await nextTick();
-    dialogButton('Cancel').click();
-    await flushPromises();
-
-    let settled = false;
-    result.then(() => (settled = true));
-    await flushPromises();
-    expect(settled).toBe(false);
-
-    fail();
-    await expect(result).resolves.toBe(false);
-  });
 });
 
 describe('useConfirm: the digit challenge', () => {

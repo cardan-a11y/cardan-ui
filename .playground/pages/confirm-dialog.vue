@@ -210,11 +210,14 @@ const confirmed = await confirm({
           <li>
             While <code>onConfirm</code> runs, the dialog stays open and its
             button shows that it is busy; a second click does not run the action
-            again.
+            again. Cancel and the close button are unavailable, and
+            <kbd>Escape</kbd> and a click outside do nothing.
           </li>
           <li>
             When the action throws, the dialog stays open and shows the error
-            that <code>extractApiError()</code> reads from it.
+            that <code>extractApiError()</code> reads from it, with focus on the
+            error. <code>confirm()</code> keeps waiting: a cancel then resolves
+            <code>false</code>, a retry that succeeds <code>true</code>.
           </li>
           <li>
             A cancel is the Cancel button, the close button,
@@ -355,7 +358,10 @@ const confirmed = await confirm({
             show the failure in its <code>error</code> prop while
             <code>loading</code> is off again.
           </li>
-          <li>Any other close emits <code>cancel</code>.</li>
+          <li>
+            Any other close emits <code>cancel</code>. While
+            <code>loading</code> is on, the dialog cannot be closed.
+          </li>
         </ul>
 
         <h3 ref="cartHeading" tabindex="-1">Your cart</h3>
@@ -442,15 +448,15 @@ const confirmed = await confirm({
           </li>
           <li>
             Keyboard focus is trapped inside the dialog, and <kbd>Escape</kbd>
-            cancels.
+            cancels, except while the action runs.
           </li>
           <li>
             When the dialog closes, focus returns to the button that opened it,
             or the page moves it when that button is gone.
           </li>
           <li>
-            An error shows inside the dialog, in an alert: a toast would be
-            under the backdrop, out of reach and unannounced.
+            An error shows inside the dialog, in an alert that takes focus: a
+            toast would be under the backdrop, out of reach and unannounced.
           </li>
         </ul>
       </Card>

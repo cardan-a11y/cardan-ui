@@ -36,9 +36,11 @@ function warn(message: string) {
  * closes over its item, and nothing shared outlives the dialog.
  *
  * `confirm()` resolves `true` once the action succeeded and the dialog has
- * closed, `false` after a cancel. A throw stays in the dialog, shown with
- * `extractApiError()`, to try again or cancel. While a request is open,
- * another `confirm()` resolves `false` at once, as it does without a host.
+ * closed, `false` after a cancel. While the action runs, the dialog cannot be
+ * closed. A throw stays in the dialog, shown with `extractApiError()` and
+ * focused, and `confirm()` stays pending: a cancel then resolves `false`, a
+ * retry that succeeds `true`. While a request is open, another `confirm()`
+ * resolves `false` at once, as it does without a host.
  */
 export function useConfirm() {
   const state = confirmState();

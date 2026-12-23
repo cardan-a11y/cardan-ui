@@ -18,7 +18,6 @@ interface Run {
   request: ConfirmRequest;
   running: boolean;
   succeeded: boolean;
-  closed: boolean;
 }
 
 let run: Run | null = null;
@@ -34,7 +33,7 @@ onBeforeUnmount(() => {
 });
 
 async function open(next: ConfirmRequest) {
-  run = { request: next, running: false, succeeded: false, closed: false };
+  run = { request: next, running: false, succeeded: false };
   loading.value = false;
   error.value = null;
 
@@ -54,9 +53,7 @@ function end(current: Run, confirmed: boolean) {
 
 async function handleConfirm() {
   const current = run;
-  if (!current || current.running || current.succeeded || current.closed) {
-    return;
-  }
+  if (!current || current.running || current.succeeded) return;
 
   current.running = true;
   loading.value = true;
@@ -77,18 +74,11 @@ async function handleConfirm() {
   if (current.succeeded) {
     await dialogRef.value?.closeDialog();
     end(current, true);
-  } else if (current.closed) {
-    end(current, false);
   }
 }
 
 function handleCancel() {
-  const current = run;
-  if (!current) return;
-
-  current.closed = true;
-  const endsWhenActionSettles = current.running;
-  if (!endsWhenActionSettles) end(current, false);
+  if (run) end(run, false);
 }
 </script>
 
