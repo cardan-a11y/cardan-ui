@@ -29,6 +29,9 @@
  * script's: 128 + the signal's number after a signal, 1 after a failed build.
  * `--build-only` on the command line stops after the build.
  *
+ * The Nitro server answers VideoPlayer's thumbnails itself (./thumbnails.mjs),
+ * so `/_ipx` asks neither YouTube nor Vimeo. A `static` host has no `/_ipx`.
+ *
  * A build is reused while nothing it is built from changed: the working tree
  * of every git checkout that holds one of the app's Nuxt layers (untracked
  * files included, ignored files and `*.spec.ts` and `*.test.ts` left out),
@@ -375,7 +378,8 @@ export async function serve(options) {
     return;
   }
 
-  const server = spawn(process.execPath, [entry], {
+  const thumbnails = new URL('thumbnails.mjs', import.meta.url).href;
+  const server = spawn(process.execPath, ['--import', thumbnails, entry], {
     stdio: 'inherit',
     env: {
       ...process.env,

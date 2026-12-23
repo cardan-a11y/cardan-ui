@@ -366,6 +366,10 @@ describe('serve', { timeout: 30_000 }, () => {
       "import { appendFileSync } from 'node:fs';",
       'const { SITE_URL, SERVER_ONLY, PORT, LOG, SERVER } = process.env;',
       "appendFileSync(LOG, ['server', SITE_URL, SERVER_ONLY, PORT].join(' ') + '\\n');",
+      'for (const url of process.env.THUMBNAILS?.split(" ") ?? []) {',
+      '  const answer = await fetch(url);',
+      "  appendFileSync(LOG, ['thumbnail', answer.status, answer.headers.get('content-type')].join(' ') + '\\n');",
+      '}',
       "if (SERVER === 'stay') setInterval(() => {}, 1000);",
       'else process.exit(Number(SERVER));',
     ].join('\n');
@@ -469,6 +473,20 @@ describe('serve', { timeout: 30_000 }, () => {
       'onExit',
     ]);
     expect(status).toBe(3);
+  });
+
+  it("answers the server's own requests for a video thumbnail, on both image hosts", async () => {
+    const NO_SUCH_VIDEO = 'no-such-video';
+    const { log } = await runServe({
+      env: {
+        THUMBNAILS: `https://i.ytimg.com/vi/${NO_SUCH_VIDEO}/hqdefault.jpg https://i.vimeocdn.com/video/${NO_SUCH_VIDEO}`,
+      },
+    });
+
+    expect(log.filter((line) => line.startsWith('thumbnail'))).toEqual([
+      'thumbnail 200 image/png',
+      'thumbnail 200 image/png',
+    ]);
   });
 
   it('stops after the build with `--build-only`, and calls onExit', async () => {

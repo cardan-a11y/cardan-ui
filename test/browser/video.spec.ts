@@ -10,6 +10,8 @@ import { gotoHydrated } from './helpers';
 const isPlayer = (url: URL) =>
   url.host === 'www.youtube-nocookie.com' && url.pathname.startsWith('/embed/');
 
+const NO_SUCH_VIDEO = 'no-such-video';
+
 /** Every thumbnail loaded, from the page's own origin */
 async function expectOwnThumbnails(page: Page, scope: Locator) {
   const images = scope.locator('img');
@@ -70,6 +72,18 @@ test("/video's server render links nothing on YouTube's image host", async ({
         /i\.ytimg\.com/.test(link) && /rel="(preconnect|preload)"/.test(link),
     ),
   ).toEqual([]);
+});
+
+test('the test server answers the thumbnails itself, asking neither image host', async ({
+  request,
+}) => {
+  for (const url of [
+    `https://i.ytimg.com/vi/${NO_SUCH_VIDEO}/hqdefault.jpg`,
+    `https://i.vimeocdn.com/video/${NO_SUCH_VIDEO}`,
+  ]) {
+    const answer = await request.get(`/_ipx/f_webp/${url}`);
+    expect(answer.status(), url).toBe(200);
+  }
 });
 
 /** How often the suite's fake oEmbed (.playground/server/routes/_fake-oembed) was asked for a YouTube video */
