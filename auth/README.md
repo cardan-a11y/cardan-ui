@@ -894,7 +894,7 @@ Show `errorData` in an ErrorMessage, or pass `{ errorToast: true }` to `run()` f
 
 ### `isAuthPage()`
 
-`isAuthPage(path)` says whether a path is a sign-in page, for what your app shows around those pages, such as a header without navigation. It knows the layer's pages, exported as `AUTH_PAGES` (`/login`, `/forgot-password`, `/reset-password` and the prefix `/reset-password/`, `/two-factor-authentication` and `/mfa-setup`), and the paths in your app's `cardanAuth.authPages`. It takes a path with or without its query and hash, and ignores a trailing slash, as nuxt-auth-sanctum does; an `authPages` entry that ends in `/` is a prefix, so `/invitations/` matches `/invitations/abc` but not `/invitations`.
+`isAuthPage(path)` says whether a path is a sign-in page, for what your app shows around those pages, such as a header without navigation. It knows the layer's pages, exported as `AUTH_PAGES` (`/login`, `/forgot-password`, `/reset-password` and the prefix `/reset-password/`, `/two-factor-authentication`, `/mfa-setup` and `/unreachable`), and the paths in your app's `cardanAuth.authPages`. It takes a path with or without its query and hash, and ignores letter case and a trailing slash, as vue-router does when it matches a route (`/Login/` opens `/login`); an `authPages` entry that ends in `/` is a prefix, so `/invitations/` matches `/invitations/abc` but not `/invitations`.
 
 ```ts
 const route = useRoute();

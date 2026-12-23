@@ -18,8 +18,8 @@ export const AUTH_PAGES: readonly string[] = [
 /**
  * Whether a path, with or without its query and hash, is a sign-in page: one
  * of `AUTH_PAGES` or of the app's `cardanAuth.authPages`, where an entry that
- * ends in `/` is a prefix (`/invitations/` matches `/invitations/abc`). A
- * trailing slash is ignored, as nuxt-auth-sanctum does: `/login/` is `/login`.
+ * ends in `/` is a prefix (`/invitations/` matches `/invitations/abc`). Letter
+ * case and a trailing slash are ignored, as vue-router does: `/Login/` is `/login`.
  */
 export function isAuthPage(path: string): boolean {
   return matchesPage(path, AUTH_PAGES) || isAppAuthPage(path);
@@ -42,15 +42,17 @@ export function returnPath(fullPath: string): string | undefined {
 }
 
 function matchesPage(path: string, pages: readonly string[]): boolean {
-  const pathname = path.split(/[?#]/, 1)[0]!;
+  const pathname = path.split(/[?#]/, 1)[0]!.toLowerCase();
   const trimmed =
     pathname.length > 1 && pathname.endsWith('/')
       ? pathname.slice(0, -1)
       : pathname;
 
-  return pages.some((page) =>
-    page.endsWith('/') ? pathname.startsWith(page) : trimmed === page,
-  );
+  return pages
+    .map((page) => page.toLowerCase())
+    .some((page) =>
+      page.endsWith('/') ? pathname.startsWith(page) : trimmed === page,
+    );
 }
 
 /** Where `/unreachable` leads once the API answers: the page in its `?redirect=`, else `onLogin` */

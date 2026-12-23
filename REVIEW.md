@@ -91,9 +91,11 @@ following `auth/README.md` (Usage and Accessibility):
   code is accepted.
 - **Setup reminder**: with `mfa_enabled: false` a sign-in detours past
   `/mfa-setup` once; with `mfa_required` there is no skip and the
-  `mfa-setup` middleware returns there on every navigation; a `403` with
+  `mfa-setup` middleware returns there on every navigation, except to a
+  sign-in page (`isAuthPage()`, the app's `authPages` included); a `403` with
   `mfa_setup_required` or `backoffice_mfa_required` mid-session goes there
-  too.
+  too, except from the app's own `authPages`. No `?redirect=` holds the
+  address of a sign-in page.
 - **Enable MFA** (`MfaDialog`, `MfaSetup`): intro → QR code → confirm code →
   recovery codes. The recovery codes are read only right after they are
   created and forgotten when the step or dialog closes: never kept in

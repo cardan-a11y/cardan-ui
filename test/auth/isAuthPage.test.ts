@@ -43,6 +43,11 @@ describe('isAuthPage() (Auditor)', () => {
     expect(isAuthPage('/login/?redirect=%2F')).toBe(true);
   });
 
+  it('ignores letter case, as vue-router does', () => {
+    expect(isAuthPage('/Login')).toBe(true);
+    expect(isAuthPage('/Reset-Password/AbC123')).toBe(true);
+  });
+
   it.each([
     '/',
     '/audits',
@@ -73,6 +78,13 @@ describe('isAuthPage() (Academy)', () => {
     expect(isAuthPage('/invitations/abc')).toBe(true);
     expect(isAuthPage('/invitations/abc?locale=en')).toBe(true);
     expect(isAuthPage('/invitations')).toBe(false);
+  });
+
+  it('ignores letter case in the address and in the entry', () => {
+    (useAppConfig().cardanAuth as CardanAuthConfig).authPages.push('/Welcome');
+
+    expect(isAuthPage('/Invitations/abc#token=x')).toBe(true);
+    expect(isAuthPage('/welcome')).toBe(true);
   });
 
   it('knows an exact path the app added, and nothing below it', () => {

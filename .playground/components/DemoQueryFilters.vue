@@ -75,6 +75,7 @@ watch([rows, errorData], () => focusResults());
       v-model:page="page"
       :meta
       :loading
+      hide-page-sizes
       label="Pagination of the success criteria with a link to share"
     />
   </div>
