@@ -401,6 +401,46 @@ def annotations(out: Outcome) -> list[str]:
     return lines
 
 
+def plain(out: Outcome, mode: str) -> list[str]:
+    """Uitvoer voor de terminal (--format plain): geen GitHub-annotaties.
+
+    Eén regel per bevinding, `pad:regel regel-id melding`, gegroepeerd zoals
+    de samenvatting. Gebruikt door scripts/local-scan.sh.
+    """
+    def one_line(text: str) -> str:
+        text = " ".join(text.split())
+        return text if len(text) <= 300 else text[:297] + "..."
+
+    def rows(title: str, items: list[Finding], reason: bool = False) -> list[str]:
+        if not items:
+            return []
+        lines = [f"{title} ({len(items)}):"]
+        for f in items:
+            extra = f"  (reden: {one_line(f.exception_reason)})" if reason and f.exception_reason else ""
+            lines.append(f"  {f.path}:{f.line} {f.rule} [{f.severity}] {one_line(f.message)}{extra}")
+        return lines
+
+    title = "PR-modus: alleen nieuwe bevindingen, elke bevinding blokkeert" if mode == "pr" \
+        else "Releasemodus: volledige scan, ernst ERROR (hoog) blokkeert"
+    verdict = "ROOD" if out.failed else "GROEN"
+    reported = [f for f in out.findings if not f.excepted and not f.blocking and not f.test_code]
+    lines = [f"SAST (Semgrep {out.semgrep_version}): {verdict}. {title}. Gescande bestanden: {out.scanned}."]
+    if out.problems:
+        lines.append(f"Fouten ({len(out.problems)}):")
+        lines += [f"  - {one_line(p)}" for p in out.problems]
+    lines += rows("Blokkerend", out.blocking)
+    lines += rows("Gemeld, niet blokkerend", reported)
+    lines += rows("Testcode, niet blokkerend", out.test_findings)
+    lines += rows("Uitgezonderd (.semgrep-exceptions.toml)",
+                  [f for f in out.findings if f.excepted_by == "repository"], reason=True)
+    lines += rows("Uitgezonderd centraal (cardan-a11y/ci)",
+                  [f for f in out.findings if f.excepted_by == "central"], reason=True)
+    if out.warnings:
+        lines.append(f"Waarschuwingen ({len(out.warnings)}):")
+        lines += [f"  - {one_line(w)}" for w in out.warnings]
+    return lines
+
+
 def toml_block(f: Finding) -> str:
     return (
         "[[exception]]\n"
@@ -513,6 +553,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--image", default="")
     p.add_argument("--rules-sha", default="")
     p.add_argument("--commit", default="")
+    p.add_argument("--format", choices=("github", "plain"), default="github",
+                   help="github: annotaties (::error/::warning) voor de CI; "
+                        "plain: leesbare regels voor de terminal (lokale scan)")
     args = p.parse_args(argv)
 
     prefix = ""
@@ -523,7 +566,7 @@ def main(argv: list[str] | None = None) -> int:
     out = evaluate(args.report, args.root, args.mode, args.exceptions, prefix, args.semgrep_exit,
                    args.central_exceptions, args.central_excludes)
 
-    for line in annotations(out):
+    for line in (plain(out, args.mode) if args.format == "plain" else annotations(out)):
         print(line)
     text = summary(out, args.mode)
     if args.summary:
