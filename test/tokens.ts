@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { extname, join, relative, sep } from 'node:path';
+import { basename, extname, join, relative, sep } from 'node:path';
 
 /**
  * The token contract with a project's `main.css`: every `var(--x)` the layer
@@ -272,8 +272,8 @@ type CssRule = {
   /** The selectors in full as written, for a message: not split at `:where()`, case kept */
   written: string[];
   declarations: [string, string][];
-  /** It has declarations, its own or in an at-rule nested in it */
-  styles: boolean;
+  /** How many declarations it has, its own and those in an at-rule nested in it */
+  count: number;
 };
 
 /** Splits at the separator outside parentheses, brackets and braces */
@@ -314,7 +314,7 @@ function nestedSelectors(prelude: string, parents: string[]) {
   );
 }
 
-/** Every style rule of a stylesheet, nested ones (in full) and those in at-rules included */
+/** Every style rule of a stylesheet, nested ones (in full) and those in at-rules included; `@scope (…)` is read as a parent */
 function cssRules(css: string): CssRule[] {
   const rules: CssRule[] = [];
   const walk = (text: string, parents: string[] = []) => {
@@ -334,9 +334,9 @@ function cssRules(css: string): CssRule[] {
           if (text[end] === '}') depth--;
         }
         const inner = text.slice(index + 1, end - 1);
-        if (prelude.startsWith('@')) {
+        if (prelude.startsWith('@') && !/^@scope\b/i.test(prelude)) {
           const nested = walk(inner, parents);
-          inAtRules += nested.own + nested.inAtRules;
+          inAtRules += `${nested.own};${nested.inAtRules};`;
         } else {
           const full = nestedSelectors(prelude, parents);
           const { own: declarations, inAtRules: conditional } = walk(
@@ -346,7 +346,7 @@ function cssRules(css: string): CssRule[] {
           rules.push({
             selectors: full.flatMap(normalSelectors),
             written: full.map((selector) => selector.replace(/\s+/g, ' ')),
-            styles: (declarations + conditional).trim() !== '',
+            count: splitTopLevel(`${declarations};${conditional}`, ';').length,
             declarations: splitTopLevel(declarations, ';').flatMap((entry) => {
               const colon = entry.indexOf(':');
               return colon > 0
@@ -500,11 +500,74 @@ function cssOf(file: string) {
     .join('\n');
 }
 
+const ATTRIBUTE = /\[(?:'[^']*'|"[^"]*"|[^\]'"])*\]/g;
+
 /** Every class a selector names, wherever it stands in it */
 function classesIn(selector: string) {
   return [
-    ...selector.replace(/\[[^\]]*\]/g, '').matchAll(/\.(-?[_a-z][\w-]*)/gi),
+    ...selector.replace(ATTRIBUTE, '').matchAll(/\.(-?[_a-z][\w-]*)/gi),
   ].map((match) => match[1]!);
+}
+
+const CLASS_ATTRIBUTE =
+  /^\[\s*class\s*([*^$~|]?=)\s*(?:'([^']*)'|"([^"]*)"|([^\s\]]+))\s*[is]?\s*\]$/i;
+
+const MATCHES: Record<string, (name: string, value: string) => boolean> = {
+  '*=': (name, value) => name.includes(value),
+  '^=': (name, value) => name.startsWith(value),
+  '$=': (name, value) => name.endsWith(value),
+  '|=': (name, value) => name === value || name.startsWith(`${value}-`),
+  '~=': (name, value) => name === value,
+  '=': (name, value) => name === value,
+};
+
+/** An icon's name in a class (`i-material-symbols:check`), whole or cut off */
+const ICON_NAME = /^(?:i-)?[a-z\d-]+:[a-z\d-]*$/i;
+
+/**
+ * The layer classes a selector matches through the `class` attribute, one per
+ * `[class*='…']`: the class its value is, else the shortest it matches, else
+ * `iconify` when it matches an icon's name
+ */
+function attributeClassesIn(
+  selector: string,
+  layer: string[],
+  icons: string[],
+) {
+  return (selector.match(ATTRIBUTE) ?? []).flatMap((attribute) => {
+    const [, operator, ...quoted] = CLASS_ATTRIBUTE.exec(attribute) ?? [];
+    const values = (quoted.find((value) => value !== undefined) ?? '')
+      .split(/\s+/)
+      .filter(Boolean);
+    if (!operator || !values.length) return [];
+    const matches =
+      values.length > 1 ? MATCHES['=']! : MATCHES[operator.toLowerCase()]!;
+    const matched = (names: string[]) =>
+      names
+        .filter((name) => values.some((value) => matches(name, value)))
+        .sort((a, b) => a.length - b.length);
+
+    const [name] = matched(layer);
+    if (name) return [name];
+    return values.some((value) => ICON_NAME.test(value)) ||
+      matched(icons).length
+      ? ['iconify']
+      : [];
+  });
+}
+
+/** The class of every icon the files name in quotes, such as `i-material-symbols:check` */
+function iconClasses(files: string[]) {
+  const quoted =
+    /(['"`])(?!update:|node:)([a-z\d-]+:[a-z\d]+(?:-[a-z\d]+)*)\1/g;
+  return [
+    ...new Set(
+      files
+        .filter((file) => !file.endsWith('.css'))
+        .flatMap((file) => [...readFileSync(file, 'utf8').matchAll(quoted)])
+        .map((match) => `i-${match[2]}`),
+    ),
+  ];
 }
 
 /** The classes the layer's stylesheets style, without state names and those of `TEMPLATE_RULES`, each with the component it is named after, if any */
@@ -536,10 +599,10 @@ export function layerClasses(
   );
 }
 
-/** Per file, relative to the project, the selectors that name a layer class, each with a `reason` when it stays for good */
+/** Per file, relative to the project, the selectors that name a layer class, each with its number of declarations in that file, and a `reason` when it stays for good */
 export type LayerSelectorBaseline = Record<
   string,
-  Record<string, { reason?: string }>
+  Record<string, { declarations: number; reason?: string }>
 >;
 
 export type LayerSelectorCheckOptions = {
@@ -560,22 +623,29 @@ export type LayerSelector = {
   selector: string;
   /** The layer classes it names, with the component each is named after, if any */
   classes: { name: string; component?: string }[];
+  /** How many declarations the file has under it, over all its rules */
+  declarations: number;
 };
 
 export type LayerSelectorCheckResult = {
   /** Every selector that names a layer class */
   found: LayerSelector[];
-  /** Those the baseline lacks */
+  /** Those the baseline lacks, or lists with fewer declarations */
   unlisted: LayerSelector[];
   /** Baseline entries that are no longer found, one with a reason included */
   stale: { file: string; selector: string }[];
+  /** Baseline entries that list more declarations than are left */
+  shrunk: { file: string; selector: string }[];
+  /** Baseline entries whose `reason` is empty */
+  unreasoned: { file: string; selector: string }[];
 };
 
 /**
- * The selector contract with a project's own CSS: no selector contains a class
- * a layer stylesheet styles, except those in the project's
- * `layer-selectors.json`, which can only shrink. `test/layer-selectors.mjs`
- * writes that file, once, and takes out what is gone.
+ * The selector contract with a project's own CSS: no selector names a class a
+ * layer stylesheet styles, or matches one through the `class` attribute,
+ * except those in the project's `layer-selectors.json`, which can only shrink.
+ * `test/layer-selectors.mjs` writes that file and takes out what is gone;
+ * `pnpm test:projects` holds it to the ceiling in `test/projects.json`.
  */
 export function checkLayerSelectors({
   root,
@@ -593,20 +663,33 @@ export function checkLayerSelectors({
       .flatMap((rule) => rule.selectors),
   );
 
+  const names = [...owners.keys()];
+  const icons = iconClasses(sourceFiles([...sources, ...layers]));
+
   const found = new Map<string, LayerSelector>();
   for (const path of [...sourceFiles(sources), ...(mainCss ? [mainCss] : [])]) {
     const file = relative(root, path).split(sep).join('/');
-    for (const { written, styles } of cssRules(cssOf(path))) {
-      for (const selector of styles ? written : []) {
+    for (const { written, count } of cssRules(cssOf(path))) {
+      for (const selector of count ? written : []) {
         const copied =
           path === mainCss &&
           normalSelectors(selector).every((part) => template.has(part));
         if (copied) continue;
-        const classes = [...new Set(classesIn(selector))]
-          .filter((name) => owners.has(name))
-          .map((name) => ({ name, component: owners.get(name) }));
-        if (classes.length)
-          found.set(`${file}\0${selector}`, { file, selector, classes });
+        const matched = [
+          ...classesIn(selector).filter((name) => owners.has(name)),
+          ...attributeClassesIn(selector, names, icons),
+        ];
+        if (!matched.length) continue;
+        const key = `${file}\0${selector}`;
+        found.set(key, {
+          file,
+          selector,
+          classes: [...new Set(matched)].map((name) => ({
+            name,
+            component: owners.get(name),
+          })),
+          declarations: (found.get(key)?.declarations ?? 0) + count,
+        });
       }
     }
   }
@@ -614,23 +697,68 @@ export function checkLayerSelectors({
   const listed: LayerSelectorBaseline = existsSync(baseline)
     ? JSON.parse(readFileSync(baseline, 'utf8'))
     : {};
+  const entries = Object.entries(listed).flatMap(([file, selectors]) =>
+    Object.entries(selectors).map(([selector, entry]) => ({
+      file,
+      selector,
+      entry,
+      left: found.get(`${file}\0${selector}`)?.declarations ?? 0,
+    })),
+  );
+  const named = (some: typeof entries) =>
+    some.map(({ file, selector }) => ({ file, selector }));
   return {
     found: [...found.values()],
     unlisted: [...found.values()].filter(
-      ({ file, selector }) => !Object.hasOwn(listed[file] ?? {}, selector),
+      ({ file, selector, declarations }) =>
+        declarations > listedDeclarations(listed, file, selector),
     ),
-    stale: Object.entries(listed).flatMap(([file, selectors]) =>
-      Object.keys(selectors)
-        .filter((selector) => !found.has(`${file}\0${selector}`))
-        .map((selector) => ({ file, selector })),
+    stale: named(entries.filter(({ left }) => !left)),
+    shrunk: named(
+      entries.filter(({ entry, left }) => left && entry.declarations > left),
+    ),
+    unreasoned: named(
+      entries.filter(
+        ({ entry }) => 'reason' in entry && !String(entry.reason ?? '').trim(),
+      ),
     ),
   };
+}
+
+/** The number of declarations a baseline has for a selector, 0 when it lists none */
+function listedDeclarations(
+  listed: LayerSelectorBaseline,
+  file: string,
+  selector: string,
+) {
+  const selectors = Object.hasOwn(listed, file) ? listed[file]! : {};
+  return Object.hasOwn(selectors, selector)
+    ? (selectors[selector]!.declarations ?? 0)
+    : 0;
+}
+
+/** How many entries the `layer-selectors.json` under a project's `test` folder has, `undefined` without one */
+export function countLayerSelectors(root: string) {
+  const folder = join(root, 'test');
+  if (!existsSync(folder)) return undefined;
+  const baselines = readdirSync(folder, {
+    recursive: true,
+    encoding: 'utf8',
+  }).filter((path) => basename(path) === 'layer-selectors.json');
+  if (!baselines.length) return undefined;
+  return baselines.flatMap((path) =>
+    Object.values<object>(
+      JSON.parse(readFileSync(join(folder, path), 'utf8')),
+    ).flatMap(Object.keys),
+  ).length;
 }
 
 /** For a test's failure message: what to do instead, not only what is wrong */
 export function describeLayerSelectors({
   unlisted,
   stale,
+  shrunk,
+  unreasoned,
 }: LayerSelectorCheckResult) {
   const lines = unlisted.map(({ file, selector, classes }) => {
     const [{ name, component }] = classes as [LayerSelector['classes'][0]];
@@ -643,14 +771,24 @@ export function describeLayerSelectors({
       'one of its custom properties. A gap in the component is fixed in Cardan UI.',
       'An element of your own that happens to have the name gets another one.',
     );
-  if (stale.length)
+  if (stale.length || shrunk.length)
     lines.push(
       ...stale.map(
         ({ file, selector }) =>
           `${file}: \`${selector}\` names a layer class no longer, but is still in layer-selectors.json.`,
       ),
+      ...shrunk.map(
+        ({ file, selector }) =>
+          `${file}: \`${selector}\` has fewer declarations than layer-selectors.json says.`,
+      ),
       'Take it out: node ../cardan-ui/test/layer-selectors.mjs <the path of layer-selectors.json>',
     );
+  lines.push(
+    ...unreasoned.map(
+      ({ file, selector }) =>
+        `${file}: \`${selector}\` has an empty reason in layer-selectors.json: say why it stays for good, or remove the key.`,
+    ),
+  );
   return lines.join('\n');
 }
 

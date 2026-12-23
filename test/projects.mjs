@@ -11,6 +11,8 @@
  * not checked out or has no `test:layer`. It leaves the browser suites out by
  * itself when nothing a project loads differs from `origin/main` here: only
  * the playground, Markdown, the Claude Code and CI setup, or the version.
+ * It also fails on a project whose `layer-selectors.json` has more entries
+ * than its `layerSelectors` in test/projects.json, the ceiling.
  *
  *   node test/projects.mjs [--skip-browser | --browser] [--branch <name>] [--skip <project>]… [folder, default ..]
  *
@@ -26,10 +28,15 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { countLayerSelectors } from './tokens.ts';
 
-const PROJECTS = JSON.parse(
+const LISTED = JSON.parse(
   readFileSync(new URL('./projects.json', import.meta.url), 'utf8'),
-).map(({ folder }) => folder);
+);
+const PROJECTS = LISTED.map(({ folder }) => folder);
+const CEILINGS = new Map(
+  LISTED.map(({ folder, layerSelectors = 0 }) => [folder, layerSelectors]),
+);
 
 const SKIP_BROWSER = '--skip-browser';
 const BROWSER = '--browser';
@@ -257,7 +264,7 @@ function testSwitched(project, dir, from, branch, fetched) {
       stdio: 'inherit',
     });
   try {
-    return test(`${project} (${branch})`, dir, fetched);
+    return test(project, branch, dir, fetched);
   } finally {
     switchBack();
   }
@@ -276,7 +283,18 @@ function run(name, dir, script) {
   return status === 0 ? 'passed' : 'failed';
 }
 
-function test(name, dir, fetched) {
+/** The project's `layer-selectors.json` against its ceiling */
+const ceilings = [];
+
+function test(project, branch, dir, fetched) {
+  const name = `${project} (${branch})`;
+  ceilings.push({
+    project,
+    name,
+    entries: countLayerSelectors(dir),
+    ceiling: CEILINGS.get(project),
+  });
+
   const scripts = scriptsOf(dir);
   const has = (script) => typeof scripts[script] === 'string';
 
@@ -338,9 +356,9 @@ const results = PROJECTS.flatMap((project) => {
   return [
     switchTo
       ? testSwitched(project, dir, checkout.branch, switchTo, fetched)
-      : test(`${project} (${checkout.branch ?? 'detached'})`, dir, fetched),
+      : test(project, checkout.branch ?? 'detached', dir, fetched),
     ...waiting.map((worktree) =>
-      test(`${project} (${worktree.branch}, worktree)`, worktree.dir, fetched),
+      test(project, `${worktree.branch}, worktree`, worktree.dir, fetched),
     ),
   ];
 });
@@ -369,6 +387,32 @@ if (missing.length) {
   for (const { name, layer } of missing) console.log(`  ${name}: ${layer}`);
 }
 
+const over = ceilings.filter(({ entries, ceiling }) => entries > ceiling);
+if (over.length) {
+  console.log(
+    '\nMore entries in layer-selectors.json than the ceiling in test/projects.json, so the run fails:',
+  );
+  for (const { name, entries, ceiling } of over)
+    console.log(`  ${name}: ${entries}, the ceiling is ${ceiling}`);
+}
+
+/** By the branch with the most entries, of those that have a baseline */
+const under = PROJECTS.flatMap((project) => {
+  const counts = ceilings.filter(
+    (counted) => counted.project === project && counted.entries !== undefined,
+  );
+  const most = Math.max(...counts.map(({ entries }) => entries));
+  return counts.length && most < CEILINGS.get(project)
+    ? [`${project}: ${most}, the ceiling is ${CEILINGS.get(project)}`]
+    : [];
+});
+if (under.length) {
+  console.log(
+    '\nFewer entries in layer-selectors.json than the ceiling in test/projects.json, which a release lowers:',
+  );
+  for (const line of under) console.log(`  ${line}`);
+}
+
 if (untested.length) {
   console.log(
     '\nUnmerged local branches not tested (check one out to test it):',
@@ -384,4 +428,4 @@ const failed = results.some(
     r.layer === 'switch failed' ||
     missing.includes(r),
 );
-process.exit(failed ? 1 : 0);
+process.exit(failed || over.length ? 1 : 0);

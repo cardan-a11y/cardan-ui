@@ -685,6 +685,10 @@ describe('test:projects', { timeout: 30_000 }, () => {
     const script = join(dir, 'ui/test/projects.mjs');
     mkdirSync(join(dir, 'ui/test'), { recursive: true });
     writeFileSync(script, readFileSync(join(root, 'test/projects.mjs')));
+    writeFileSync(
+      join(dir, 'ui/test/tokens.ts'),
+      readFileSync(join(root, 'test/tokens.ts')),
+    );
     writeJson(
       join(dir, 'ui/test/projects.json'),
       names.map((folder) => ({ folder })),

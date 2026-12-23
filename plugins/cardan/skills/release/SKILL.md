@@ -109,6 +109,10 @@ projects. See changelog for details.`, without details: the changelog says what 
    test; one that waits for this release is tested with `--branch` before
    going on. A checkout with uncommitted changes is not switched: ask the
    user to commit or stash them.
+   A project with more entries in its `layer-selectors.json` than its
+   `layerSelectors` in `test/projects.json` fails the run: take the entries
+   out, never raise the number. Where the run says a project has fewer,
+   lower the number to it.
    Then the look, for each project with a `test/browser/look.spec.ts`:
    `pnpm look <project>` (after `pnpm test:projects`, one at a time) writes
    a before/after report of the project's pages, `origin/main` of both

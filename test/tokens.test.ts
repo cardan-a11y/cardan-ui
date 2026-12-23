@@ -247,6 +247,18 @@ describe('the layer-selector check', () => {
     ['of the auth layer', '.faq-block .login-form { margin: 0; }'],
     ['of an icon', '.faq-block .iconify { margin: 0; }'],
     ['with a capital', '.faq-block .ProseMirror-gapcursor { margin: 0; }'],
+    ['in the class attribute', ".faq-block [class*='button'] { margin: 0; }"],
+    ['as part of a class', ".faq-block [class^='button-var'] { margin: 0; }"],
+    ['as a whole word', '.faq-block [class~="chip" i] { margin: 0; }'],
+    [
+      'in an attribute in :not()',
+      '.faq-block a:not([class$=button]) { x: y; }',
+    ],
+    [
+      'in a second class attribute',
+      ".faq-block [class*='faq-x'] [class*='button'] { margin: 0; }",
+    ],
+    ['of an icon by its name', "[class*='solar:check-bold'] { margin: 0; }"],
   ])('fails on a layer class %s', (_, css) => {
     expect(selectorsIn(css)).toEqual([css.split(' {')[0]]);
   });
@@ -260,12 +272,39 @@ describe('the layer-selector check', () => {
     ).toEqual(['.faq-block .button', '.faq-block .chip:hover']);
   });
 
+  it('reads a part of an icon name that the project or the layer shows', () => {
+    const dir = project(".faq-block [class*='bell-outline'] { margin: 0; }");
+    expect(checkSelectors(dir).unlisted).toEqual([]);
+
+    writeFileSync(
+      join(dir, 'app/app.vue'),
+      `<template><Icon name="mdi:bell-outline" /></template>`,
+    );
+    expect(checkSelectors(dir).unlisted[0]?.classes).toEqual([
+      { name: 'iconify', component: 'Icon' },
+    ]);
+  });
+
+  it('reads the prelude of @scope as a parent', () => {
+    expect(
+      selectorsIn(`@scope (.button) { :scope { margin: 0; } }
+@scope (.faq-block) to (.chip) { a { margin: 0; } }
+@scope (.faq-block) { .faq-item { margin: 0; } }
+.faq-block { @scope (.card) { margin: 0; } }`),
+    ).toEqual([
+      '@scope (.button) :scope',
+      '@scope (.faq-block) to (.chip) a',
+      '.faq-block @scope (.card)',
+    ]);
+  });
+
   it("leaves the project's own classes, state names, the mode, attributes and custom property names", () => {
     expect(
       selectorsIn(`.faq-block .faq-button.disabled { --button-radius: 0; }
 .faq-item.active, .faq-item.is-open, .router-link-active { color: red; }
 .dark-mode .faq-item { color: red; }
-.faq-item[data-file='a.button'] { color: red; }
+.faq-item[data-file='a.button'], [aria-label*='button'] { color: red; }
+.faq-item[data-x="[class*='button']"], [class*='faq-button'] { color: red; }
 /* .button { color: red; } */`),
     ).toEqual([]);
   });
@@ -285,6 +324,7 @@ describe('the layer-selector check', () => {
         file: 'app/assets/css/main.css',
         selector: '.card > .faq-menu',
         classes: [{ name: 'card', component: 'Card' }],
+        declarations: 1,
       },
     ]);
   });
@@ -304,8 +344,11 @@ An element of your own that happens to have the name gets another one.`,
     const css =
       '.faq-block .button { margin: 0; } .faq-text a:not(.button) { color: red; }';
     const listed = {
-      '.faq-block .button': {},
-      '.faq-text a:not(.button)': { reason: 'Rich text cannot carry a class' },
+      '.faq-block .button': { declarations: 1 },
+      '.faq-text a:not(.button)': {
+        declarations: 1,
+        reason: 'Rich text cannot carry a class',
+      },
     };
 
     const passes = checkSelectors(
@@ -325,8 +368,8 @@ An element of your own that happens to have the name gets another one.`,
     const dir = project('.faq-block-button { margin: 0; }', {
       baseline: {
         [FAQ]: {
-          '.faq-block .button': {},
-          '.faq-text a:not(.button)': { reason: 'Rich text' },
+          '.faq-block .button': { declarations: 1 },
+          '.faq-text a:not(.button)': { declarations: 1, reason: 'Rich text' },
         },
       },
     });
@@ -359,31 +402,143 @@ An element of your own that happens to have the name gets another one.`,
     );
   });
 
-  it('writes the baseline once, then only takes out what is gone', () => {
-    const write = (dir: string) =>
-      spawnSync(
-        process.execPath,
-        [join(root, 'test/layer-selectors.mjs'), 'layer-selectors.json'],
-        { cwd: dir, encoding: 'utf8' },
+  it.each([
+    ['in the listed rule', '.button { margin: 0; color: red; }'],
+    ['in a second rule', '.button { margin: 0; } .button { color: red }'],
+    [
+      'in a media query',
+      '.button { margin: 0; @media (width > 1px) { color: red } }',
+    ],
+  ])('fails on a declaration added %s', (_, css) => {
+    const listed = (declarations: number) =>
+      checkSelectors(
+        project(css, { baseline: { [FAQ]: { '.button': { declarations } } } }),
       );
-    const read = (dir: string) =>
-      JSON.parse(readFileSync(join(dir, 'layer-selectors.json'), 'utf8'));
 
-    const first = project('.faq-block .button { margin: 0; }');
-    expect(existsSync(join(first, 'layer-selectors.json'))).toBe(false);
-    expect(write(first).status).toBe(0);
-    expect(read(first)).toEqual({ [FAQ]: { '.faq-block .button': {} } });
-
-    const kept = { '.faq-text a:not(.button)': { reason: 'Rich text' } };
-    const later = project(
-      '.faq-text a:not(.button) { color: red; } .faq-block .chip { margin: 0; }',
-      { baseline: { [FAQ]: { '.faq-block .button': {}, ...kept } } },
+    expect(describeLayerSelectors(listed(1))).toContain(
+      `${FAQ}: \`.button\` names Button's class .button.`,
     );
-    const run = write(later);
+    expect(describeLayerSelectors(listed(2))).toBe('');
+    expect(describeLayerSelectors(listed(3))).toContain(
+      `${FAQ}: \`.button\` has fewer declarations than`,
+    );
+  });
+
+  it('fails on a baseline entry with an empty reason', () => {
+    const dir = project('.button { margin: 0; }', {
+      baseline: { [FAQ]: { '.button': { declarations: 1, reason: ' ' } } },
+    });
+
+    expect(describeLayerSelectors(checkSelectors(dir))).toBe(
+      `${FAQ}: \`.button\` has an empty reason in layer-selectors.json: say why it stays for good, or remove the key.`,
+    );
+  });
+
+  const write = (dir: string, ...options: string[]) =>
+    spawnSync(
+      process.execPath,
+      [
+        join(root, 'test/layer-selectors.mjs'),
+        ...options,
+        'layer-selectors.json',
+      ],
+      { cwd: dir, encoding: 'utf8' },
+    );
+  const read = (dir: string) =>
+    JSON.parse(readFileSync(join(dir, 'layer-selectors.json'), 'utf8'));
+
+  it('writes a first baseline only with --init, and only a first one', () => {
+    const dir = project('.faq-block .button { margin: 0; color: red; }');
+
+    const refused = write(dir);
+    expect(refused.status).toBe(1);
+    expect(refused.stderr).toContain('--init');
+    expect(existsSync(join(dir, 'layer-selectors.json'))).toBe(false);
+
+    expect(write(dir, '--init').status).toBe(0);
+    expect(read(dir)).toEqual({
+      [FAQ]: { '.faq-block .button': { declarations: 2 } },
+    });
+    expect(write(dir, '--init').status).toBe(1);
+  });
+
+  it('only lowers a baseline that exists', () => {
+    const reason = 'Rich text';
+    const dir = project(
+      `.faq-text a:not(.button) { color: red; }
+.faq-block .chip { margin: 0; }
+.faq-block .card { margin: 0; color: red; }`,
+      {
+        baseline: {
+          [FAQ]: {
+            '.faq-block .button': { declarations: 1 },
+            '.faq-text a:not(.button)': { declarations: 3, reason },
+            '.faq-block .card': { declarations: 1 },
+          },
+        },
+      },
+    );
+
+    const run = write(dir);
     expect(run.status).toBe(1);
     expect(run.stderr).toContain('`.faq-block .chip` names Chip');
-    expect(read(later)).toEqual({ [FAQ]: kept });
+    expect(run.stderr).toContain('`.faq-block .card` names Card');
+    expect(read(dir)).toEqual({
+      [FAQ]: {
+        '.faq-text a:not(.button)': { declarations: 1, reason },
+        '.faq-block .card': { declarations: 1 },
+      },
+    });
   });
+
+  it('fails pnpm test:projects on more entries than the ceiling', () => {
+    const [{ folder, layerSelectors }, ...others] = JSON.parse(
+      readFileSync(join(root, 'test/projects.json'), 'utf8'),
+    );
+    const parent = mkdtempSync(join(tmpdir(), 'cardan-ceiling-'));
+    const runWith = (entries: number) => {
+      const dir = join(parent, folder);
+      mkdirSync(join(dir, 'test/layer'), { recursive: true });
+      writeFileSync(
+        join(dir, 'package.json'),
+        JSON.stringify({ scripts: { 'test:layer': 'exit 0' } }),
+      );
+      writeFileSync(
+        join(dir, 'test/layer/layer-selectors.json'),
+        JSON.stringify({
+          [FAQ]: Object.fromEntries(
+            Array.from({ length: entries }, (_, index) => [
+              `.faq-${index} .button`,
+              { declarations: 1 },
+            ]),
+          ),
+        }),
+      );
+      return spawnSync(
+        process.execPath,
+        [
+          join(root, 'test/projects.mjs'),
+          '--skip-browser',
+          ...others.flatMap((other: { folder: string }) => [
+            '--skip',
+            other.folder,
+          ]),
+          parent,
+        ],
+        { encoding: 'utf8' },
+      );
+    };
+
+    expect(runWith(layerSelectors).status).toBe(0);
+    expect(runWith(layerSelectors - 1).stdout).toContain(
+      `${folder}: ${layerSelectors - 1}, the ceiling is ${layerSelectors}`,
+    );
+    const over = runWith(layerSelectors + 1);
+    expect(over.status).toBe(1);
+    expect(over.stdout).toContain(
+      `${layerSelectors + 1}, the ceiling is ${layerSelectors}`,
+    );
+  }, 30_000);
 });
 
 describe('the space check', () => {
