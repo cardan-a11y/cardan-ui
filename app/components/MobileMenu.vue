@@ -81,55 +81,12 @@ const {
 const dialogTriggerRef = useTemplateRef<ButtonComponent>('dialogTrigger');
 const dialogElementRef = useTemplateRef<HTMLDialogElement>('dialogElement');
 const wrapperRef = useTemplateRef<HTMLDivElement>('wrapper');
-const isVisible = ref(false);
+const { isVisible, openDialog, closeDialog, leaveToBrowser } =
+  useModalDialog(dialogElementRef, { locksPage: true });
 
 const backdrop = useBackdropClick(() => {
   if (clickOutside) closeDialog();
 });
-
-const focusClicked = useClickedFocus();
-
-let closing: Promise<void> | undefined;
-let openAfterClose = false;
-
-/** Closes after the exit animation; resolves once the menu has closed */
-function closeDialog(): Promise<void> {
-  openAfterClose = false;
-  if (closing) return closing;
-
-  const dialog = dialogElementRef.value;
-  if (!dialog?.open) return Promise.resolve();
-
-  dialog.setAttribute('closing', '');
-
-  // Not `animationend`, as in Dialog: it never fires for a cancelled animation
-  closing = Promise.allSettled(
-    dialog.getAnimations().map((a) => a.finished),
-  ).then(async () => {
-    dialog.removeAttribute('closing');
-    isVisible.value = false;
-    await nextTick();
-    dialog.close();
-    closing = undefined;
-    if (openAfterClose) openDialog();
-  });
-
-  return closing;
-}
-
-/** Opens the menu; during its exit animation, once that has played */
-function openDialog() {
-  if (closing) {
-    openAfterClose = true;
-    return;
-  }
-  openAfterClose = false;
-  if (isVisible.value) return;
-
-  focusClicked();
-  dialogElementRef.value?.showModal();
-  isVisible.value = true;
-}
 
 const focusIsLost = () =>
   !document.activeElement || document.activeElement === document.body;
@@ -151,10 +108,7 @@ async function focusDialogTrigger() {
 }
 
 function handleCancel(event: Event) {
-  if (event.target !== event.currentTarget) return;
-
-  openAfterClose = false;
-  isVisible.value = false;
+  if (event.target === event.currentTarget) leaveToBrowser();
 }
 
 function handleClose() {

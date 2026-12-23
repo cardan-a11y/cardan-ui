@@ -39,57 +39,12 @@ const {
 }>();
 
 const dialogTemplateRef = useTemplateRef<HTMLDialogElement>('dialog');
-const isVisible = ref(false);
+const { isVisible, openDialog, closeDialog, leaveToBrowser } =
+  useModalDialog(dialogTemplateRef);
 
 const backdrop = useBackdropClick(() => {
   if (clickOutside) closeDialog();
 });
-
-const focusClicked = useClickedFocus();
-
-let closing: Promise<void> | undefined;
-let openAfterClose = false;
-
-/** Opens the dialog; during its exit animation, once that has played */
-function openDialog() {
-  if (closing) {
-    openAfterClose = true;
-    return;
-  }
-  openAfterClose = false;
-
-  const dialog = dialogTemplateRef.value;
-  if (!dialog || dialog.open) return;
-
-  focusClicked();
-  dialog.showModal();
-  isVisible.value = true;
-}
-
-/** Closes after the exit animation; resolves once the dialog has closed */
-function closeDialog(): Promise<void> {
-  openAfterClose = false;
-  if (closing) return closing;
-
-  const dialog = dialogTemplateRef.value;
-  if (!dialog?.open) return Promise.resolve();
-
-  dialog.setAttribute('closing', '');
-
-  // Not `animationend`: it never fires for a cancelled animation, and a
-  // child's bubbles up early
-  closing = Promise.allSettled(
-    dialog.getAnimations().map((a) => a.finished),
-  ).then(() => {
-    dialog.removeAttribute('closing');
-    isVisible.value = false;
-    dialog.close();
-    closing = undefined;
-    if (openAfterClose) openDialog();
-  });
-
-  return closing;
-}
 
 function closeByButton() {
   if (!closeDisabled) void closeDialog();
@@ -109,8 +64,7 @@ function preventEscape(event: Event) {
     return;
   }
 
-  openAfterClose = false;
-  isVisible.value = false;
+  leaveToBrowser();
 }
 
 defineExpose({
