@@ -2,7 +2,7 @@
 name: plugin-reviewer
 description: Reviews a change to the Claude Code setup of a Cardan repository (the cardan plugin under plugins/ and .claude-plugin/, .claude/, or a CLAUDE.md or REVIEW.md at any depth) before it is committed or pushed, when the change touches nothing else. Read-only; returns findings and changes nothing. Use it instead of cardan:cardan-reviewer for such a change.
 tools: Read, Grep, Glob, Bash
-model: opus
+model: fable
 effort: medium
 ---
 
