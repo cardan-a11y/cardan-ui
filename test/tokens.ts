@@ -507,40 +507,31 @@ function classesIn(selector: string) {
   ].map((match) => match[1]!);
 }
 
-/** The classes the layer's stylesheets style, without state names and those of `TEMPLATE_RULES`, each with the component it belongs to */
-export function layerClasses(layers: string[]): Map<string, string> {
+/** The classes the layer's stylesheets style, without state names and those of `TEMPLATE_RULES`, each with the component it is named after, if any */
+export function layerClasses(
+  layers: string[],
+): Map<string, string | undefined> {
   const template = new Set(
     TEMPLATE_RULES.flatMap((rule) => rule.selectors).flatMap(classesIn),
   );
-  const users = new Map<string, Set<string>>();
-  for (const file of sourceFiles(layers)) {
-    const name = file
-      .split(sep)
-      .pop()!
-      .replace(/\.\w+$/, '');
-    for (const rule of cssRules(cssOf(file)))
-      for (const found of rule.written.flatMap(classesIn)) {
-        if (STATE_NAME.test(found) || template.has(found)) continue;
-        users.set(found, (users.get(found) ?? new Set()).add(name));
-      }
-  }
+  const styled = new Set(
+    sourceFiles(layers)
+      .flatMap((file) => cssRules(cssOf(file)))
+      .flatMap((rule) => rule.written.flatMap(classesIn))
+      .filter((name) => !STATE_NAME.test(name) && !template.has(name)),
+  );
 
   const names = sourceFiles(layers)
     .map((file) => /([A-Z]\w*)\.vue$/.exec(file)?.[1] ?? '')
     .filter(Boolean)
     .sort((a, b) => b.length - a.length);
   return new Map(
-    [...users].map(([found, files]) => {
+    [...styled].map((found) => {
       const own = found.replace(/^cardan-/, '');
       const named = names.find((name) =>
         `${own}-`.startsWith(`${kebabCase(name)}-`),
       );
-      return [
-        found,
-        found === 'iconify'
-          ? 'Icon'
-          : (named ?? names.find((name) => files.has(name)) ?? [...files][0]!),
-      ];
+      return [found, found === 'iconify' ? 'Icon' : named];
     }),
   );
 }
@@ -567,8 +558,8 @@ export type LayerSelectorCheckOptions = {
 export type LayerSelector = {
   file: string;
   selector: string;
-  /** The layer classes it names, with the component each belongs to */
-  classes: { name: string; component: string }[];
+  /** The layer classes it names, with the component each is named after, if any */
+  classes: { name: string; component?: string }[];
 };
 
 export type LayerSelectorCheckResult = {
@@ -613,7 +604,7 @@ export function checkLayerSelectors({
         if (copied) continue;
         const classes = [...new Set(classesIn(selector))]
           .filter((name) => owners.has(name))
-          .map((name) => ({ name, component: owners.get(name)! }));
+          .map((name) => ({ name, component: owners.get(name) }));
         if (classes.length)
           found.set(`${file}\0${selector}`, { file, selector, classes });
       }
@@ -643,7 +634,8 @@ export function describeLayerSelectors({
 }: LayerSelectorCheckResult) {
   const lines = unlisted.map(({ file, selector, classes }) => {
     const [{ name, component }] = classes as [LayerSelector['classes'][0]];
-    return `${file}: \`${selector}\` names ${component}'s class .${name}.`;
+    const owner = component ? `${component}'s` : "the layer's";
+    return `${file}: \`${selector}\` names ${owner} class .${name}.`;
   });
   if (lines.length)
     lines.push(

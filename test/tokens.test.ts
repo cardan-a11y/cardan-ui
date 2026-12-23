@@ -341,7 +341,7 @@ An element of your own that happens to have the name gets another one.`,
     );
   });
 
-  it('knows whose class it is', () => {
+  it('names the component a class is named after', () => {
     const classes = layerClasses([layer, authLayer]);
 
     expect(
@@ -349,6 +349,14 @@ An element of your own that happens to have the name gets another one.`,
         (name) => classes.get(name),
       ),
     ).toEqual(['Button', 'Icon', 'PageHeader', 'MfaQr']);
+  });
+
+  it("calls a class that is not named after a component the layer's", () => {
+    const dir = project('.faq-block .close-button { margin: 0; }');
+
+    expect(describeLayerSelectors(checkSelectors(dir))).toContain(
+      "`.faq-block .close-button` names the layer's class .close-button.",
+    );
   });
 
   it('writes the baseline once, then only takes out what is gone', () => {
