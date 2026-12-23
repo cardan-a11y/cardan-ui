@@ -1,6 +1,6 @@
 ---
 name: release
-description: Release in a Cardan repository. In cardan-ui, a new version: version, changelog, migration notes, the plugin, review and pull request. In a project that releases from develop (cardan-academy-nuxt, cardan-auditor-nuxt), uncommitted work first through its own reviewed PR into develop, then the pull request from develop into main with the merged PRs as its description, and main back into develop after a merge.
+description: Release in a Cardan repository. In cardan-ui, a new version: version, changelog, migration notes, the plugin, review and pull request. In a project that releases from develop (cardan-academy-nuxt, cardan-auditor-nuxt), uncommitted work first through its own reviewed PR into develop, then the pull request from develop into main with the merged PRs as its description, and main back into develop after a hotfix.
 disable-model-invocation: true
 ---
 
@@ -209,13 +209,21 @@ origin/main..origin/develop` lists one line per pull request merged into
    line the session was given. Merge only when the user says
    so, with a merge commit, never a squash: a squash makes `main` and
    `develop` diverge and the next release shows the old commits again.
-4. **Bring main back into develop** after the merge, and after every
-   hotfix merged into `main`, so staging matches production:
-   `git fetch origin && git push origin origin/main:develop`. Right after a
-   release that is a fast-forward and done. When git rejects it because
-   `develop` has moved on, open a pull request instead: `gh pr create
---base develop --head main --title "Bring main into develop"`, and
-   merge it with a merge commit.
+4. **Bring main back into develop only after a hotfix** merged into
+   `main`, so staging and the next release have it too. Not after a
+   release: `main` then differs from `develop` by a merge commit alone.
+   After `git fetch origin`, `git log --no-merges --oneline
+origin/develop..origin/main` lists the commits `develop` lacks; when it
+   is empty there is nothing to bring back. Otherwise stand on an
+   up-to-date `develop` (`git switch develop`, `git pull --ff-only origin
+develop`), so the review hook lets the pull request through, and open it:
+   `gh pr create --base develop --head main --title "Bring main into
+develop" --body "Hotfix #<number>, back into develop."`, with the
+   attribution line the session was given under it. When `main` conflicts
+   with `develop`, merge `origin/main` into a branch
+   `chore/main-into-develop` cut from `origin/develop`, resolve it there,
+   run a review round on it and open the pull request from that branch.
+   Merge only when the user says so, with a merge commit.
 5. **Cardan UI**: the production build takes the latest `main` of
    cardan-ui. When cardan-ui's `MIGRATION.md` gained a section since the
    last release, say in the release PR what it asks of this project, and
