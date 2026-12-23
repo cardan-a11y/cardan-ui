@@ -3,7 +3,12 @@ import { defineComponent, h, ref } from 'vue';
 import { flushPromises } from '@vue/test-utils';
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime';
 import { LoginForm } from '#components';
-import { useLoginEmail, useMfaSetupReminder, useNuxtApp } from '#imports';
+import {
+  useAuth,
+  useLoginEmail,
+  useMfaSetupReminder,
+  useNuxtApp,
+} from '#imports';
 import {
   accessibleName,
   description,
@@ -191,8 +196,27 @@ describe.each(scenarios)('LoginForm ($name)', (scenario) => {
     expect(useLoginEmail().value).toBe('');
   });
 
-  it('shows an identity that cannot be read as an error, without completing the sign-in', async () => {
+  it('goes to the unreachable page, on the way to where it was headed, when the API does not say who signed in', async () => {
     fortify({ [login]: () => ({}), [identity]: refuse(500) });
+    const signedIn = onSignIn();
+    const { wrapper, signIn } = await mountForm(
+      {},
+      '/login?redirect=%2Fcourses%2F1%3Ftab%3D2',
+    );
+
+    await signIn();
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      '/unreachable?redirect=%2Fcourses%2F1%3Ftab%3D2',
+    );
+    expect(useAuth().isIdentityUnknown.value).toBe(true);
+    expect(wrapper.get('[role="alert"]').text()).toBe('');
+    expect(signedIn).not.toHaveBeenCalled();
+    expect(wrapper.emitted('success')).toBeUndefined();
+  });
+
+  it('shows an identity the API refuses as an error, without completing the sign-in', async () => {
+    fortify({ [login]: () => ({}), [identity]: refuse(403) });
     const signedIn = onSignIn();
     const { wrapper, signIn } = await mountForm();
 

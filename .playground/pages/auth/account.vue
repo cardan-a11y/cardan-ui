@@ -342,8 +342,8 @@ async function downloadFile(url: string, fileName: string) {
           <li>
             Another user in another tab: open this page in a second tab, sign
             out there and sign in as <code>other@example.com</code>. Back in
-            this tab, the page loads again as that user, and nothing typed for
-            the first one is sent.
+            this tab, the start page after a sign-in loads as that user, and
+            nothing typed for the first one is sent.
           </li>
         </ul>
 

@@ -56,7 +56,11 @@
     "organization-required-off": "Multi-factor authentication is no longer required for your organization.",
     "change-app-description": "To move to a new authenticator app or phone, multi-factor authentication is switched off and you set it up again straight away. Until then you can only use the setup page.",
     "required-notice": "Multi-factor authentication is required for your account, so you cannot turn it off. Lost your phone? Use a recovery code or ask your administrator to reset your MFA.",
-    "session-expired": "Your session has expired. Sign in again to continue."
+    "session-expired": "Your session has expired. Sign in again to continue.",
+    "status-unknown": "We could not check whether multi-factor authentication is enabled.",
+    "disable-timeout": "No answer came in time, so multi-factor authentication may already be disabled. Try again to be sure.",
+    "confirm-timeout": "No answer came in time, so your code may already have been accepted. Enter a new code from your app to be sure.",
+    "recovery-codes-regenerate-timeout": "No answer came in time, so your old recovery codes may no longer work. Generate new codes again."
   },
   "password-confirmation": {
     "title": "Confirm your password",

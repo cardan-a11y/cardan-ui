@@ -1,9 +1,12 @@
+import { matchesPage } from './authPages';
+
 // The pages a visitor reaches from a link with `?locale=` (the reset email's):
 // there is no account to read a language from
 const SIGNED_OUT_PAGES = [
   '/login',
   '/forgot-password',
   '/reset-password',
+  '/reset-password/',
   '/two-factor-authentication',
 ];
 
@@ -72,16 +75,9 @@ export function resolveLocale(input: {
   }
 
   if (!user) {
-    const path =
-      route.path.length > 1 && route.path.endsWith('/')
-        ? route.path.slice(0, -1)
-        : route.path;
     const query = route.query.locale;
 
-    const signedOut =
-      SIGNED_OUT_PAGES.includes(path) || path.startsWith('/reset-password/');
-
-    return signedOut && offered(query)
+    return offered(query) && matchesPage(route.path, SIGNED_OUT_PAGES)
       ? { locale: query, source: 'address' }
       : null;
   }

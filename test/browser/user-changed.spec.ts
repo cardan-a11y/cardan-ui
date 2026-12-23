@@ -123,6 +123,25 @@ test('another user signed in in another tab: on return nothing of the previous u
   expect(writes).toEqual([]);
 });
 
+test('another user on return: the start page instead of the previous user’s address, which Back does not reach either', async ({
+  page,
+}) => {
+  await signIn(page, 'demo@example.com');
+  await gotoHydrated(page, '/auth/private?of=demo');
+  await switchTab(page, 'away');
+  const second = await page.context().newPage();
+  await gotoHydrated(second, '/auth/account');
+  await signOut(second);
+  await signIn(second, 'other@example.com');
+
+  await switchTab(page, 'back');
+
+  await expect(page).toHaveURL('/auth/account');
+  await expect(firstName(page)).toHaveValue('Other');
+  await page.goBack();
+  await expect(page).not.toHaveURL(/of=demo/);
+});
+
 test('the same user on return: one request, what was typed and an open dialog stay, and a save waits for the answer', async ({
   page,
 }) => {

@@ -2,8 +2,8 @@
 import { useOnboarding } from '../composables/useOnboarding';
 
 // Forgets the previous user's traces for the next person on a shared machine: the
-// typed address, the MFA setup reminder, a skipped organisation onboarding and a
-// "session ended" message not shown yet
+// typed address, the MFA setup reminder, a skipped organisation onboarding, a
+// "session ended" message not shown yet and who was signed in
 export default defineNuxtPlugin({
   name: 'cardan-auth:sign-out',
 
@@ -15,11 +15,8 @@ export default defineNuxtPlugin({
         useOnboarding().forgetOrganizationSkip();
       });
 
-      try {
-        sessionStorage.removeItem(SESSION_ENDED_STORAGE);
-      } catch {
-        // No storage (the server, blocked site data): nothing to forget
-      }
+      tabStorage((store) => store.removeItem(SESSION_ENDED_STORAGE));
+      forgetRememberedUser();
     });
   },
 });

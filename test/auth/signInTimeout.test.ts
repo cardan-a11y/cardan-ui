@@ -24,6 +24,7 @@ import {
   client as fakeClient,
   fakeTimeoutSignal,
   fortify,
+  honourSignals,
   navigate,
   pending,
   requests,
@@ -181,15 +182,12 @@ describe('a request that never answers (Academy)', () => {
     expect(passwordConfirmationError.value).toEqual({});
   });
 
-  it('the user after an accepted sign-in: an error after 10 seconds', async () => {
+  it('the user after an accepted sign-in: the unreachable page after 10 seconds', async () => {
     fortify({
       'POST /api/login': () => ({ two_factor: false }),
       [`GET ${academy.sanctum.endpoints.user}`]: noAnswer(),
     });
-    // The fake answers no signal, the real client does
-    fakeClient.mockImplementation(
-      abortable(fakeClient.getMockImplementation()!),
-    );
+    honourSignals();
     const { alert, isBusy } = await submitted({
       component: LoginForm,
       route: '/login',
@@ -200,24 +198,12 @@ describe('a request that never answers (Academy)', () => {
     await vi.advanceTimersByTimeAsync(10_000);
 
     expect(isBusy()).toBe(false);
-    expect(alert()).toContain(GENERAL_ERROR);
+    expect(alert()).toBe('');
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      '/unreachable?redirect=%2Fdashboard',
+    );
   });
 });
-
-type Send = (url: string, options?: { signal?: AbortSignal }) => unknown;
-
-/** A client that gives up when its signal does, as ofetch */
-const abortable =
-  (send: Send): Send =>
-  (url, options) =>
-    Promise.race([
-      send(url, options),
-      new Promise((_, reject) =>
-        options?.signal?.addEventListener('abort', () =>
-          reject(options.signal!.reason),
-        ),
-      ),
-    ]);
 
 describe('the first step of a sign-in in steps (All-Access)', () => {
   useScenario(allAccess);

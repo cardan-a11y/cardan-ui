@@ -13,72 +13,118 @@ const { getQrCode, qrCode, qrCodeUrl, mfaError } = useMfa();
 
 const isHandheld = useMediaQuery('(pointer: coarse) and (max-width: 479px)');
 
-onMounted(() => getQrCode());
+const rootRef = useTemplateRef<HTMLElement>('root');
+const loading = ref(false);
+const failed = ref(false);
+const takesFocus = ref(false);
+
+async function load() {
+  loading.value = true;
+
+  try {
+    await getQrCode();
+  } finally {
+    loading.value = false;
+    failed.value = !qrCode.value && !qrCodeUrl.value;
+  }
+}
+
+async function tryAgain() {
+  await load();
+  if (failed.value) return;
+
+  // The button that had focus is gone
+  takesFocus.value = true;
+  await nextTick();
+  rootRef.value?.focus();
+}
+
+onMounted(load);
 </script>
 
 <template>
-  <div class="mfa-qr" :class="{ 'is-handheld': isHandheld }">
-    <template v-if="isHandheld">
-      <div class="mfa-qr-app-link">
-        <Button
-          :href="qrCodeUrl || undefined"
-          external
-          variant="black"
-          size="xl"
-          font-size="xs"
-          icon-size="md"
-          icon="material-symbols:add-to-home-screen-outline-rounded"
-          :label="$t('mfa.add-to-app')"
-          :loading="!qrCodeUrl && !mfaError"
-        />
-      </div>
+  <div
+    ref="root"
+    class="mfa-qr"
+    :class="{ 'is-handheld': isHandheld }"
+    :tabindex="takesFocus ? -1 : undefined"
+  >
+    <div v-if="failed" class="mfa-qr-retry">
+      <Button
+        variant="outline"
+        icon="material-symbols:refresh-rounded"
+        :label="$t('unreachable.retry')"
+        :loading="loading"
+        @click="tryAgain"
+      />
+    </div>
 
-      <details class="mfa-setup-key-section">
-        <summary class="mfa-qr-toggle">
-          {{ $t('mfa.setup-key-toggle-handheld') }}
+    <template v-else>
+      <template v-if="isHandheld">
+        <div class="mfa-qr-app-link">
+          <Button
+            :href="qrCodeUrl || undefined"
+            external
+            variant="black"
+            size="xl"
+            font-size="xs"
+            icon-size="md"
+            icon="material-symbols:add-to-home-screen-outline-rounded"
+            :label="$t('mfa.add-to-app')"
+            :loading="!qrCodeUrl && !mfaError"
+          />
+        </div>
+
+        <details class="mfa-setup-key-section">
+          <summary class="mfa-qr-toggle">
+            {{ $t('mfa.setup-key-toggle-handheld') }}
+            <Icon name="material-symbols:expand-more-rounded" mode="svg" />
+          </summary>
+
+          <Card background-color="bg" class="mfa-setup-key-card">
+            <MfaSetupKey />
+          </Card>
+        </details>
+      </template>
+
+      <component
+        :is="isHandheld ? 'details' : 'div'"
+        class="mfa-qr-code-section"
+      >
+        <summary v-if="isHandheld" class="mfa-qr-toggle">
+          {{ $t('mfa.qr-toggle') }}
           <Icon name="material-symbols:expand-more-rounded" mode="svg" />
         </summary>
 
-        <Card background-color="bg" class="mfa-setup-key-card">
-          <MfaSetupKey />
-        </Card>
+        <div class="mfa-qr-code-wrapper">
+          <!-- Inline, not an <img>, so CSS recolours it in dark mode; sanitized in `getQrCode()` -->
+          <!-- eslint-disable vue/no-v-html -->
+          <div
+            :role="qrCode ? 'img' : undefined"
+            :aria-label="qrCode ? $t('mfa.qr-code-alt') : undefined"
+            class="qr-code-wrapper"
+            v-html="qrCode"
+          />
+          <!-- eslint-enable vue/no-v-html -->
+
+          <div class="qr-code-description">
+            <component :is="`h${headingLevel}`" class="qr-code-heading">
+              {{ $t('mfa.qr') }}
+            </component>
+            <p>{{ $t('mfa.qr-description') }}</p>
+          </div>
+        </div>
+      </component>
+
+      <details v-if="!isHandheld" class="mfa-setup-key-details">
+        <summary class="mfa-qr-toggle">
+          {{ $t('mfa.setup-key-toggle') }}
+          <Icon name="material-symbols:expand-more-rounded" mode="svg" />
+        </summary>
+
+        <MfaSetupKey />
       </details>
     </template>
-
-    <component :is="isHandheld ? 'details' : 'div'" class="mfa-qr-code-section">
-      <summary v-if="isHandheld" class="mfa-qr-toggle">
-        {{ $t('mfa.qr-toggle') }}
-        <Icon name="material-symbols:expand-more-rounded" mode="svg" />
-      </summary>
-
-      <div class="mfa-qr-code-wrapper">
-        <!-- Inline, not an <img>, so CSS recolours it in dark mode; sanitized in `getQrCode()` -->
-        <!-- eslint-disable vue/no-v-html -->
-        <div
-          :role="qrCode ? 'img' : undefined"
-          :aria-label="qrCode ? $t('mfa.qr-code-alt') : undefined"
-          class="qr-code-wrapper"
-          v-html="qrCode"
-        />
-        <!-- eslint-enable vue/no-v-html -->
-
-        <div class="qr-code-description">
-          <component :is="`h${headingLevel}`" class="qr-code-heading">
-            {{ $t('mfa.qr') }}
-          </component>
-          <p>{{ $t('mfa.qr-description') }}</p>
-        </div>
-      </div>
-    </component>
-
-    <details v-if="!isHandheld" class="mfa-setup-key-details">
-      <summary class="mfa-qr-toggle">
-        {{ $t('mfa.setup-key-toggle') }}
-        <Icon name="material-symbols:expand-more-rounded" mode="svg" />
-      </summary>
-
-      <MfaSetupKey />
-    </details>
   </div>
 </template>
 
@@ -86,6 +132,13 @@ onMounted(() => getQrCode());
 .mfa-qr {
   display: grid;
   gap: var(--space-lg);
+  /* Focused by script only; a ring in forced-colors mode still, as on AuthPage */
+  outline: 1px solid transparent;
+
+  .mfa-qr-retry {
+    display: grid;
+    justify-content: start;
+  }
 
   .mfa-qr-toggle {
     display: flex;

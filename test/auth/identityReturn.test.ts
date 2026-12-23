@@ -29,8 +29,9 @@ mockNuxtImport(
     (...args: unknown[]) =>
       navigate(...args),
 );
-const reload = vi.hoisted(() => vi.fn());
-mockNuxtImport('reloadNuxtApp', () => reload);
+
+/** The page load for another user: the start page, in place of this address */
+const startPageLoad = ['/dashboard', { external: true, replace: true }];
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -102,7 +103,6 @@ beforeEach(() => {
     () => shown === 'hidden',
   );
   vi.spyOn(document, 'hasFocus').mockImplementation(() => shown === 'front');
-  reload.mockReset();
 });
 
 // A test for another user leaves the plugin waiting for its page load: a
@@ -128,7 +128,7 @@ describe('A signed-in tab that comes back', () => {
     navigate.mockClear();
   });
 
-  it('loads the page again for another user, and sends nothing of the previous one', async () => {
+  it('loads the app’s start page for another user, and sends nothing of the previous one', async () => {
     const { respond, give } = later();
     answer(endpoint, respond);
     const save = answer('/api/v1/profile/save', () => json({}), 'PUT');
@@ -145,17 +145,33 @@ describe('A signed-in tab that comes back', () => {
     give(json({ data: grace }));
     await settle();
 
-    expect(reload).toHaveBeenCalledExactlyOnceWith({ force: true });
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(...startPageLoad);
     expect(save).not.toHaveBeenCalled();
     expect(settled).not.toHaveBeenCalled();
-    expect(navigate).not.toHaveBeenCalled();
   });
+
+  it.each([undefined, false as const])(
+    'loads the home page when the app names no start page (onLogin: %s)',
+    async (onLogin) => {
+      const { redirect } = useRuntimeConfig().public.sanctum as {
+        redirect: { onLogin?: string | false };
+      };
+      redirect.onLogin = onLogin;
+      answer(endpoint, () => json({ data: grace }));
+
+      leaveTab();
+      returnToTab();
+      await settle();
+
+      expect(navigate).toHaveBeenCalledExactlyOnceWith('/', startPageLoad[1]);
+    },
+  );
 
   it('forgets what the tab kept of the previous user before that load', async () => {
     answer(endpoint, () => json({ data: grace }));
     sessionStorage.setItem(ORGANIZATION_ONBOARDING_SKIPPED_STORAGE, 'org-1');
     const kept: (string | null)[] = [];
-    reload.mockImplementation(() =>
+    navigate.mockImplementation(() =>
       kept.push(
         sessionStorage.getItem(ORGANIZATION_ONBOARDING_SKIPPED_STORAGE),
       ),
@@ -189,7 +205,7 @@ describe('A signed-in tab that comes back', () => {
     expect(save).toHaveBeenCalledOnce();
     expect(identity).toHaveBeenCalledOnce();
     expect(user.value).toBe(before);
-    expect(reload).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('goes the way of an ended session on a 401, and a waiting request fails unsent', async () => {
@@ -212,7 +228,6 @@ describe('A signed-in tab that comes back', () => {
       { path: '/login', query: { redirect: '/buttons', locale: 'en' } },
       { external: true },
     );
-    expect(reload).not.toHaveBeenCalled();
   });
 
   it('lets a sign-out finish that waited for a 401: no ended session', async () => {
@@ -256,7 +271,6 @@ describe('A signed-in tab that comes back', () => {
     expect(identity).toHaveBeenCalledOnce();
     expect(read).toHaveBeenCalledOnce();
     expect(useSanctumAuth().user.value).toBe(before);
-    expect(reload).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();
   });
 
@@ -293,7 +307,7 @@ describe('A signed-in tab that comes back', () => {
     await settle();
 
     expect(identity).toHaveBeenCalledOnce();
-    expect(reload).toHaveBeenCalledOnce();
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(...startPageLoad);
   });
 
   it('asks again on a second return while the first answer is still out, which no longer counts', async () => {
@@ -311,7 +325,7 @@ describe('A signed-in tab that comes back', () => {
     await settle();
 
     expect(answers).toEqual([]);
-    expect(reload).toHaveBeenCalledOnce();
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(...startPageLoad);
   });
 });
 

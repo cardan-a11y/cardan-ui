@@ -58,7 +58,17 @@ following `auth/README.md` (Usage and Accessibility):
   it goes to `/two-factor-authentication` with the `?redirect=` carried
   along. A sign-in, challenge or password request without an answer ends
   after `cardanAuth.signInTimeout` (30 s) in the form's error, and the form
-  can be sent again.
+  can be sent again. When the API accepts the sign-in (password, challenge or
+  reset) but does not say who the user is, it goes to `/unreachable` with
+  that `?redirect=`; `sanctum:login` and the setup reminder follow once it does.
+- **Ended session, another user**: a 401 during use, or the session endpoint,
+  fires `sanctum:logout` once for the clean-up, then the login page with the
+  message and `?redirect=`, or the open SessionTimeoutDialog says it. A tab
+  that comes back to another user loads `redirect.onLogin` afresh, without the
+  old address; the same user keeps the page. A session that ended before a
+  page load fires `sanctum:logout` too, once and without a message or a
+  navigation, when the tab remembers a user and the first answer is nobody or
+  someone else; a visitor's tab and an unknown identity clean up nothing.
 - **Sign-in challenge**: an app code or a recovery code; the page keeps
   `sanctum: { guestOnly: true }`, since the user is not signed in until the
   code is accepted.
@@ -73,6 +83,11 @@ following `auth/README.md` (Usage and Accessibility):
   recovery codes. The recovery codes are read only right after they are
   created and forgotten when the step or dialog closes: never kept in
   `useState`, storage, the URL or logs.
+- **MFA settings without an answer**: each request ends after
+  `cardanAuth.signInTimeout` in the dialog's error and can be tried again. A
+  change that timed out is never shown as done or as not done unless the
+  user, read again, says so; the old recovery codes may then be void, and
+  MfaSettings shows no status it cannot know.
 - **Disable MFA, regenerate recovery codes**: behind the password
   confirmation; an account that requires MFA is sent to `/mfa-setup`
   instead. Changing the authenticator app is disable and set up again;

@@ -12,10 +12,13 @@ export function useAuth() {
   const send = useSignInClient();
   const identityUnknown = useIdentityUnknown();
 
-  const { user, isAuthenticated, init, login, logout, refreshIdentity } =
-    useSanctumAuth<{ data: AuthUser }>();
+  const { user, isAuthenticated, init, login, logout } = useSanctumAuth<{
+    data: AuthUser;
+  }>();
 
   const signOuts = useState('cardan-auth:sign-outs', () => 0);
+  const { pendingSignIn, announceSignIn } = usePendingSignIn();
+  const { cleanUpRememberedUser } = useUserCleanUp();
 
   // Not declared on `AuthUser`: it would clash with an app's own required `name`
   const userName = computed(
@@ -56,34 +59,60 @@ export function useAuth() {
   }
 
   /**
+   * Reads the user again, as nuxt-auth-sanctum's own does, within
+   * `cardanAuth.identityTimeout`; throws, with the user as it was, when the
+   * API does not answer one.
+   */
+  async function refreshIdentity(): Promise<void> {
+    // nuxt-auth-sanctum 3.2.0's `refreshIdentity()` takes no signal: this is its body with one,
+    // until it takes fetch options as `logout()` does; test/auth/sanctumLimits.test.ts pins both
+    const identity = await client<{ data: AuthUser }>(config.endpoints.user!, {
+      signal: AbortSignal.timeout(settings.identityTimeout),
+    });
+    if (!identity || typeof identity !== 'object') {
+      throw new Error('The identity endpoint answered without a user');
+    }
+
+    await cleanUpRememberedUser(identity);
+    user.value = identity;
+    await nuxtApp.callHook('sanctum:refresh');
+  }
+
+  /**
    * The steps after the API accepted a sign-in, by password, challenge or
    * reset: refreshes the identity, fires `sanctum:login`, sets the MFA setup
    * reminder (not with `secondFactor`, after the challenge) and forgets the
-   * typed address once the next page has rendered. Returns where to go on
-   * (`loginRedirectTarget()`); throws when the identity cannot be read.
+   * typed address once the next page has rendered. Returns where to go on:
+   * `loginRedirectTarget()`, or `/unreachable` on the way there when the API
+   * does not say who the user is (`isIdentityUnknown`), where the first answer
+   * completes the sign-in. Throws when the API refuses the identity.
    */
   async function completeSignIn(
     route: RouteLocationNormalized = useRoute(),
     { secondFactor = false } = {},
   ): Promise<string | false> {
     const target = loginRedirectTarget(route);
+    pendingSignIn.value = null;
 
-    // nuxt-auth-sanctum 3.2.0's `refreshIdentity()` takes no signal: this is its body with one,
-    // until it takes fetch options as `logout()` does; test/auth/sanctumLimits.test.ts pins both
-    user.value = await client<{ data: AuthUser }>(config.endpoints.user!, {
-      signal: AbortSignal.timeout(settings.identityTimeout),
-    });
-    await nuxtApp.callHook('sanctum:refresh');
-    await nuxtApp.callHook('sanctum:login');
-
-    if (!secondFactor) {
-      nuxtApp.runWithContext(() => useMfaSetupReminder().remindMfaSetup());
-    }
     // Not at once: the form still shows it, and a password manager reads it, as it leaves
-    nuxtApp.hooks.hookOnce('page:finish', () => {
-      nuxtApp.runWithContext(() => (useLoginEmail().value = ''));
-    });
+    const forgetAddress = () =>
+      nuxtApp.hooks.hookOnce('page:finish', () => {
+        nuxtApp.runWithContext(() => (useLoginEmail().value = ''));
+      });
 
+    try {
+      await refreshIdentity();
+    } catch (error) {
+      if (user.value || !isIdentityLeftOpen(responseStatus(error))) throw error;
+
+      identityUnknown.value = true;
+      pendingSignIn.value = { secondFactor };
+      forgetAddress();
+      return unreachableLocation(target || startPage());
+    }
+
+    await announceSignIn(secondFactor);
+    forgetAddress();
     return target;
   }
 
@@ -92,8 +121,7 @@ export function useAuth() {
   async function leaveAfterSignOut() {
     const target = config.redirect.onLogout;
     const { path } = nuxtApp.$router.currentRoute.value;
-    const here = path.length > 1 ? path.replace(/\/$/, '') : path;
-    if (!target || here === target) return;
+    if (!target || isSamePath(path, target)) return;
 
     await nuxtApp.callHook('sanctum:redirect', target);
     await nuxtApp.runWithContext(() => navigateTo(target));
