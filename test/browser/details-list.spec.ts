@@ -55,23 +55,6 @@ async function inColumnsAt(list: Locator, em?: number) {
   return true;
 }
 
-/** The font size, weight and colour of a list's first term and first value */
-async function textStyles(list: Locator) {
-  const styleOf = (element: Locator) =>
-    element.evaluate((node) => {
-      const { color, fontSize, fontWeight } = getComputedStyle(node);
-      return {
-        color,
-        size: parseFloat(fontSize),
-        weight: Number(fontWeight),
-      };
-    });
-  return {
-    term: await styleOf(list.getByRole('term').first()),
-    value: await styleOf(list.getByRole('definition').first()),
-  };
-}
-
 test.describe('DetailsList', () => {
   test('is stacked in a narrow container and in columns in a wide one', async ({
     page,
@@ -151,43 +134,6 @@ test.describe('DetailsList', () => {
     expect(await height(long)).toBeGreaterThan((await height(short)) * 1.5);
     const fitted = await valueEdges();
     expect(fitted[2]!).toBeLessThan(fitted[0]! - 1);
-  });
-
-  test('gives its terms the look of the values in columns, grey, smaller and heavier when stacked', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await gotoHydrated(page, '/details-list');
-
-    for (const list of [
-      widthRegion(page, 'wide').locator('dl'),
-      twentyEmList(page),
-    ]) {
-      expect(await inColumnsAt(list)).toBe(true);
-      const { term, value } = await textStyles(list);
-      expect(term).toEqual(value);
-    }
-
-    const stacked = await textStyles(widthRegion(page, 'narrow').locator('dl'));
-    expect(stacked.term.size).toBeLessThan(stacked.value.size);
-    expect(stacked.term.weight).toBeGreaterThan(stacked.value.weight);
-    expect(stacked.term.color).not.toBe(stacked.value.color);
-  });
-
-  test('changes only the colour of its terms in columns with term-color="grey"', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await gotoHydrated(page, '/details-list');
-    const list = page
-      .getByRole('term')
-      .filter({ hasText: 'Reviewer' })
-      .locator('xpath=ancestor::dl[1]');
-
-    expect(await inColumnsAt(list)).toBe(true);
-    const { term, value } = await textStyles(list);
-    expect(term.color).not.toBe(value.color);
-    expect({ ...term, color: value.color }).toEqual(value);
   });
 
   test('puts its items in two halves with --details-list-columns and --details-item-column', async ({

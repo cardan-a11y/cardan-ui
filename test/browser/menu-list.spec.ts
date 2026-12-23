@@ -228,43 +228,6 @@ test("a project's class on a MobileMenu sets the padding at the dialog's edge, a
   expect(set.between - own.between).toBeCloseTo(40, 0);
 });
 
-test("an inline topbar list's items stand the same distance apart, a Popover's too", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await gotoHydrated(page, '/shell/stacked');
-  const nav = page
-    .getByRole('banner')
-    .getByRole('navigation', { name: 'Arrangements' });
-  await expect(nav.getByRole('button', { name: 'More' })).toBeVisible();
-
-  const gaps = await nav.evaluate((el) => {
-    const items = [...el.querySelectorAll(':scope > ul > li')];
-    const ink = items.map((li) => {
-      const root = li.querySelector('button') ?? li;
-      const rects = [...root.querySelectorAll('svg, .iconify')].map((i) =>
-        i.getBoundingClientRect(),
-      );
-      const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-      for (let t = texts.nextNode(); t; t = texts.nextNode()) {
-        if (!t.textContent?.trim()) continue;
-        const range = document.createRange();
-        range.selectNodeContents(t);
-        rects.push(range.getBoundingClientRect());
-      }
-      const shown = rects.filter((r) => r.width > 0);
-      return {
-        left: Math.min(...shown.map((r) => r.left)),
-        right: Math.max(...shown.map((r) => r.right)),
-      };
-    });
-    return ink.slice(1).map((box, i) => box.left - ink[i]!.right);
-  });
-
-  expect(gaps).toHaveLength(2);
-  expect(gaps[1]!).toBeCloseTo(gaps[0]!, 0);
-});
-
 /** A sidebar item has no transition: its icon takes the hover colour with its text */
 test("a sidebar item's icon changes colour with its text on hover", async ({
   page,

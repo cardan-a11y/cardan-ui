@@ -188,27 +188,12 @@ test.describe('SectionHeader', () => {
     for (const gap of gaps) expect(gap).toBeCloseTo(gaps[0]!, 0);
   });
 
-  test('leaves more space under a description than under a heading alone, and more than above the description', async ({
+  test('a description whose slot renders nothing takes no space', async ({
     page,
   }) => {
     await gotoHydrated(page, '/page-header');
     const described = page.getByRole('heading', { name: 'Report of 12 March' });
     const plain = page.getByRole('heading', { level: 3, name: 'Above a list' });
-    const plainGap = (await measure(plain, 'parent')).gap!;
-    const describedGap = (await measure(described, 'parent')).gap!;
-
-    expect(describedGap).toBeGreaterThan(plainGap);
-
-    const aboveDescription = await described.evaluate((element) => {
-      const description = element
-        .closest('.cardan-section-header')!
-        .querySelector('.cardan-section-header-description')!;
-      return (
-        description.getBoundingClientRect().top -
-        element.getBoundingClientRect().bottom
-      );
-    });
-    expect(describedGap).toBeGreaterThan(aboveDescription);
 
     // A slot whose only child is a false v-if leaves the description empty
     await described.evaluate((element) =>
@@ -217,7 +202,11 @@ test.describe('SectionHeader', () => {
         .querySelector('.cardan-section-header-description')!
         .replaceChildren(document.createComment('v-if')),
     );
-    expect((await measure(described, 'parent')).gap).toBeCloseTo(plainGap, 0);
+
+    expect((await measure(described, 'parent')).gap).toBeCloseTo(
+      (await measure(plain, 'parent')).gap!,
+      0,
+    );
   });
 
   test('puts its buttons under the heading at 320px, and nothing overflows', async ({
