@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * The browser check of the review round (review skill, step 4; Chrome alone) and of the release
- * (release skill, step 7; `--browsers all`, on this machine only: a cloud session runs Chrome alone).
+ * (release skill, step 7 and "A project's cross-browser check"; `--browsers all`, on this machine
+ * only: a cloud session runs Chrome alone).
  *
  *   node cross-browser.mjs <url> [--focus <css>] [--steps <key|click:<css>|hover:<css>,…>] [--snapshot <css>]
  *                          [--login <email>:<password>] [--login-url <url>] [--browsers <list|all>] [--headed]

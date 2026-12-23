@@ -54,7 +54,7 @@ A project that extends Cardan UI tests against the sibling checkout `../cardan-u
 
 ## Browser checks while you work
 
-- Check a change in the browser while you work on it: the plugin's `playwright` MCP server (Chrome) loads the dev server, walks a page with the keyboard, reads the console and screenshots at 320px. The review round runs its Chrome check (`cardan:review`, step 4); Firefox and WebKit run once per release, locally (`cardan:release`).
+- Check a change in the browser while you work on it: the plugin's `playwright` MCP server (Chrome) loads the dev server, walks a page with the keyboard, reads the console and screenshots at 320px. The review round runs its Chrome check (`cardan:review`, step 4); Firefox and WebKit run once per release, locally: in `cardan:release`, and for a project before a pull request into its `main` is opened (`cardan:pr-body`).
 - A browser check reads what it needs, not the whole page: `browser_snapshot` with `target` or `depth` for the element under test, `browser_evaluate` for a value, a screenshot only for layout.
 
 ---

@@ -3,6 +3,10 @@ name: pr-body
 description: The description of a pull request in a Cardan repository: summary, what was verified, the local review tally and findings, and the attribution line. Use it whenever you open a PR with gh pr create.
 ---
 
+Before you open a pull request into a project's `main`, a hotfix included,
+run "A project's cross-browser check" in
+[the release skill](../release/SKILL.md): Firefox and WebKit run only then.
+
 Write the pull request description with these parts, in this order, and
 nothing else. Be concise: short fragments over full sentences, only what a
 reviewer who did not watch the work needs. The docs the PR changes carry

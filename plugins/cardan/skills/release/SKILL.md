@@ -115,8 +115,8 @@ projects. See changelog for details.`, without details: the changelog says what 
    MIGRATION.md name is intended; one nobody named is a finding, fixed or
    put to the user with the report's path, and the PR description lists
    what was left as intended. A new layout fault is 🔴 Important.
-7. **Cross-browser check**: the only time a change runs in Firefox and
-   WebKit, after `pnpm test:projects` finished, on this machine only: in a
+7. **Cross-browser check**: the only time a change to the layer runs in
+   Firefox and WebKit, after `pnpm test:projects` finished, on this machine only: in a
    cloud session, stop here and ask the user to run the release locally.
    On the playground's dev server, run the review skill's script with
    `--browsers all` (its step 4 has the options and what a ≠ row means)
@@ -228,12 +228,14 @@ origin/main..origin/develop` lists one line per pull request merged into
 3. **Open the release PR**: first do the steps of its own that the
    project's CLAUDE.md lists for a release, such as a version bump or
    release notes elsewhere, each through its own pull request as that
-   CLAUDE.md describes. Check that the version on `origin/develop` is
+   CLAUDE.md describes. Run "A project's cross-browser check". Check that
+   the version on `origin/develop` is
    higher than on `origin/main` ("A project's version"), then
    `gh pr create --base main --head develop`, titled `Release <version>`.
    The description is a list with one bullet per merged PR, as
    `#<number> <title>`, in the order they were merged, then a line that says
-   what to check on production, a `Notion:` line with the issues on those
+   what to check on production, one with the result of the cross-browser
+   check, a `Notion:` line with the issues on those
    PRs' `Notion:` lines, and the attribution line the session was given. Merge only when the user says
    so, with a merge commit, never a squash: a squash makes `main` and
    `develop` diverge and the next release shows the old commits again.
@@ -301,15 +303,16 @@ questions step 1 and the review round may raise.
    merge commit when `git log` shows "Merge pull request"). Release notes
    that are published when they merge wait for production, as the
    project's CLAUDE.md says. Then `git switch develop`,
-   `git pull --ff-only origin develop`, and go on with step 2; step 3
-   then opens only the release PR.
+   `git pull --ff-only origin develop`, and go on with step 2; in step 3
+   the project's own steps are then done, the cross-browser check is not.
 
 ## Release a project without `develop`
 
 Every merge into `main` that deploys is a release; its pull request went
 through review like any other. Run this after the merge. While the pull
-request is still open, first see to its version ("A project's version"), and
-merge only when the user says so.
+request is still open, first see to its version ("A project's version") and,
+when its description does not mention it, to "A project's cross-browser
+check"; merge only when the user says so.
 
 1. **Collect the release**: `git fetch origin --tags`, then
    `git log --first-parent --format='%H %s' <tag>..origin/main` with the tag
@@ -325,6 +328,29 @@ merge only when the user says so.
 3. **Notion**: the issues on the `Notion:` lines of those PRs go live as the
    `cardan:notion-issue` skill's "The Notion issue follows the work"
    describes.
+
+## A project's cross-browser check
+
+The only time a project's own pages run in Firefox and WebKit: before a
+pull request into the project's `main` is opened, be it a release from
+`develop`, a hotfix, or any pull request in a project without `develop`. It
+runs on this machine only: a cloud session writes in the pull request that
+the check is still open, and it is run locally before the merge.
+
+On the project's dev server (the `cardan:dev-stack` skill), with the code
+that will be merged checked out, run the review skill's script with
+`--browsers all` (its step 4 has the options and what a ≠ row means) on each
+page that shows a component, page, composable or style the pull request
+changes (`git diff --name-only origin/main...HEAD -- app`), with `--focus` on
+the changed element. A pull request that changes none of these, such as one
+that only moves the Cardan UI pin, skips it.
+
+A ≠ row is judged as in step 7 of the Cardan UI release. A 🔴 Important one
+is fixed before the merge, through a review round and, in a release from
+`develop`, a pull request of its own into it; one that comes from a layer
+component is reported to the user, not worked around. The description says
+which browsers ran, or why it was skipped, and lists the ≠ rows and their
+fate: under "Local review", or in a release PR on a line below its list.
 
 ## A project's version
 
