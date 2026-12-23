@@ -1,0 +1,4 @@
+# What the Semgrep scan skips, on top of .github/semgrep/semgrep-central-excludes.txt.
+# Not for a false positive: that is .semgrep-exceptions.toml.
+# This file replaces Semgrep's default list, so test/ is scanned, as in the projects.
+:include .gitignore

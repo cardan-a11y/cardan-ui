@@ -1,0 +1,31 @@
+# Centraal uitgesloten paden: gebouwde en meegeleverde bestanden.
+#
+# Geldt voor elke aangesloten repository, bovenop haar eigen .semgrepignore
+# (die blijft gewoon werken; een repository mag extra uitsluiten, maar kan
+# deze lijst niet uitzetten). Semgrep scant deze paden niet (--exclude in
+# run-semgrep.sh), en sast_filter.py laat een bevinding die er toch op valt
+# weg. De lijst staat in de samenvatting en in het bewijs (beleidskader 14.5).
+#
+# Schrijfwijze (gitignore, en zo ook gelezen door sast_filter.py):
+#   map/sub/   alleen vanaf de root van de repository
+#   **/map/    op elke diepte
+#   **/*.ext   een bestandsnaam op elke diepte
+#
+# Keuze: public/... alleen vanaf de root. Daar zetten Laravel, Vite en
+# Filament (php artisan filament:assets) hun gebouwde bestanden; een map
+# public/ dieper in de repository kan eigen code zijn. dist/, .nuxt/ en
+# .output/ op elke diepte, voor Nuxt-layers en monorepo's (packages/x/dist/).
+# Een patroon voor een map die niet bestaat, doet niets.
+#
+# Na een wijziging: python3 scripts/embed.py
+
+public/js/filament/
+public/css/filament/
+public/vendor/
+public/build/
+**/*.min.js
+**/*.min.css
+**/*.map
+**/.nuxt/
+**/.output/
+**/dist/
