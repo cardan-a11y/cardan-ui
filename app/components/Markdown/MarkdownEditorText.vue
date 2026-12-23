@@ -279,7 +279,12 @@ function report() {
     },
     link: {
       pressed: instance.isActive('link'),
-      available: !instance.isActive('codeBlock') && !instance.isActive('code'),
+      // A new link at a caret in code would split the code
+      available:
+        !instance.isActive('codeBlock') &&
+        (instance.isActive('link') ||
+          !instance.state.selection.empty ||
+          !instance.isActive('code')),
     },
     undo: { available: can.undo() },
     redo: { available: can.redo() },

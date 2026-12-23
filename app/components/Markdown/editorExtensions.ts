@@ -24,6 +24,9 @@ import {
   TableRow,
 } from '@tiptap/extension-table';
 
+/** Below the other marks' priority: the serializer writes the last mark innermost */
+const INNERMOST = 50;
+
 const Image = Node.create<{ hosts: () => readonly string[] }>({
   name: 'image',
   inline: true,
@@ -58,9 +61,25 @@ const CodeBlock = StockCodeBlock.extend({
   },
 });
 
+/**
+ * StarterKit's inline code excludes every other mark; markdown has it in a
+ * link, bold, italic, struck and marked text
+ */
+const Kit = StarterKit.extend({
+  addExtensions() {
+    return (this.parent?.() ?? []).map((extension) =>
+      extension.name === 'code'
+        ? extension.extend({ excludes: 'code kbd', priority: INNERMOST })
+        : extension,
+    );
+  },
+});
+
 const Kbd = Mark.create({
   name: 'kbd',
-  excludes: '_',
+  priority: INNERMOST,
+  // markdown-it reads no link around `[[…]]`: it takes the key for a nested link
+  excludes: 'kbd code link',
   inclusive: false,
   parseHTML: () => [{ tag: 'kbd' }],
   renderHTML: () => ['kbd', 0],
@@ -185,6 +204,19 @@ function bareLinkPlugin(link: MarkType) {
           if (!node.isTextblock) return true;
           if (node.type.spec.code) return false;
 
+          // An address that became code is no link, as in MarkdownPreview
+          node.forEach((child, offset) => {
+            const bare = child.marks.find(
+              (mark) => mark.type === link && mark.attrs.bare,
+            );
+            if (!bare || !child.marks.some((mark) => mark.type.spec.code)) {
+              return;
+            }
+            const from = pos + 1 + offset;
+            tr ??= state.tr;
+            tr.removeMark(from, from + child.nodeSize, bare);
+          });
+
           for (const run of textRuns(node, pos + 1, link)) {
             const to = run.from + run.text.length;
             const wanted = bareLinks(run.text).map((found) => ({
@@ -290,7 +322,7 @@ const PageKeys = Extension.create<Options>({
 
 export function markdownEditorExtensions(options: Options) {
   return [
-    StarterKit.configure({
+    Kit.configure({
       underline: false,
       codeBlock: false,
       // An empty paragraph only after a block the caret cannot leave downwards

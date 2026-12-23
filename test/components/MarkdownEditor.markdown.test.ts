@@ -69,6 +69,21 @@ const NOTATIONS: [name: string, text: string][] = [
   ['a colour swatch', 'A `#ff0000` swatch and `rgb(0 0 0)`.'],
   ['keys', 'Press [[Ctrl]]+[[A]] or [[Tab]].'],
   ['a key that is a link', 'A footnote [[1]](https://example.com).'],
+  [
+    'code in a link',
+    'See [the `alt` attribute](https://example.com/x) and [`foo()`](/foo "Foo").',
+  ],
+  [
+    'a bare address after code in a link',
+    '[`a` https://b.test](https://b.test)',
+  ],
+  [
+    'code in bold, italic, struck and marked text',
+    '**Use `alt`**, *`a` b*, ~~c `d`~~ and ==`e`==.',
+  ],
+  ['code in bold text in a link', '**Use [the `alt` text](/alt) always**'],
+  ['a key in bold text', 'Press **[[A]] key** or *a [[B]]*.'],
+  ['a key in brackets before an address', '[Press [[Ctrl]]](/keys)'],
   ['a link with a title', '[text](https://example.com "A title")'],
   ['a link to a path', 'See [the README](/readme).'],
   ['a bare address', 'See https://example.com/a_b_c and www.example.com.'],
@@ -153,6 +168,17 @@ describe("MarkdownEditor's markdown", () => {
     expect(rewritten('~~~\ncode\n~~~')).toBe('```\ncode\n```');
     expect(rewritten('Line one\nline two')).toBe('Line one line two');
     expect(rewritten('    indented code')).toBe('```\nindented code\n```');
+  });
+
+  it.each([
+    'See [the `alt` attribute](https://example.com/x) here.',
+    '[`foo()`](https://example.com)',
+    '**Use `alt` always**',
+    '**Press [[Ctrl]] now**',
+  ])('keeps %s as written when its block is edited', (text) => {
+    expect(rewritten(text)).toBe(text);
+    expect(rewritten(`- one\n- ${text}`)).toBe(`- one\n- ${text}`);
+    expect(rewritten(`> One\n>\n> ${text}`)).toBe(`> One\n>\n> ${text}`);
   });
 
   it('keeps a link definition when the block before it is edited', () => {

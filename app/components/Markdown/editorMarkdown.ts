@@ -134,14 +134,16 @@ const ALIGN: Record<string, string> = {
   right: '--:',
 };
 
-/** The text of a link's only node, when the link ends with it */
+/** The text of a link's only node */
 function linkedText(parent: EditorNode, index: number) {
   const node = parent.maybeChild(index);
   const link = node?.marks.at(-1);
-  const next = parent.maybeChild(index + 1);
 
   if (!node?.isText || link?.type.name !== 'link') return undefined;
-  if (next && link.isInSet(next.marks)) return undefined;
+  for (const beside of [index - 1, index + 1]) {
+    if (beside < 0 || beside >= parent.childCount) continue;
+    if (link.isInSet(parent.child(beside).marks)) return undefined;
+  }
 
   return { text: node.text!, link };
 }

@@ -167,6 +167,49 @@ test('MarkdownEditor: a link is added, edited and removed from the keyboard', as
   ).toHaveCount(1);
 });
 
+test('MarkdownEditor: a link around code shows as active with the caret in the code, and is removed whole', async ({
+  page,
+}) => {
+  await gotoHydrated(page, ROUTE);
+  await note(page).click();
+  await page.keyboard.type('the `alt`');
+  await page.keyboard.press(`${await mod(page)}+a`);
+  await page.keyboard.press(`${await mod(page)}+k`);
+  const dialog = page.getByRole('dialog', { name: 'Link' });
+  await expect(dialog.getByRole('textbox', { name: 'Address' })).toBeFocused();
+  await page.keyboard.type('example.com');
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect
+    .poll(() => source(page))
+    .toBe('[the `alt`](https://example.com)');
+  await expect(
+    note(page).getByRole('link', { name: 'the alt' }).getByRole('code'),
+  ).toHaveText('alt');
+
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowLeft');
+  const link = noteToolbar(page).getByRole('button', { name: 'Link' });
+  await expect(link).toHaveAttribute('aria-pressed', 'true');
+  await expect(link).not.toHaveAttribute('aria-disabled', 'true');
+  await link.click();
+  await dialog.getByRole('button', { name: 'Remove link' }).click();
+  await expect.poll(() => source(page)).toBe('the `alt`');
+});
+
+test('MarkdownEditor: a web address typed as code or as a key is no link', async ({
+  page,
+}) => {
+  await gotoHydrated(page, ROUTE);
+  await note(page).click();
+  await page.keyboard.type('`https://example.com` and [[www.example.com]] end');
+
+  await expect
+    .poll(() => source(page))
+    .toBe('`https://example.com` and [[www.example.com]] end');
+  await expect(note(page).getByRole('link')).toHaveCount(0);
+});
+
 test('MarkdownEditor: a word is typed, selected and deleted as in a plain field', async ({
   page,
 }) => {
