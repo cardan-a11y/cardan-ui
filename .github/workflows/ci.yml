@@ -6,17 +6,22 @@ on:
   push:
     branches:
       - main
+  release:
+    types: [published]
 
-# A newer push to the same branch or pull request replaces the run before it
+# A newer push to the same branch or pull request replaces the run before it;
+# a release run has a group of its own, so nothing cancels it
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'release' && github.run_id || github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
+  # Not on a release: the push to main already tested that commit
   test:
+    if: ${{ github.event_name != 'release' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -95,6 +100,8 @@ jobs:
           MODE: ${{ github.event_name == 'pull_request' && 'pr' || 'release' }}
           SEMGREP_EXIT: ${{ steps.semgrep.outputs.exit }}
         run: |
+          source .github/semgrep/versions.env
+          cp .github/semgrep/semgrep-central-excludes.txt "$RUNNER_TEMP/semgrep/"
           python3 .github/semgrep/scripts/sast_filter.py \
             --mode "$MODE" \
             --report "$RUNNER_TEMP/semgrep/semgrep.json" \
@@ -103,7 +110,20 @@ jobs:
             --central-excludes .github/semgrep/semgrep-central-excludes.txt \
             --rule-prefix-file "$RUNNER_TEMP/semgrep/rule-prefix" \
             --semgrep-exit "${SEMGREP_EXIT:-1}" \
-            --summary "$GITHUB_STEP_SUMMARY"
+            --summary "$GITHUB_STEP_SUMMARY" \
+            --result "$RUNNER_TEMP/semgrep/result.json" \
+            --image "$SEMGREP_IMAGE" \
+            --rules-sha "$SEMGREP_RULES_SHA" \
+            --commit "$GITHUB_SHA"
+
+      - name: Keep the report for the release
+        if: ${{ always() && github.event_name == 'release' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sast
+          path: ${{ runner.temp }}/semgrep/
+          retention-days: 90
+          overwrite: true
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -114,3 +134,48 @@ jobs:
       - name: Audit the dependencies
         continue-on-error: true
         run: pnpm audit
+
+  # As the gate job of cardan-a11y/ci, but it also attaches a red report. A job of
+  # its own, so no job that runs the repository's code can write to it
+  release-report:
+    needs: static
+    if: ${{ always() && github.event_name == 'release' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.event.release.tag_name }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Fetch the report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sast
+          path: evidence
+
+      - name: Attach the report to the release
+        run: |
+          tar -czf "sast-$TAG.tgz" -C evidence .
+          gh release upload "$TAG" "sast-$TAG.tgz" --clobber
+
+      - name: Hold the release to the static job
+        env:
+          STATIC: ${{ needs.static.result }}
+        run: |
+          if [ "$STATIC" != success ]; then
+            echo "::error::The static job ended as '$STATIC'."
+            exit 1
+          fi
+
+      - name: Mark the release as failed
+        if: ${{ failure() }}
+        run: |
+          body="$(gh release view "$TAG" --json body --jq .body)"
+          # A second attempt leaves the first warning in place
+          if [[ "$body" != '> [!CAUTION]'* ]]; then
+            printf '> [!CAUTION]\n> The release check failed: %s\n\n%s\n' "$RUN_URL" "$body" > notes.md
+            gh release edit "$TAG" --prerelease \
+              --title "$TAG (release check failed)" --notes-file notes.md
+          fi
