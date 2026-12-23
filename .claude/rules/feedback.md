@@ -8,12 +8,13 @@ paths:
   - "app/types/**"
   - "app/composables/{useErrorMessage,useApiAction,usePagedList,useQueryFilters,useToast,useResultsFocus,useHashFocus}.ts"
   - ".playground/pages/empty-message.vue"
+  - ".playground/components/{DemoResultsFocus,DemoHashFocus}.vue"
   - ".playground/pages/error-page/**"
   - "test/fetch.ts"
   - "test/components/{ErrorMessage,EmptyMessage,ErrorPageContent,Callout,Toast}.test.ts"
   - "test/composables/{useApiAction,usePagedList,useQueryFilters,useResultsFocus,useHashFocus}.test.ts"
   - "test/utils/{api,file,query}.test.ts"
-  - "test/browser/{error-page,toast,api,paged-list}.spec.ts"
+  - "test/browser/{error-page,toast,api,paged-list,results-focus}.spec.ts"
 ---
 
 # Errors, empty lists, toasts and results

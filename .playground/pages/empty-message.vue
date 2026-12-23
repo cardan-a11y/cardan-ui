@@ -152,6 +152,63 @@ function resetFilter() {
       </Card>
     </section>
 
+    <section class="demo-section" aria-labelledby="empty-results">
+      <h2 id="empty-results">A list that changes in place</h2>
+      <p class="demo-hint">
+        A filter or a page button changes a list without loading another page,
+        so nothing tells a screen reader user that the results are new.
+        <code>useResultsFocus()</code> brings them to the reader. You give it
+        the element at the top of the results, here the heading with the count,
+        which takes <code>tabindex="-1"</code>.
+      </p>
+      <p class="demo-hint">
+        <code>focusResults()</code> moves focus to that element and scrolls it
+        into view, below the sticky header, when it is out of view. Call it
+        after the reader asked for the change, such as on a submit, and not
+        while they type or choose. <code>revealResults()</code> only scrolls,
+        for when focus rightly stays on the control that was used.
+      </p>
+
+      <Card>
+        <DemoResultsFocus />
+
+        <pre><code>{{ `const heading = useTemplateRef('heading');
+const { focusResults } = useResultsFocus(heading);
+
+async function applyFilter() {
+  level.value = draft.value;
+  await focusResults();
+}` }}</code></pre>
+      </Card>
+    </section>
+
+    <section class="demo-section" aria-labelledby="empty-hash">
+      <h2 id="empty-hash">An address that names late content</h2>
+      <p class="demo-hint">
+        AppShell focuses the element that the address's hash names after a
+        navigation. Content that arrives later is not there yet at that moment,
+        so the page calls <code>focusHash()</code> of
+        <code>useHashFocus()</code> once it has rendered. The note below arrives
+        half a second after the page.
+        <Button
+          to="/empty-message#course-news"
+          label="Open this page at the note in a new tab"
+          variant="link"
+          target="_blank"
+        />.
+      </p>
+
+      <Card>
+        <DemoHashFocus />
+
+        <pre><code>{{ `const { focusHash } = useHashFocus();
+
+await loadNotes();
+await nextTick();
+focusHash();` }}</code></pre>
+      </Card>
+    </section>
+
     <section class="demo-section" aria-labelledby="empty-look">
       <h2 id="empty-look">Changing the look</h2>
       <p class="demo-hint">
