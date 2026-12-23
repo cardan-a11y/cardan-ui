@@ -90,14 +90,18 @@ test('ConfirmDialog: the challenge starts in its field with autofocus and waits 
   const dialog = page.getByRole('alertdialog', {
     name: 'Delete the project?',
   });
-  const field = dialog.getByRole('textbox', { name: 'Confirm number' });
+  const field = dialog.getByRole('spinbutton', { name: 'Confirm number' });
   const confirm = dialog.getByRole('button', { name: 'Delete' });
 
   await expect(field).toBeFocused();
   await expect(confirm).toBeDisabled();
 
-  const digit = (await field.getAttribute('pattern'))!;
+  const digit = (await dialog.innerText()).match(/Type (\d)/)![1]!;
+  await field.fill(digit === '9' ? '1' : '9');
+  await expect(dialog.getByText(`is not ${digit}.`)).toBeVisible();
+  await expect(confirm).toBeDisabled();
   await field.fill(digit);
+  await expect(dialog.getByText(`is not ${digit}.`)).toBeHidden();
   await expect(confirm).toBeEnabled();
   await field.press('Enter');
 
@@ -239,7 +243,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         name: 'Delete the project?',
       });
       await expect(challenge).toBeVisible();
-      await challenge.getByRole('textbox').fill('0');
+      await challenge.getByRole('spinbutton').fill('0');
       await opened(page);
       expect(await runAxe(page)).toEqual([]);
       await page.keyboard.press('Escape');

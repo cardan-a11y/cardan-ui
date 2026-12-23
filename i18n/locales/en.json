@@ -145,6 +145,7 @@
     "confirm": "Confirm",
     "confirm-number": "Confirm number",
     "confirm-number-description": "Type {n} to confirm.",
+    "confirm-number-mismatch": "{typed} is not {n}.",
     "contact": "Contact",
     "continue": "Continue",
     "copied": "Copied",

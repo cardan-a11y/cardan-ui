@@ -44,13 +44,14 @@ const emit = defineEmits<{
   cancel: [];
 }>();
 
+const { t } = useI18n();
 const slots = defineSlots<{ default?: () => unknown }>();
 
 const dialogRef = useTemplateRef<DialogComponent>('dialog');
 const errorRef = useTemplateRef<{ $el: HTMLElement }>('error');
 
 const digit = ref<number>();
-const typed = ref<string | number>('');
+const typed = ref<number>();
 let closedByOwner = false;
 
 const descriptionId = `${id}-description`;
@@ -58,8 +59,14 @@ const challengeId = `${id}-challenge`;
 const formId = `${id}-form`;
 
 const asksDigit = computed(() => challenge && digit.value !== undefined);
-const digitMatches = computed(
-  () => String(typed.value).trim() === String(digit.value),
+const digitMatches = computed(() => typed.value === digit.value);
+const mismatchError = computed(() =>
+  typed.value === undefined || digitMatches.value
+    ? undefined
+    : t('general.confirm-number-mismatch', {
+        typed: typed.value,
+        n: digit.value,
+      }),
 );
 const canConfirm = computed(() => !asksDigit.value || digitMatches.value);
 
@@ -75,7 +82,7 @@ const describedBy = computed(
 
 function openDialog() {
   closedByOwner = false;
-  typed.value = '';
+  typed.value = undefined;
   digit.value = Math.floor(Math.random() * 9) + 1;
   dialogRef.value?.openDialog();
 }
@@ -102,7 +109,7 @@ function handleClose(event: Event) {
   }
 
   digit.value = undefined;
-  typed.value = '';
+  typed.value = undefined;
 
   const cancelled = !closedByOwner;
   closedByOwner = false;
@@ -150,16 +157,15 @@ defineExpose({ openDialog, closeDialog, isVisible });
         {{ $t('general.confirm-number-description', { n: digit }) }}
       </p>
 
-      <Input
+      <SpinButton
         v-model="typed"
         :label="$t('general.confirm-number')"
         :aria-describedby="challengeId"
-        :pattern="String(digit)"
+        :min="1"
+        :max="9"
+        :custom-error="mismatchError"
         :autofocus="autofocus"
-        inputmode="numeric"
-        autocomplete="off"
         size="lg"
-        show-invalid
       />
     </form>
 

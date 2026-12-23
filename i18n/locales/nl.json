@@ -145,6 +145,7 @@
     "confirm": "Bevestigen",
     "confirm-number": "Bevestig nummer",
     "confirm-number-description": "Typ {n} om te bevestigen.",
+    "confirm-number-mismatch": "{typed} is niet {n}.",
     "contact": "Contact",
     "continue": "Doorgaan",
     "clear": "Wissen",

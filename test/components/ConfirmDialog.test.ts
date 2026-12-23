@@ -327,11 +327,14 @@ describe('useConfirm: the digit challenge', () => {
     const digit = namedDigit(dialog());
 
     expect(description(dialog())).toContain(`Type ${digit} to confirm.`);
+    expect(roleOf(input)).toBe('spinbutton');
     expect(accessibleName(input)).toBe('Confirm number');
     expect(dialogButton('Delete').disabled).toBe(true);
 
     const wrong = digit === '9' ? '1' : String(Number(digit) + 1);
     await type(input, wrong);
+    await nextTick();
+    expect(description(input)).toContain(`${wrong} is not ${digit}.`);
     expect(dialogButton('Delete').disabled).toBe(true);
     dialogButton('Delete').click();
     await flushPromises();
