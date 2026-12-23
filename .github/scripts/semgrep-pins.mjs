@@ -1,52 +1,54 @@
 #!/usr/bin/env node
-// Fails when the Semgrep image or rules commit in ci.yml differs from
-// versions.env of cardan-a11y/ci, which CI cannot read (the repository is private).
-import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+// Fails when .github/semgrep differs from cardan-a11y/ci at v1, the version the
+// projects run and CI cannot read (the repository is private). --write updates it.
+import { execFile } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { promisify } from 'node:util';
 
-const PINS = {
-  SEMGREP_IMAGE: /^\s*SEMGREP_IMAGE[=:]\s*(\S+)/m,
-  SEMGREP_RULES_SHA: /^\s*SEMGREP_RULES_SHA[=:]\s*(\S+)/m,
-};
+const FILES = [
+  'versions.env',
+  'semgrep-central-excludes.txt',
+  'scripts/fetch-at-sha.sh',
+  'scripts/run-semgrep.sh',
+  'scripts/sast_filter.py',
+];
+const write = process.argv.includes('--write');
+const run = promisify(execFile);
+const copyOf = (file) => new URL(`../semgrep/${file}`, import.meta.url);
 
-const ciYml = readFileSync(
-  new URL('../workflows/ci.yml', import.meta.url),
-  'utf8',
-);
-let versionsEnv;
+let central;
 try {
-  versionsEnv = execFileSync(
-    'gh',
-    [
-      'api',
-      'repos/cardan-a11y/ci/contents/versions.env',
-      '-H',
-      'Accept: application/vnd.github.raw',
-    ],
-    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+  central = await Promise.all(
+    FILES.map(async (file) => {
+      const { stdout } = await run('gh', [
+        'api',
+        `repos/cardan-a11y/ci/contents/${file}?ref=v1`,
+        '-H',
+        'Accept: application/vnd.github.raw',
+      ]);
+      return stdout;
+    }),
   );
 } catch (error) {
   console.error(
-    `Could not read versions.env of cardan-a11y/ci through gh: ${error.stderr || error.message}`,
+    `Could not read cardan-a11y/ci through gh: ${error.stderr || error.message}`,
   );
   process.exit(2);
 }
 
-let differs = false;
-for (const [key, pattern] of Object.entries(PINS)) {
-  const ours = ciYml.match(pattern)?.[1];
-  const central = versionsEnv.match(pattern)?.[1];
-  if (!ours || !central || ours !== central) {
-    differs = true;
-    console.error(
-      `${key} differs:\n  ci.yml:        ${ours ?? '(missing)'}\n  versions.env:  ${central ?? '(missing)'}`,
-    );
+const changed = FILES.filter(
+  (file, index) => readFileSync(copyOf(file), 'utf8') !== central[index],
+);
+if (write) {
+  for (const file of changed) {
+    writeFileSync(copyOf(file), central[FILES.indexOf(file)]);
+    console.log(`Updated .github/semgrep/${file}`);
   }
-}
-if (differs) {
+} else if (changed.length) {
   console.error(
-    'Copy the values of versions.env into the static job of .github/workflows/ci.yml.',
+    `Differs from cardan-a11y/ci at v1: ${changed.join(', ')}\n` +
+      'Run node .github/scripts/semgrep-pins.mjs --write and review the diff.',
   );
   process.exit(1);
 }
-console.log('Semgrep pins match cardan-a11y/ci.');
+console.log('.github/semgrep matches cardan-a11y/ci at v1.');

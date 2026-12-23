@@ -1,0 +1,7 @@
+# The Semgrep check of the CI policy: a change needs the approval of another
+# owner. Three names, so one can approve the pull request of another.
+/.github/semgrep/           @BartCardan @jeroenvanderheijden @martijnhalekor
+/.github/workflows/ci.yml   @BartCardan @jeroenvanderheijden @martijnhalekor
+/.semgrep-exceptions.toml   @BartCardan @jeroenvanderheijden @martijnhalekor
+/.semgrepignore             @BartCardan @jeroenvanderheijden @martijnhalekor
+/.github/CODEOWNERS         @BartCardan @jeroenvanderheijden @martijnhalekor

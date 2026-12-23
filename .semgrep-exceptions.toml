@@ -1,0 +1,108 @@
+# False positives of the Semgrep scan (CI policy, chapter 11), in the format of the projects.
+#
+# 1. Fix the finding first. Only when it is no vulnerability, copy the
+#    [[exception]] block from the summary of the red `static` job to here.
+# 2. Fill in `reason` (why it is no vulnerability) and `pr` (the pull request).
+# 3. Give the same reason in the description of the pull request.
+# 4. Another code owner approves it (.github/CODEOWNERS).
+#
+# Inline `nosemgrep` does not work. An exception lapses when the code it
+# matches or its path changes, so the finding is judged again.
+
+[[exception]]
+fingerprint = "sha256:fb394e17686c7c69aabbe050b82c0c32ca3b0742c0b25599f4bee9824b45354d"
+rule = "javascript.lang.security.html-in-template-string"
+path = ".playground/server/routes/api/user/two-factor-qr-code.get.ts"
+reason = "The only interpolation is a constant in the same file."
+pr = 99
+
+[[exception]]
+fingerprint = "sha256:c5ab2d4711f4eae38a2648d156b894f25d4c5847411dc4882c6df40ae5e46aac"
+rule = "javascript.vue.security.audit.xss.templates.avoid-v-html"
+path = "app/components/Markdown/MarkdownPreview.vue"
+reason = "Untrusted text renders with markdown-it's html: false, its link validation and {...} limited to lang, dir and class; only the documented `trusted` prop, for text the team wrote, allows HTML."
+pr = 99
+
+[[exception]]
+fingerprint = "sha256:2c9e5f1be29f3604e17348a0d7bcfe4a8ea16bc1a17277714e4f49f148467a71"
+rule = "javascript.vue.security.audit.xss.templates.avoid-v-html"
+path = "app/components/Markdown/MarkdownPreview.vue"
+reason = "Untrusted text renders with markdown-it's html: false, its link validation and {...} limited to lang, dir and class; only the documented `trusted` prop, for text the team wrote, allows HTML."
+pr = 99
+
+[[exception]]
+fingerprint = "sha256:dc899b8cdb129c2eafb93538658f1e48fabe9d536d8eedd600c3d61193785029"
+rule = "javascript.vue.security.audit.xss.templates.avoid-v-html"
+path = "app/components/Markdown/MarkdownPreview.vue"
+reason = "Untrusted text renders with markdown-it's html: false, its link validation and {...} limited to lang, dir and class; only the documented `trusted` prop, for text the team wrote, allows HTML."
+pr = 99
+
+[[exception]]
+fingerprint = "sha256:4530bad39a0f80bccec0a6c84cc78e20978eb5751225fd381cb10bc3b37bb520"
+rule = "javascript.lang.security.html-in-template-string"
+path = "app/components/Markdown/extensions.ts"
+reason = "The only text interpolated passes md.utils.escapeHtml."
+pr = 99
+
+[[exception]]
+fingerprint = "sha256:21cf7895fcd006db5d0330dce37a6f051899b6cf1a4ca878426464a9c347173c"
+rule = "javascript.lang.security.html-in-template-string"
+path = "app/components/Markdown/extensions.ts"
+reason = "The label passes md.utils.escapeHtml."
+pr = 99
+
+[[exception]]
+fingerprint = "sha256:fbabadaffdb3cd567a12c225b45827c5e6841a27828c8a4f7de6fd1a407c845b"
+rule = "javascript.lang.security.html-in-template-string"
+path = "app/components/Markdown/renderer.ts"
+reason = "The code and its language both pass escapeHTML."
+pr = 99
+
+[[exception]]
+fingerprint = "sha256:2213dec7948decb8877df32d41ea522522e5b65f40f7221213ad820811c4688c"
+rule = "javascript.lang.security.html-in-template-string"
+path = "app/composables/useSkipPast.ts"
+reason = "A console warning, never rendered as HTML."
+pr = 99
+
+[[exception]]
+fingerprint = "sha256:42480a3a52ed08a60c19e546415a31568a80d2abb3698a0046cb499c7bf5f269"
+rule = "javascript.lang.security.audit.prototype-pollution.prototype-pollution-loop"
+path = "app/utils/sort.ts"
+reason = "The loop only reads nested keys, it assigns nothing to the object."
+pr = 99
+
+[[exception]]
+fingerprint = "sha256:b42ecbf0a93b19e6aae5b2798af4f91065a46a9f5e7ad3788f41a6e47cf2d545"
+rule = "javascript.vue.security.audit.xss.templates.avoid-v-html"
+path = "auth/app/components/Mfa/MfaQr.vue"
+reason = "getQrCode() passes the SVG through sanitizeQrSvg, an allow-list of elements and attributes that test/auth/qr.test.ts pins."
+pr = 99
+
+[[exception]]
+fingerprint = "sha256:af5d6c909eef8c1d890174dde5a88b001fe747d263466ee20b87bc66d6798c8b"
+rule = "javascript.lang.security.audit.prototype-pollution.prototype-pollution-loop"
+path = "auth/app/utils/locale.ts"
+reason = "The loop only reads nested keys, it assigns nothing to the object."
+pr = 99
+
+[[exception]]
+fingerprint = "sha256:21b10a0ffeee44e228f76a2872993b83287fdb261e3a4764c039b655879bd059"
+rule = "javascript.lang.security.audit.unsafe-formatstring"
+path = "auth/app/utils/locale.ts"
+reason = "A console message in the browser; a format specifier in the locale changes only that message."
+pr = 99
+
+[[exception]]
+fingerprint = "sha256:65a00494dd8be1ddf814291def07928bff28013226c6af2775f984d9343a5ace"
+rule = "javascript.lang.security.audit.unsafe-dynamic-method"
+path = "plugins/cardan/hooks/cardan-review.mjs"
+reason = "A local hook: the key is a file name from the developer's own git diff, looked up in a constant table of two functions."
+pr = 99
+
+[[exception]]
+fingerprint = "sha256:800a416243f2538a67e0ea9ed34e01666962a162e8af4f252d702ba636a48f2f"
+rule = "javascript.lang.security.html-in-template-string"
+path = "plugins/cardan/scripts/cross-browser.mjs"
+reason = "A console message of a local script, never rendered as HTML."
+pr = 99

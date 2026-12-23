@@ -74,10 +74,13 @@ projects. See changelog for details.`, without details: the changelog says what 
    commits. In this order, since the two browser steps are the long ones
    and never run side by side:
    - `pnpm run lint`, `pnpm run typecheck` and `pnpm test`.
-   - `node .github/scripts/semgrep-pins.mjs`: the Semgrep pins of the
-     `static` job in `ci.yml` must equal `versions.env` of `cardan-a11y/ci`.
-     When they differ, copy the central values into `ci.yml` in this release.
-     When it cannot read `versions.env` (exit 2: `gh` signed out or no
+   - `node .github/scripts/semgrep-pins.mjs`: `.github/semgrep`, which the
+     `static` job in `ci.yml` runs, must equal the same files of
+     `cardan-a11y/ci` at `v1`, the version the projects run. When they
+     differ, run it with `--write` and review the diff as part of this
+     release: a changed option of `run-semgrep.sh` or `sast_filter.py` can
+     also need a change in `ci.yml`.
+     When it cannot read them (exit 2: `gh` signed out or no
      access to the private repository), stop and ask the user.
    - `pnpm test:browser --if-changed`: it skips the suite when a full run
      already passed on this code, as in the round of the fix just before,
