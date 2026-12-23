@@ -6,15 +6,17 @@ The components are brand-agnostic. The Cardan brand lives in the design tokens o
 
 ## Usage
 
-A project extends the layer from the `main` branch:
+A project extends the layer at a version, a tag of this repository ([Releases](https://github.com/cardan-a11y/cardan-ui/releases)):
 
 ```ts
 defineNuxtConfig({
-  extends: ['github:cardan-a11y/cardan-ui'],
+  extends: ['github:cardan-a11y/cardan-ui#2.10.0'],
 });
 ```
 
-The [`auth/`](auth/) directory holds Cardan Auth UI, a separate layer with the sign-in and MFA forms for Nuxt SPAs backed by Laravel Fortify. A project that needs it also extends `github:cardan-a11y/cardan-ui/auth`; see [auth/README.md](auth/README.md).
+It takes a newer version by raising that number, after the steps [MIGRATION.md](MIGRATION.md) lists for the versions in between. Without a version it builds with the latest `main`.
+
+The [`auth/`](auth/) directory holds Cardan Auth UI, a separate layer with the sign-in and MFA forms for Nuxt SPAs backed by Laravel Fortify. A project that needs it also extends `github:cardan-a11y/cardan-ui/auth#2.10.0`, always at the same version; see [auth/README.md](auth/README.md).
 
 ## Development
 

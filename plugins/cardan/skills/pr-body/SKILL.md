@@ -13,12 +13,20 @@ the detail; don't repeat it here.
 One short bullet per change, the component or area in bold first
 (`**MarkdownPreview**: bare video links play inline`). What changed for
 users of the code, not how the work went. Name the `MIGRATION.md` section or
-version when there is one. In a project whose change needs a Cardan UI
-release not yet on `main`, the first line above the summary is
-`Merge after Cardan UI <version> is on main.` (the next patch after
-`version` in cardan-ui's `package.json` on `main`, unless that release is a
-minor); in a Cardan UI release, a
-bullet lists the project PRs that wait for it. The summary's last line,
+version when there is one. In a Cardan UI release, a bullet lists the project
+branches that wait for it. A project change that needs a Cardan UI release
+without a tag yet gets no pull request until the tag exists.
+
+A pull request that moves a project's Cardan UI pin starts with the bullet
+`**Cardan UI**: <old version> → <new version>`, with a link to the GitHub
+Release. The `MIGRATION.md` section of each version in between follows as it
+is, with relative links made absolute; under each item that asks something,
+what this pull request did for it, or that it does not apply. GitHub takes
+65,536 characters: when the sections are longer, link each one at its tag and
+keep only the items that ask something of this project. The project's other
+changes are bullets below it.
+
+The summary's last line,
 `Notion: <links>`, names the Notion issues the PR closes or advances, from
 this session and from the `Notion:` lines of its commits
 (`git log origin/<base>..`), for whoever marks them live; leave it out when

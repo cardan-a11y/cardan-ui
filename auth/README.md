@@ -39,8 +39,8 @@ The layer's own class names are stable hooks you can restyle from your app: `.lo
 // nuxt.config.ts
 export default defineNuxtConfig({
   extends: [
-    'github:cardan-a11y/cardan-ui/auth',
-    'github:cardan-a11y/cardan-ui',
+    'github:cardan-a11y/cardan-ui/auth#2.10.0',
+    'github:cardan-a11y/cardan-ui#2.10.0',
   ],
 
   sanctum: {
@@ -84,8 +84,8 @@ export default defineNuxtConfig({
 
   $production: {
     extends: [
-      'github:cardan-a11y/cardan-ui/auth',
-      'github:cardan-a11y/cardan-ui',
+      'github:cardan-a11y/cardan-ui/auth#2.10.0',
+      'github:cardan-a11y/cardan-ui#2.10.0',
     ],
   },
 });

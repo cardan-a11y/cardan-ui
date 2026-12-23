@@ -4,7 +4,8 @@ This is cardan-ui, the accessible Vue component library of Cardan, shipped as
 a Nuxt layer. cardan-auditor-nuxt (Cardan Auditor), cardan-academy-nuxt
 (Cardan Academy), cardan-cms-nuxt (cardan.com), cardan-support-nuxt
 (support.cardan.com) and cardan-all-access-nuxt (Cardan All-Access,
-my.cardan.com) extend it, so a change here reaches all of them at once.
+my.cardan.com) extend it at a version tag, so a change here reaches each of
+them with the pull request that moves its pin.
 cardan-shop-nuxt extends it too, but is being phased out soon: leave it out
 of the review. Cardan is an accessibility-first company: an accessibility
 regression in this library is a production bug in every project, not polish.

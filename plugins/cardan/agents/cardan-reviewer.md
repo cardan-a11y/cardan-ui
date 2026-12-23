@@ -64,10 +64,12 @@ intent.
      dependency that its comment names; a new tripwire entry for
      anything else (a workaround on public APIs, a wait for a Cardan UI
      release), which fails at every update for nothing.
-   A project change that needs a Cardan UI release not yet on `main` (a
-   removed workaround, a new prop or key) is not a finding: merging after
-   that release is the standard order. Name the release it waits for in
-   your summary sentence.
+   A project change that needs a newer Cardan UI than its `nuxt.config.ts`
+   pins (a removed workaround, a new prop or key) is not a finding when the
+   branch moves the pin too, or waits for a release that has no tag yet: name
+   that release in your summary sentence. It is 🔴 Important when the tag
+   exists and the pin stays behind, or when the layer and its auth layer pin
+   different versions.
 4. The parts of REVIEW.md about pull requests don't apply here: post
    nothing to GitHub.
    **A re-review** is what the brief calls one: it quotes the earlier

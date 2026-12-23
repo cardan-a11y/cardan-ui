@@ -4,12 +4,12 @@
  * a design choice, and the report shows which of them changed so that someone
  * can say which changes were meant.
  *
- * Before is what production runs: the project's `origin/main` on the layer's
- * `origin/main`, exported beside each other into a cache folder, installed,
- * built and served there. After is the project's checkout as it is, on this
- * checkout. Both are captured by the project's own `test/browser/look.spec.ts`
- * (`captureLook()` of ./layout.ts on each of its pages, with its API fake), so
- * both show the same data.
+ * Before is the last release: the project's `origin/main` on the layer's
+ * `origin/main`, whatever version the project pins, exported beside each other
+ * into a cache folder, installed, built and served there. After is the
+ * project's checkout as it is, on this checkout. Both are captured by the
+ * project's own `test/browser/look.spec.ts` (`captureLook()` of ./layout.ts on
+ * each of its pages, with its API fake), so both show the same data.
  *
  *   pnpm look auditor                the report, before captured once per pair of commits
  *   pnpm look auditor --after-only   only the checkout again, against the stored before
