@@ -5,11 +5,18 @@ import { mocksModule } from './test/config/vitest.ts';
 
 // Files that import nothing of Nuxt: happy-dom without the Nuxt environment
 const plain = [
-  'test/{a11y,i18n,icons,look,names,namespaces,projectTypes,review,templates,tokens}.test.ts',
-  'test/claude-plugin/**/*.test.ts',
+  'test/{a11y,i18n,icons,names,namespaces,review,templates,tokens}.test.ts',
+  'test/claude-plugin/rules.test.ts',
   'test/modules/optimize-deps.test.ts',
   'test/utils/{file,markdown,number,video}.test.ts',
   'test/auth/{qr,resolveLocale,layerConfig}.test.ts',
+];
+
+// Scripts, configs and the review hook, which no component change reaches:
+// `pnpm test:tooling`, not `pnpm test`; CI runs both
+const tooling = [
+  'test/{harness,look,projectTypes}.test.ts',
+  'test/claude-plugin/cardan-review.test.ts',
 ];
 
 // One playground app per worker for these files (CLAUDE.md, Tests); a module
@@ -43,6 +50,15 @@ export default defineConfig({
           restoreMocks: true,
         },
       },
+      {
+        test: {
+          name: 'tooling',
+          environment: 'node',
+          include: tooling,
+          setupFiles: [consoleGuard],
+          restoreMocks: true,
+        },
+      },
       await defineVitestProject({
         test: { ...nuxt, name: 'nuxt', include: shared, isolate: false },
       }),
@@ -53,7 +69,7 @@ export default defineConfig({
           ...nuxt,
           name: 'nuxt-isolated',
           include: ['test/**/*.test.ts'],
-          exclude: [...plain, ...shared, 'test/browser/**'],
+          exclude: [...plain, ...tooling, ...shared, 'test/browser/**'],
         },
       }),
     ],
