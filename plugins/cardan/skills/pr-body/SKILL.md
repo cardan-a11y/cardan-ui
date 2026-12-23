@@ -7,6 +7,11 @@ Before you open a pull request into a project's `main`, a hotfix included,
 run "A project's cross-browser check" in
 [the release skill](../release/SKILL.md): Firefox and WebKit run only then.
 
+Before you open any pull request that changes what a page loads, run the full
+browser suite once on its last commit, where the repository has one:
+`pnpm test:browser` (`--if-changed` in Cardan UI). A commit ran only the specs
+of what it changed, so a side effect on another page shows here.
+
 Write the pull request description with these parts, in this order, and
 nothing else. Be concise: short fragments over full sentences, only what a
 reviewer who did not watch the work needs. The docs the PR changes carry

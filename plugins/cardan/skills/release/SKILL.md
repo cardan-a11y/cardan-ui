@@ -71,7 +71,8 @@ projects. See changelog for details.`, without details: the changelog says what 
 6. **Checks**, after steps 1 to 5, so they run on the files the release
    commits. In this order, since the two browser steps are the long ones
    and never run side by side:
-   - `pnpm run lint`, `pnpm run typecheck` and `pnpm test`.
+   - `pnpm run lint`, `pnpm run typecheck`, `pnpm test` and
+     `pnpm test:tooling`.
    - `node .github/scripts/semgrep-pins.mjs`: `.github/semgrep`, which the
      `static` job in `ci.yml` runs, must equal the same files of
      `cardan-a11y/ci` at `v1`, the version the projects run. When they
@@ -87,6 +88,8 @@ projects. See changelog for details.`, without details: the changelog says what 
      changelog page, Markdown outside the playground), nor does the plugin,
      so the sweep does not see the new changelog entries.
      Only the script notes a pass: never write that note yourself.
+     When this run or `pnpm test` is over the time budget in
+     `.claude/rules/tests.md`, the final report names the slowest spec files.
    - `pnpm test:projects` in the background, and while it runs the review
      of step 8 when one is needed.
 
