@@ -32,3 +32,17 @@ export function signInAgainLocation(
     query: keepRoute ? { redirect: returnPath(from), locale } : { locale },
   };
 }
+
+/**
+ * Whether two user payloads are the same account: by `uid`, else `id`, else
+ * the address. Without any of them in both it is taken for the same.
+ */
+export function isSameUser(one: unknown, other: unknown): boolean {
+  const [a, b] = [one, other].map(
+    (payload) =>
+      (payload as { data?: Record<string, unknown> } | null)?.data ?? {},
+  ) as [Record<string, unknown>, Record<string, unknown>];
+
+  const key = ['uid', 'id', 'email'].find((name) => a[name] && b[name]);
+  return !key || a[key] === b[key];
+}
