@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { extname, join, relative, sep } from 'node:path';
 
 /**
@@ -143,10 +143,15 @@ function componentName(file: string, componentsDir: string) {
   return name.startsWith(prefix) ? name : prefix + name;
 }
 
+function kebabCase(name: string) {
+  return name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+}
+
 /** The ways a template names a component: `<MarkdownPreview` or `<markdown-preview` */
 function usedIn(name: string, text: string) {
-  const kebab = name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
-  return new RegExp(`<(${name}|${kebab})[\\s/>]|Lazy${name}\\b`).test(text);
+  return new RegExp(`<(${name}|${kebabCase(name)})[\\s/>]|Lazy${name}\\b`).test(
+    text,
+  );
 }
 
 /** The layer files a project can reach: all but components, and the components it uses, transitively */
@@ -262,7 +267,14 @@ export type ClassCheckResult = {
   reliedOn: { file: string; classes: string[] }[];
 };
 
-type CssRule = { selectors: string[]; declarations: [string, string][] };
+type CssRule = {
+  selectors: string[];
+  /** The selectors in full as written, for a message: not split at `:where()`, case kept */
+  written: string[];
+  declarations: [string, string][];
+  /** It has declarations, its own or in an at-rule nested in it */
+  styles: boolean;
+};
 
 /** Splits at the separator outside parentheses, brackets and braces */
 function splitTopLevel(text: string, separator: string) {
@@ -305,12 +317,9 @@ function nestedSelectors(prelude: string, parents: string[]) {
 /** Every style rule of a stylesheet, nested ones (in full) and those in at-rules included */
 function cssRules(css: string): CssRule[] {
   const rules: CssRule[] = [];
-  const walk = (
-    text: string,
-    inAtRule: boolean,
-    parents: string[] = [],
-  ): string => {
+  const walk = (text: string, parents: string[] = []) => {
     let own = '';
+    let inAtRules = '';
     let buffer = '';
     for (let index = 0; index < text.length; index++) {
       const char = text[index]!;
@@ -325,12 +334,19 @@ function cssRules(css: string): CssRule[] {
           if (text[end] === '}') depth--;
         }
         const inner = text.slice(index + 1, end - 1);
-        if (prelude.startsWith('@')) walk(inner, true, parents);
-        else {
+        if (prelude.startsWith('@')) {
+          const nested = walk(inner, parents);
+          inAtRules += nested.own + nested.inAtRules;
+        } else {
           const full = nestedSelectors(prelude, parents);
-          const declarations = walk(inner, false, full);
+          const { own: declarations, inAtRules: conditional } = walk(
+            inner,
+            full,
+          );
           rules.push({
             selectors: full.flatMap(normalSelectors),
+            written: full.map((selector) => selector.replace(/\s+/g, ' ')),
+            styles: (declarations + conditional).trim() !== '',
             declarations: splitTopLevel(declarations, ';').flatMap((entry) => {
               const colon = entry.indexOf(':');
               return colon > 0
@@ -352,9 +368,9 @@ function cssRules(css: string): CssRule[] {
         buffer = '';
       } else buffer += char;
     }
-    return inAtRule ? '' : own + buffer;
+    return { own: own + buffer, inAtRules };
   };
-  walk(css.replace(/\/\*[\s\S]*?\*\//g, ''), true);
+  walk(css.replace(/\/\*[\s\S]*?\*\//g, ''));
   return rules;
 }
 
@@ -465,6 +481,185 @@ export function describeClassCheck(result: ClassCheckResult, root: string) {
         `${relative(root, file)} uses .${classes.join(', .')}, which the main.css styles`,
     ),
   ].join('\n');
+}
+
+/**
+ * Class names that say what state an element is in, not which element it is: a
+ * project gives them to its own elements too.
+ */
+const STATE_NAME =
+  /^(?:active|disabled|valid|show-invalid|dragover|(?:is|has)-.+|router-link-(?:exact-)?active|(?:light|dark)-mode)$/;
+
+/** The CSS of a file: a stylesheet whole, a `.vue` file its style blocks */
+function cssOf(file: string) {
+  const text = readFileSync(file, 'utf8');
+  if (file.endsWith('.css')) return text;
+  if (!file.endsWith('.vue')) return '';
+  return [...text.matchAll(/^<style\b[^>]*>([\s\S]*?)^<\/style>/gm)]
+    .map((match) => match[1]!)
+    .join('\n');
+}
+
+/** Every class a selector names, wherever it stands in it */
+function classesIn(selector: string) {
+  return [
+    ...selector.replace(/\[[^\]]*\]/g, '').matchAll(/\.(-?[_a-z][\w-]*)/gi),
+  ].map((match) => match[1]!);
+}
+
+/** The classes the layer's stylesheets style, without state names and those of `TEMPLATE_RULES`, each with the component it belongs to */
+export function layerClasses(layers: string[]): Map<string, string> {
+  const template = new Set(
+    TEMPLATE_RULES.flatMap((rule) => rule.selectors).flatMap(classesIn),
+  );
+  const users = new Map<string, Set<string>>();
+  for (const file of sourceFiles(layers)) {
+    const name = file
+      .split(sep)
+      .pop()!
+      .replace(/\.\w+$/, '');
+    for (const rule of cssRules(cssOf(file)))
+      for (const found of rule.written.flatMap(classesIn)) {
+        if (STATE_NAME.test(found) || template.has(found)) continue;
+        users.set(found, (users.get(found) ?? new Set()).add(name));
+      }
+  }
+
+  const names = sourceFiles(layers)
+    .map((file) => /([A-Z]\w*)\.vue$/.exec(file)?.[1] ?? '')
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length);
+  return new Map(
+    [...users].map(([found, files]) => {
+      const own = found.replace(/^cardan-/, '');
+      const named = names.find((name) =>
+        `${own}-`.startsWith(`${kebabCase(name)}-`),
+      );
+      return [
+        found,
+        found === 'iconify'
+          ? 'Icon'
+          : (named ?? names.find((name) => files.has(name)) ?? [...files][0]!),
+      ];
+    }),
+  );
+}
+
+/** Per file, relative to the project, the selectors that name a layer class, each with a `reason` when it stays for good */
+export type LayerSelectorBaseline = Record<
+  string,
+  Record<string, { reason?: string }>
+>;
+
+export type LayerSelectorCheckOptions = {
+  /** The project's folder: the baseline's files are relative to it */
+  root: string;
+  /** The project's folders whose `.css` files and `.vue` style blocks are checked */
+  sources: string[];
+  /** The project's `main.css`; a selector the layer's template has too is left out */
+  mainCss?: string;
+  /** The layer's folders, whose stylesheets say which classes are the layer's */
+  layers: string[];
+  /** The project's `layer-selectors.json`; no file is an empty baseline */
+  baseline: string;
+};
+
+export type LayerSelector = {
+  file: string;
+  selector: string;
+  /** The layer classes it names, with the component each belongs to */
+  classes: { name: string; component: string }[];
+};
+
+export type LayerSelectorCheckResult = {
+  /** Every selector that names a layer class */
+  found: LayerSelector[];
+  /** Those the baseline lacks */
+  unlisted: LayerSelector[];
+  /** Baseline entries that are no longer found, one with a reason included */
+  stale: { file: string; selector: string }[];
+};
+
+/**
+ * The selector contract with a project's own CSS: no selector contains a class
+ * a layer stylesheet styles, except those in the project's
+ * `layer-selectors.json`, which can only shrink. `test/layer-selectors.mjs`
+ * writes that file, once, and takes out what is gone.
+ */
+export function checkLayerSelectors({
+  root,
+  sources,
+  mainCss,
+  layers,
+  baseline,
+}: LayerSelectorCheckOptions): LayerSelectorCheckResult {
+  const owners = layerClasses(layers);
+  const template = new Set(
+    layers
+      .map((folder) => join(folder, 'assets/css/main.css'))
+      .filter((file) => existsSync(file))
+      .flatMap((file) => cssRules(readFileSync(file, 'utf8')))
+      .flatMap((rule) => rule.selectors),
+  );
+
+  const found = new Map<string, LayerSelector>();
+  for (const path of [...sourceFiles(sources), ...(mainCss ? [mainCss] : [])]) {
+    const file = relative(root, path).split(sep).join('/');
+    for (const { written, styles } of cssRules(cssOf(path))) {
+      for (const selector of styles ? written : []) {
+        const copied =
+          path === mainCss &&
+          normalSelectors(selector).every((part) => template.has(part));
+        if (copied) continue;
+        const classes = [...new Set(classesIn(selector))]
+          .filter((name) => owners.has(name))
+          .map((name) => ({ name, component: owners.get(name)! }));
+        if (classes.length)
+          found.set(`${file}\0${selector}`, { file, selector, classes });
+      }
+    }
+  }
+
+  const listed: LayerSelectorBaseline = existsSync(baseline)
+    ? JSON.parse(readFileSync(baseline, 'utf8'))
+    : {};
+  return {
+    found: [...found.values()],
+    unlisted: [...found.values()].filter(
+      ({ file, selector }) => !Object.hasOwn(listed[file] ?? {}, selector),
+    ),
+    stale: Object.entries(listed).flatMap(([file, selectors]) =>
+      Object.keys(selectors)
+        .filter((selector) => !found.has(`${file}\0${selector}`))
+        .map((selector) => ({ file, selector })),
+    ),
+  };
+}
+
+/** For a test's failure message: what to do instead, not only what is wrong */
+export function describeLayerSelectors({
+  unlisted,
+  stale,
+}: LayerSelectorCheckResult) {
+  const lines = unlisted.map(({ file, selector, classes }) => {
+    const [{ name, component }] = classes as [LayerSelector['classes'][0]];
+    return `${file}: \`${selector}\` names ${component}'s class .${name}.`;
+  });
+  if (lines.length)
+    lines.push(
+      'Put a class of your own on that instance (<Button class="faq-block-button">) or set',
+      'one of its custom properties. A gap in the component is fixed in Cardan UI.',
+      'An element of your own that happens to have the name gets another one.',
+    );
+  if (stale.length)
+    lines.push(
+      ...stale.map(
+        ({ file, selector }) =>
+          `${file}: \`${selector}\` names a layer class no longer, but is still in layer-selectors.json.`,
+      ),
+      'Take it out: node ../cardan-ui/test/layer-selectors.mjs <the path of layer-selectors.json>',
+    );
+  return lines.join('\n');
 }
 
 /** The steps of the space scale, `--space-*` in the `main.css` template */

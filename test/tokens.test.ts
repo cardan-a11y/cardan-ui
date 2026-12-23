@@ -1,4 +1,11 @@
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
@@ -7,11 +14,14 @@ import {
   TEMPLATE_RULES,
   SPACE_STEPS,
   checkClasses,
+  checkLayerSelectors,
   checkSpace,
   checkTokens,
   describeClassCheck,
+  describeLayerSelectors,
   describeMissing,
   describeSpace,
+  layerClasses,
   spaceTokens,
   spaceTokensIn,
 } from './tokens';
@@ -187,6 +197,184 @@ describe('the helper-class check', () => {
     expect(result.reliedOn).toEqual([
       { file: join(dir, 'components/Pricing.vue'), classes: ['title-wrapper'] },
     ]);
+  });
+});
+
+const FAQ = 'app/components/PageBlockFAQ.vue';
+
+/** A project with one component's style block, a `main.css` and a baseline */
+function project(
+  css: string,
+  { mainCss = '', baseline }: { mainCss?: string; baseline?: object } = {},
+) {
+  const dir = mkdtempSync(join(tmpdir(), 'cardan-selectors-'));
+  mkdirSync(join(dir, 'app/components'), { recursive: true });
+  mkdirSync(join(dir, 'app/assets/css'), { recursive: true });
+  writeFileSync(join(dir, 'app/assets/css/main.css'), mainCss);
+  writeFileSync(
+    join(dir, FAQ),
+    `<template><div class="faq-block" /></template>\n\n<style>\n${css}\n</style>\n`,
+  );
+  if (baseline)
+    writeFileSync(
+      join(dir, 'layer-selectors.json'),
+      JSON.stringify(baseline, null, 2),
+    );
+  return dir;
+}
+
+function checkSelectors(dir: string) {
+  return checkLayerSelectors({
+    root: dir,
+    sources: [join(dir, 'app')],
+    mainCss: join(dir, 'app/assets/css/main.css'),
+    layers: [layer, authLayer],
+    baseline: join(dir, 'layer-selectors.json'),
+  });
+}
+
+const selectorsIn = (css: string) =>
+  checkSelectors(project(css)).unlisted.map(({ selector }) => selector);
+
+describe('the layer-selector check', () => {
+  it.each([
+    ['under a parent', '.faq-block .button { margin: 0; }'],
+    ['bare', '.button { margin: 0; }'],
+    ['as context', '.mobile-dialog .faq-list { margin: 0; }'],
+    ["on the project's own class", '.faq-button.button { margin: 0; }'],
+    ['in :where()', ':where(.faq-block .button) { margin: 0; }'],
+    ['in :not()', '.faq-block a:not(.button) { margin: 0; }'],
+    ['of the auth layer', '.faq-block .login-form { margin: 0; }'],
+    ['of an icon', '.faq-block .iconify { margin: 0; }'],
+    ['with a capital', '.faq-block .ProseMirror-gapcursor { margin: 0; }'],
+  ])('fails on a layer class %s', (_, css) => {
+    expect(selectorsIn(css)).toEqual([css.split(' {')[0]]);
+  });
+
+  it('names a nested selector in full, also when only an at-rule in it has declarations', () => {
+    expect(
+      selectorsIn(`.faq-block {
+  .button { @media (width >= 40rem) { margin: 0; } }
+  .faq-item, .chip { &:hover { color: red; } }
+}`),
+    ).toEqual(['.faq-block .button', '.faq-block .chip:hover']);
+  });
+
+  it("leaves the project's own classes, state names, the mode, attributes and custom property names", () => {
+    expect(
+      selectorsIn(`.faq-block .faq-button.disabled { --button-radius: 0; }
+.faq-item.active, .faq-item.is-open, .router-link-active { color: red; }
+.dark-mode .faq-item { color: red; }
+.faq-item[data-file='a.button'] { color: red; }
+/* .button { color: red; } */`),
+    ).toEqual([]);
+  });
+
+  it('leaves .visuallyhidden, which the template has for the project to use', () => {
+    expect(selectorsIn('.faq-block .visuallyhidden { inset: 0; }')).toEqual([]);
+    expect(layerClasses([layer, authLayer]).has('visuallyhidden')).toBe(false);
+  });
+
+  it("reads the main.css, without the rules that are the template's", () => {
+    const dir = project('', {
+      mainCss: `${template}\n.card > .faq-menu { margin: 0; }`,
+    });
+
+    expect(checkSelectors(dir).unlisted).toEqual([
+      {
+        file: 'app/assets/css/main.css',
+        selector: '.card > .faq-menu',
+        classes: [{ name: 'card', component: 'Card' }],
+      },
+    ]);
+  });
+
+  it('says what to do instead', () => {
+    const dir = project('.faq-block .button { margin: 0; }');
+
+    expect(describeLayerSelectors(checkSelectors(dir))).toBe(
+      `${FAQ}: \`.faq-block .button\` names Button's class .button.
+Put a class of your own on that instance (<Button class="faq-block-button">) or set
+one of its custom properties. A gap in the component is fixed in Cardan UI.
+An element of your own that happens to have the name gets another one.`,
+    );
+  });
+
+  it('passes on what the baseline lists, with or without a reason, in that file only', () => {
+    const css =
+      '.faq-block .button { margin: 0; } .faq-text a:not(.button) { color: red; }';
+    const listed = {
+      '.faq-block .button': {},
+      '.faq-text a:not(.button)': { reason: 'Rich text cannot carry a class' },
+    };
+
+    const passes = checkSelectors(
+      project(css, { baseline: { [FAQ]: listed } }),
+    );
+    expect(describeLayerSelectors(passes)).toBe('');
+    expect(passes.found).toHaveLength(2);
+
+    const elsewhere = checkSelectors(
+      project(css, { baseline: { 'app/app.vue': listed } }),
+    );
+    expect(elsewhere.unlisted).toHaveLength(2);
+    expect(elsewhere.stale).toHaveLength(2);
+  });
+
+  it('fails on a baseline entry whose selector is gone, one with a reason too', () => {
+    const dir = project('.faq-block-button { margin: 0; }', {
+      baseline: {
+        [FAQ]: {
+          '.faq-block .button': {},
+          '.faq-text a:not(.button)': { reason: 'Rich text' },
+        },
+      },
+    });
+    const result = checkSelectors(dir);
+
+    expect(result.stale.map(({ selector }) => selector)).toEqual([
+      '.faq-block .button',
+      '.faq-text a:not(.button)',
+    ]);
+    expect(describeLayerSelectors(result)).toContain(
+      `${FAQ}: \`.faq-block .button\` names a layer class no longer`,
+    );
+  });
+
+  it('knows whose class it is', () => {
+    const classes = layerClasses([layer, authLayer]);
+
+    expect(
+      ['button-text', 'iconify', 'cardan-page-header-title', 'mfa-qr'].map(
+        (name) => classes.get(name),
+      ),
+    ).toEqual(['Button', 'Icon', 'PageHeader', 'MfaQr']);
+  });
+
+  it('writes the baseline once, then only takes out what is gone', () => {
+    const write = (dir: string) =>
+      spawnSync(
+        process.execPath,
+        [join(root, 'test/layer-selectors.mjs'), 'layer-selectors.json'],
+        { cwd: dir, encoding: 'utf8' },
+      );
+    const read = (dir: string) =>
+      JSON.parse(readFileSync(join(dir, 'layer-selectors.json'), 'utf8'));
+
+    const first = project('.faq-block .button { margin: 0; }');
+    expect(existsSync(join(first, 'layer-selectors.json'))).toBe(false);
+    expect(write(first).status).toBe(0);
+    expect(read(first)).toEqual({ [FAQ]: { '.faq-block .button': {} } });
+
+    const kept = { '.faq-text a:not(.button)': { reason: 'Rich text' } };
+    const later = project(
+      '.faq-text a:not(.button) { color: red; } .faq-block .chip { margin: 0; }',
+      { baseline: { [FAQ]: { '.faq-block .button': {}, ...kept } } },
+    );
+    const run = write(later);
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain('`.faq-block .chip` names Chip');
+    expect(read(later)).toEqual({ [FAQ]: kept });
   });
 });
 
