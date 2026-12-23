@@ -68,6 +68,13 @@ describe('resolveLocale()', () => {
       { path: '/login/', query: { locale: 'nl' } },
       { locale: 'nl', source: 'address' },
     ],
+    ...['/Reset-Password', '/Reset-Password/AbC123', '/LOGIN/'].map(
+      (path): [string, Case, ReturnType<typeof resolveLocale>] => [
+        `?locale= on ${path}, a signed-out page in other letters`,
+        { path, query: { locale: 'nl' } },
+        { locale: 'nl', source: 'address' },
+      ],
+    ),
     [
       '?locale= on a signed-out page for a signed-in user: the profile',
       {

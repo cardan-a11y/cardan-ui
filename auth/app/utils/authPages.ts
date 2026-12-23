@@ -41,23 +41,42 @@ export function returnPath(fullPath: string): string | undefined {
   return searchParams.get('redirect') ?? undefined;
 }
 
-function matchesPage(path: string, pages: readonly string[]): boolean {
-  const pathname = path.split(/[?#]/, 1)[0]!.toLowerCase();
-  const trimmed =
-    pathname.length > 1 && pathname.endsWith('/')
-      ? pathname.slice(0, -1)
-      : pathname;
+/** A path as vue-router matches it: without query and hash, in any letter case */
+const pathnameOf = (path: string) => path.split(/[?#]/, 1)[0]!.toLowerCase();
 
-  return pages
-    .map((page) => page.toLowerCase())
-    .some((page) =>
-      page.endsWith('/') ? pathname.startsWith(page) : trimmed === page,
-    );
+const withoutTrailingSlash = (pathname: string) =>
+  pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
+
+/** Whether two paths open the same page: compared as vue-router does, like `isAuthPage()` */
+export function isSamePath(one: string, other: string): boolean {
+  const [a, b] = [one, other].map((path) =>
+    withoutTrailingSlash(pathnameOf(path)),
+  );
+  return a === b;
 }
 
-/** Where `/unreachable` leads once the API answers: the page in its `?redirect=`, else `onLogin` */
+/** Whether a path is one of `pages`, where an entry that ends in `/` is a prefix */
+export function matchesPage(path: string, pages: readonly string[]): boolean {
+  return pages.some((page) =>
+    page.endsWith('/')
+      ? pathnameOf(path).startsWith(page.toLowerCase())
+      : isSamePath(path, page),
+  );
+}
+
+/** Where a sign-in goes without a page of its own to go to */
+export function startPage(): string {
+  return useSanctumConfig().redirect.onLogin || '/';
+}
+
+/** Where `/unreachable` leads once the API answers: the page in its `?redirect=`, else the start page */
 export function unreachableReturnTarget(requested: unknown): string {
-  return appPath(requested) ?? (useSanctumConfig().redirect.onLogin || '/');
+  return appPath(requested) ?? startPage();
+}
+
+/** `/unreachable`, leading on to `target` once the API answers */
+export function unreachableLocation(target: string): string {
+  return `${UNREACHABLE_PAGE}?${new URLSearchParams({ redirect: target })}`;
 }
 
 /** A `?redirect=` as a path of this app; `undefined` for anything the browser would take elsewhere */

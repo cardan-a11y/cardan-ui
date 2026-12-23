@@ -237,14 +237,17 @@ describe('mfa-setup-required plugin (Academy)', () => {
     expect(requests(identity)).toEqual([]);
   });
 
-  it('stays on the setup page', async () => {
-    signIn(required);
-    await useRouter().push('/mfa-setup');
-    navigate.mockClear();
+  it.each(['/mfa-setup', '/MFA-Setup'])(
+    'stays on the setup page: %s',
+    async (path) => {
+      signIn(required);
+      await useRouter().push(path);
+      navigate.mockClear();
 
-    await refused(403, jsonApi('mfa_setup_required'));
-    expect(navigate).not.toHaveBeenCalled();
-  });
+      await refused(403, jsonApi('mfa_setup_required'));
+      expect(navigate).not.toHaveBeenCalled();
+    },
+  );
 
   it.each([
     '/invitations/inv-1#token=secret',

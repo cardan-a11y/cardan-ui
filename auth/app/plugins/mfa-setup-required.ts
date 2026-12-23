@@ -1,4 +1,5 @@
 // Sends a session the API refuses (403) until MFA is set up to `/mfa-setup`
+const MFA_SETUP_PAGE = '/mfa-setup';
 const MFA_SETUP_CODES = ['mfa_setup_required', 'backoffice_mfa_required'];
 
 export default defineNuxtPlugin((nuxtApp) => {
@@ -14,7 +15,8 @@ export default defineNuxtPlugin((nuxtApp) => {
     if (!code || !MFA_SETUP_CODES.includes(code)) return;
 
     const route = nuxtApp.$router.currentRoute.value;
-    if (route.path === '/mfa-setup' || isAppAuthPage(route.path)) return;
+    if (isSamePath(route.path, MFA_SETUP_PAGE) || isAppAuthPage(route.path))
+      return;
 
     redirecting = true;
 
@@ -28,7 +30,7 @@ export default defineNuxtPlugin((nuxtApp) => {
         }
 
         await navigateTo({
-          path: '/mfa-setup',
+          path: MFA_SETUP_PAGE,
           query: { redirect: returnPath(route.fullPath) },
         });
       })

@@ -2,12 +2,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime';
 import { SessionTimeoutDialog } from '#components';
-import { useCardanAuthConfig, useRuntimeConfig, useToast } from '#imports';
+import {
+  useCardanAuthConfig,
+  useRuntimeConfig,
+  useSanctumAuth,
+  useToast,
+} from '#imports';
 import { accessibleName, description, expectFocused } from '../a11y';
 import {
   buttonNamed,
   fortify,
   navigate,
+  onSignOut,
   pending,
   refuse,
   requests,
@@ -232,6 +238,27 @@ describe('SessionTimeoutDialog', () => {
       'You have been signed out. Your session has ended. Sign in again to continue where you were.',
     );
     expectFocused(buttonNamed(wrapper, 'Sign in again').element);
+  });
+
+  it('clears what the app keeps of the user once, and stays to say the session ended, also after a later 401', async () => {
+    const session = endingIn(90);
+    fortify({ [SESSION]: session.handler });
+    await mountDialog();
+    const signedOut = onSignOut();
+
+    session.end();
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(signedOut).toHaveBeenCalledOnce();
+    expect(dialog().open).toBe(true);
+    expect(accessibleName(dialog())).toBe('You have been signed out');
+
+    useSanctumAuth().user.value = null;
+    // The ended session's task, whose timer is a real one here
+    await new Promise((resolve) => setTimeout(resolve));
+    await flushPromises();
+    expect(signedOut).toHaveBeenCalledOnce();
+    expect(dialog().open).toBe(true);
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('signs in again with a full page load, back to this page', async () => {

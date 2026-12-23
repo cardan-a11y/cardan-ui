@@ -7,6 +7,7 @@ import {
   navigateTo,
   useAuth,
   useCardanAuthConfig,
+  useMfaSetupReminder,
   useNuxtApp,
   useRouter,
   useRuntimeConfig,
@@ -16,7 +17,7 @@ import identityPlugin, {
   loadIdentity,
 } from '../../auth/app/plugins/identity.client';
 import identityServerPlugin from '../../auth/app/plugins/identity.server';
-import { fakeTimeoutSignal, signIn, useScenario } from './fortify';
+import { fakeTimeoutSignal, onSignIn, signIn, useScenario } from './fortify';
 import { academy, auditor } from './scenarios';
 
 // The real Sanctum client, unless a test puts another in its place
@@ -213,6 +214,55 @@ describe('identity load (Academy)', () => {
     expect(useAuth().isIdentityUnknown.value).toBe(false);
   });
 
+  it.each([
+    ['the password', false, true],
+    ['the challenge', true, false],
+  ])(
+    'completes a sign-in by %s whose user it did not say at first',
+    async (_, secondFactor, reminds) => {
+      const data = academy.user({ mfa_enabled: false });
+      const answers = [json({}, 500), json({}, 502), json({ data })];
+      identityApi(user, () => answers.shift()!);
+      const signedIn = onSignIn();
+
+      await expect(
+        useAuth().completeSignIn(undefined, { secondFactor }),
+      ).resolves.toBe('/unreachable?redirect=%2Fdashboard');
+      await loadIdentity();
+      expect(signedIn).not.toHaveBeenCalled();
+      await loadIdentity();
+
+      expect(signedIn).toHaveBeenCalledOnce();
+      expect(useMfaSetupReminder().isReminderPending.value).toBe(reminds);
+    },
+  );
+
+  it('drops such a sign-in once the API says it is a guest', async () => {
+    const answers = [json({}, 500), json({}, 401), json({ data: {} })];
+    identityApi(user, () => answers.shift()!);
+    const signedIn = onSignIn();
+
+    await useAuth().completeSignIn();
+    await loadIdentity();
+    await loadIdentity();
+
+    expect(useAuth().isAuthenticated.value).toBe(true);
+    expect(signedIn).not.toHaveBeenCalled();
+  });
+
+  it('refreshes the user within the same limit, and keeps the one it had', async () => {
+    signIn(academy.user());
+    clientOverride.current = hangingClient().client;
+    onTestFinished(() => (clientOverride.current = undefined));
+    fakeTimeoutSignal();
+
+    const refreshed = expect(useAuth().refreshIdentity()).rejects.toThrow();
+    await vi.advanceTimersByTimeAsync(10_000);
+    await refreshed;
+
+    expect(useAuth().user.value).toEqual({ data: academy.user() });
+  });
+
   it('takes its limit from `cardanAuth.identityTimeout`', async () => {
     const settings = useCardanAuthConfig();
     settings.identityTimeout = 2_000;
@@ -344,6 +394,11 @@ describe('a page for signed-in users, before the user is known', () => {
       meta: { middleware: ['sanctum:auth'] },
     });
     router.addRoute({
+      path: '/other-letters',
+      component: page,
+      meta: { middleware: [() => navigateTo('/Login')] },
+    });
+    router.addRoute({
       path: '/own-guard',
       component: page,
       meta: {
@@ -373,6 +428,24 @@ describe('a page for signed-in users, before the user is known', () => {
       redirect: '/courses?tab=mine#list',
     });
     expect((await open('/own-guard')).at).toBe('/unreachable');
+  });
+
+  it('a guard that writes the login page in other letters: not the login page', async () => {
+    identityApi(user, () => json({}, 500));
+    await loadIdentity();
+
+    expect(await open('/other-letters')).toEqual({
+      at: '/unreachable',
+      redirect: '/other-letters',
+    });
+  });
+
+  it('the unreachable page in other letters leads on once the user is known', async () => {
+    signIn(academy.user());
+
+    expect((await open('/Unreachable?redirect=/dashboard')).at).toBe(
+      '/dashboard',
+    );
   });
 
   it('a timeout: not the login page', async () => {

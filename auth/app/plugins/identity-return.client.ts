@@ -13,6 +13,7 @@ export default defineNuxtPlugin({
     const user = useSanctumUser<{ data: AuthUser }>();
     const { endpoints } = useSanctumConfig();
     const settings = useCardanAuthConfig();
+    const { cleanUp } = useUserCleanUp();
 
     let asksOnReturn = document.hidden || !document.hasFocus();
     let askedThisReturn = false;
@@ -42,19 +43,17 @@ export default defineNuxtPlugin({
         return 'unchanged';
       }
 
-      return reloadAsNewUser();
+      return loadAsNewUser();
     }
 
-    async function reloadAsNewUser(): Promise<never> {
-      try {
-        // Fired without a sign-out: `sessionStorage` outlives the load, and this hook clears it
-        await nuxtApp.callHook('sanctum:logout');
-        await nextTick();
-      } catch (error) {
-        console.error(error);
-      }
+    async function loadAsNewUser(): Promise<never> {
+      await cleanUp();
 
-      reloadNuxtApp({ force: true });
+      // Not this address, which can be the previous user's alone; replaced, so Back does not
+      // lead there either
+      await nuxtApp.runWithContext(() =>
+        navigateTo(startPage(), { external: true, replace: true }),
+      );
       return new Promise<never>(() => {});
     }
 

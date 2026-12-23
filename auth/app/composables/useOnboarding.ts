@@ -3,15 +3,6 @@ type ProfileAnswer = { data: ProfileUser };
 export const ORGANIZATION_ONBOARDING_SKIPPED_STORAGE =
   'cardan-auth:organization-onboarding-skipped';
 
-// Throws where site data is blocked: the skip then lasts for this page only
-function storage<T>(use: (store: Storage) => T): T | undefined {
-  try {
-    return use(sessionStorage);
-  } catch {
-    return undefined;
-  }
-}
-
 /**
  * The onboarding steps, from the user payload's `onboarding`: the user's
  * profile (`endpoints.onboardingUser`), and the organisation's settings for a
@@ -36,7 +27,7 @@ export function useOnboarding() {
   );
   if (import.meta.client && skipped.value === undefined) {
     skipped.value =
-      storage((store) =>
+      tabStorage((store) =>
         store.getItem(ORGANIZATION_ONBOARDING_SKIPPED_STORAGE),
       ) ?? null;
   }
@@ -73,7 +64,7 @@ export function useOnboarding() {
 
   function skipOrganizationOnboarding() {
     skipped.value = organizationUid.value;
-    storage((store) =>
+    tabStorage((store) =>
       store.setItem(
         ORGANIZATION_ONBOARDING_SKIPPED_STORAGE,
         organizationUid.value,
@@ -84,7 +75,7 @@ export function useOnboarding() {
   /** Forgets a skip, for the next person on a shared machine */
   function forgetOrganizationSkip() {
     skipped.value = null;
-    storage((store) =>
+    tabStorage((store) =>
       store.removeItem(ORGANIZATION_ONBOARDING_SKIPPED_STORAGE),
     );
   }

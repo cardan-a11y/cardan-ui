@@ -1,8 +1,8 @@
 type SignInRequest = { method?: string; body?: object };
 
 /**
- * The Sanctum client for a sign-in, challenge or password request: it rejects
- * after `cardanAuth.signInTimeout`, so the form can be sent again.
+ * The Sanctum client for a sign-in, challenge, password or MFA settings
+ * request: it rejects after `cardanAuth.signInTimeout`, so the form can be sent again.
  */
 export function useSignInClient() {
   const client = useSanctumClient();

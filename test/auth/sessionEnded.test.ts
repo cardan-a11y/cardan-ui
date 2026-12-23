@@ -22,7 +22,7 @@ import { resolveLocale } from '../../auth/app/utils/locale';
 import { accessibleName } from '../a11y';
 import { addRoutes } from '../dom';
 import { expectConsole } from '../console';
-import { navigate, signIn, useScenario } from './fortify';
+import { navigate, onSignOut, signIn, useScenario } from './fortify';
 import { academy } from './scenarios';
 
 // The real Sanctum client: its 401 handler empties the user, which the plugin follows
@@ -100,6 +100,66 @@ describe('A session that ends during use', () => {
     expect(sessionStorage.getItem(STORAGE)).toBe('1');
     expect(useMfaSetupReminder().isReminderPending.value).toBe(false);
   });
+
+  it('clears what the app keeps of the user as a sign-out does, once and before the page load', async () => {
+    sessionStorage.setItem('app-participants', 'Ada');
+    const signedOut = onSignOut();
+    signedOut.mockImplementation(() =>
+      sessionStorage.removeItem('app-participants'),
+    );
+
+    await Promise.all([
+      requestAfterTheEnd('/api/v1/courses'),
+      requestAfterTheEnd('/api/v1/course-groups'),
+    ]);
+    await nextTask();
+
+    expect(signedOut).toHaveBeenCalledOnce();
+    expect(signedOut.mock.invocationCallOrder[0]).toBeLessThan(
+      navigate.mock.invocationCallOrder[0]!,
+    );
+    expect(sessionStorage.getItem('app-participants')).toBeNull();
+    expect(fullLoads()).toHaveLength(1);
+    expect(sessionStorage.getItem(STORAGE)).toBe('1');
+  });
+
+  it('still says so on the login page when the app’s clean-up throws', async () => {
+    expectConsole('error', /clean-up failed/);
+    onSignOut().mockImplementation(() => {
+      throw new Error('clean-up failed');
+    });
+
+    await requestAfterTheEnd();
+    await nextTask();
+
+    expect(fullLoads()).toHaveLength(1);
+    expect(sessionStorage.getItem(STORAGE)).toBe('1');
+  });
+
+  it('clears again for the next user, who signed in without a page load', async () => {
+    const signedOut = onSignOut();
+    await requestAfterTheEnd();
+    await nextTask();
+    signIn(user);
+    await requestAfterTheEnd();
+    await nextTask();
+
+    expect(signedOut).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(['/login', '/Login', '/LOGIN/'])(
+    'says so in place on %s, the login page itself',
+    async (path) => {
+      await useRouter().push(path);
+      navigate.mockClear();
+
+      await requestAfterTheEnd();
+      await nextTask();
+
+      expect(navigate).not.toHaveBeenCalled();
+      expect(useToast().toasts.value).toHaveLength(1);
+    },
+  );
 
   it.each([
     '/invitations/inv-1#token=secret',
@@ -245,10 +305,13 @@ describe('A session that ends during use', () => {
       await mountSuspended(SessionTimeoutDialog, { attachTo: document.body });
       await flushPromises();
       expect(dialog().open).toBe(true);
+      const signedOut = onSignOut();
 
       await requestAfterTheEnd();
       await nextTask();
 
+      expect(signedOut).toHaveBeenCalledOnce();
+      expect(dialog().open).toBe(true);
       expect(accessibleName(dialog())).toBe('You have been signed out');
       expect(navigate).not.toHaveBeenCalled();
       expect(sessionStorage.getItem(STORAGE)).toBeNull();

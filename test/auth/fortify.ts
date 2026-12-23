@@ -132,10 +132,32 @@ export function fakeTimeoutSignal() {
   });
 }
 
+/** The fake client gives up on a request when its signal does, as the real one; after `fortify()` */
+export function honourSignals() {
+  const send = client.getMockImplementation()!;
+  client.mockImplementation((url: string, options?: { signal?: AbortSignal }) =>
+    Promise.race([
+      send(url, options),
+      new Promise((_, reject) =>
+        options?.signal?.addEventListener('abort', () =>
+          reject(options.signal!.reason),
+        ),
+      ),
+    ]),
+  );
+}
+
 /** Records each `sanctum:login` the layer fires during this test */
 export function onSignIn() {
   const fired = vi.fn();
   onTestFinished(useNuxtApp().hook('sanctum:login', fired));
+  return fired;
+}
+
+/** Records each `sanctum:logout` fired during this test, by a sign-out or for an ended session */
+export function onSignOut() {
+  const fired = vi.fn();
+  onTestFinished(useNuxtApp().hook('sanctum:logout', fired));
   return fired;
 }
 

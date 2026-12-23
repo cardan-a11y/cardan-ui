@@ -249,6 +249,24 @@ describe.each(scenarios)('PasswordResetForm ($name)', (scenario) => {
     expect(signedIn).not.toHaveBeenCalled();
   });
 
+  it('goes to the unreachable page, not the login page, when the API does not say who signed in', async () => {
+    const { save } = await mountReset(
+      '?token=abc123&email=ada%40example.com&redirect=%2Fcourses%2F1',
+      {
+        [reset]: () => ({}),
+        [login]: () => ({}),
+        [identity]: refuse(503),
+      },
+    );
+
+    await save();
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      '/unreachable?redirect=%2Fcourses%2F1',
+    );
+    expect(toasts()).toEqual([]);
+  });
+
   it('hands over to the login page when the sign-in fails, saying the password was saved', async () => {
     const { wrapper, save } = await mountReset(undefined, {
       [reset]: () => ({}),

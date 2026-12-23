@@ -3,6 +3,7 @@ import { flushPromises } from '@vue/test-utils';
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime';
 import { MfaChallenge } from '#components';
 import {
+  useAuth,
   useLoginEmail,
   useMfa,
   useNuxtApp,
@@ -163,8 +164,25 @@ describe.each(scenarios)('MfaChallenge ($name)', (scenario) => {
     ]);
   });
 
-  it('continues when the code was accepted but the identity could not be read', async () => {
+  it('goes to the unreachable page, on the way to where it was headed, when the API does not say who signed in', async () => {
     fortify({ [challenge]: () => ({}), [identity]: refuse(500) });
+    const signedIn = onSignIn();
+    const { wrapper, submit } = await mountChallenge();
+
+    await wrapper.get('input[name="code"]').setValue('123456');
+    await submit().trigger('click');
+    await flushPromises();
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      '/unreachable?redirect=%2Fcourses%2F1',
+    );
+    expect(useAuth().isIdentityUnknown.value).toBe(true);
+    expect(signedIn).not.toHaveBeenCalled();
+    expect(wrapper.get('[role="alert"]').text()).toBe('');
+  });
+
+  it('continues when the code was accepted but the identity is refused', async () => {
+    fortify({ [challenge]: () => ({}), [identity]: refuse(403) });
     const signedIn = onSignIn();
     const { wrapper, submit } = await mountChallenge();
 

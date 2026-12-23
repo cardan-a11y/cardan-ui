@@ -103,16 +103,19 @@ describe('Signing out of a session the API has already ended', () => {
     expect(navigate).toHaveBeenCalledExactlyOnceWith('/login');
   });
 
-  it('stays where it is when that is the sign-out page', async () => {
-    logoutAnswers(401, { message: 'Unauthenticated.' });
-    signIn(user);
-    await mountDialog('/login/');
+  it.each(['/login/', '/Login'])(
+    'stays where it is on %s, the sign-out page',
+    async (path) => {
+      logoutAnswers(401, { message: 'Unauthenticated.' });
+      signIn(user);
+      await mountDialog(path);
 
-    await useLogoutDialog().handleLogout();
+      await useLogoutDialog().handleLogout();
 
-    expect(openDialog()).toBeNull();
-    expect(navigate).not.toHaveBeenCalled();
-  });
+      expect(openDialog()).toBeNull();
+      expect(navigate).not.toHaveBeenCalled();
+    },
+  );
 
   it('keeps the user and the dialog on any other refusal', async () => {
     logoutAnswers(500, { message: 'Server Error' });

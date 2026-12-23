@@ -191,6 +191,58 @@ test('from a page for everyone: a click asks again, in the interface’s languag
   await expect(page).toHaveURL('/auth/private');
 });
 
+for (const secondFactor of [true, false]) {
+  test(`a sign-in ${secondFactor ? 'with a code' : 'with the password alone'} whose user the API does not say: the page says so, and its button goes on to where it was headed`, async ({
+    page,
+    context,
+    baseURL,
+    pageErrors,
+  }) => {
+    pageErrors.expect(BAD_GATEWAY);
+    await context.clearCookies({ name: DEMO_SESSION_COOKIE });
+    await gotoHydrated(page, `/login?redirect=${encodeURIComponent(PRIVATE)}`);
+    const api = await brokenIdentity(page);
+    if (!secondFactor) {
+      await page.route('**/api/login', async (route) => {
+        await context.addCookies([
+          { name: DEMO_SESSION_COOKIE, value: '1', url: baseURL! },
+        ]);
+        await route.fulfill({ json: { two_factor: false } });
+      });
+    }
+
+    await page.getByRole('textbox', { name: 'Email' }).fill('demo@example.com');
+    await page.locator('input[name="password"]').fill('secret');
+    await page.locator('input[name="password"]').press('Enter');
+    if (secondFactor) {
+      const code = page.locator('input[autocomplete="one-time-code"]');
+      await code.fill('123456');
+      await code.press('Enter');
+    }
+
+    await expect(heading(page, TITLE)).toBeVisible();
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === '/unreachable' &&
+        url.searchParams.get('redirect') === PRIVATE,
+    );
+
+    api.answers();
+    await retry(page).click();
+    if (!secondFactor) {
+      // The sign-in is completed only now: its reminder to set up MFA comes first
+      await expect(page).toHaveURL(
+        (url) =>
+          url.pathname === '/mfa-setup' &&
+          url.searchParams.get('redirect') === PRIVATE,
+      );
+      await page.getByRole('button', { name: 'Skip for now' }).click();
+    }
+    await expect(page).toHaveURL(PRIVATE);
+    await expect(heading(page, 'A page for signed-in users')).toBeVisible();
+  });
+}
+
 test('the login page itself, opened directly, stays the login page', async ({
   page,
   pageErrors,

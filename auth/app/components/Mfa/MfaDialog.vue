@@ -93,7 +93,7 @@ const emit = defineEmits<{
       <template v-if="mfaStep === 2">
         <MfaQr />
 
-        <ErrorMessage :data="mfaError" />
+        <ErrorMessage class="mfa-dialog-qr-error" :data="mfaError" />
       </template>
 
       <Form
@@ -180,6 +180,10 @@ const emit = defineEmits<{
      forced-colors mode still, as on AuthPage */
   .mfa-dialog-step {
     outline: 1px solid transparent;
+  }
+
+  .mfa-dialog-qr-error {
+    --error-message-margin-block: var(--space-md) 0;
   }
 
   .mfa-code-confirmation {

@@ -290,8 +290,9 @@ declare global {
     /** How long a request for the user may take, in milliseconds. */
     identityTimeout: number;
     /**
-     * How long a sign-in, challenge or password request may take, in milliseconds;
-     * longer than `identityTimeout`, as the API can have done the work already.
+     * How long a sign-in, challenge, password or MFA settings request may take, in
+     * milliseconds; longer than `identityTimeout`, as the API can have done the
+     * work already.
      */
     signInTimeout: number;
     passwordPolicy: {
@@ -420,7 +421,7 @@ declare module '#app' {
     /**
      * The session ended without a sign-out (a 401). A handler that tells the
      * user so itself sets `announced`: the layer then shows no message and
-     * stays on the page.
+     * stays on the page. `sanctum:logout` fires after it, for the clean-up.
      */
     'cardan-auth:session-ended': (ended: {
       announced: boolean;

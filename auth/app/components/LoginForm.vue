@@ -40,7 +40,7 @@ const {
 /** The address, bindable to share it with another form (`useLoginEmail()`). */
 const email = defineModel<string>('email', { default: '' });
 
-const { loginWithoutRedirect, completeSignIn } = useAuth();
+const { loginWithoutRedirect, completeSignIn, isIdentityUnknown } = useAuth();
 const steps = useSignInSteps();
 
 const password = ref('');
@@ -93,7 +93,7 @@ async function signIn(credentials: { email: string; password: string }) {
     }
 
     const target = await completeSignIn(route);
-    emit('success');
+    if (!isIdentityUnknown.value) emit('success');
 
     if (target !== false) {
       navigating = true;
@@ -183,7 +183,7 @@ onMounted(() => {
 });
 
 const emit = defineEmits<{
-  /** Credentials accepted and the sign-in completed (`completeSignIn()`), before it navigates on. */
+  /** Credentials accepted and the sign-in completed (`completeSignIn()`), before it navigates on; not on the way to `/unreachable`. */
   success: [];
   /** Credentials accepted, but a second factor is required. */
   twoFactor: [];

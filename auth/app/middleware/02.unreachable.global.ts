@@ -1,16 +1,13 @@
 import type { RouteLocationNormalized } from 'vue-router';
 import { loadIdentity } from '../plugins/identity.client';
 
-const withoutTrailingSlash = (path: string) =>
-  path.length > 1 ? path.replace(/\/$/, '') : path;
-
 /** The page for signed-in users that any guard, the module's or an app's, redirected to the login page */
 function pageTurnedAwayFrom(to: RouteLocationNormalized) {
   const asked = to.redirectedFrom;
   const loginPage = useSanctumConfig().redirect.onAuthOnly;
 
-  if (!asked || withoutTrailingSlash(to.path) !== loginPage) return;
-  if (withoutTrailingSlash(asked.path) === loginPage) return;
+  if (!asked || !loginPage || !isSamePath(to.path, loginPage)) return;
+  if (isSamePath(asked.path, loginPage)) return;
 
   const { guestOnly, excluded } = asked.meta.sanctum ?? {};
   return guestOnly || excluded ? undefined : asked;
@@ -22,7 +19,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
   const { isIdentityUnknown } = useAuth();
 
-  if (withoutTrailingSlash(to.path) === UNREACHABLE_PAGE) {
+  if (isSamePath(to.path, UNREACHABLE_PAGE)) {
     if (isIdentityUnknown.value) return;
     return navigateTo(unreachableReturnTarget(to.query.redirect), {
       replace: true,
