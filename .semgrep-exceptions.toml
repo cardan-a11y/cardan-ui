@@ -4,7 +4,7 @@
 #    [[exception]] block from the summary of the red `static` job to here.
 # 2. Fill in `reason` (why it is no vulnerability) and `pr` (the pull request).
 # 3. Give the same reason in the description of the pull request.
-# 4. Another code owner approves it (.github/CODEOWNERS).
+# 4. GitHub asks the other code owners for a review (.github/CODEOWNERS).
 #
 # Inline `nosemgrep` does not work. An exception lapses when the code it
 # matches or its path changes, so the finding is judged again.

@@ -1,5 +1,5 @@
-# The Semgrep check of the CI policy: a change needs the approval of another
-# owner. Three names, so one can approve the pull request of another.
+# The Semgrep check of the CI policy: GitHub asks these owners to review a
+# change. The ruleset of main does not require their approval.
 /.github/semgrep/           @BartCardan @jeroenvanderheijden @martijnhalekor
 /.github/workflows/ci.yml   @BartCardan @jeroenvanderheijden @martijnhalekor
 /.semgrep-exceptions.toml   @BartCardan @jeroenvanderheijden @martijnhalekor
