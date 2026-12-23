@@ -197,6 +197,65 @@ test('MarkdownEditor: a link around code shows as active with the caret in the c
   await expect.poll(() => source(page)).toBe('the `alt`');
 });
 
+test('MarkdownEditor: Ctrl/Cmd+K with the caret in code opens no dialog and announces nothing', async ({
+  page,
+}) => {
+  await gotoHydrated(page, ROUTE);
+  await note(page).click();
+  await page.keyboard.type('`alt`');
+  await page.keyboard.press('ArrowLeft');
+  await expect(
+    noteToolbar(page).getByRole('button', { name: 'Link' }),
+  ).toHaveAttribute('aria-disabled', 'true');
+
+  await page.keyboard.press(`${await mod(page)}+k`);
+  await page.keyboard.type('x');
+  await expect.poll(() => source(page)).toBe('`alxt`');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(section(page).getByRole('status')).toHaveText('');
+});
+
+test('MarkdownEditor: Shift+Enter breaks a line in a paragraph, and does nothing in a heading or a table cell', async ({
+  page,
+}) => {
+  await gotoHydrated(page, ROUTE);
+  const clear = async () => {
+    await page.keyboard.press(`${await mod(page)}+a`);
+    await page.keyboard.press('Backspace');
+  };
+
+  await note(page).click();
+  await page.keyboard.type('Steps:');
+  await page.keyboard.press('Shift+Enter');
+  await page.keyboard.type('1) one');
+  await expect.poll(() => source(page)).toBe('Steps:\\\n1\\) one');
+
+  await clear();
+  await page.keyboard.type('## A');
+  await page.keyboard.press('Shift+Enter');
+  await page.keyboard.type('B');
+  await expect.poll(() => source(page)).toBe('## AB');
+  await expect(note(page).getByRole('heading')).toHaveText('AB');
+
+  await clear();
+  await note(page).evaluate((element) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', '| A |\n| --- |\n| B |');
+    element.dispatchEvent(
+      new ClipboardEvent('paste', { clipboardData: data, bubbles: true }),
+    );
+  });
+  const cell = note(page).getByRole('cell', { name: 'B' });
+  await cell.click();
+  await page.keyboard.press('End');
+  await page.keyboard.press('Shift+Enter');
+  await page.keyboard.type('C');
+  await expect(cell.locator('br:not(.ProseMirror-trailingBreak)')).toHaveCount(
+    0,
+  );
+  await expect.poll(() => source(page)).toBe('| A |\n| --- |\n| BC |\n');
+});
+
 test('MarkdownEditor: a web address typed as code or as a key is no link', async ({
   page,
 }) => {

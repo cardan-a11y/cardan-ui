@@ -294,6 +294,18 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageShortcut));
             stars after an edit and an undo.
           </li>
           <li>
+            Text that markdown would read as syntax stays the text that was
+            typed: a line that starts with <code>1)</code> or <code>#</code>, or
+            an entity such as <code>&amp;nbsp;</code>, is written with a
+            backslash before it.
+          </li>
+          <li>
+            <kbd>Shift</kbd>+<kbd>Enter</kbd> starts a new line in a paragraph,
+            a list item or a quote. It does nothing in a heading or a table
+            cell, where markdown has no line break; a break that is pasted there
+            is saved as a space.
+          </li>
+          <li>
             A code block has a Language select above its code. It lists the
             languages whose colours the editor and MarkdownPreview know, and
             keeps a language it does not list, which a fence named.

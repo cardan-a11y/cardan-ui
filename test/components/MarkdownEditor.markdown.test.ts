@@ -121,6 +121,17 @@ const NOTATIONS: [name: string, text: string][] = [
   ['a numbered list that starts at 3', '3. three\n4. four\n5. five'],
   ['a numbered list with brackets', '1) one\n2) two'],
   ['code in a list', '1. Step:\n\n   ```sh\n   pnpm dev\n   ```\n2. Next'],
+  [
+    'a list whose items start with a block',
+    '- ```\n  code\n  ```\n- > quote\n- ## Heading\n- text',
+  ],
+  ['a numbered item that starts with code', '1. ```sh\n   pnpm dev\n   ```'],
+  ['a list item that is a rule', '- ***\n- text'],
+  ['a list item that starts with a list', '- - nested\n- text'],
+  ['a line break in a list item', '- one\\\n  two\n- three'],
+  ['a line break in bold text', '**one\\\ntwo** three'],
+  ['a line break in a quote', '> one\\\n> two'],
+  ['an escaped entity', 'A &amp;nbsp; and \\&copy; B'],
   ['a task list', '- [ ] open\n- [x] done'],
   ['a code block with a language', '```ts\nconst a = 1;\n\n  indented();\n```'],
   ['a fence in a fence', '~~~\n```\nnested fence\n```\n~~~'],
@@ -202,6 +213,154 @@ describe("MarkdownEditor's markdown", () => {
     const text = createMarkdownCodec(schema).serialize(edited);
 
     expect(render(text)).toContain('href="https://a.test/a%20b%3Cc%3E"');
+  });
+
+  describe('what the writer saw is what the reader gets', () => {
+    type Marks = ('bold' | 'italic' | 'code' | 'kbd' | 'link')[];
+    const text = (value: string, ...marks: Marks) =>
+      schema.text(
+        value,
+        marks.map((name) =>
+          schema.marks[name]!.create(name === 'link' ? { href: '/x' } : null),
+        ),
+      );
+    const br = (...marks: Marks) =>
+      schema.node(
+        'hardBreak',
+        null,
+        undefined,
+        marks.map((name) => schema.marks[name]!.create()),
+      );
+    const block = (type: string, ...children: EditorNode[]) =>
+      schema.node(type, null, children);
+    const write = (...blocks: EditorNode[]) =>
+      createMarkdownCodec(schema).serialize(schema.node('doc', null, blocks));
+    const read = (...blocks: EditorNode[]) => render(write(...blocks)).trim();
+
+    it('writes a line break in a heading or a table cell as a space', () => {
+      expect(read(block('heading', text('A'), br(), text('B')))).toBe(
+        '<h1>A B</h1>',
+      );
+      // A setext heading holds a break in markdown
+      expect(rewritten('A\\\nB\n===')).toBe('# A B');
+
+      const cell = (type: string, ...children: EditorNode[]) =>
+        block('tableRow', block(type, block('paragraph', ...children)));
+      const html = read(
+        block(
+          'table',
+          cell('tableHeader', text('Head')),
+          cell('tableCell', text('A'), br(), text('B')),
+        ),
+      );
+      expect(html).toContain('<td>A B</td>');
+    });
+
+    it.each([
+      '- one',
+      '* one',
+      '+ one',
+      '+',
+      '1. one',
+      '1.',
+      '1) one',
+      '# one',
+      '> one',
+      '  - one',
+      '===',
+      '---',
+      '~~~',
+      '    one',
+    ])('keeps "%s" text, at the start of a block and after a break', (line) => {
+      const shown = line.trim().replace('>', '&gt;');
+
+      expect(read(paragraph(line))).toBe(`<p>${shown}</p>`);
+      const lines = [text('Steps:'), br(), text(line), br(), text(line)];
+      const html = `<p>Steps:<br>\n${shown}<br>\n${shown}</p>`;
+      expect(read(block('paragraph', ...lines))).toBe(html);
+      expect(
+        read(
+          block('bulletList', block('listItem', block('paragraph', ...lines))),
+        ),
+      ).toBe(`<ul>\n<li>${html.slice(3, -4)}</li>\n</ul>`);
+    });
+
+    it('keeps lines that look like a table text', () => {
+      const lines = [text('a | b'), br(), text('| - | - |')];
+      expect(read(block('paragraph', ...lines))).toBe(
+        '<p>a | b<br>\n| - | - |</p>',
+      );
+    });
+
+    it('keeps bold and italic text whole around a line break', () => {
+      const cases: [EditorNode[], string][] = [
+        [[text('Title', 'bold'), br('bold')], '<strong>Title</strong>'],
+        [
+          [text('Title', 'bold'), br('bold'), text('text')],
+          '<strong>Title</strong><br>\ntext',
+        ],
+        [
+          [text('Title', 'bold'), br('bold'), br('bold'), text('text')],
+          '<strong>Title</strong><br>\n<br>\ntext',
+        ],
+        [[text('a'), br('italic'), text('b', 'italic')], 'a<br>\n<i>b</i>'],
+        [
+          [text('a', 'bold'), br('bold'), text('- b', 'bold')],
+          '<strong>a<br>\n- b</strong>',
+        ],
+        [[text('a', 'bold'), br('bold'), text(' ')], '<strong>a</strong>'],
+      ];
+
+      for (const [content, html] of cases) {
+        expect(read(block('paragraph', ...content))).toBe(`<p>${html}</p>`);
+      }
+    });
+
+    it('breaks a line between code and between keys', () => {
+      expect(
+        read(
+          block('paragraph', text('a', 'code'), br('code'), text('b', 'code')),
+        ),
+      ).toBe('<p><code>a</code><br>\n<code>b</code></p>');
+      expect(
+        read(block('paragraph', text('a', 'kbd'), br('kbd'), text('b', 'kbd'))),
+      ).toBe('<p><kbd>a</kbd><br>\n<kbd>b</kbd></p>');
+    });
+
+    it('keeps an entity typed as text, and an ampersand as it is', () => {
+      const typed = 'Use &nbsp; &#8212; &#x2014; or <button> & R&D';
+      expect(read(paragraph(typed))).toBe(
+        '<p>Use &amp;nbsp; &amp;#8212; &amp;#x2014; or &lt;button&gt; &amp; R&amp;D</p>',
+      );
+      expect(write(paragraph('R&D & co; a'))).toBe('R&D & co; a');
+      expect(render(rewritten('A &amp;nbsp; B'))).toBe(
+        render('A &amp;nbsp; B'),
+      );
+    });
+
+    it('keeps equals signs typed as text', () => {
+      expect(read(paragraph('Not ==marked== but a==b==c'))).toBe(
+        '<p>Not ==marked== but a==b==c</p>',
+      );
+      expect(write(paragraph('if a == b == c'))).toBe('if a == b == c');
+    });
+
+    it('writes an address with a space that is its own link as a link', () => {
+      const href = 'https://example.com/my file.pdf';
+      const link = schema.marks.link!.create({ href });
+
+      expect(read(block('paragraph', schema.text(href, [link])))).toContain(
+        'href="https://example.com/my%20file.pdf"',
+      );
+    });
+
+    it('keeps an entity name in the address of a link', () => {
+      const link = schema.marks.link!.create({ href: '/a?b=1&copy;=2' });
+
+      expect(read(block('paragraph', schema.text('text', [link])))).toContain(
+        'href="/a?b=1&amp;copy;=2"',
+      );
+    });
   });
 
   it('leaves out the empty paragraph the editor keeps after a last block', () => {

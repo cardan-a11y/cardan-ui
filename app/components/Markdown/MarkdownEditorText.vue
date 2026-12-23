@@ -239,6 +239,16 @@ function focus() {
   editor.value?.view.focus();
 }
 
+function canLink(instance: Editor) {
+  // A new link at a caret in code would split the code
+  return (
+    !instance.isActive('codeBlock') &&
+    (instance.isActive('link') ||
+      !instance.state.selection.empty ||
+      !instance.isActive('code'))
+  );
+}
+
 function report() {
   const instance = editor.value;
   if (!instance) return;
@@ -279,12 +289,7 @@ function report() {
     },
     link: {
       pressed: instance.isActive('link'),
-      // A new link at a caret in code would split the code
-      available:
-        !instance.isActive('codeBlock') &&
-        (instance.isActive('link') ||
-          !instance.state.selection.empty ||
-          !instance.isActive('code')),
+      available: canLink(instance),
     },
     undo: { available: can.undo() },
     redo: { available: can.redo() },
@@ -349,7 +354,7 @@ watch(linkAddress, () => (linkError.value = undefined));
 
 function openLink(fromToolbar = false) {
   const instance = editor.value;
-  if (!instance || disabled || readonly) return;
+  if (!instance || disabled || readonly || !canLink(instance)) return;
 
   linkFromToolbar = fromToolbar;
   linkActive.value = instance.isActive('link');

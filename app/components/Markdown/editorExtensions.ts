@@ -61,17 +61,33 @@ const CodeBlock = StockCodeBlock.extend({
   },
 });
 
+/** Blocks of one line in markdown: Shift+Enter adds no break there */
+const ONE_LINE = ['heading', 'tableCell', 'tableHeader'];
+
 /**
  * StarterKit's inline code excludes every other mark; markdown has it in a
- * link, bold, italic, struck and marked text
+ * link, bold, italic, struck and marked text. Its line break goes in a
+ * heading and a table cell too, where Shift+Enter does nothing here.
  */
 const Kit = StarterKit.extend({
   addExtensions() {
-    return (this.parent?.() ?? []).map((extension) =>
-      extension.name === 'code'
-        ? extension.extend({ excludes: 'code kbd', priority: INNERMOST })
-        : extension,
-    );
+    return (this.parent?.() ?? []).map((extension) => {
+      if (extension.name === 'code') {
+        return extension.extend({ excludes: 'code kbd', priority: INNERMOST });
+      }
+      if (extension.name === 'hardBreak') {
+        return extension.extend({
+          addKeyboardShortcuts() {
+            const add = () =>
+              ONE_LINE.some((name) => this.editor.isActive(name)) ||
+              this.editor.commands.setHardBreak();
+
+            return { 'Mod-Enter': add, 'Shift-Enter': add };
+          },
+        });
+      }
+      return extension;
+    });
   },
 });
 
