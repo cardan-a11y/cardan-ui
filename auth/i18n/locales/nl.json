@@ -134,6 +134,11 @@
     },
     "ended": "Je bent uitgelogd: je sessie is afgelopen. Log opnieuw in om verder te gaan waar je was."
   },
+  "unreachable": {
+    "title": "De app is nu niet bereikbaar",
+    "description": "Dit ligt niet aan je account. Probeer het over een paar minuten opnieuw.",
+    "retry": "Opnieuw proberen"
+  },
   "profile": {
     "details-heading": "Je gegevens",
     "job-function": "Functie",

@@ -101,21 +101,22 @@ describe('A session that ends during use', () => {
     expect(useMfaSetupReminder().isReminderPending.value).toBe(false);
   });
 
-  it.each(['/invitations/inv-1#token=secret', '/reset-password/secret'])(
-    'keeps the secret of %s out of the login page’s address',
-    async (path) => {
-      useCardanAuthConfig().authPages = ['/invitations/'];
-      await useRouter().push(path);
+  it.each([
+    '/invitations/inv-1#token=secret',
+    '/Invitations/inv-1#token=secret',
+    '/reset-password/secret',
+  ])('keeps the secret of %s out of the login page’s address', async (path) => {
+    useCardanAuthConfig().authPages = ['/invitations/'];
+    await useRouter().push(path);
 
-      await requestAfterTheEnd();
-      await nextTask();
+    await requestAfterTheEnd();
+    await nextTask();
 
-      expect(navigate).toHaveBeenCalledExactlyOnceWith(
-        { path: '/login', query: { locale: 'en' } },
-        { external: true },
-      );
-    },
-  );
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      { path: '/login', query: { locale: 'en' } },
+      { external: true },
+    );
+  });
 
   it('goes back to the destination of the setup page it ended on', async () => {
     await useRouter().push('/mfa-setup?redirect=/buttons?tab=2');

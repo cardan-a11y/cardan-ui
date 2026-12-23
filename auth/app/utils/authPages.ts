@@ -1,3 +1,6 @@
+/** The page in place of the login page while the API does not say who the user is */
+export const UNREACHABLE_PAGE = '/unreachable';
+
 /**
  * The layer's sign-in pages, for `isAuthPage()`: the frame an app shows
  * without navigation.
@@ -9,13 +12,14 @@ export const AUTH_PAGES: readonly string[] = [
   '/reset-password/',
   '/two-factor-authentication',
   '/mfa-setup',
+  UNREACHABLE_PAGE,
 ];
 
 /**
  * Whether a path, with or without its query and hash, is a sign-in page: one
  * of `AUTH_PAGES` or of the app's `cardanAuth.authPages`, where an entry that
- * ends in `/` is a prefix (`/invitations/` matches `/invitations/abc`). A
- * trailing slash is ignored, as nuxt-auth-sanctum does: `/login/` is `/login`.
+ * ends in `/` is a prefix (`/invitations/` matches `/invitations/abc`). Letter
+ * case and a trailing slash are ignored, as vue-router does: `/Login/` is `/login`.
  */
 export function isAuthPage(path: string): boolean {
   return matchesPage(path, AUTH_PAGES) || isAppAuthPage(path);
@@ -38,13 +42,38 @@ export function returnPath(fullPath: string): string | undefined {
 }
 
 function matchesPage(path: string, pages: readonly string[]): boolean {
-  const pathname = path.split(/[?#]/, 1)[0]!;
+  const pathname = path.split(/[?#]/, 1)[0]!.toLowerCase();
   const trimmed =
     pathname.length > 1 && pathname.endsWith('/')
       ? pathname.slice(0, -1)
       : pathname;
 
-  return pages.some((page) =>
-    page.endsWith('/') ? pathname.startsWith(page) : trimmed === page,
-  );
+  return pages
+    .map((page) => page.toLowerCase())
+    .some((page) =>
+      page.endsWith('/') ? pathname.startsWith(page) : trimmed === page,
+    );
+}
+
+/** Where `/unreachable` leads once the API answers: the page in its `?redirect=`, else `onLogin` */
+export function unreachableReturnTarget(requested: unknown): string {
+  return appPath(requested) ?? (useSanctumConfig().redirect.onLogin || '/');
+}
+
+/** A `?redirect=` as a path of this app; `undefined` for anything the browser would take elsewhere */
+export function appPath(requested: unknown): string | undefined {
+  if (typeof requested !== 'string' || !requested.startsWith('/')) return;
+
+  const base = 'http://localhost';
+  let url: URL;
+  let decoded: string;
+  try {
+    url = new URL(requested, base);
+    decoded = decodeURIComponent(url.pathname);
+  } catch {
+    return;
+  }
+
+  if (url.origin !== base || /^\/\s*[/\\]/.test(decoded)) return;
+  return url.pathname + url.search + url.hash;
 }

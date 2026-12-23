@@ -1,13 +1,22 @@
-import { describe, it, expect, onTestFinished, vi } from 'vitest';
+import { beforeAll, describe, it, expect, onTestFinished, vi } from 'vitest';
+import { defineComponent } from 'vue';
 import { flushPromises } from '@vue/test-utils';
 import { mockNuxtImport, registerEndpoint } from '@nuxt/test-utils/runtime';
 import { createFetch } from 'ofetch';
-import { useNuxtApp, useRuntimeConfig, useSanctumAuth } from '#imports';
+import {
+  navigateTo,
+  useAuth,
+  useCardanAuthConfig,
+  useNuxtApp,
+  useRouter,
+  useRuntimeConfig,
+  useSanctumAuth,
+} from '#imports';
 import identityPlugin, {
   loadIdentity,
 } from '../../auth/app/plugins/identity.client';
 import identityServerPlugin from '../../auth/app/plugins/identity.server';
-import { signIn, useScenario } from './fortify';
+import { fakeTimeoutSignal, signIn, useScenario } from './fortify';
 import { academy, auditor } from './scenarios';
 
 // The real Sanctum client, unless a test puts another in its place
@@ -85,23 +94,14 @@ function stallingClient() {
   return { client, fetch };
 }
 
-/** `AbortSignal.timeout()` on the timers vitest fakes, which its own are not */
-function fakeTimeoutSignal() {
-  vi.useFakeTimers();
-  const timeout = vi
-    .spyOn(AbortSignal, 'timeout')
-    .mockImplementation((ms: number) => {
-      const controller = new AbortController();
-      setTimeout(
-        () => controller.abort(new DOMException('Timed out', 'TimeoutError')),
-        ms,
-      );
-      return controller.signal;
-    });
-  onTestFinished(() => {
-    timeout.mockRestore();
-    vi.useRealTimers();
+/** A client whose every request fails without an answer */
+function failedConnection() {
+  const fetch = () => Promise.reject(new TypeError('Failed to fetch'));
+  clientOverride.current = createFetch({ fetch }).create({
+    baseURL: 'https://api.example.com',
+    retry: false,
   });
+  onTestFinished(() => (clientOverride.current = undefined));
 }
 
 async function settled(promise: Promise<unknown>) {
@@ -165,18 +165,67 @@ describe('identity load (Academy)', () => {
   });
 
   it.each([
-    ['a server error', 500],
     ['a guest (401)', 401],
     ['an expired session (419)', 419],
-  ])('resolves as a guest after %s, and asks once', async (_, status) => {
-    const api = identityApi(user, () =>
-      json({ message: 'Nope.' }, status as number),
-    );
+    ['a refusal (403)', 403],
+    ['an endpoint that is not there (404)', 404],
+  ])('is a guest after %s, and asks once', async (_, status) => {
+    const api = identityApi(user, () => json({ message: 'Nope.' }, status));
 
     await expect(loadIdentity()).resolves.toBeUndefined();
 
     expect(api).toHaveBeenCalledOnce();
-    expect(useSanctumAuth().user.value).toBeNull();
+    expect(useAuth().user.value).toBeNull();
+    expect(useAuth().isIdentityUnknown.value).toBe(false);
+  });
+
+  it.each([
+    ['a server error (500)', 500],
+    ['a gateway without an API behind it (502)', 502],
+    ['a timeout on the way (408)', 408],
+    ['too many requests (429)', 429],
+  ])('leaves open who asked after %s, and asks once', async (_, status) => {
+    const api = identityApi(user, () => json({ message: 'Nope.' }, status));
+
+    await expect(loadIdentity()).resolves.toBeUndefined();
+
+    expect(api).toHaveBeenCalledOnce();
+    expect(useAuth().user.value).toBeNull();
+    expect(useAuth().isIdentityUnknown.value).toBe(true);
+  });
+
+  it('leaves open who asked after a failed connection', async () => {
+    failedConnection();
+
+    await loadIdentity();
+
+    expect(useAuth().user.value).toBeNull();
+    expect(useAuth().isIdentityUnknown.value).toBe(true);
+  });
+
+  it('knows a guest again after a sign-in and a sign-out', async () => {
+    identityApi(user, () => json({}, 500));
+    await loadIdentity();
+
+    signIn(academy.user());
+    expect(useAuth().isIdentityUnknown.value).toBe(false);
+    useSanctumAuth().user.value = null;
+    expect(useAuth().isIdentityUnknown.value).toBe(false);
+  });
+
+  it('takes its limit from `cardanAuth.identityTimeout`', async () => {
+    const settings = useCardanAuthConfig();
+    settings.identityTimeout = 2_000;
+    onTestFinished(() => void (settings.identityTimeout = 10_000));
+    clientOverride.current = hangingClient().client;
+    onTestFinished(() => (clientOverride.current = undefined));
+    fakeTimeoutSignal();
+
+    const ready = loadIdentity();
+    await vi.advanceTimersByTimeAsync(1_999);
+    expect(await settled(ready)).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await settled(ready)).toBe(true);
   });
 
   it('gives up after 10 seconds, without asking again', async () => {
@@ -195,6 +244,7 @@ describe('identity load (Academy)', () => {
     await vi.advanceTimersByTimeAsync(60_000);
     expect(fetch).toHaveBeenCalledOnce();
     expect(useSanctumAuth().user.value).toBeNull();
+    expect(useAuth().isIdentityUnknown.value).toBe(true);
   });
 
   it('gives up after 10 seconds on an answer that stalls half way', async () => {
@@ -213,7 +263,7 @@ describe('identity load (Academy)', () => {
     expect(useSanctumAuth().user.value).toBeNull();
   });
 
-  it('stays a guest when the address answers 200 with an HTML page', async () => {
+  it('leaves open who asked when the address answers 200 with an HTML page', async () => {
     identityApi(
       user,
       () =>
@@ -225,6 +275,7 @@ describe('identity load (Academy)', () => {
     await loadIdentity();
 
     expect(useSanctumAuth().user.value).toBeNull();
+    expect(useAuth().isIdentityUnknown.value).toBe(true);
   });
 
   it("fails loudly when it runs before nuxt-auth-sanctum's plugin", () => {
@@ -275,6 +326,129 @@ describe('identity load (Academy)', () => {
       data: academy.user({ name: 'Grace Hopper' }),
     });
   });
+});
+
+describe('a page for signed-in users, before the user is known', () => {
+  useScenario(academy);
+
+  const { user } = academy.sanctum.endpoints;
+  const page = defineComponent({ render: () => null });
+
+  beforeAll(() => {
+    const router = useRouter();
+    router.addRoute({ path: '/dashboard', component: page });
+    // nuxt-auth-sanctum's own guard, and one an app wrote itself
+    router.addRoute({
+      path: '/courses',
+      component: page,
+      meta: { middleware: ['sanctum:auth'] },
+    });
+    router.addRoute({
+      path: '/own-guard',
+      component: page,
+      meta: {
+        middleware: [
+          () => (useAuth().user.value ? undefined : navigateTo('/login')),
+        ],
+      },
+    });
+  });
+
+  /** Where a navigation ends */
+  async function open(path: string) {
+    await useRouter().push(path);
+    const { path: at, query } = useRouter().currentRoute.value;
+    return { at, redirect: query.redirect };
+  }
+
+  it.each([
+    ['a 500', () => void identityApi(user, () => json({}, 500))],
+    ['a failed connection', failedConnection],
+  ])('%s: not the login page', async (_, fail) => {
+    fail();
+    await loadIdentity();
+
+    expect(await open('/courses?tab=mine#list')).toEqual({
+      at: '/unreachable',
+      redirect: '/courses?tab=mine#list',
+    });
+    expect((await open('/own-guard')).at).toBe('/unreachable');
+  });
+
+  it('a timeout: not the login page', async () => {
+    clientOverride.current = hangingClient().client;
+    onTestFinished(() => (clientOverride.current = undefined));
+    fakeTimeoutSignal();
+    const ready = loadIdentity();
+    await vi.advanceTimersByTimeAsync(10_000);
+    await ready;
+
+    const navigation = open('/courses');
+    await vi.waitFor(() => expect(vi.getTimerCount()).toBeGreaterThan(0));
+    await vi.advanceTimersByTimeAsync(10_000);
+
+    expect((await navigation).at).toBe('/unreachable');
+  });
+
+  it('a 401: the login page, as for any guest', async () => {
+    identityApi(user, () => json({}, 401));
+    await loadIdentity();
+
+    expect(await open('/courses')).toEqual({
+      at: '/login',
+      redirect: '/courses',
+    });
+  });
+
+  it('a navigation later on asks again, and goes by that answer', async () => {
+    // Without it nuxt-auth-sanctum's guard asks for the user once more
+    document.cookie = 'XSRF-TOKEN=token; path=/';
+    onTestFinished(
+      () => void (document.cookie = 'XSRF-TOKEN=; path=/; max-age=0'),
+    );
+    const answers = [json({}, 500), json({ data: academy.user() })];
+    const api = identityApi(user, () => answers.shift()!);
+    await loadIdentity();
+
+    expect((await open('/courses')).at).toBe('/courses');
+    expect(api).toHaveBeenCalledTimes(2);
+  });
+
+  it('a 401 to that second question: the login page', async () => {
+    const answers = [json({}, 500), json({}, 401)];
+    identityApi(user, () => answers.shift()!);
+    await loadIdentity();
+
+    expect(await open('/courses')).toEqual({
+      at: '/login',
+      redirect: '/courses',
+    });
+  });
+
+  it('leaves the pages that need no sign-in alone, the login page included', async () => {
+    const api = identityApi(user, () => json({}, 500));
+    await loadIdentity();
+
+    for (const path of ['/dashboard', '/login', '/forgot-password']) {
+      expect((await open(path)).at).toBe(path);
+    }
+    expect(api).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['the page asked for', '/courses?tab=mine', '/courses?tab=mine'],
+    ['`onLogin` without one', undefined, '/dashboard'],
+    ['`onLogin` for another site', '//evil.com', '/dashboard'],
+  ])(
+    '/unreachable leads a known user on to %s',
+    async (_, redirect, expected) => {
+      signIn(academy.user());
+
+      await useRouter().push({ path: '/unreachable', query: { redirect } });
+
+      expect(useRouter().currentRoute.value.fullPath).toBe(expected);
+    },
+  );
 });
 
 describe('identity load (Auditor)', () => {

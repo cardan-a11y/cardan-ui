@@ -80,6 +80,7 @@ export default defineNuxtConfig({
     '/reset-password/**': { ssr: false },
     '/two-factor-authentication': { ssr: false },
     '/mfa-setup': { ssr: false },
+    '/unreachable': { ssr: false },
   },
 
   // Netlify builds from the repository root, so it looks for the publish

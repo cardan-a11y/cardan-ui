@@ -3,7 +3,7 @@
  * Asks for a reset link (`endpoints.forgotPassword`). The Cardan APIs answer
  * the same whether or not the address has an account, so this form does too.
  */
-const { client } = useAuth();
+const send = useSignInClient();
 const { endpoints } = useCardanAuthConfig();
 
 const email = useLoginEmail();
@@ -23,7 +23,7 @@ async function requestResetLink() {
   loading.value = true;
 
   try {
-    await client(endpoints.forgotPassword, {
+    await send(endpoints.forgotPassword, {
       method: 'POST',
       body: { email: email.value },
     });

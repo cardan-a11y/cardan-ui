@@ -29,14 +29,9 @@ test('the first page comes with the server’s HTML; another page sends one requ
 
   await expect(pagination).toContainText('page 2 of');
   await expect(table.getByRole('rowheader').first()).not.toHaveText(first!);
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          document.activeElement?.querySelector('table caption')?.textContent,
-      ),
-    )
-    .toBe('Success criteria from an API');
+  await expect(
+    page.locator('[tabindex="-1"]', { has: table }).last(),
+  ).toBeFocused();
   expect(requests).toEqual(['?page=2&per_page=5']);
 
   await page

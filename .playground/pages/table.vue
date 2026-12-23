@@ -171,7 +171,7 @@ watch([rows, errorData], () => focusResults());
   <Button type="button" label="Reset filter" @click="reset()" />
 </Form>
 
-<Pagination v-model:page="page" :meta />`;
+<Pagination v-model:page="page" :meta hide-page-sizes />`;
 
 function handlePageChange(pageNumber: number) {
   const start = (pageNumber - 1) * pageSize.value;

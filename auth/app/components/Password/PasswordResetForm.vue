@@ -5,7 +5,8 @@
  * link it shows an email field; `?first_password=1` speaks of setting one.
  */
 const route = useRoute();
-const { client, loginWithoutRedirect, completeSignIn } = useAuth();
+const { loginWithoutRedirect, completeSignIn } = useAuth();
+const send = useSignInClient();
 const { endpoints } = useCardanAuthConfig();
 const { minLength, maxLength } = usePasswordPolicy();
 const loginEmail = useLoginEmail();
@@ -31,7 +32,7 @@ async function resetPassword() {
   loading.value = true;
 
   try {
-    await client(endpoints.resetPassword, {
+    await send(endpoints.resetPassword, {
       method: 'POST',
       body: {
         token: token.value,

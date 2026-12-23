@@ -287,6 +287,13 @@ declare global {
     updatePasswordMethod: UpdatePasswordMethod;
     /** `PUT` on the Academy's API, `PATCH` on the Auditor's; All-Access takes both. */
     profileMethod: ProfileMethod;
+    /** How long a request for the user may take, in milliseconds. */
+    identityTimeout: number;
+    /**
+     * How long a sign-in, challenge or password request may take, in milliseconds;
+     * longer than `identityTimeout`, as the API can have done the work already.
+     */
+    signInTimeout: number;
     passwordPolicy: {
       /** Shown until the policy endpoint answers, or as the policy without one. */
       minLength: number;

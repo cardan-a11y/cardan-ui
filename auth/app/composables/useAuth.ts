@@ -8,6 +8,9 @@ export function useAuth() {
   const nuxtApp = useNuxtApp();
   const client = useSanctumClient();
   const config = useSanctumConfig();
+  const settings = useCardanAuthConfig();
+  const send = useSignInClient();
+  const identityUnknown = useIdentityUnknown();
 
   const { user, isAuthenticated, init, login, logout, refreshIdentity } =
     useSanctumAuth<{ data: AuthUser }>();
@@ -30,7 +33,7 @@ export function useAuth() {
       throw new Error('`sanctum.endpoints.login` is not configured');
     }
 
-    return await client<LoginResponse>(config.endpoints.login, {
+    return await send<LoginResponse>(config.endpoints.login, {
       method: 'POST',
       body: credentials,
     });
@@ -45,23 +48,8 @@ export function useAuth() {
     route: RouteLocationNormalized = useRoute(),
   ): string | false {
     if (config.redirect.keepRequestedRoute) {
-      const requested = route.query.redirect;
-
-      if (typeof requested === 'string' && requested.startsWith('/')) {
-        const base = 'http://localhost';
-        const url = new URL(requested, base);
-
-        let decoded: string;
-        try {
-          decoded = decodeURIComponent(url.pathname);
-        } catch {
-          decoded = '//';
-        }
-
-        if (url.origin === base && !/^\/\s*[/\\]/.test(decoded)) {
-          return url.pathname + url.search + url.hash;
-        }
-      }
+      const requested = appPath(route.query.redirect);
+      if (requested) return requested;
     }
 
     return config.redirect.onLogin ?? '/';
@@ -80,7 +68,12 @@ export function useAuth() {
   ): Promise<string | false> {
     const target = loginRedirectTarget(route);
 
-    await refreshIdentity();
+    // nuxt-auth-sanctum 3.2.0's `refreshIdentity()` takes no signal: this is its body with one,
+    // until it takes fetch options as `logout()` does; test/auth/sanctumLimits.test.ts pins both
+    user.value = await client<{ data: AuthUser }>(config.endpoints.user!, {
+      signal: AbortSignal.timeout(settings.identityTimeout),
+    });
+    await nuxtApp.callHook('sanctum:refresh');
     await nuxtApp.callHook('sanctum:login');
 
     if (!secondFactor) {
@@ -138,6 +131,8 @@ export function useAuth() {
     userName,
     userInitials,
     isAuthenticated,
+    /** No user, and the API did not say it is a guest: no answer in time, or a server error */
+    isIdentityUnknown: readonly(identityUnknown),
     init,
     login,
     loginWithoutRedirect,

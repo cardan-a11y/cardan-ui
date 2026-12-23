@@ -3,7 +3,7 @@
  * Changes the signed-in user's password (`endpoints.updatePassword`), for an
  * account settings page.
  */
-const { client } = useAuth();
+const send = useSignInClient();
 const { endpoints, updatePasswordMethod } = useCardanAuthConfig();
 
 const { createToast, hideToast } = useToast();
@@ -26,7 +26,7 @@ async function updatePassword() {
   if (savedToastId) hideToast(savedToastId);
 
   try {
-    await client(endpoints.updatePassword, {
+    await send(endpoints.updatePassword, {
       method: updatePasswordMethod,
       body: {
         current_password: currentPassword.value,
