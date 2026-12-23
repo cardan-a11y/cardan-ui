@@ -29,7 +29,7 @@ function stateFrom(error: unknown): SignInState | null {
  * Each call answers the new state; a refusal throws.
  */
 export function useSignInSteps() {
-  const { client } = useAuth();
+  const send = useSignInClient();
   const { endpoints } = useCardanAuthConfig();
   const sanctumEndpoints = useSanctumConfig().endpoints;
 
@@ -46,7 +46,7 @@ export function useSignInSteps() {
     body?: Record<string, unknown>,
   ) {
     try {
-      const answer = await client<{ data: SignInState }>(
+      const answer = await send<{ data: SignInState }>(
         endpoints[key] as string,
         { method, body },
       );
@@ -62,7 +62,7 @@ export function useSignInSteps() {
 
   /** Where the session stands; the CSRF cookie first, as the steps live in the session. */
   async function load() {
-    if (sanctumEndpoints.csrf) await client(sanctumEndpoints.csrf);
+    if (sanctumEndpoints.csrf) await send(sanctumEndpoints.csrf);
     await call('signInState', 'GET');
   }
 

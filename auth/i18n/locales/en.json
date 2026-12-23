@@ -134,6 +134,11 @@
     },
     "ended": "You have been signed out: your session has ended. Sign in again to continue where you were."
   },
+  "unreachable": {
+    "title": "The app can't be reached right now",
+    "description": "This isn't a problem with your account. Try again in a few minutes.",
+    "retry": "Try again"
+  },
   "profile": {
     "details-heading": "Your details",
     "job-function": "Job function",

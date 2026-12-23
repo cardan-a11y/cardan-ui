@@ -113,6 +113,25 @@ export function pending(value: unknown = {}) {
   };
 }
 
+/** `AbortSignal.timeout()` on the timers vitest fakes, which its own are not */
+export function fakeTimeoutSignal() {
+  vi.useFakeTimers();
+  const timeout = vi
+    .spyOn(AbortSignal, 'timeout')
+    .mockImplementation((ms: number) => {
+      const controller = new AbortController();
+      setTimeout(
+        () => controller.abort(new DOMException('Timed out', 'TimeoutError')),
+        ms,
+      );
+      return controller.signal;
+    });
+  onTestFinished(() => {
+    timeout.mockRestore();
+    vi.useRealTimers();
+  });
+}
+
 /** Records each `sanctum:login` the layer fires during this test */
 export function onSignIn() {
   const fired = vi.fn();

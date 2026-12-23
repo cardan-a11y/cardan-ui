@@ -12,6 +12,7 @@ export default defineNuxtPlugin({
   setup(nuxtApp) {
     const user = useSanctumUser<{ data: AuthUser }>();
     const { endpoints } = useSanctumConfig();
+    const settings = useCardanAuthConfig();
 
     let asksOnReturn = document.hidden || !document.hasFocus();
     let askedThisReturn = false;
@@ -70,7 +71,7 @@ export default defineNuxtPlugin({
         return;
 
       askedThisReturn = true;
-      latestSignal = identitySignal();
+      latestSignal = identitySignal(settings.identityTimeout);
       const current = read(endpoints.user, latestSignal).finally(() => {
         if (reading === current) reading = undefined;
       });

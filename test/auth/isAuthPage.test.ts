@@ -29,6 +29,7 @@ describe('isAuthPage() (Auditor)', () => {
       '/reset-password/',
       '/two-factor-authentication',
       '/mfa-setup',
+      '/unreachable',
     ]);
   });
 

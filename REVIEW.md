@@ -63,10 +63,17 @@ mouse, keyboard and screen reader user. Walk each flow the diff touches,
 following `auth/README.md` (Usage and Accessibility):
 
 - **Start-up**: the identity is asked once, in the browser only, and
-  `$identityReady` resolves after an answer, a failure or the 10 s timeout,
-  never rejecting; `00.identity.global` waits for it before the other
-  middleware, except with `meta.waitForIdentity: false`. A slow or failing
-  API leaves a guest, not a blank or stuck page.
+  `$identityReady` resolves after an answer, a failure or
+  `cardanAuth.identityTimeout` (10 s), never rejecting; `00.identity.global`
+  waits for it before the other middleware, except with
+  `meta.waitForIdentity: false`. A 401, 419 or other refusal is a guest; no
+  answer, a 5xx, 408, 429 or a 2xx without a payload is a guest with
+  `useAuth().isIdentityUnknown`, never a blank or stuck page.
+- **API unreachable**: with `isIdentityUnknown`, a guard's redirect to the
+  login page becomes `/unreachable?redirect=`, without a flash of either
+  page. A page that needs no sign-in and `/login` opened directly stay.
+  "Try again" asks once more and goes on to the page asked for, or for a
+  guest to `/login`; a press that fails again is announced and keeps focus.
 - **Language**: a route's `meta.locale` wins for everyone; `?locale=` only on
   the four signed-out pages, for a visitor; else the profile's
   `localeFields`, on the first navigation, a sign-in, a saved profile and
@@ -76,7 +83,9 @@ following `auth/README.md` (Usage and Accessibility):
   continues to `?redirect=`. A redirect to another site must fall back to
   `redirect.onLogin` (`useAuth()`). When Fortify answers `two_factor: true`,
   it goes to `/two-factor-authentication` with the `?redirect=` carried
-  along.
+  along. A sign-in, challenge or password request without an answer ends
+  after `cardanAuth.signInTimeout` (30 s) in the form's error, and the form
+  can be sent again.
 - **Sign-in challenge**: an app code or a recovery code; the page keeps
   `sanctum: { guestOnly: true }`, since the user is not signed in until the
   code is accepted.

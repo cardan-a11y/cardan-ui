@@ -26,7 +26,8 @@ export const AUTH_PAGES: Record<
   {
     /** The addresses, with the query a real visit carries */
     paths: string[];
-    state: 'visitor' | 'signed-in';
+    /** `unreachable`: the API does not say who the user is */
+    state: 'visitor' | 'signed-in' | 'unreachable';
   }
 > = {
   '/forgot-password': { paths: ['/forgot-password'], state: 'visitor' },
@@ -43,6 +44,10 @@ export const AUTH_PAGES: Record<
   '/two-factor-authentication': {
     paths: ['/two-factor-authentication'],
     state: 'visitor',
+  },
+  '/unreachable': {
+    paths: ['/unreachable?redirect=%2Fauth%2Fprivate'],
+    state: 'unreachable',
   },
 };
 
@@ -173,13 +178,25 @@ export async function gotoAuthPage(
     ]);
   }
 
+  if (state === 'unreachable') {
+    // The app's own HTML in place of the API: no console error, as a 502 gives
+    await page.route('**/api/user', (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }),
+    );
+  }
+
   if (!dutch) {
     await gotoHydrated(page, path);
-  } else if (state === 'signed-in') {
+  } else if (state !== 'visitor') {
     // `?locale=` is for a visitor: a user switches on the way here
     await gotoHydrated(page, '/auth');
     await switchToDutch(page);
-    await page.getByRole('link', { name: 'MFA setup' }).click();
+    await page
+      .getByRole('link', {
+        name:
+          state === 'signed-in' ? 'MFA setup' : 'A page for signed-in users',
+      })
+      .click();
   } else {
     address.searchParams.set('locale', 'nl');
     await gotoHydrated(page, address.pathname + address.search);

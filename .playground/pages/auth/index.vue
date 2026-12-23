@@ -27,7 +27,10 @@ useHead({ title: 'Sign-in and MFA' });
         token <code>wrong</code> does the same. In steps, an address that starts
         with <code>first</code> gets the first-time step and one with
         <code>busy</code> the limit on attempts; the choice stays until the
-        other link.
+        other link. The page for signed-in users sends a visitor to the login
+        page; while the API does not answer it shows
+        <code>/unreachable</code> instead: block <code>/api/user</code> in the
+        browser's network tools and reload it.
       </p>
 
       <Card>
@@ -70,6 +73,9 @@ useHead({ title: 'Sign-in and MFA' });
             </NuxtLink>
           </li>
           <li><NuxtLink to="/mfa-setup">MFA setup</NuxtLink></li>
+          <li>
+            <NuxtLink to="/auth/private">A page for signed-in users</NuxtLink>
+          </li>
         </ul>
       </Card>
     </section>

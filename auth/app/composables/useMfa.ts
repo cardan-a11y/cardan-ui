@@ -2,6 +2,7 @@
 export function useMfa() {
   const { client, refreshIdentity, loginRedirectTarget, completeSignIn } =
     useAuth();
+  const send = useSignInClient();
   const { withPasswordConfirmation } = usePasswordConfirmation();
   const { endpoints } = useCardanAuthConfig();
   const { createToast } = useToast();
@@ -238,7 +239,7 @@ export function useMfa() {
     const requestedRedirect = route.query.redirect;
 
     try {
-      await client(endpoints.twoFactorChallenge, {
+      await send(endpoints.twoFactorChallenge, {
         method: 'POST',
         body: mfaCredentials.value,
       });

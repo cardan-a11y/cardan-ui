@@ -1,3 +1,6 @@
+/** The page in place of the login page while the API does not say who the user is */
+export const UNREACHABLE_PAGE = '/unreachable';
+
 /**
  * The layer's sign-in pages, for `isAuthPage()`: the frame an app shows
  * without navigation.
@@ -9,6 +12,7 @@ export const AUTH_PAGES: readonly string[] = [
   '/reset-password/',
   '/two-factor-authentication',
   '/mfa-setup',
+  UNREACHABLE_PAGE,
 ];
 
 /**
@@ -47,4 +51,27 @@ function matchesPage(path: string, pages: readonly string[]): boolean {
   return pages.some((page) =>
     page.endsWith('/') ? pathname.startsWith(page) : trimmed === page,
   );
+}
+
+/** Where `/unreachable` leads once the API answers: the page in its `?redirect=`, else `onLogin` */
+export function unreachableReturnTarget(requested: unknown): string {
+  return appPath(requested) ?? (useSanctumConfig().redirect.onLogin || '/');
+}
+
+/** A `?redirect=` as a path of this app; `undefined` for anything the browser would take elsewhere */
+export function appPath(requested: unknown): string | undefined {
+  if (typeof requested !== 'string' || !requested.startsWith('/')) return;
+
+  const base = 'http://localhost';
+  let url: URL;
+  let decoded: string;
+  try {
+    url = new URL(requested, base);
+    decoded = decodeURIComponent(url.pathname);
+  } catch {
+    return;
+  }
+
+  if (url.origin !== base || /^\/\s*[/\\]/.test(decoded)) return;
+  return url.pathname + url.search + url.hash;
 }
