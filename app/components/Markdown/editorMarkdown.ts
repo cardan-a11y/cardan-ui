@@ -182,12 +182,12 @@ const ENTITY = /&(?=(?:#x[\da-f]{1,6}|#\d{1,7}|[a-z][a-z\d]{1,31});)/gi;
 /** What starts marked text (`==text==`) */
 const MARKED = /=(?==+(?:[^\s=]|$))/g;
 
-/** Text at the start of a line, where markdown reads a list, a heading or a table */
+/** Text at the start of a line, where markdown reads a list, a heading, a table or a callout */
 function escapedLine(state: MarkdownSerializerState, text: string) {
   return state
     .esc(text.replace(/^[ \t]+(?=\S)/, ''), true)
     .replace(/^(\d+)([.)])(?=\s|$)/, '$1\\$2')
-    .replace(/^(?:\+$|[=|]|:(?=-))/, '\\$&');
+    .replace(/^(?:\+$|[=|]|:(?=-|::+(?:callout|\s*$)))/, '\\$&');
 }
 
 function startsLine(parent: EditorNode, index: number) {

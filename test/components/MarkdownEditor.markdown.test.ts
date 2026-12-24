@@ -301,6 +301,21 @@ describe("MarkdownEditor's markdown", () => {
       );
     });
 
+    it('keeps the lines of a callout typed as text', () => {
+      const [open, close] = [paragraph(':::callout'), paragraph(':::')];
+      expect(read(open, paragraph('Text'), close)).toBe(
+        '<p>:::callout</p>\n<p>Text</p>\n<p>:::</p>',
+      );
+      const lines = [text(':::callout'), br(), text('Text'), br(), text(':::')];
+      expect(read(block('paragraph', ...lines))).toBe(
+        '<p>:::callout<br>\nText<br>\n:::</p>',
+      );
+
+      const colored = paragraph(':::callout{color="red"}');
+      expect(read(colored, close)).not.toContain('markdown-callout');
+      expect(write(paragraph('::: tip'))).toBe('::: tip');
+    });
+
     it('keeps bold and italic text whole around a line break', () => {
       const cases: [EditorNode[], string][] = [
         [[text('Title', 'bold'), br('bold')], '<strong>Title</strong>'],
