@@ -20,6 +20,8 @@ with the Skill tool when that work starts:
 - `cardan:workaround` before code reads a third-party dependency's private field or relies on behaviour it does not document.
 - `cardan:dev-stack` before you start a dev server or an API, or open a project on localhost.
 
+**Existing code is not the standard.** Where it conflicts with these guidelines or a skill, follow the rule and don't copy the pattern. Leave old code outside the task as it is and name it to the user in your summary. A deviation recorded in a comment, a test or CLAUDE.md stands.
+
 ## Branches and releases
 
 - Each repository's CLAUDE.md says which branch work starts from and which branch a pull request targets; `/cardan:release` makes a release, and ends with a tag and a GitHub Release whose scan report is kept as evidence. Only the user can start it: after a merge into `main` that deploys a project, or ships a Cardan UI version, name it as the next step. A release, and `main` brought back into `develop`, needs no review: see the exceptions in `cardan:review`.
@@ -29,7 +31,7 @@ with the Skill tool when that work starts:
 
 ## Review Before Commit, Push and PR
 
-Run a review **before every `git commit`, `git push` and `gh pr create`** in a Cardan repository. There is no review in GitHub Actions, so this local review is the only one. The plugin's hook blocks those commands until the `cardan:cardan-reviewer` agent, or the `cardan:plugin-reviewer` for a change to the Claude Code setup alone, has reviewed the files exactly as they are now; any change after that, a fix included, needs a new review. `cardan:review` has the round: the cases that need no review, the checks to run first, the reviewer's brief, the browser check in Chrome, what to do with the findings and the report to the user. Never review your own changes in your own context, never record the reviewed state yourself, and skip the review only when the user explicitly says to skip it for this change. Every commit is a review round, so commit a finished piece of work, not each step of it.
+Run a review **before every `git commit`, `git push` and `gh pr create`** in a Cardan repository. The plugin's hook blocks those commands until the `cardan:cardan-reviewer` agent, or the `cardan:plugin-reviewer` for a change to the Claude Code setup alone, has reviewed the files exactly as they are now; any change after that, a fix included, needs a new review. `cardan:review` has the round: the cases that need no review, the checks to run first, the reviewer's brief, the browser check in Chrome, what to do with the findings and the report to the user. Never review your own changes in your own context, never record the reviewed state yourself, and skip the review only when the user explicitly says to skip it for this change.
 
 ## Dependencies
 
@@ -39,7 +41,7 @@ Look up a Nuxt API, config key or official module in the plugin's `nuxt` MCP ser
 
 ## Comments
 
-Code explains itself; a comment is the exception. Before writing one, give a better name, extract a function or a constant, or pin the behaviour with a test whose name says it: a test fails when the behaviour changes, a comment goes stale. Only three kinds of comment stay:
+Code explains itself; a comment is the exception. Before writing one, give a better name, extract a function or a constant, or pin the behaviour with a test whose name says it. Only three kinds of comment stay:
 
 1. **A workaround**: what is wrong or missing (the library and its version, the browser, the API) and when it can go. It uses a third-party dependency's public API: its documented options, events, hooks and types, or a check of our own before a call. A private field or behaviour such a dependency does not document is a last resort with rules of its own: load `cardan:workaround` first.
 2. **A deliberate deviation** from a standard or from the obvious approach (the APG pattern, WCAG, the platform default) that the code cannot show.
