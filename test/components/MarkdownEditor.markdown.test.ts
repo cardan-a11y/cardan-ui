@@ -53,7 +53,7 @@ function withBlocks(
 const paragraph = (text: string) =>
   schema.node('paragraph', null, [schema.text(text)]);
 
-/** One case per notation MarkdownPreview renders in its safe mode */
+/** One case per notation MarkdownPreview renders */
 const NOTATIONS: [name: string, text: string][] = [
   ['a paragraph with a trailing space', 'A text with a trailing space '],
   ['blank lines at the end', 'A text\n\n\n'],

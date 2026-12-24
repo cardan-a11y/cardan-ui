@@ -307,9 +307,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageShortcut));
             field, and nothing is written. An empty address removes the link.
           </li>
           <li>
-            Raw HTML stays text, as in <code>MarkdownPreview</code>'s safe mode,
-            and so do the <code>{…}</code> attributes, which the reader's page
-            applies. An image loads only from this site or a host in
+            Raw HTML stays text, as in <code>MarkdownPreview</code>, and so do
+            the <code>{…}</code> attributes, which the reader's page applies. An
+            image loads only from this site or a host in
             <code>cardan.markdownImageHosts</code>; any other shows as its alt
             text. A bare YouTube or Vimeo link is a link here and a player for
             the reader.

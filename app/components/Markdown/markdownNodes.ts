@@ -98,8 +98,8 @@ function breakAfter(tokens: Token[], index: number) {
 }
 
 /**
- * The tokens of an untrusted text as Vue nodes, so Vue escapes every text and
- * attribute. Raw HTML, which only a trusted text has, would show as text.
+ * The tokens as Vue nodes, so Vue escapes every text and attribute; a token
+ * of raw HTML would show as text.
  */
 export function markdownNodes(tokens: Token[], hljs?: HLJSApi): Child[] {
   const root: Child[] = [];

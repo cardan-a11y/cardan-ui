@@ -1,32 +1,22 @@
 import { describe, it, expect } from 'vitest';
+import markdownit from 'markdown-it';
 import { markdownMeta } from '../../app/components/Markdown/extensions';
 import {
   parseMarkdown,
-  trustedSegments,
   type MarkdownOptions,
 } from '../../app/components/Markdown/renderer';
 import { removeMarkdown } from '../../app/utils/markdown';
 import { renderMarkdown as render } from '../markdown';
 
 /**
- * The safe mode of MarkdownPreview, the default for any text a
+ * MarkdownPreview is safe for any text a
  * user or an API wrote: nothing in the text runs a script, styles the page or
  * links to a script, and it loads a resource only from a first-party host
  * (the site's origin or a listed image host), so no third party learns who
  * reads it.
  */
 
-/** The HTML of a trusted text as a tree */
-function renderTrusted(content: string, options: MarkdownOptions = {}) {
-  const page = document.createElement('div');
-  const tokens = parseMarkdown(content, { ...options, trusted: true });
-  page.innerHTML = trustedSegments(tokens)
-    .map((segment) => (segment.type === 'html' ? segment.html : ''))
-    .join('');
-  return page;
-}
-
-describe('MarkdownPreview, safe by default', () => {
+describe('MarkdownPreview, safe for any text', () => {
   it.each([
     ['a script', '<script>alert(1)</script>', 'script'],
     ['an image with a handler', '<img src="x" onerror="alert(1)">', 'img'],
@@ -108,19 +98,6 @@ describe('MarkdownPreview, safe by default', () => {
     }
   });
 
-  it('keeps HTML and every attribute in a trusted text', () => {
-    const page = renderTrusted(
-      '<abbr title="World Wide Web">WWW</abbr>\n\nA paragraph {style="color: red" id=intro}',
-    );
-
-    expect(page.querySelector('abbr')?.getAttribute('title')).toBe(
-      'World Wide Web',
-    );
-    expect(page.querySelector('p#intro')?.getAttribute('style')).toBe(
-      'color: red',
-    );
-  });
-
   it('moves headings down by the offset, to h6 at most', () => {
     const page = render('# One\n\n##### Five', { headingOffset: 2 });
 
@@ -184,6 +161,9 @@ const NOTATIONS = [
 ];
 
 describe('MarkdownPreview, as nodes and as a string', () => {
+  const reference = markdownit();
+  reference.renderer.rules.code_text = reference.renderer.rules.text!;
+
   // The same elements in the same order, their attributes in any
   const tree = (page: Element) => {
     page.querySelectorAll('*').forEach((element) => {
@@ -206,9 +186,11 @@ describe('MarkdownPreview, as nodes and as a string', () => {
 
   it.each(NOTATIONS)("gives the HTML of markdown-it's renderer: %j", (text) => {
     const string = document.createElement('div');
-    string.innerHTML = trustedSegments(parseMarkdown(text))
-      .map((segment) => (segment.type === 'html' ? segment.html : ''))
-      .join('');
+    string.innerHTML = reference.renderer.render(
+      parseMarkdown(text),
+      reference.options,
+      {},
+    );
 
     expect(tree(render(text))).toBe(tree(string));
   });
@@ -231,7 +213,7 @@ describe('MarkdownPreview, as nodes and as a string', () => {
   });
 });
 
-describe('MarkdownPreview, images in safe mode', () => {
+describe('MarkdownPreview, images', () => {
   const site = 'https://cardan.academy';
   const bucket = 'cdn.cardan.academy';
 
@@ -357,16 +339,6 @@ describe('MarkdownPreview, images in safe mode', () => {
     );
   });
 
-  it('shows an image from any host in a trusted text', () => {
-    const page = renderTrusted('![Chart](https://example.com/chart.png)', {
-      origin: site,
-    });
-
-    expect(page.querySelector('img')?.getAttribute('src')).toBe(
-      'https://example.com/chart.png',
-    );
-  });
-
   it('makes a link of the image in an inline text too', () => {
     const page = render('![Chart](https://evil.example/track.png)', {
       origin: site,
@@ -409,16 +381,6 @@ describe('MarkdownPreview, videos', () => {
   it('makes a video of a bare video link in a paragraph of its own', () => {
     expect(videos(`Watch this:\n\n${url}\n\nOr not.`)).toEqual([url]);
     expect(videos(`<${url}>`)).toEqual([url]);
-  });
-
-  it('gives a trusted text as HTML around its videos', () => {
-    const content = `Watch this:\n\n${url}\n\nOr not.`;
-
-    expect(trustedSegments(parseMarkdown(content, { trusted: true }))).toEqual([
-      { type: 'html', html: '<p>Watch this:</p>\n' },
-      { type: 'video', url },
-      { type: 'html', html: '<p>Or not.</p>\n' },
-    ]);
   });
 
   it.each([

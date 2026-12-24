@@ -1,19 +1,17 @@
 <script setup lang="ts">
 /**
- * Markdown as HTML, safe by default: raw HTML shows as text, `{…}` sets only
- * `lang`, `dir` and `class`, and an image loads only from the page's origin
- * or a host in the app config's `cardan.markdownImageHosts`, else it is a
- * link; `trusted` allows all three, for text the team wrote. A bare YouTube or
+ * Markdown as Vue nodes, safe for any text: raw HTML shows as text, `{…}`
+ * sets only `lang`, `dir` and `class`, and an image loads only from the page's
+ * origin or a host in the app config's `cardan.markdownImageHosts`, else it is
+ * a link. HTML the team wrote goes in Prose's `trusted-html`. A bare YouTube or
  * Vimeo link in a paragraph of its own renders as a VideoPlayer, unless
  * `videos-as-links`, and `:::callout{color="orange"}` to `:::` as a Callout.
  * `inline` is for a title or label.
  */
 import { computed, onMounted, shallowRef, watch } from 'vue';
 import type { HLJSApi } from 'highlight.js';
-import { hasCode, parseMarkdown, trustedSegments } from './renderer';
+import { hasCode, parseMarkdown } from './renderer';
 import { MarkdownNodes } from './markdownNodes';
-import MarkdownCallout from './MarkdownCallout.vue';
-import MarkdownTrustedHtml from './MarkdownTrustedHtml.vue';
 import 'highlight.js/styles/stackoverflow-dark.css';
 
 const {
@@ -21,7 +19,6 @@ const {
   fontSize = undefined,
   inline = false,
   videosAsLinks = false,
-  trusted = false,
   headingOffset = 0,
   framedImages = false,
 } = defineProps<{
@@ -32,8 +29,6 @@ const {
   inline?: boolean;
   /** A bare YouTube or Vimeo link stays a link instead of a VideoPlayer. */
   videosAsLinks?: boolean;
-  /** Allow raw HTML, every `{…}` attribute and any image: only for text the team wrote. */
-  trusted?: boolean;
   /** Levels to move the text's own headings down: 1 turns `##` into `<h3>`. */
   headingOffset?: number;
   /** Every image in a frame of a fixed height, so nothing moves when it loads. */
@@ -50,7 +45,6 @@ const appConfig = useAppConfig();
 
 const tokens = computed(() =>
   parseMarkdown(content, {
-    trusted,
     inline,
     videosAsLinks,
     headingOffset,
@@ -72,34 +66,10 @@ async function loadHighlight() {
 
 onMounted(loadHighlight);
 watch(withCode, loadHighlight);
-
-const segments = computed(() =>
-  trusted ? trustedSegments(tokens.value, hljs.value) : [],
-);
-
-const trustedHtml = computed(() => {
-  const [segment, ...rest] = segments.value;
-
-  return segment?.type === 'html' && rest.length === 0
-    ? segment.html
-    : undefined;
-});
 </script>
 
 <template>
-  <MarkdownTrustedHtml
-    v-if="trustedHtml !== undefined"
-    :trusted-html="trustedHtml"
-    :inline="inline"
-    class="cardan-markdown-preview"
-    :class="{ 'markdown-framed-images': framedImages && !inline }"
-    :style="computedStyle"
-  />
-  <span
-    v-else-if="inline"
-    class="cardan-markdown-preview"
-    :style="computedStyle"
-  >
+  <span v-if="inline" class="cardan-markdown-preview" :style="computedStyle">
     <MarkdownNodes :tokens="tokens" :hljs="hljs" />
   </span>
   <div
@@ -108,30 +78,7 @@ const trustedHtml = computed(() => {
     :class="{ 'markdown-framed-images': framedImages }"
     :style="computedStyle"
   >
-    <MarkdownNodes v-if="!trusted" :tokens="tokens" :hljs="hljs" />
-    <template
-      v-for="(segment, index) in segments"
-      v-else
-      :key="segment.type === 'video' ? `${index}:${segment.url}` : index"
-    >
-      <VideoPlayer
-        v-if="segment.type === 'video'"
-        :url="segment.url"
-        loading="lazy"
-      />
-      <MarkdownCallout
-        v-else-if="segment.type === 'callout'"
-        :color="segment.color"
-        :icon="segment.icon"
-      >
-        <MarkdownTrustedHtml :trusted-html="segment.html" />
-      </MarkdownCallout>
-      <MarkdownTrustedHtml
-        v-else
-        :trusted-html="segment.html"
-        class="markdown-chunk"
-      />
-    </template>
+    <MarkdownNodes :tokens="tokens" :hljs="hljs" />
   </div>
 </template>
 

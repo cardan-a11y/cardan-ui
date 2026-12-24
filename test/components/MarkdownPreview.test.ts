@@ -72,22 +72,6 @@ describe('MarkdownPreview', () => {
     expect(wrapper.get('p').text()).toBe('Text');
   });
 
-  it('colours the code of a trusted text, in its HTML', async () => {
-    const wrapper = await mountSuspended(MarkdownPreview, {
-      props: {
-        content: '<b>Raw</b>\n\n```js\nconst a = "<i>";\n```',
-        trusted: true,
-      },
-    });
-
-    await vi.waitFor(() =>
-      expect(wrapper.find('.hljs-keyword').exists()).toBe(true),
-    );
-    expect(wrapper.get('b').text()).toBe('Raw');
-    expect(wrapper.find('i').exists()).toBe(false);
-    expect(wrapper.get('code').text()).toBe('const a = "<i>";');
-  });
-
   it('gives the header cells of a table a scope', async () => {
     const wrapper = await mountSuspended(MarkdownPreview, {
       props: { content: '| Fence | Grammar |\n| --- | --- |\n| css | css |' },
@@ -241,7 +225,7 @@ describe('MarkdownPreview', () => {
     await expectNoViolations();
   });
 
-  it('keeps hostile input inert on its default path, between videos too', async () => {
+  it('keeps hostile input inert, between videos too', async () => {
     onTestFinished(
       registerEndpoint('/_cardan/video/youtube/dQw4w9WgXcQ', () => ({
         title: 'Never Gonna Give You Up',
@@ -303,19 +287,6 @@ describe('MarkdownPreview', () => {
     expect(
       wrapper.get('a[href="https://evil.example/other.png"]').text(),
     ).toContain('Other');
-  });
-
-  it('shows an image from any host with trusted', async () => {
-    const wrapper = await mountSuspended(MarkdownPreview, {
-      props: {
-        content: '![Chart](https://example.com/chart.png)',
-        trusted: true,
-      },
-    });
-
-    expect(wrapper.get('img').attributes('src')).toBe(
-      'https://example.com/chart.png',
-    );
   });
 
   it('keeps markup in a highlighted code block as text', async () => {
@@ -576,21 +547,6 @@ describe('MarkdownPreview: quotes, figures and keys', () => {
     },
   );
 
-  it('gives a callout in a trusted text its color and icon too', async () => {
-    const wrapper = await mountSuspended(MarkdownPreview, {
-      props: {
-        content:
-          ':::callout{color="red" icon="material-symbols:info-outline-rounded"}\n<b>Raw</b>\n:::',
-        trusted: true,
-      },
-    });
-
-    const callout = wrapper.getComponent({ name: 'Callout' });
-    expect(callout.props('color')).toBe('red');
-    expect(callout.props('icon')).toBe('material-symbols:info-outline-rounded');
-    expect(callout.get('b').text()).toBe('Raw');
-  });
-
   it('gives a callout of an unknown color the default one', async () => {
     const wrapper = await mountSuspended(MarkdownPreview, {
       props: { content: ':::callout{color="pink"}\nText\n:::' },
@@ -601,28 +557,23 @@ describe('MarkdownPreview: quotes, figures and keys', () => {
     );
   });
 
-  it('keeps HTML in a caption and a key as text, trusted too', async () => {
-    const content = [
-      '![Chart](/media/chart.png "<img src=x onerror=alert(1)>")',
-      '',
-      'Press [[<b onclick="alert(1)">Ctrl</b>]].',
-    ].join('\n');
+  it('keeps HTML in a caption and a key as text', () => {
+    const root = html(
+      [
+        '![Chart](/media/chart.png "<img src=x onerror=alert(1)>")',
+        '',
+        'Press [[<b onclick="alert(1)">Ctrl</b>]].',
+      ].join('\n'),
+    );
 
-    for (const trusted of [false, true]) {
-      const wrapper = await mountSuspended(MarkdownPreview, {
-        props: { content, trusted },
-      });
-      const root = wrapper.element;
-
-      expect(root.querySelectorAll('img')).toHaveLength(1);
-      expect(root.querySelector('b, [onerror], [onclick]')).toBeNull();
-      expect(root.querySelector('figure figcaption')?.textContent).toBe(
-        '<img src=x onerror=alert(1)>',
-      );
-      expect(root.querySelector('kbd')?.textContent).toBe(
-        '<b onclick="alert(1)">Ctrl</b>',
-      );
-    }
+    expect(root.querySelectorAll('img')).toHaveLength(1);
+    expect(root.querySelector('b, [onerror], [onclick]')).toBeNull();
+    expect(root.querySelector('figure figcaption')?.textContent).toBe(
+      '<img src=x onerror=alert(1)>',
+    );
+    expect(root.querySelector('kbd')?.textContent).toBe(
+      '<b onclick="alert(1)">Ctrl</b>',
+    );
   });
 
   it('keeps HTML in a source line as text, as in the rest of the quote', () => {

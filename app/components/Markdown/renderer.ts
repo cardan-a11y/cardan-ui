@@ -1,6 +1,5 @@
 import markdownit from 'markdown-it';
 import type { Token } from 'markdown-it';
-import type { HLJSApi } from 'highlight.js';
 import { attrs } from '@mdit/plugin-attrs';
 import {
   calloutExtension,
@@ -18,21 +17,20 @@ import {
   targetBlankExtension,
   videoExtension,
 } from './extensions';
-import type { CalloutAttributes } from './extensions';
 
 /**
- * What `{…}` may set in an untrusted text. `markdownNodes()` passes these to
+ * What `{…}` may set. `markdownNodes()` passes these to
  * Vue's `h()`, so never a name with a meaning there: `on…`, `innerHTML`,
  * `key`, `ref`.
  */
 export const SAFE_ATTRIBUTES = ['lang', 'dir', 'class'];
 
-function createRenderer(trusted: boolean) {
-  const md = markdownit({ html: trusted, linkify: true });
+function createParser() {
+  const md = markdownit({ html: false, linkify: true });
 
   md.use(videoExtension);
-  md.use(attrs, trusted ? {} : { allowed: SAFE_ATTRIBUTES });
-  if (!trusted) md.use(imageHostsExtension);
+  md.use(attrs, { allowed: SAFE_ATTRIBUTES });
+  md.use(imageHostsExtension);
   md.use(figureExtension);
   md.use(keyExtension);
   md.use(calloutExtension);
@@ -46,30 +44,12 @@ function createRenderer(trusted: boolean) {
   md.use(tableScrollExtension);
   md.use(codeBlockExtension);
 
-  md.renderer.rules.code_text = (tokens, index, _options, env) => {
-    const token = tokens[index]!;
-    const { language = '' } = markdownMeta(token);
-    const hljs = (env as { hljs?: HLJSApi }).hljs;
-
-    return hljs?.getLanguage(language)
-      ? hljs.highlight(token.content, { language, ignoreIllegals: true }).value
-      : md.utils.escapeHtml(token.content);
-  };
-
   return md;
 }
 
-const renderers = {
-  safe: createRenderer(false),
-  trusted: createRenderer(true),
-};
+const md = createParser();
 
 export type MarkdownOptions = {
-  /**
-   * Allow raw HTML, every `{…}` attribute and images from any host: only for
-   * text the team wrote.
-   */
-  trusted?: boolean;
   /** Inline content only (emphasis, code, links), without `<p>` or blocks. */
   inline?: boolean;
   /** A bare YouTube or Vimeo link stays a link. */
@@ -87,19 +67,15 @@ export type MarkdownOptions = {
   origin?: string;
   /**
    * First-party hosts an image may load from besides `origin`, as a host
-   * (`https`) or an origin; any other image becomes a link. Not with `trusted`.
+   * (`https`) or an origin; any other image becomes a link.
    */
   imageHosts?: readonly string[];
 };
 
-/**
- * The text as markdown-it's tokens, for `markdownNodes()`; those of a
- * `trusted` text, which may hold raw HTML, for `trustedSegments()`
- */
+/** The text as markdown-it's tokens, for `markdownNodes()` */
 export function parseMarkdown(
   content: string,
   {
-    trusted = false,
     inline = false,
     videosAsLinks = false,
     headingOffset = 0,
@@ -109,7 +85,6 @@ export function parseMarkdown(
     imageHosts = [],
   }: MarkdownOptions = {},
 ): Token[] {
-  const md = trusted ? renderers.trusted : renderers.safe;
   const env = {
     videosAsLinks,
     headingOffset,
@@ -129,59 +104,3 @@ export function hasCode(tokens: Token[]) {
 
 /** The tokens that `meta.video` stands for: the paragraph and its link */
 export const VIDEO_TOKENS = 3;
-
-/**
- * A piece of a trusted text as HTML, a video to render with VideoPlayer, or a
- * Callout with its text as HTML.
- */
-export type MarkdownSegment =
-  | { type: 'html'; html: string }
-  | { type: 'video'; url: string }
-  | ({ type: 'callout'; html: string } & CalloutAttributes);
-
-/**
- * A trusted text as HTML between its videos and callouts, and each of those
- * on its own, with its code coloured once there is an `hljs`
- */
-export function trustedSegments(
-  tokens: Token[],
-  hljs?: HLJSApi,
-): MarkdownSegment[] {
-  const { renderer, options } = renderers.trusted;
-  const segments: MarkdownSegment[] = [];
-  let run: Token[] = [];
-
-  const takeRun = () => {
-    const html = renderer.render(run, options, { hljs });
-    run = [];
-    return html;
-  };
-
-  const flush = () => {
-    if (run.length) segments.push({ type: 'html', html: takeRun() });
-  };
-
-  let attributes: CalloutAttributes = { color: 'accent' };
-
-  for (let index = 0; index < tokens.length; index++) {
-    const token = tokens[index]!;
-    const { callout, video } = markdownMeta(token);
-
-    if (callout) {
-      flush();
-      attributes = callout;
-    } else if (token.type === 'callout_close') {
-      segments.push({ type: 'callout', ...attributes, html: takeRun() });
-    } else if (video) {
-      flush();
-      segments.push({ type: 'video', url: video });
-      index += VIDEO_TOKENS - 1;
-    } else {
-      run.push(token);
-    }
-  }
-
-  flush();
-
-  return segments.length ? segments : [{ type: 'html', html: '' }];
-}

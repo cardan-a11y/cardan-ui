@@ -6,7 +6,9 @@ A release that needs nothing from projects has a one-line section that says so; 
 
 ## Upgrading to 2.10
 
-Changed: **MarkdownPreview renders a text without `trusted` as Vue nodes**, no longer through `v-html`. The elements, classes and attributes are the same, but for one wrapper: next to a video or a callout the text stood in a `<div class="markdown-chunk">` and now stands directly in the root, as in any other text. With `trusted` nothing changed. Nothing to do: none of the five projects styles or queries `.markdown-chunk`.
+Changed: **MarkdownPreview renders its text as Vue nodes**, no longer through `v-html`. The elements, classes and attributes are the same, but for one wrapper: next to a video or a callout the text stood in a `<div class="markdown-chunk">` and now stands directly in the root, as in any other text. Nothing to do: none of the five projects styles or queries `.markdown-chunk`.
+
+Removed: **`trusted` on MarkdownPreview**, which let raw HTML, every `{…}` attribute and an image from any host through. Raw HTML in markdown always shows as text now. Nothing to do: none of the five projects sets it. HTML the team wrote, such as a CMS field, goes in Prose's `trusted-html`; an image from a host of the project's own needs that host in `cardan.markdownImageHosts`.
 
 ## Upgrading to 2.9
 

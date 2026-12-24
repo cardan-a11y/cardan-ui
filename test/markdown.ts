@@ -5,13 +5,10 @@ import { parseMarkdown } from '../app/components/Markdown/renderer';
 import type { MarkdownOptions } from '../app/components/Markdown/renderer';
 
 /**
- * An untrusted text as MarkdownPreview renders it, in an element outside the
+ * A text as MarkdownPreview renders it, in an element outside the
  * page
  */
-export function renderMarkdown(
-  content: string,
-  options: Omit<MarkdownOptions, 'trusted'> = {},
-) {
+export function renderMarkdown(content: string, options: MarkdownOptions = {}) {
   const page = document.createElement('div');
   const nodes = h(MarkdownNodes, { tokens: parseMarkdown(content, options) });
   // Callout needs the app's plugins
