@@ -64,7 +64,7 @@
   },
   "password-confirmation": {
     "title": "Bevestig je wachtwoord",
-    "description": "Vul voor je veiligheid je wachtwoord in om door te gaan."
+    "description": "Vul ter verificatie je wachtwoord in om door te gaan."
   },
   "auth": {
     "login-title": "Welkom terug",

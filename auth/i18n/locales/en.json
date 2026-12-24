@@ -64,7 +64,7 @@
   },
   "password-confirmation": {
     "title": "Confirm your password",
-    "description": "For your security, enter your password to continue."
+    "description": "Please enter your password to continue."
   },
   "auth": {
     "login-title": "Welcome back",
