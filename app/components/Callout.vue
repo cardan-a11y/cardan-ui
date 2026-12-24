@@ -102,6 +102,7 @@ const computedIconLabel = computed(() => {
 
   .default-slot {
     flex-grow: 1;
+    min-inline-size: 0;
   }
 }
 

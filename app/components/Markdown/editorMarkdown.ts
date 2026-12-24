@@ -7,7 +7,7 @@ import {
   defaultMarkdownSerializer,
 } from 'prosemirror-markdown';
 import type { Node as EditorNode, Schema } from '@tiptap/pm/model';
-import { keyExtension } from './extensions';
+import { calloutExtension, keyExtension } from './extensions';
 
 /**
  * Markdown to MarkdownEditor's document and back, with markdown-it as
@@ -17,6 +17,7 @@ import { keyExtension } from './extensions';
 
 const md = markdownit({ html: false, linkify: true });
 md.use(keyExtension);
+md.use(calloutExtension);
 md.use(mark);
 // A cell holds paragraphs in the editor, inline text in markdown
 md.core.ruler.push('cell_paragraphs', (state) => {
@@ -71,6 +72,10 @@ function createParser(schema: Schema) {
   return new MarkdownParser(schema, md, {
     paragraph: { block: 'paragraph' },
     blockquote: { block: 'blockquote' },
+    callout: {
+      block: 'callout',
+      getAttrs: (token) => ({ color: token.meta?.callout }),
+    },
     list_item: { block: 'listItem' },
     bullet_list: {
       block: 'bulletList',
@@ -170,6 +175,26 @@ const serializer: MarkdownSerializer = new MarkdownSerializer(
   {
     paragraph: nodes.paragraph!,
     blockquote: nodes.blockquote!,
+    callout(state, node) {
+      const blocks: string[] = [];
+      node.forEach((block) =>
+        blocks.push(serializeBlock(block.type.schema, block)),
+      );
+      const text = blocks.join('\n\n');
+      // Longer than any run in the text, which would close it
+      const runs = text.match(/:{3,}/g) ?? [];
+      const colons = ':'.repeat(
+        Math.max(3, ...runs.map((run) => run.length + 1)),
+      );
+      const { color } = node.attrs;
+      state.write(
+        `${colons}callout${color === 'accent' ? '' : `{color="${color}"}`}\n`,
+      );
+      state.text(text, false);
+      state.ensureNewLine();
+      state.write(colons);
+      state.closeBlock(node);
+    },
     heading: nodes.heading!,
     listItem: nodes.list_item!,
     image: nodes.image!,

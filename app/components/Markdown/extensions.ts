@@ -450,3 +450,92 @@ export function quoteSourceExtension(md: MarkdownIt) {
     state.tokens = result;
   });
 }
+
+export const CALLOUT_COLORS = [
+  'accent',
+  'blue',
+  'green',
+  'orange',
+  'red',
+] as const;
+
+export type CalloutColor = (typeof CALLOUT_COLORS)[number];
+
+const CALLOUT_OPEN = /^(:{3,})callout(?:\{([^{}]*)\})?\s*$/;
+const CALLOUT_CLOSE = /^(:+)\s*$/;
+const CALLOUT_COLOR = /(?:^|\s)color=(?:"([^"]*)"|'([^']*)'|([^\s"']+))/;
+
+function calloutColor(attributes = ''): CalloutColor {
+  const [, ...values] = CALLOUT_COLOR.exec(attributes) ?? [];
+  const value = values.find((found) => found !== undefined);
+
+  return CALLOUT_COLORS.find((color) => color === value) ?? 'accent';
+}
+
+/**
+ * The blocks between `:::callout{color="orange"}` and `:::` become a Callout,
+ * whose color is in the open token's `meta.callout`. It takes no other
+ * attribute, stands at the top level of the text only, and stays text without
+ * its closing line. More colons hold a line of three.
+ */
+export function calloutExtension(md: MarkdownIt) {
+  md.block.ruler.before(
+    'fence',
+    'callout',
+    (state, startLine, endLine, silent) => {
+      const line = (index: number) =>
+        state.src.slice(
+          state.bMarks[index]! + state.tShift[index]!,
+          state.eMarks[index]!,
+        );
+      const isCode = (index: number) =>
+        state.sCount[index]! - state.blkIndent >= 4;
+
+      // Asked whether it ends the list or table above it
+      const endsBlock =
+        silent &&
+        (state.sCount[startLine]! < state.blkIndent ||
+          (state.blkIndent === 0 &&
+            ['list', 'table'].includes(state.parentType)));
+
+      if ((state.level !== 0 && !endsBlock) || isCode(startLine)) return false;
+
+      const [open, colons, attributes] =
+        CALLOUT_OPEN.exec(line(startLine)) ?? [];
+      if (open === undefined || !colons) return false;
+
+      const isClosing = (index: number) => {
+        const [, closing = ''] = CALLOUT_CLOSE.exec(line(index)) ?? [];
+        return closing.length >= colons.length;
+      };
+      let closeLine = startLine + 1;
+      while (
+        closeLine < endLine &&
+        (isCode(closeLine) || !isClosing(closeLine))
+      ) {
+        closeLine += 1;
+      }
+      if (closeLine >= endLine) return false;
+      if (silent) return true;
+
+      const color = calloutColor(attributes);
+      const token = state.push('callout_open', 'div', 1);
+      token.block = true;
+      token.map = [startLine, closeLine + 1];
+      token.meta = { callout: color };
+      token.attrSet('class', 'markdown-callout');
+
+      const { lineMax, parentType } = state;
+      state.lineMax = closeLine;
+      state.md.block.tokenize(state, startLine + 1, closeLine);
+      state.lineMax = lineMax;
+      state.parentType = parentType;
+
+      state.push('callout_close', 'div', -1).block = true;
+      state.line = closeLine + 1;
+
+      return true;
+    },
+    { alt: ['paragraph', 'reference', 'blockquote', 'list'] },
+  );
+}

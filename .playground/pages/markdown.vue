@@ -57,6 +57,22 @@ const notations = [
       '![The Cardan symbol](/favicon.svg "The favicon of this playground, drawn at 4rem")',
   },
   {
+    id: 'markdown-callout',
+    title: 'A callout',
+    content: [
+      ':::callout{color="orange"}',
+      'Not every plan has this feature. [Compare the plans](/pricing) first, or press [[Esc]] to go back.',
+      '',
+      '- **Basic** has one user',
+      '- **Team** has ten',
+      ':::',
+      '',
+      ':::callout{color="blue"}',
+      'The export runs `once a day`.',
+      ':::',
+    ].join('\n'),
+  },
+  {
     id: 'markdown-keys',
     title: 'Keyboard keys',
     content: 'Press [[Ctrl]]+[[A]] to select all text, or [[Tab]] to move on.',
@@ -250,11 +266,12 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
     </section>
 
     <section class="demo-section" aria-labelledby="markdown-notations">
-      <h2 id="markdown-notations">Quotes, figures and keys</h2>
+      <h2 id="markdown-notations">Quotes, figures, callouts and keys</h2>
       <p class="demo-hint">
         Three notations give a text the HTML element a screen reader announces:
         a quote with its source, an image with its caption and a key on the
-        keyboard. They are plain markdown, so they work without
+        keyboard. A fourth sets a remark apart in a Callout. They are plain
+        markdown, so they work without
         <code>trusted</code>, and
         <NuxtLink to="/markdown-editor">MarkdownEditor</NuxtLink> shows them the
         same way.
@@ -320,6 +337,29 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
             figure or a caption.
           </li>
           <li>
+            The lines between <code>:::callout</code> and <code>:::</code>
+            become a Callout, with any markdown inside: paragraphs, a list, a
+            table or code. The color goes in braces after the name,
+            <code>:::callout{color="orange"}</code>, and is <code>blue</code> (a
+            notice), <code>green</code> (success), <code>orange</code> (a
+            warning), <code>red</code> (an error) or <code>accent</code>, which
+            is the default. Every color but <code>accent</code> has an icon and
+            a hidden word that tells a screen reader user what kind of remark it
+            is.
+          </li>
+          <li>
+            The color is the only attribute a callout takes: any other is
+            ignored, and an unknown color gives the default. This is the
+            notation of Nuxt Content, so a text can move between the two.
+          </li>
+          <li>
+            A callout stands at the top level of a text, not in a list or a
+            quote, and holds no other callout. Without its closing line it stays
+            text. When a line inside the callout is itself
+            <code>:::</code>, write the opening and closing line with four
+            colons. A video link in a callout stays a link.
+          </li>
+          <li>
             A key in double brackets, <code>[[Ctrl]]</code>, becomes a
             <code>&lt;kbd&gt;</code> with its text only: markup inside it shows
             as text. Followed by a parenthesis or a bracket it stays a link, so
@@ -329,7 +369,7 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
           </li>
           <li>
             In an <code>inline</code> text, such as a title, only keys work: it
-            has no room for a figure or a quote.
+            has no room for a figure, a quote or a callout.
           </li>
         </ul>
       </Card>

@@ -38,6 +38,13 @@ reason = "Untrusted text renders with markdown-it's html: false, its link valida
 pr = 99
 
 [[exception]]
+fingerprint = "sha256:ee798b6c2b726c5a6f62812f9ad611c131e7cfdfdf6b2bcd08a8c8362b5def84"
+rule = "javascript.vue.security.audit.xss.templates.avoid-v-html"
+path = "app/components/Markdown/MarkdownPreview.vue"
+reason = "A callout's text comes from the same renderer as the rest of the text: untrusted text renders with markdown-it's html: false, its link validation and {...} limited to lang, dir and class, and only the documented `trusted` prop, for text the team wrote, allows HTML. test/components/MarkdownPreview.test.ts pins that raw HTML in a callout stays text."
+pr = 102
+
+[[exception]]
 fingerprint = "sha256:4530bad39a0f80bccec0a6c84cc78e20978eb5751225fd381cb10bc3b37bb520"
 rule = "javascript.lang.security.html-in-template-string"
 path = "app/components/Markdown/extensions.ts"

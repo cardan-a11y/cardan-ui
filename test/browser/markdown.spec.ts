@@ -58,3 +58,27 @@ for (const [width, height] of [
     expect(await sideScroll(page)).toBe(0);
   });
 }
+
+for (const mode of ['light', 'dark'] as const) {
+  test(`a key keeps its own text color in white text, in ${mode} mode`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: mode });
+    await gotoHydrated(page, '/markdown');
+    const key = page.locator('[data-case="markdown-keys"] kbd').first();
+    const colors = () =>
+      key.evaluate((element) => {
+        const { color, backgroundColor } = getComputedStyle(element);
+        return { color, backgroundColor };
+      });
+    const before = await colors();
+
+    // As the text of a selected answer: the color of the key's background
+    await key.evaluate((element, { backgroundColor }) => {
+      element.parentElement!.style.color = backgroundColor;
+    }, before);
+
+    expect(await colors()).toEqual(before);
+    expect(before.color).not.toBe(before.backgroundColor);
+  });
+}

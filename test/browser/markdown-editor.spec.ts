@@ -547,3 +547,35 @@ test('MarkdownEditor: an empty text shows its placeholder, until something is ty
   await page.keyboard.type('A');
   await expect.poll(placeholder).toBe('none');
 });
+
+test('MarkdownEditor: the caret walks into a callout and out of it, and an edit keeps its notation', async ({
+  page,
+}) => {
+  await gotoHydrated(page, ROUTE);
+  const text = page.getByRole('textbox', { name: 'Text with a callout' });
+  const markdown = page.locator('[data-case="callout-source"]');
+
+  await text.getByText('Before the callout.').click();
+  await page.keyboard.press('End');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.type('A');
+  await expect(markdown).toHaveText(
+    'Before the callout.\n\n:::callout{color="orange"}\nANot every plan has this.\n:::\n\nAfter the callout.',
+  );
+
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.type('B');
+  await expect(markdown).toContainText('Before the callout.B\n');
+
+  await text.getByText('Not every plan').click();
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Second');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Out');
+  await expect(markdown).toContainText(
+    'has this.\n\nSecond\n:::\n\nOut\n\nAfter',
+  );
+});

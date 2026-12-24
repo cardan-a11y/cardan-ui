@@ -401,6 +401,14 @@ describe('removeMarkdown', () => {
     ).toBe('Installeer het: Klaar.');
   });
 
+  it('keeps the text of a callout without its lines of colons', () => {
+    expect(
+      removeMarkdown(
+        'Voor.\n\n:::callout{color="orange"}\nLet **op**.\n:::\n\nNa.',
+      ),
+    ).toBe('Voor. Let op. Na.');
+  });
+
   it('keeps the text of inline code', () => {
     expect(removeMarkdown('Typ ``a `b` c`` of `pnpm dev`')).toBe(
       'Typ a b c of pnpm dev',

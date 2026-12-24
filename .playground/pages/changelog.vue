@@ -11,6 +11,46 @@ useHead({ title: 'Changelog' });
       release is in <code>MIGRATION.md</code>.
     </p>
 
+    <ChangelogEntry v="2.9.3" date="2026-12-24">
+      <ul>
+        <li>
+          New
+          <ul>
+            <li>
+              Callouts in MarkdownPreview and MarkdownEditor, without
+              <code>trusted</code>: the lines between
+              <code>:::callout{color="orange"}</code> and <code>:::</code> are a
+              Callout, in the notation of Nuxt Content. The editor shows the
+              same box with text to edit and keeps the notation; it has no
+              button for a callout. <code>removeMarkdown()</code> leaves the
+              lines of colons out. The playground's <code>/markdown</code> and
+              <code>/markdown-editor</code> show it.
+            </li>
+            <li>
+              The cardan Claude Code plugin: a <code>cardan:accessibility</code>
+              skill with the accessibility rules that automated tests do not
+              catch, which the guidelines point to.
+            </li>
+          </ul>
+        </li>
+        <li>
+          Fixed
+          <ul>
+            <li>
+              A key (<code>&lt;kbd&gt;</code>) in the <code>main.css</code>
+              template has a text color of its own, where it took the color
+              around it and was white on white in a selected quiz answer
+              (MIGRATION.md, 2.9.3).
+            </li>
+            <li>
+              Wide content in a Callout, such as a table or a line of code,
+              stays inside its box.
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </ChangelogEntry>
+
     <ChangelogEntry v="2.9.2" date="2026-12-22">
       <ul>
         <li>
