@@ -58,14 +58,17 @@ following `auth/README.md` (Usage and Accessibility):
   it goes to `/two-factor-authentication` with the `?redirect=` carried
   along. A sign-in, challenge or password request without an answer ends
   after `cardanAuth.signInTimeout` (30 s) in the form's error, and the form
-  can be sent again. When the API accepts the sign-in (password, challenge or
+  can be sent again; a redirect (Laravel's `guest` middleware, for a session
+  that is signed in already) ends there too, never as accepted. When the API accepts the sign-in (password, challenge or
   reset) but does not say who the user is, it goes to `/unreachable` with
   that `?redirect=`; `sanctum:login` and the setup reminder follow once it does.
 - **Ended session, another user**: a 401 during use, or the session endpoint,
   fires `sanctum:logout` once for the clean-up, then the login page with the
   message and `?redirect=`, or the open SessionTimeoutDialog says it. A tab
   that comes back to another user loads `redirect.onLogin` afresh, without the
-  old address; the same user keeps the page. A session that ended before a
+  old address; the same user keeps the page. A visitor's tab asks on a page
+  for guests only, not while it signs in itself, and loads
+  `redirect.onGuestOnly` when someone has signed in meanwhile. A session that ended before a
   page load fires `sanctum:logout` too, once and without a message or a
   navigation, when the tab remembers a user and the first answer is nobody or
   someone else; a visitor's tab and an unknown identity clean up nothing.
@@ -101,7 +104,9 @@ following `auth/README.md` (Usage and Accessibility):
   were.
 - **Forgot and reset password**: the reset signs the user in, through the
   challenge when MFA is on; the requirements come from the policy endpoint
-  or the `passwordPolicy` setting.
+  or the `passwordPolicy` setting. A visitor who is signed in on opening gets
+  who that is and a sign-out in place of the form; signing out there stays on
+  the page, the link's token kept, and shows the form.
 - **Sign out**: `LogoutDialog` asks before signing out; opened from a menu
   with `useLogoutDialog().open()`, focus returns to the menu's trigger when
   it closes.

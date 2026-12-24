@@ -4,6 +4,7 @@ export default defineAppConfig({
     // and theme fields show in the demo
     localeFields: ['preferred_locale'],
     themeField: 'settings.theme',
+    changePasswordPage: '/auth/account#auth-password',
     authPages: ['/auth/invitation'],
   },
 });

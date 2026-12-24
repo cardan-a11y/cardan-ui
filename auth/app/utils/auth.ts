@@ -22,6 +22,24 @@ export function isTimeoutError(error: unknown): boolean {
 }
 
 /**
+ * An answer that is no 2xx where ofetch throws nothing: Laravel's `guest`
+ * middleware redirects a signed-in session, which nuxt-auth-sanctum does not
+ * follow. The API did not do what was asked.
+ */
+export class RedirectAnswerError extends Error {
+  override name = 'RedirectAnswerError';
+
+  constructor(url: string) {
+    super(`${url} answered with a redirect`);
+  }
+}
+
+/** Whether a sign-in or password request was answered with a redirect, not refused by the API */
+export function isRedirectAnswer(error: unknown): boolean {
+  return error instanceof RedirectAnswerError;
+}
+
+/**
  * Whether an identity request that brought no user leaves open who asked: no
  * answer at all (`undefined`), a server error, a 408 or a 429. Any other
  * refusal is a guest.

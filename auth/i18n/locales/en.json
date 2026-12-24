@@ -91,6 +91,10 @@
     "save": "Save password",
     "saved": "Your new password has been saved.",
     "show": "Show password",
+    "signed-in-as": "You are signed in as {account}.",
+    "signed-in-forgot": "To request a reset link, sign out first.",
+    "signed-in-reset": "To use the link from your email, sign out first.",
+    "change-signed-in": "Change your password",
     "update": "Update password",
     "updated": "Your password has been updated. You will be signed in automatically.",
     "requirements": {

@@ -11,6 +11,7 @@ export function useAuth() {
   const settings = useCardanAuthConfig();
   const send = useSignInClient();
   const identityUnknown = useIdentityUnknown();
+  const signInsUnderWay = useSignInsUnderWay();
 
   const { user, isAuthenticated, init, login, logout } = useSanctumAuth<{
     data: AuthUser;
@@ -100,6 +101,7 @@ export function useAuth() {
         nuxtApp.runWithContext(() => (useLoginEmail().value = ''));
       });
 
+    signInsUnderWay.value++;
     try {
       await refreshIdentity();
     } catch (error) {
@@ -109,6 +111,8 @@ export function useAuth() {
       pendingSignIn.value = { secondFactor };
       forgetAddress();
       return unreachableLocation(target || startPage());
+    } finally {
+      signInsUnderWay.value--;
     }
 
     await announceSignIn(secondFactor);
@@ -131,23 +135,27 @@ export function useAuth() {
    * Signs out, also of a session the API has already ended (a 401) and for a
    * guest: `sanctum:logout` fires and the app goes to `redirect.onLogout`, as
    * after nuxt-auth-sanctum's `logout()`. Throws any other refusal, signed in.
+   * With `stay` the app stays on the page it is on.
    */
-  async function signOut() {
+  async function signOut({ stay = false } = {}) {
     signOuts.value++;
 
     try {
       if (isAuthenticated.value) {
         try {
-          await logout();
-          return;
+          if (!stay) {
+            await logout();
+            return;
+          }
+          await send(config.endpoints.logout!, { method: 'POST' });
         } catch (error) {
           if (!isUnauthenticated(error)) throw error;
-          user.value = null;
         }
+        user.value = null;
       }
 
       await nuxtApp.callHook('sanctum:logout');
-      await leaveAfterSignOut();
+      if (!stay) await leaveAfterSignOut();
     } finally {
       signOuts.value--;
     }

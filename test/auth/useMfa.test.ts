@@ -3,7 +3,6 @@ import { mockNuxtImport } from '@nuxt/test-utils/runtime';
 import { useMfa, useMfaSetupReminder } from '#imports';
 import {
   RECOVERY_CODES,
-  client,
   fortify,
   navigate,
   pending,
@@ -13,6 +12,7 @@ import {
   twoFactorApi,
   useScenario,
 } from './fortify';
+import { requests as sentRequests } from '../api';
 import { academy } from './scenarios';
 
 mockNuxtImport(
@@ -68,9 +68,7 @@ describe('useMfa', () => {
 
     await expect(enterCode()).resolves.toBe(true);
 
-    const order = client.mock.calls.map(
-      ([url, options]) => `${options?.method ?? 'GET'} ${url}`,
-    );
+    const order = sentRequests();
     expect(order.indexOf(codes)).toBeLessThan(order.indexOf(confirm));
     expect(recoveryCodes.value).toEqual(RECOVERY_CODES);
     expect(mfaStep.value).toBe(4);

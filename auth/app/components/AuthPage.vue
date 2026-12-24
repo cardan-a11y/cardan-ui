@@ -46,6 +46,11 @@ watch(
   },
   { flush: 'post' },
 );
+
+defineExpose({
+  /** Moves focus to the frame, unless it is in it: for content that replaced what had focus */
+  focusPage,
+});
 </script>
 
 <template>

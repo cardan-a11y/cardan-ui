@@ -11,9 +11,10 @@ export default defineNuxtPlugin({
 
   setup(nuxtApp) {
     const user = useSanctumUser<{ data: AuthUser }>();
-    const { endpoints } = useSanctumConfig();
+    const { endpoints, redirect } = useSanctumConfig();
     const settings = useCardanAuthConfig();
     const { cleanUp } = useUserCleanUp();
+    const signInsUnderWay = useSignInsUnderWay();
 
     let asksOnReturn = document.hidden || !document.hasFocus();
     let askedThisReturn = false;
@@ -30,7 +31,12 @@ export default defineNuxtPlugin({
         const response = await nuxtApp.runWithContext(() =>
           requestIdentity(endpoint, signal),
         );
-        if (signal !== latestSignal || user.value === null) return 'unchanged';
+        const signedInOrOut = !user.value !== !before;
+        if (signal !== latestSignal || signedInOrOut) return 'unchanged';
+
+        if (!before) {
+          return answeredIdentity(response) ? leaveGuestPage() : 'unchanged';
+        }
 
         if (response.status === 401) {
           user.value = null;
@@ -49,13 +55,36 @@ export default defineNuxtPlugin({
     async function loadAsNewUser(): Promise<never> {
       await cleanUp();
 
-      // Not this address, which can be the previous user's alone; replaced, so Back does not
-      // lead there either
+      // Not this address, which can be the previous user's alone
+      return loadPage(await nuxtApp.runWithContext(startPage));
+    }
+
+    /** Where nuxt-auth-sanctum's middleware sends a signed-in visitor of a page for guests */
+    async function leaveGuestPage(): Promise<never> {
+      return loadPage(
+        redirect.onGuestOnly || (await nuxtApp.runWithContext(startPage)),
+      );
+    }
+
+    /** Replaced, so Back does not lead to this address either; what waits for `read()` is never sent */
+    async function loadPage(path: string): Promise<never> {
       await nuxtApp.runWithContext(() =>
-        navigateTo(startPage(), { external: true, replace: true }),
+        navigateTo(path, { external: true, replace: true }),
       );
       return new Promise<never>(() => {});
     }
+
+    function isOnGuestPage() {
+      const { path, meta } = nuxtApp.$router.currentRoute.value;
+      return (
+        meta.sanctum?.guestOnly === true ||
+        (!!redirect.onAuthOnly && isSamePath(path, redirect.onAuthOnly))
+      );
+    }
+
+    /** A guest only on a page for guests, and not while this tab signs in itself */
+    const hasToAsk = () =>
+      !!user.value || (isOnGuestPage() && !signInsUnderWay.value);
 
     function leave() {
       asksOnReturn = true;
@@ -66,7 +95,7 @@ export default defineNuxtPlugin({
       if (!asksOnReturn || document.hidden) return;
       asksOnReturn = !document.hasFocus();
 
-      if (!user.value || !endpoints.user || (reading && askedThisReturn))
+      if (!endpoints.user || (reading && askedThisReturn) || !hasToAsk())
         return;
 
       askedThisReturn = true;

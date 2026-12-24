@@ -332,7 +332,92 @@ describe('A signed-in tab that comes back', () => {
 describe('A visitor’s tab that comes back', () => {
   useScenario(academy);
 
-  it('asks nothing', async () => {
+  it.each(['/login', '/two-factor-authentication'])(
+    'loads the home page from %s when someone has signed in meanwhile, and sends nothing',
+    async (page) => {
+      await useRouter().push(page);
+      const { respond, give } = later();
+      answer(endpoint, respond);
+      const login = answer('/api/login', () => json({}), 'POST');
+      const signedOut = vi.fn();
+      onTestFinished(useNuxtApp().hook('sanctum:logout', signedOut));
+
+      leaveTab();
+      returnToTab();
+      void useAuth().loginWithoutRedirect({ email: 'a@b.nl', password: 'x' });
+      await settle();
+      give(json({ data: ada }));
+      await settle();
+
+      const { redirect } = useRuntimeConfig().public.sanctum as {
+        redirect: { onGuestOnly: string };
+      };
+      expect(navigate).toHaveBeenCalledExactlyOnceWith(
+        redirect.onGuestOnly,
+        startPageLoad[1],
+      );
+      expect(login).not.toHaveBeenCalled();
+      expect(signedOut).not.toHaveBeenCalled();
+    },
+  );
+
+  it('stays on the login page as a guest, and lets a sign-in go on', async () => {
+    await useRouter().push('/login');
+    const identity = answer(endpoint, unauthenticated);
+    const login = answer(
+      '/api/login',
+      () => json({ two_factor: true }),
+      'POST',
+    );
+
+    leaveTab();
+    returnToTab();
+    await useAuth().loginWithoutRedirect({ email: 'a@b.nl', password: 'x' });
+    await settle();
+
+    expect(identity).toHaveBeenCalledOnce();
+    expect(login).toHaveBeenCalledOnce();
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('asks nothing while this tab signs in itself', async () => {
+    await useRouter().push('/login');
+    const { respond, give } = later();
+    answer('/api/login', respond, 'POST');
+    const identity = answer(endpoint, () => json({ data: ada }));
+
+    const signedIn = useAuth().loginWithoutRedirect({
+      email: 'a@b.nl',
+      password: 'x',
+    });
+    await settle();
+    leaveTab();
+    returnToTab();
+    await settle();
+    expect(identity).not.toHaveBeenCalled();
+
+    give(json({}));
+    await signedIn;
+  });
+
+  it('asks nothing itself while this tab reads the user of its own sign-in', async () => {
+    await useRouter().push('/login');
+    const { respond, give } = later();
+    const identity = answer(endpoint, respond);
+
+    const completed = useAuth().completeSignIn();
+    await settle();
+    leaveTab();
+    returnToTab();
+    await settle();
+    expect(identity).toHaveBeenCalledOnce();
+
+    give(json({ data: ada }));
+    await expect(completed).resolves.toBe('/dashboard');
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('asks nothing on a page that is not for guests only', async () => {
     const identity = answer(endpoint, () => json({ data: ada }));
 
     leaveTab();

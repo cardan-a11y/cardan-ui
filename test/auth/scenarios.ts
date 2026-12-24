@@ -73,6 +73,7 @@ export const layerDefaults: CardanAuthConfig = {
   themeField: false,
   mfaReplace: false,
   mfaRequiredNotice: false,
+  changePasswordPage: false,
   authPages: [],
 };
 
@@ -182,6 +183,7 @@ export const auditor: AuthScenario = {
     themeField: false,
     mfaReplace: false,
     mfaRequiredNotice: true,
+    changePasswordPage: false,
     authPages: [],
   },
   user: (fields = {}) => ({

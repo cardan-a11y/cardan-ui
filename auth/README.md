@@ -169,6 +169,7 @@ export default defineAppConfig({
 | `themeField`                            | `false`         | The field of the user payload with the account's color mode, as a dotted path (`settings.theme`). `false` leaves the color mode to the browser. See [Color mode from the profile](#color-mode-from-the-profile)                                                                                         |
 | `mfaReplace`                            | `false`         | `true` only for an API whose two-factor route takes `force` and keeps the current app working until the new one is confirmed: an account that must keep MFA then moves to another app in the dialog. See [Changing the authenticator app](#changing-the-authenticator-app)                              |
 | `mfaRequiredNotice`                     | `false`         | `true` for an API that refuses to switch MFA off for an account that must keep it (Auditor API v3): `MfaSettings` then shows `mfa.required-notice` in place of the disable and reset button. `mfaReplace` wins when both are set. See [Changing the authenticator app](#changing-the-authenticator-app) |
+| `changePasswordPage`                    | `false`         | Your app's page where a signed-in user changes the password (`/account/password`), which `/forgot-password` and `/reset-password` link to for a visitor who is signed in. `false` leaves the link out. See [Passwords](#passwords)                                                                      |
 | `authPages`                             | `[]`            | Your app's own sign-in paths, for `isAuthPage()` next to the layer's: an exact path, or a prefix that ends in `/` (`/invitations/`); the MFA setup does not interrupt them, and no `?redirect=` holds their address                                                                                     |
 
 ### The user at start-up
@@ -504,6 +505,23 @@ The buttons follow the [button variants](#button-variants) of your app config.
 
 `/forgot-password` and `/reset-password` use `PasswordForgotForm` and `PasswordResetForm`. The forgot form starts from the address typed on the login page (`useLoginEmail()`), which a sign-out empties, together with the MFA setup reminder, so the next person on a shared machine does not see it. After a reset the user is signed in: straight on, or through the sign-in challenge when the account has MFA; when that sign-in fails, the password is set all the same, so the login page takes over with the address filled in and a toast that says the new password was saved (with `?first_password=1`, that the password was set). The sign-in completes as on the login page, so without MFA it detours past `/mfa-setup`. A reset link that was sent once can be asked for again for another address.
 
+A visitor who is already signed in gets no form on these two pages, since Laravel's `guest` middleware answers their request with a redirect and does nothing. `PasswordSignedInNotice` takes its place: it says who is signed in, links to the page where your app changes a password when `cardanAuth.changePasswordPage` names one, and has a "Sign out" button. Signing out there stays on the page, with the token and the address of the link intact, and shows the form. A page of your own at one of these paths gets the same with `useSignedInOnOpen()` and the component:
+
+```vue
+<script setup lang="ts">
+const isSignedIn = useSignedInOnOpen(useTemplateRef('page'));
+</script>
+
+<template>
+  <AuthPage ref="page" :title="$t('password.forgot')">
+    <PasswordSignedInNotice v-if="isSignedIn" />
+    <PasswordForgotForm v-else />
+  </AuthPage>
+</template>
+```
+
+A session can also start in another tab while a form is open. The sign-in, challenge and password forms therefore take only a real 2xx answer as accepted: on a redirect they show their general error, and `PasswordResetForm` does not sign in after a reset that was not accepted.
+
 `PasswordUpdateForm` changes the password while signed in, for an account settings page, and shows a toast when it is saved. Both password forms list the requirements with `PasswordRequirements` and check the length while the user types, read from the policy endpoint, or from the `passwordPolicy` settings for an API without one (see [Configuration](#configuration)). Every password field has a reveal button (`PasswordReveal`); in the reset and update forms the one beside the last field reveals them all. When the reset link carries no `?email=`, the reset form asks for the address.
 
 ### Account settings for MFA
@@ -759,7 +777,7 @@ The menu always offers Sign out, so render it only for a signed-in user; a visit
 
 Mount `<LogoutDialog />` once, in your layout (or `<AuthHosts />`, which does), and open it with `useLogoutDialog().open()`. From a menu item, close the menu first (Cardan UI's UserMenu: `hideMenu()`), then call `open()`: it opens the dialog one task later, once the menu has handed focus back to its trigger, so focus returns to the trigger when the dialog closes. Your app needs no `setTimeout` of its own. `open()` returns a promise that resolves once the dialog is open. The dialog asks before signing out, keeps its button loading while the API answers, and closes once the user is signed out, before nuxt-auth-sanctum goes to `redirect.onLogout` (through its `sanctum:logout` hook), so the dialog never shows the next page's language while it fades out; a refusal shows in the dialog (`handleLogout()` throws it), so the user knows they are still signed in. The sign-out link of `/mfa-setup`, there when the setup cannot be skipped, does the same on the page.
 
-Both sign out through `useAuth().signOut()`, which also ends a session the API has already ended: the API answers the sign-out with a 401 when the session expired in a tab left open, and nuxt-auth-sanctum's `logout()` then throws before its hook and its redirect. `signOut()` treats that answer as signed out, and so a click while the user is already a guest: `sanctum:logout` fires, so the layer forgets the typed address and the MFA setup reminder and your app's listeners run, and the app goes to `redirect.onLogout` as after the module's own sign-out (`sanctum:redirect` first, no navigation when it is already there). Any other refusal still throws, with the user signed in. Sign out with `signOut()` rather than `logout()` in a button of your own too.
+Both sign out through `useAuth().signOut()`, which also ends a session the API has already ended: the API answers the sign-out with a 401 when the session expired in a tab left open, and nuxt-auth-sanctum's `logout()` then throws before its hook and its redirect. `signOut()` treats that answer as signed out, and so a click while the user is already a guest: `sanctum:logout` fires, so the layer forgets the typed address and the MFA setup reminder and your app's listeners run, and the app goes to `redirect.onLogout` as after the module's own sign-out (`sanctum:redirect` first, no navigation when it is already there). Any other refusal still throws, with the user signed in. Sign out with `signOut()` rather than `logout()` in a button of your own too. `signOut({ stay: true })` does the same without going to `redirect.onLogout`, for a page that has something to show the visitor.
 
 ### Session timeout
 
@@ -823,7 +841,7 @@ Tabs of one browser share a session. When a user signs out in one tab and someon
 - **The same user**: nothing changes. The page, an open dialog and unsaved input stay, and the waiting requests go out. The answer is dropped: a name or role that changed in another tab shows after the next page load or `refreshIdentity()`, so no form changes while someone types in it.
 - **Any other answer** (a 5xx, a timeout, no connection): nothing changes either, and the waiting requests go out.
 
-A tab that shows a visitor asks nothing, so a login page stays as it is after a sign-in in another tab. Two answers are the same user when their `uid` is equal, or their `id` when either has no `uid`, or their `email` when they have neither; send one of the first two, or a changed e-mail address counts as another user. The request is an ordinary one to your API: where a request renews the session, coming back to a tab does too.
+A tab that shows a visitor asks only on a page for guests: the login page (`sanctum.redirect.onAuthOnly`) and pages with `sanctum: { guestOnly: true }`, such as the sign-in challenge. When someone has signed in meanwhile, the tab loads `sanctum.redirect.onGuestOnly`, as a fresh visit to that page would, and a sign-in sent just after the return never goes out. It does not ask while the tab is signing in itself, and any other answer leaves the page as it is. Two answers are the same user when their `uid` is equal, or their `id` when either has no `uid`, or their `email` when they have neither; send one of the first two, or a changed e-mail address counts as another user. The request is an ordinary one to your API: where a request renews the session, coming back to a tab does too.
 
 ### Password confirmation
 
@@ -877,7 +895,7 @@ The app's authentication surface, wrapping nuxt-auth-sanctum so app code has one
 | `loginWithoutRedirect(credentials)`                  | Posts the credentials and returns the raw response, without fetching the identity or redirecting — both wrong while a second factor is pending                                                                                     |
 | `loginRedirectTarget()`                              | Where to go after a successful login, following your Sanctum `redirect` config. A `?redirect=` only counts when the browser would read it as a path within your app. `false` when the app opted out                                |
 | `completeSignIn(route?, { secondFactor? })`          | See [After a sign-in](#after-a-sign-in); no setup reminder with `secondFactor`. Returns `loginRedirectTarget()`, or `/unreachable` on the way there when the API does not say who the user is; throws when it refuses the identity |
-| `signOut()`                                          | Signs out, also of a session the API has already ended and for a guest. See [Signing out](#signing-out)                                                                                                                            |
+| `signOut({ stay? })`                                 | Signs out, also of a session the API has already ended and for a guest. See [Signing out](#signing-out)                                                                                                                            |
 | `userName`, `userInitials`                           | Read off the payload's `name`, for avatars; the initials are those of the first and last word that start with a letter (of any script), so "Jan van Dam" is "JD" and "Gemeente Duinhaven (demo)" "GD"                              |
 
 `user` is typed as `{ data: AuthUser } | null`, and **`AuthUser` is an empty interface for your app to fill** by declaration merging. Put this anywhere in your app's types:
@@ -899,6 +917,7 @@ Every `useAuth().user` in your app is then typed against your own payload, with 
 | `useCardanAuthConfig()` | The `cardanAuth` settings of the app config, see [Configuration](#configuration)                                                                                      |
 | `useLogoutDialog()`     | `open()` to open `LogoutDialog`, also from a closing menu; `logoutDialogRef`; and `handleLogout()`, which throws a refusal                                            |
 | `useMfaSetupReminder()` | `mfaEnabled`, `mfaRequired`, `mfaExempt`, `needsMfaSetup` and the reminder used by `/mfa-setup`                                                                       |
+| `useSignedInOnOpen()`   | Whether a password page opened for a signed-in user, until they sign out, see [Passwords](#passwords)                                                                 |
 | `useSignInSteps()`      | The sign-in in steps behind LoginForm: `enabled`, the API's `state`, and the calls that move it                                                                       |
 | `useProfileSave()`      | `save(changes)` and `saveField(path, value)` of the profile, JSON with `profileMethod`; `fieldFor('locale' \| 'theme')`; what the account menu saves with             |
 | `useOnboarding()`       | The onboarding steps a user still needs, the skip and the completions, see [Onboarding](#profile-language-theme-and-onboarding)                                       |
@@ -965,6 +984,7 @@ Reach for it to build your own flow. For the standard one, `useMfaDialog()` plus
 | `LoadingStatus`                                                                      | A loading text in a live region that is there before it: `loading`, `text`, a slot  |
 | `LoginForm`                                                                          | Email + password sign-in, aware of a pending second factor                          |
 | `PasswordForgotForm`, `PasswordResetForm`                                            | Request a reset link, set a new password from it                                    |
+| `PasswordSignedInNotice`                                                             | In place of those two forms for a visitor who is signed in                          |
 | `PasswordUpdateForm`                                                                 | Change the password while signed in                                                 |
 | `PasswordRequirements`                                                               | The password rules, with the length checked while typing                            |
 | `PasswordReveal`                                                                     | The reveal-password toggle beside a password field                                  |

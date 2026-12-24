@@ -192,18 +192,36 @@ test('a sign-out in another tab: on return the session has ended, with no reques
   expect(writes).toEqual([]);
 });
 
-test('a visitor’s tab asks nothing on return, also after a sign-in in another tab', async ({
+test('a login tab left open while another tab signs in: on return the home page, and the sign-in is not sent', async ({
   page,
 }) => {
   await gotoHydrated(page, '/login');
   await switchTab(page, 'away');
   const second = await page.context().newPage();
   await signIn(second, 'demo@example.com');
+  const { writes } = requestsOf(page);
+  const release = await holdIdentity(page);
+
+  await switchTab(page, 'back');
+  await page.getByRole('textbox', { name: 'Email' }).fill('other@example.com');
+  await page.locator('input[name="password"]').fill('anything');
+  await page.locator('input[name="password"]').press('Enter');
+  release();
+
+  await expect(page).toHaveURL('/auth/account');
+  await expect(firstName(page)).toHaveValue('Demo');
+  expect(writes).toEqual([]);
+});
+
+test('a visitor’s tab on a page for everyone asks nothing on return', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/buttons');
+  await switchTab(page, 'away');
   const { identity } = requestsOf(page);
 
   await switchTab(page, 'back');
   await page.waitForTimeout(500);
 
   expect(identity).toEqual([]);
-  await expect(page).toHaveURL('/login');
 });

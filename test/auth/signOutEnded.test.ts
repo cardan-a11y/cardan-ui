@@ -109,6 +109,8 @@ describe('Signing out of a session the API has already ended', () => {
       logoutAnswers(401, { message: 'Unauthenticated.' });
       signIn(user);
       await mountDialog(path);
+      // The playground's guard for a signed-in visitor of the login page
+      navigate.mockClear();
 
       await useLogoutDialog().handleLogout();
 

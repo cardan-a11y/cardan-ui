@@ -328,6 +328,11 @@ declare global {
      */
     mfaRequiredNotice: boolean;
     /**
+     * The app's page where a signed-in user changes the password, which the
+     * password pages link to for them; `false` leaves the link out.
+     */
+    changePasswordPage: string | false;
+    /**
      * The app's own sign-in paths, for `isAuthPage()` next to the layer's: an
      * exact path, or a prefix that ends in `/` (`/invitations/`). They are open
      * to a user who still has to set up MFA, and no `?redirect=` holds their address.

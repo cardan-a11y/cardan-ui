@@ -91,6 +91,10 @@
     "save": "Wachtwoord opslaan",
     "saved": "Je nieuwe wachtwoord is opgeslagen.",
     "show": "Toon wachtwoord",
+    "signed-in-as": "Je bent ingelogd als {account}.",
+    "signed-in-forgot": "Log eerst uit om een resetlink aan te vragen.",
+    "signed-in-reset": "Log eerst uit om de link uit je e-mail te gebruiken.",
+    "change-signed-in": "Je wachtwoord wijzigen",
     "update": "Wachtwoord wijzigen",
     "updated": "Je wachtwoord is gewijzigd. Je wordt automatisch ingelogd.",
     "requirements": {

@@ -10,6 +10,8 @@ Changed: **MarkdownPreview renders its text as Vue nodes**, no longer through `v
 
 Removed: **`trusted` on MarkdownPreview**, which let raw HTML, every `{…}` attribute and an image from any host through. Raw HTML in markdown always shows as text now. Nothing to do: none of the five projects sets it. HTML the team wrote, such as a CMS field, goes in Prose's `trusted-html`; an image from a host of the project's own needs that host in `cardan.markdownImageHosts`.
 
+New, optional: **`cardanAuth.changePasswordPage`** (Auth UI), the path of the page where a signed-in user changes the password. `/forgot-password` and `/reset-password` show a visitor who is signed in a notice in place of the form, and link to that page; without the setting the link is left out. Set it in `app/app.config.ts`: the Academy `/account/password`, the Auditor and All-Access `/account/security`. Nothing else to do: no project replaces these two pages.
+
 ## Upgrading to 2.9
 
 Changed: **the space scale `--space-xxs` to `--space-xxxxl` replaces `--size-*`.** Nine steps for the space between whole components (a gap, a margin, a padding): 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5 and 4rem, with `md` at 1rem. The layer's components read them without a fallback, so a project does three things:
