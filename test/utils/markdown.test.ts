@@ -1,27 +1,22 @@
 import { describe, it, expect } from 'vitest';
+import markdownit from 'markdown-it';
+import { markdownMeta } from '../../app/components/Markdown/extensions';
 import {
-  renderMarkdown,
-  renderMarkdownSegments,
-  type MarkdownRenderOptions,
+  parseMarkdown,
+  type MarkdownOptions,
 } from '../../app/components/Markdown/renderer';
 import { removeMarkdown } from '../../app/utils/markdown';
+import { renderMarkdown as render } from '../markdown';
 
 /**
- * The safe mode of MarkdownPreview's renderer, the default for any text a
+ * MarkdownPreview is safe for any text a
  * user or an API wrote: nothing in the text runs a script, styles the page or
  * links to a script, and it loads a resource only from a first-party host
  * (the site's origin or a listed image host), so no third party learns who
  * reads it.
  */
 
-/** The rendered HTML as a tree, for asserting what elements it makes. */
-function render(content: string, options: MarkdownRenderOptions = {}) {
-  const page = document.createElement('div');
-  page.innerHTML = renderMarkdown(content, options);
-  return page;
-}
-
-describe('renderMarkdown, safe by default', () => {
+describe('MarkdownPreview, safe for any text', () => {
   it.each([
     ['a script', '<script>alert(1)</script>', 'script'],
     ['an image with a handler', '<img src="x" onerror="alert(1)">', 'img'],
@@ -80,15 +75,13 @@ describe('renderMarkdown, safe by default', () => {
 
   it('writes the swatch colour into style only for a bare colour value', () => {
     const swatch = (value: string) =>
-      render(`\`${value}\``).querySelector('code')!.getAttribute('style');
+      render(`\`${value}\``)
+        .querySelector('code')!
+        .style.getPropertyValue('--markdown-swatch-color');
 
-    expect(swatch('#5f2dd4')).toBe('--markdown-swatch-color:#5f2dd4');
-    expect(swatch('rgb(95 45 212 / 50%)')).toBe(
-      '--markdown-swatch-color:rgb(95 45 212 / 50%)',
-    );
-    expect(swatch('hsl(258, 66%, 50%)')).toBe(
-      '--markdown-swatch-color:hsl(258, 66%, 50%)',
-    );
+    expect(swatch('#5f2dd4')).toBe('#5f2dd4');
+    expect(swatch('rgb(95 45 212 / 50%)')).toBe('rgb(95 45 212 / 50%)');
+    expect(swatch('hsl(258, 66%, 50%)')).toBe('hsl(258, 66%, 50%)');
     for (const value of [
       'url(https://evil.com/x.png)',
       '#fff; background: url(https://evil.com/x.png)',
@@ -97,22 +90,12 @@ describe('renderMarkdown, safe by default', () => {
       'red',
       '#ff00000',
     ]) {
-      expect(swatch(value), value).toBeNull();
+      expect(swatch(value), value).toBe('');
+      expect(
+        render(`\`${value}\``).querySelector('code')!.hasAttribute('style'),
+        value,
+      ).toBe(false);
     }
-  });
-
-  it('keeps HTML and every attribute in a trusted text', () => {
-    const page = render(
-      '<abbr title="World Wide Web">WWW</abbr>\n\nA paragraph {style="color: red" id=intro}',
-      { trusted: true },
-    );
-
-    expect(page.querySelector('abbr')?.getAttribute('title')).toBe(
-      'World Wide Web',
-    );
-    expect(page.querySelector('p#intro')?.getAttribute('style')).toBe(
-      'color: red',
-    );
   });
 
   it('moves headings down by the offset, to h6 at most', () => {
@@ -164,7 +147,73 @@ describe('renderMarkdown, safe by default', () => {
   });
 });
 
-describe('renderMarkdown, images in safe mode', () => {
+/** One text per notation, those with a video or a callout aside */
+const NOTATIONS = [
+  '# One\n\nA *b* **c** ~~d~~ ==e== `f` `#ff0000` [[Ctrl]]+[[A]] <b>raw</b> &amp; &lt;',
+  'Soft\nbreak, hard  \nbreak\\\nand ![an *image* `x`\ny](/a.png "Title") in text',
+  '[in](/a "b") [out](https://example.com/?a=1&b=2) https://example.com <me@example.com>',
+  '- tight\n- list\n  - nested\n\n    loose\n- # heading\n- > quote\n- ```js\n  a\n  ```',
+  '3. three\n4. four\n\n---\n\n- [ ] one\n\n- two\n  | A |\n  | --- |\n  | 1 |',
+  '| a | b |\n| :-: | --: |\n| `1` | [2](/b) |\n\nafter',
+  '```js {.wide}\n\n  const a = "<b>";\n```\n\n```\nplain\n```\n\n    indented <i>',
+  '> quote\n>\n> -- *source*\n\n![chart](/a.png "Caption")\n\ntext {lang=nl .note}',
+  '',
+];
+
+describe('MarkdownPreview, as nodes and as a string', () => {
+  const reference = markdownit();
+  reference.renderer.rules.code_text = reference.renderer.rules.text!;
+
+  // The same elements in the same order, their attributes in any
+  const tree = (page: Element) => {
+    page.querySelectorAll('*').forEach((element) => {
+      const style = element.getAttribute('style');
+      if (style) {
+        element.setAttribute(
+          'style',
+          style.replace(/:\s+/g, ':').replace(/;$/, ''),
+        );
+      }
+      const attributes = element
+        .getAttributeNames()
+        .sort()
+        .map((name) => [name, element.getAttribute(name)!] as const);
+      attributes.forEach(([name]) => element.removeAttribute(name));
+      attributes.forEach(([name, value]) => element.setAttribute(name, value));
+    });
+    return page.innerHTML;
+  };
+
+  it.each(NOTATIONS)("gives the HTML of markdown-it's renderer: %j", (text) => {
+    const string = document.createElement('div');
+    string.innerHTML = reference.renderer.render(
+      parseMarkdown(text),
+      reference.options,
+      {},
+    );
+
+    expect(tree(render(text))).toBe(tree(string));
+  });
+
+  it("gives Vue's special names in {…} no meaning", () => {
+    const names =
+      'innerHTML="<img src=x>" textContent=x key=a ref=b onclick="alert(1)" onVnodeMounted=x .prop=y ^style=z';
+    const page = render(
+      `A paragraph {${names}}\n\n*word*{${names}} [link](/a){${names}}`,
+    );
+
+    expect(page.querySelector('img')).toBeNull();
+    expect(page.textContent).toContain('A paragraph');
+    expect(page.querySelector('i')!.textContent).toBe('word');
+    for (const element of page.querySelectorAll('p, i, a')) {
+      expect(['class', 'href']).toEqual(
+        expect.arrayContaining(element.getAttributeNames()),
+      );
+    }
+  });
+});
+
+describe('MarkdownPreview, images', () => {
   const site = 'https://cardan.academy';
   const bucket = 'cdn.cardan.academy';
 
@@ -290,32 +339,18 @@ describe('renderMarkdown, images in safe mode', () => {
     );
   });
 
-  it('shows an image from any host in a trusted text', () => {
-    const page = render('![Chart](https://example.com/chart.png)', {
+  it('makes a link of the image in an inline text too', () => {
+    const page = render('![Chart](https://evil.example/track.png)', {
       origin: site,
-      trusted: true,
+      inline: true,
     });
 
-    expect(page.querySelector('img')?.getAttribute('src')).toBe(
-      'https://example.com/chart.png',
-    );
-  });
-
-  it('makes a link of the image in an inline text and in segments too', () => {
-    const content = '![Chart](https://evil.example/track.png)';
-
-    expect(
-      render(content, { origin: site, inline: true }).innerHTML,
-    ).not.toContain('<img');
-    expect(
-      renderMarkdownSegments(content, { origin: site })
-        .map((segment) => (segment.type === 'html' ? segment.html : ''))
-        .join(''),
-    ).not.toContain('<img');
+    expect(page.querySelector('img')).toBeNull();
+    expect(page.querySelector('a')).not.toBeNull();
   });
 });
 
-describe('renderMarkdown, links', () => {
+describe('MarkdownPreview, links', () => {
   it('opens a protocol-relative link to another site in a new window, without access to this one', () => {
     const link = render('[guide](//evil.example/guide)', {
       origin: 'https://cardan.academy',
@@ -336,18 +371,16 @@ describe('renderMarkdown, links', () => {
   });
 });
 
-describe('renderMarkdownSegments, videos', () => {
+describe('MarkdownPreview, videos', () => {
   const url = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
-  const types = (content: string) =>
-    renderMarkdownSegments(content).map((segment) => segment.type);
+  const videos = (content: string, options?: MarkdownOptions) =>
+    parseMarkdown(content, options).flatMap(
+      (token) => markdownMeta(token).video ?? [],
+    );
 
   it('makes a video of a bare video link in a paragraph of its own', () => {
-    expect(renderMarkdownSegments(`Watch this:\n\n${url}\n\nOr not.`)).toEqual([
-      { type: 'html', html: '<p>Watch this:</p>\n' },
-      { type: 'video', url },
-      { type: 'html', html: '<p>Or not.</p>\n' },
-    ]);
-    expect(types(`<${url}>`)).toEqual(['video']);
+    expect(videos(`Watch this:\n\n${url}\n\nOr not.`)).toEqual([url]);
+    expect(videos(`<${url}>`)).toEqual([url]);
   });
 
   it.each([
@@ -358,16 +391,18 @@ describe('renderMarkdownSegments, videos', () => {
     ['two in one paragraph', `${url}\n${url}`],
     ['on another host', 'https://youtube.com.evil.com/watch?v=dQw4w9WgXcQ'],
   ])('keeps a video link %s a link', (_, content) => {
-    expect(types(content)).toEqual(['html']);
+    expect(videos(content)).toEqual([]);
+    expect(render(content).querySelector('a')).not.toBeNull();
   });
 
-  it('keeps a bare video link a link in the HTML string (inline and videos-as-links)', () => {
-    for (const inline of [true, false]) {
+  it.each([{ inline: true }, { videosAsLinks: true }])(
+    'keeps a bare video link a link with %o',
+    (options) => {
       expect(
-        render(url, { inline }).querySelector('a')?.getAttribute('href'),
+        render(url, options).querySelector('a')?.getAttribute('href'),
       ).toBe(url);
-    }
-  });
+    },
+  );
 });
 
 describe('removeMarkdown', () => {

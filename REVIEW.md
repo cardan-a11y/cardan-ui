@@ -129,7 +129,8 @@ happens.
   (buttons like Close, Save or Cancel, generic labels and errors) goes into
   the layer's locale files, as the auth strings did, so projects don't each
   keep a copy.
-- MarkdownPreview stays safe by default: raw HTML is shown as text,
+- MarkdownPreview stays safe for any text: it renders Vue nodes, with no
+  `v-html` or `innerHTML` and no prop for raw HTML, which shows as text,
   `{…}` sets only `lang`, `dir` and `class`, and an image loads only from
   the page's origin or a first-party host in `cardan.markdownImageHosts`,
   else it is a link.

@@ -2,8 +2,8 @@ import { describe, it, expect, onTestFinished, vi } from 'vitest';
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime';
 import { MarkdownPreview } from '#components';
 import { useAppConfig } from '#imports';
-import { renderMarkdown } from '../../app/components/Markdown/renderer';
 import { accessibleName, expectNoViolations } from '../a11y';
+import { renderMarkdown } from '../markdown';
 
 // Counts every use of highlight.js (the component reads `hljs` once per
 // load), so a text without a code block provably does not load it
@@ -55,6 +55,21 @@ describe('MarkdownPreview', () => {
     );
     expect(code.text()).toContain('.a { color: red; }');
     await expectNoViolations();
+  });
+
+  it('colours a changed code block anew, also with spaces at its start', async () => {
+    const wrapper = await mountSuspended(MarkdownPreview, {
+      props: { content: '```js\nconst a = 1;\n```' },
+    });
+    const keywords = () =>
+      wrapper.findAll('.hljs-keyword').map((keyword) => keyword.text());
+    await vi.waitFor(() => expect(keywords()).toEqual(['const']));
+
+    await wrapper.setProps({ content: '```js\n\n  let b = 2;\n```\n\nText' });
+
+    expect(keywords()).toEqual(['let']);
+    expect(wrapper.get('code').element.textContent).toBe('\n  let b = 2;\n');
+    expect(wrapper.get('p').text()).toBe('Text');
   });
 
   it('gives the header cells of a table a scope', async () => {
@@ -181,13 +196,10 @@ describe('MarkdownPreview', () => {
   });
 
   it('judges a link by the origin it is given, as on the server', () => {
-    const html = renderMarkdown(
+    const page = renderMarkdown(
       'The [course](https://cardan.academy/courses/1) and the [guide](https://example.com/guide).',
       { origin: 'https://cardan.academy' },
     );
-    const page = document.createElement('div');
-    page.innerHTML = html;
-
     const [course, guide] = page.querySelectorAll('a');
     expect(course?.hasAttribute('target')).toBe(false);
     expect(course?.querySelector('.visuallyhidden')).toBeNull();
@@ -213,7 +225,7 @@ describe('MarkdownPreview', () => {
     await expectNoViolations();
   });
 
-  it('keeps hostile input inert on its default path, between videos too', async () => {
+  it('keeps hostile input inert, between videos too', async () => {
     onTestFinished(
       registerEndpoint('/_cardan/video/youtube/dQw4w9WgXcQ', () => ({
         title: 'Never Gonna Give You Up',
@@ -236,21 +248,17 @@ describe('MarkdownPreview', () => {
       attachTo: document.body,
     });
 
-    // Rendered in chunks around the player, not as one string
-    expect(wrapper.findAll('.markdown-chunk')).toHaveLength(2);
     expect(
       wrapper
         .find('script, style, [onerror], [onclick], [style*="display"]')
         .exists(),
     ).toBe(false);
-    expect(wrapper.find('.markdown-chunk img').exists()).toBe(false);
+    expect(wrapper.find('img[src*="evil.example"]').exists()).toBe(false);
     expect(wrapper.find('a[href^="javascript"]').exists()).toBe(false);
-    for (const chunk of wrapper.findAll('.markdown-chunk')) {
-      expect(chunk.text()).toContain('<script>alert(1)</script>');
-      expect(
-        chunk.get('a[href="https://evil.example/track.png"]').text(),
-      ).toContain('Pixel');
-    }
+    expect(wrapper.text().split('<script>alert(1)</script>')).toHaveLength(3);
+    const links = wrapper.findAll('a[href="https://evil.example/track.png"]');
+    expect(links).toHaveLength(2);
+    for (const link of links) expect(link.text()).toContain('Pixel');
   });
 
   it("shows an image from the page's origin and a host from the app config", async () => {
@@ -279,19 +287,6 @@ describe('MarkdownPreview', () => {
     expect(
       wrapper.get('a[href="https://evil.example/other.png"]').text(),
     ).toContain('Other');
-  });
-
-  it('shows an image from any host with trusted', async () => {
-    const wrapper = await mountSuspended(MarkdownPreview, {
-      props: {
-        content: '![Chart](https://example.com/chart.png)',
-        trusted: true,
-      },
-    });
-
-    expect(wrapper.get('img').attributes('src')).toBe(
-      'https://example.com/chart.png',
-    );
   });
 
   it('keeps markup in a highlighted code block as text', async () => {
@@ -326,11 +321,8 @@ describe('MarkdownPreview', () => {
 
 describe('MarkdownPreview: quotes, figures and keys', () => {
   const origin = 'https://site.test';
-  const html = (content: string, inline = false) => {
-    const root = document.createElement('div');
-    root.innerHTML = renderMarkdown(content, { origin, inline });
-    return root;
-  };
+  const html = (content: string, inline = false) =>
+    renderMarkdown(content, { origin, inline });
 
   it('gives a quote whose last paragraph starts with -- its source in a figcaption', async () => {
     const wrapper = await mountSuspended(MarkdownPreview, {
@@ -565,26 +557,23 @@ describe('MarkdownPreview: quotes, figures and keys', () => {
     );
   });
 
-  it('keeps HTML in a caption and a key as text, trusted too', () => {
-    const content = [
-      '![Chart](/media/chart.png "<img src=x onerror=alert(1)>")',
-      '',
-      'Press [[<b onclick="alert(1)">Ctrl</b>]].',
-    ].join('\n');
+  it('keeps HTML in a caption and a key as text', () => {
+    const root = html(
+      [
+        '![Chart](/media/chart.png "<img src=x onerror=alert(1)>")',
+        '',
+        'Press [[<b onclick="alert(1)">Ctrl</b>]].',
+      ].join('\n'),
+    );
 
-    for (const trusted of [false, true]) {
-      const root = document.createElement('div');
-      root.innerHTML = renderMarkdown(content, { origin, trusted });
-
-      expect(root.querySelectorAll('img')).toHaveLength(1);
-      expect(root.querySelector('b, [onerror], [onclick]')).toBeNull();
-      expect(root.querySelector('figure figcaption')?.textContent).toBe(
-        '<img src=x onerror=alert(1)>',
-      );
-      expect(root.querySelector('kbd')?.textContent).toBe(
-        '<b onclick="alert(1)">Ctrl</b>',
-      );
-    }
+    expect(root.querySelectorAll('img')).toHaveLength(1);
+    expect(root.querySelector('b, [onerror], [onclick]')).toBeNull();
+    expect(root.querySelector('figure figcaption')?.textContent).toBe(
+      '<img src=x onerror=alert(1)>',
+    );
+    expect(root.querySelector('kbd')?.textContent).toBe(
+      '<b onclick="alert(1)">Ctrl</b>',
+    );
   });
 
   it('keeps HTML in a source line as text, as in the rest of the quote', () => {
@@ -607,7 +596,7 @@ describe('MarkdownPreview: quotes, figures and keys', () => {
     expect(root.querySelector('img')?.getAttribute('alt')).toBe('the dialog');
   });
 
-  it('keeps a figure and a quote with a source next to a video in their own chunks', async () => {
+  it('keeps a figure and a quote with a source next to a video', async () => {
     onTestFinished(
       registerEndpoint('/_cardan/video/youtube/dQw4w9WgXcQ', () => ({
         title: 'Never Gonna Give You Up',
@@ -631,15 +620,16 @@ describe('MarkdownPreview: quotes, figures and keys', () => {
       attachTo: document.body,
     });
 
-    const [before, after] = wrapper.findAll('.markdown-chunk');
-    expect(before!.get('figure figcaption').text()).toBe('Visitors');
-    expect(after!.get('figure > blockquote').text()).toBe('A quote');
-    expect(after!.get('figure > figcaption').text()).toBe('A source');
+    const [figure, quote] = wrapper.findAll('figure:not(.video-player)');
+    expect(figure!.get('figcaption').text()).toBe('Visitors');
+    expect(quote!.get('blockquote').text()).toBe('A quote');
+    expect(quote!.get('figcaption').text()).toBe('A source');
   });
 });
 
 describe('MarkdownPreview: marked text', () => {
-  const inline = (text: string) => renderMarkdown(text, { inline: true });
+  const inline = (text: string) =>
+    renderMarkdown(text, { inline: true }).innerHTML;
 
   it.each([
     ['==text==', '<mark>text</mark>'],

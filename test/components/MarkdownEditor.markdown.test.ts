@@ -9,7 +9,7 @@ import {
   createMarkdownCodec,
 } from '../../app/components/Markdown/editorMarkdown';
 import { linkHref } from '../../app/components/Markdown/editorLink';
-import { renderMarkdown } from '../../app/components/Markdown/renderer';
+import { renderMarkdown } from '../markdown';
 
 /**
  * MarkdownEditor's value: what the editor reads from markdown and writes
@@ -22,7 +22,10 @@ const schema = getSchema(
 );
 
 const render = (text: string) =>
-  renderMarkdown(text, { origin: 'https://cardan.test' });
+  renderMarkdown(text, {
+    origin: 'https://cardan.test',
+    videosAsLinks: true,
+  }).innerHTML;
 
 /** As the editor loads a text: parsed, its blocks tied to their source */
 function load(text: string) {
@@ -50,7 +53,7 @@ function withBlocks(
 const paragraph = (text: string) =>
   schema.node('paragraph', null, [schema.text(text)]);
 
-/** One case per notation MarkdownPreview renders in its safe mode */
+/** One case per notation MarkdownPreview renders */
 const NOTATIONS: [name: string, text: string][] = [
   ['a paragraph with a trailing space', 'A text with a trailing space '],
   ['blank lines at the end', 'A text\n\n\n'],

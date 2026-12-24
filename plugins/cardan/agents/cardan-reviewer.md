@@ -164,7 +164,6 @@ Style, naming and refactoring suggestions are a Nit at most. Also a Nit:
   finding, and so are global margins on `h1` to `h6` other than a reset
   to 0. The space between a text block and what follows it goes on the
   block, not on its last element: Prose takes the margin off its last child.
-- `MarkdownPreview` gets `trusted` only for text the team wrote.
 - No new external dependencies unless clearly necessary. Reusing one that
   Cardan UI already lists, especially a Nuxt module, is fine.
 - Icons are Material Symbols (`material-symbols:*-outline-rounded` first)

@@ -8,7 +8,7 @@ const plain = [
   'test/{a11y,i18n,icons,names,namespaces,review,templates,tokens}.test.ts',
   'test/claude-plugin/rules.test.ts',
   'test/modules/optimize-deps.test.ts',
-  'test/utils/{file,markdown,number,video}.test.ts',
+  'test/utils/{file,number,video}.test.ts',
   'test/auth/{qr,resolveLocale,layerConfig}.test.ts',
 ];
 
