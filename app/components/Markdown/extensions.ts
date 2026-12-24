@@ -600,7 +600,7 @@ const CALLOUT_OPEN = /^(:{3,})callout(?:\{([^{}]*)\})?\s*$/;
 const CALLOUT_CLOSE = /^(:+)\s*$/;
 const CALLOUT_ATTRIBUTE =
   /(?:^|\s)(color|icon)=(?:"([^"]*)"|'([^']*)'|([^\s"']+))/g;
-const CALLOUT_ICON = /^material-symbols:[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const CALLOUT_ICON = /^material-symbols:[a-z0-9-]+$/;
 
 export type CalloutAttributes = { color: CalloutColor; icon?: string };
 

@@ -19,7 +19,7 @@ import { loadPlaywright, session } from './playwright.mjs';
 const playwright = loadPlaywright();
 
 const sides = (name) =>
-  ['top', 'right', 'bottom', 'left'].map((side) => name.replace('*', side));
+  ['top', 'right', 'bottom', 'left'].map((side) => name.replaceAll('*', side));
 
 const PROPERTIES = [
   ...['display', 'position', 'float', 'visibility', 'opacity', 'z-index'],
