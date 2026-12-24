@@ -8,10 +8,12 @@
  * `videos-as-links`, and `:::callout{color="orange"}` to `:::` as a Callout.
  * `inline` is for a title or label.
  */
-import { computed, onMounted, useTemplateRef, watch } from 'vue';
-import { renderMarkdown, renderMarkdownSegments } from './renderer';
-import type { MarkdownSegment } from './renderer';
+import { computed, onMounted, shallowRef, watch } from 'vue';
+import type { HLJSApi } from 'highlight.js';
+import { hasCode, parseMarkdown, trustedSegments } from './renderer';
+import { MarkdownNodes } from './markdownNodes';
 import MarkdownCallout from './MarkdownCallout.vue';
+import MarkdownTrustedHtml from './MarkdownTrustedHtml.vue';
 import 'highlight.js/styles/stackoverflow-dark.css';
 
 const {
@@ -46,91 +48,70 @@ const { t } = useI18n();
 const { origin } = useRequestURL();
 const appConfig = useAppConfig();
 
-const options = computed(() => ({
-  trusted,
-  headingOffset,
-  tableLabel: t('aria.table'),
-  newWindowLabel: t('aria.open-new-window'),
-  origin,
-  imageHosts: appConfig.cardan?.markdownImageHosts ?? [],
-}));
-
-const segments = computed<MarkdownSegment[]>(() =>
-  inline
-    ? [
-        {
-          type: 'html',
-          html: renderMarkdown(content, { ...options.value, inline }),
-        },
-      ]
-    : renderMarkdownSegments(content, { ...options.value, videosAsLinks }),
+const tokens = computed(() =>
+  parseMarkdown(content, {
+    trusted,
+    inline,
+    videosAsLinks,
+    headingOffset,
+    tableLabel: t('aria.table'),
+    newWindowLabel: t('aria.open-new-window'),
+    origin,
+    imageHosts: appConfig.cardan?.markdownImageHosts ?? [],
+  }),
 );
 
-const html = computed(() => {
+const hljs = shallowRef<HLJSApi>();
+const withCode = computed(() => hasCode(tokens.value));
+
+async function loadHighlight() {
+  if (withCode.value && !hljs.value) {
+    hljs.value = (await import('./highlight')).hljs;
+  }
+}
+
+onMounted(loadHighlight);
+watch(withCode, loadHighlight);
+
+const segments = computed(() =>
+  trusted ? trustedSegments(tokens.value, hljs.value) : [],
+);
+
+const trustedHtml = computed(() => {
   const [segment, ...rest] = segments.value;
 
   return segment?.type === 'html' && rest.length === 0
     ? segment.html
     : undefined;
 });
-
-const root = useTemplateRef<HTMLElement>('root');
-
-const codeBlocks = () =>
-  Array.from(
-    root.value?.querySelectorAll<HTMLElement>('code.hljs[data-lang]') ?? [],
-  );
-
-async function highlightCode() {
-  if (!codeBlocks().length) return;
-
-  const { hljs } = await import('./highlight');
-
-  for (const block of codeBlocks()) {
-    const language = block.dataset.lang;
-
-    if (language && hljs.getLanguage(language)) {
-      block.innerHTML = hljs.highlight(block.textContent ?? '', {
-        language,
-        ignoreIllegals: true,
-      }).value;
-    }
-  }
-}
-
-onMounted(highlightCode);
-watch(segments, highlightCode, { flush: 'post' });
-
-// v-html is safe: the renderer escapes raw HTML unless `trusted`, and
-// highlight.js escapes the code it colours
-/* eslint-disable vue/no-v-html */
 </script>
 
 <template>
+  <MarkdownTrustedHtml
+    v-if="trustedHtml !== undefined"
+    :trusted-html="trustedHtml"
+    :inline="inline"
+    class="cardan-markdown-preview"
+    :class="{ 'markdown-framed-images': framedImages && !inline }"
+    :style="computedStyle"
+  />
   <span
-    v-if="inline"
-    ref="root"
+    v-else-if="inline"
     class="cardan-markdown-preview"
     :style="computedStyle"
-    v-html="html"
-  />
-  <div
-    v-else-if="html !== undefined"
-    ref="root"
-    class="cardan-markdown-preview cardan-prose-flow"
-    :class="{ 'markdown-framed-images': framedImages }"
-    :style="computedStyle"
-    v-html="html"
-  />
+  >
+    <MarkdownNodes :tokens="tokens" :hljs="hljs" />
+  </span>
   <div
     v-else
-    ref="root"
     class="cardan-markdown-preview cardan-prose-flow"
     :class="{ 'markdown-framed-images': framedImages }"
     :style="computedStyle"
   >
+    <MarkdownNodes v-if="!trusted" :tokens="tokens" :hljs="hljs" />
     <template
       v-for="(segment, index) in segments"
+      v-else
       :key="segment.type === 'video' ? `${index}:${segment.url}` : index"
     >
       <VideoPlayer
@@ -143,12 +124,12 @@ watch(segments, highlightCode, { flush: 'post' });
         :color="segment.color"
         :icon="segment.icon"
       >
-        <div class="cardan-prose-flow" v-html="segment.html" />
+        <MarkdownTrustedHtml :trusted-html="segment.html" />
       </MarkdownCallout>
-      <div
+      <MarkdownTrustedHtml
         v-else
-        class="markdown-chunk cardan-prose-flow"
-        v-html="segment.html"
+        :trusted-html="segment.html"
+        class="markdown-chunk"
       />
     </template>
   </div>

@@ -1,14 +1,17 @@
 import markdownit from 'markdown-it';
 import type { Token } from 'markdown-it';
+import type { HLJSApi } from 'highlight.js';
 import { attrs } from '@mdit/plugin-attrs';
 import {
   calloutExtension,
+  codeBlockExtension,
   figureExtension,
   headingOffsetExtension,
   imageHostsExtension,
   swatchExtension,
   italicExtension,
   keyExtension,
+  markdownMeta,
   markExtension,
   quoteSourceExtension,
   tableScrollExtension,
@@ -17,25 +20,16 @@ import {
 } from './extensions';
 import type { CalloutAttributes } from './extensions';
 
-import { escapeHTML } from '../../utils/markdown';
-
-/** What `{…}` may set in an untrusted text */
+/**
+ * What `{…}` may set in an untrusted text. `markdownNodes()` passes these to
+ * Vue's `h()`, so never a name with a meaning there: `on…`, `innerHTML`,
+ * `key`, `ref`.
+ */
 export const SAFE_ATTRIBUTES = ['lang', 'dir', 'class'];
 
-function highlight(str: string, lang: string) {
-  const language = lang ? ` data-lang="${escapeHTML(lang)}"` : '';
-
-  return `<pre><code class="hljs"${language}>${escapeHTML(str)}</code></pre>`;
-}
-
 function createRenderer(trusted: boolean) {
-  const md = markdownit({ html: trusted, linkify: true, highlight });
+  const md = markdownit({ html: trusted, linkify: true });
 
-  md.use(swatchExtension);
-  md.use(targetBlankExtension);
-  md.use(italicExtension);
-  md.use(headingOffsetExtension);
-  md.use(tableScrollExtension);
   md.use(videoExtension);
   md.use(attrs, trusted ? {} : { allowed: SAFE_ATTRIBUTES });
   if (!trusted) md.use(imageHostsExtension);
@@ -44,6 +38,23 @@ function createRenderer(trusted: boolean) {
   md.use(calloutExtension);
   md.use(quoteSourceExtension);
   md.use(markExtension);
+  // Last: they dress up what the extensions above leave
+  md.use(swatchExtension);
+  md.use(targetBlankExtension);
+  md.use(italicExtension);
+  md.use(headingOffsetExtension);
+  md.use(tableScrollExtension);
+  md.use(codeBlockExtension);
+
+  md.renderer.rules.code_text = (tokens, index, _options, env) => {
+    const token = tokens[index]!;
+    const { language = '' } = markdownMeta(token);
+    const hljs = (env as { hljs?: HLJSApi }).hljs;
+
+    return hljs?.getLanguage(language)
+      ? hljs.highlight(token.content, { language, ignoreIllegals: true }).value
+      : md.utils.escapeHtml(token.content);
+  };
 
   return md;
 }
@@ -53,7 +64,7 @@ const renderers = {
   trusted: createRenderer(true),
 };
 
-export type MarkdownRenderOptions = {
+export type MarkdownOptions = {
   /**
    * Allow raw HTML, every `{…}` attribute and images from any host: only for
    * text the team wrote.
@@ -61,6 +72,8 @@ export type MarkdownRenderOptions = {
   trusted?: boolean;
   /** Inline content only (emphasis, code, links), without `<p>` or blocks. */
   inline?: boolean;
+  /** A bare YouTube or Vimeo link stays a link. */
+  videosAsLinks?: boolean;
   /** Levels to move the text's own headings down: 1 turns `##` into `<h3>`. */
   headingOffset?: number;
   /** Accessible name of the scroll region around a table. */
@@ -80,7 +93,45 @@ export type MarkdownRenderOptions = {
 };
 
 /**
- * A piece of the text as HTML, a video to render with VideoPlayer, or a
+ * The text as markdown-it's tokens, for `markdownNodes()`; those of a
+ * `trusted` text, which may hold raw HTML, for `trustedSegments()`
+ */
+export function parseMarkdown(
+  content: string,
+  {
+    trusted = false,
+    inline = false,
+    videosAsLinks = false,
+    headingOffset = 0,
+    tableLabel = 'Table',
+    newWindowLabel = 'open in new window',
+    origin,
+    imageHosts = [],
+  }: MarkdownOptions = {},
+): Token[] {
+  const md = trusted ? renderers.trusted : renderers.safe;
+  const env = {
+    videosAsLinks,
+    headingOffset,
+    tableLabel,
+    newWindowLabel,
+    origin,
+    imageHosts,
+  };
+
+  return inline ? md.parseInline(content, env) : md.parse(content, env);
+}
+
+/** Whether the text has code in a language, which highlight.js may know */
+export function hasCode(tokens: Token[]) {
+  return tokens.some((token) => markdownMeta(token).language);
+}
+
+/** The tokens that `meta.video` stands for: the paragraph and its link */
+export const VIDEO_TOKENS = 3;
+
+/**
+ * A piece of a trusted text as HTML, a video to render with VideoPlayer, or a
  * Callout with its text as HTML.
  */
 export type MarkdownSegment =
@@ -88,51 +139,20 @@ export type MarkdownSegment =
   | { type: 'video'; url: string }
   | ({ type: 'callout'; html: string } & CalloutAttributes);
 
-function select({
-  trusted = false,
-  headingOffset = 0,
-  tableLabel = 'Table',
-  newWindowLabel = 'open in new window',
-  origin,
-  imageHosts = [],
-}: MarkdownRenderOptions) {
-  return {
-    md: trusted ? renderers.trusted : renderers.safe,
-    env: { headingOffset, tableLabel, newWindowLabel, origin, imageHosts },
-  };
-}
-
-export function renderMarkdown(
-  content: string,
-  options: MarkdownRenderOptions = {},
-) {
-  const { md, env } = select(options);
-
-  return options.inline
-    ? md.renderInline(content, env)
-    : md.render(content, env);
-}
-
-const INLINE_AND_PARAGRAPH_CLOSE = 2;
-
 /**
- * The text as HTML between its videos and callouts, and each of those on its
- * own; with `videosAsLinks` a video stays in the text
+ * A trusted text as HTML between its videos and callouts, and each of those
+ * on its own, with its code coloured once there is an `hljs`
  */
-export function renderMarkdownSegments(
-  content: string,
-  {
-    videosAsLinks = false,
-    ...options
-  }: Omit<MarkdownRenderOptions, 'inline'> & { videosAsLinks?: boolean } = {},
+export function trustedSegments(
+  tokens: Token[],
+  hljs?: HLJSApi,
 ): MarkdownSegment[] {
-  const { md, env } = select(options);
+  const { renderer, options } = renderers.trusted;
   const segments: MarkdownSegment[] = [];
   let run: Token[] = [];
-  let skip = 0;
 
   const takeRun = () => {
-    const html = md.renderer.render(run, md.options, env);
+    const html = renderer.render(run, options, { hljs });
     run = [];
     return html;
   };
@@ -141,20 +161,21 @@ export function renderMarkdownSegments(
     if (run.length) segments.push({ type: 'html', html: takeRun() });
   };
 
-  let callout: CalloutAttributes = { color: 'accent' };
+  let attributes: CalloutAttributes = { color: 'accent' };
 
-  for (const token of md.parse(content, env)) {
-    if (skip) {
-      skip -= 1;
-    } else if (token.type === 'callout_open') {
+  for (let index = 0; index < tokens.length; index++) {
+    const token = tokens[index]!;
+    const { callout, video } = markdownMeta(token);
+
+    if (callout) {
       flush();
-      callout = token.meta?.callout as CalloutAttributes;
+      attributes = callout;
     } else if (token.type === 'callout_close') {
-      segments.push({ type: 'callout', ...callout, html: takeRun() });
-    } else if (!videosAsLinks && typeof token.meta?.video === 'string') {
+      segments.push({ type: 'callout', ...attributes, html: takeRun() });
+    } else if (video) {
       flush();
-      segments.push({ type: 'video', url: token.meta.video });
-      skip = INLINE_AND_PARAGRAPH_CLOSE;
+      segments.push({ type: 'video', url: video });
+      index += VIDEO_TOKENS - 1;
     } else {
       run.push(token);
     }
