@@ -249,10 +249,10 @@ function makeToast({ stays = false } = {}) {
       <p class="demo-hint">
         Green, red, orange and default bring their own icon and a hidden word
         for it (Success, Error, Warning, Notice), so the color is never the only
-        signal. <code>default</code> is the grey notice, and
-        <code>blue</code> is its older name, which keeps working. Without a
-        <code>color</code> a Callout is <code>accent</code>, with a lamp as its
-        icon and no hidden word, since it has no severity to tell.
+        signal. <code>default</code> is the grey notice, which a Callout is
+        without a <code>color</code>, and <code>blue</code> is its older name,
+        which keeps working. <code>accent</code> has a lamp as its icon and no
+        hidden word, since it has no severity to tell.
         <code>icon</code> replaces the icon of any color with another decorative
         one, and <code>:icon="false"</code> removes it. Callout sets no role:
         the red example adds <code>role="alert"</code> itself.

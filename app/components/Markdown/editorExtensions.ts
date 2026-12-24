@@ -11,7 +11,11 @@ import { Mark as PMMark } from '@tiptap/pm/model';
 import type { MarkType, Node as PMNode } from '@tiptap/pm/model';
 import { codeLanguages, isMac, isPageKey, isTabForward } from './editorKeys';
 import { highlightPlugin } from './editorHighlight';
-import { calloutAttributes, imageLoads } from './extensions';
+import {
+  calloutAttributes,
+  DEFAULT_CALLOUT_COLOR,
+  imageLoads,
+} from './extensions';
 import { bareLinks } from './editorMarkdown';
 import MarkdownEditorCallout from './MarkdownEditorCallout.vue';
 import MarkdownEditorCodeBlock from './MarkdownEditorCodeBlock.vue';
@@ -99,7 +103,7 @@ const Callout = Node.create({
 
   addAttributes: () => ({
     color: {
-      default: 'accent',
+      default: DEFAULT_CALLOUT_COLOR,
       parseHTML: (element) => calloutAttributes(element.dataset.callout).color,
       renderHTML: ({ color }) => ({ 'data-callout': color }),
     },

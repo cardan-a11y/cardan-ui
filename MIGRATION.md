@@ -12,6 +12,8 @@ Removed: **`trusted` on MarkdownPreview**, which let raw HTML, every `{…}` att
 
 New, optional: **`cardanAuth.changePasswordPage`** (Auth UI), the path of the page where a signed-in user changes the password. `/forgot-password` and `/reset-password` show a visitor who is signed in a notice in place of the form, and link to that page; without the setting the link is left out. Set it in `app/app.config.ts`: the Academy `/account/password`, the Auditor and All-Access `/account/security`. Nothing else to do: no project replaces these two pages.
 
+Changed: **a Callout without a `color` is `default`**, the grey notice with its info icon and the hidden word "Notice", where it was `accent`; so is `:::callout` without a colour, or with an unknown one, in MarkdownPreview and MarkdownEditor. Check: one that should stay `accent` gets `color="accent"`, in a stored markdown text too. Every `<Callout>` in the five projects sets a colour; cardan-support-nuxt has eight `::callout` blocks without one in `content/docs/`, which turn grey.
+
 ## Upgrading to 2.9
 
 Changed: **the space scale `--space-xxs` to `--space-xxxxl` replaces `--size-*`.** Nine steps for the space between whole components (a gap, a margin, a padding): 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5 and 4rem, with `md` at 1rem. The layer's components read them without a fallback, so a project does three things:

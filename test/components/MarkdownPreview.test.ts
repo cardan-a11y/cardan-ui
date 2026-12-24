@@ -484,7 +484,9 @@ describe('MarkdownPreview: quotes, figures and keys', () => {
       props: { content: `${above}\n:::callout\nText\n:::\nAfter` },
     });
 
-    expect(wrapper.getComponent({ name: 'Callout' }).text()).toBe('Text');
+    expect(wrapper.getComponent({ name: 'Callout' }).text()).toMatch(
+      /^Notice\s*Text$/,
+    );
     expect(wrapper.get(tag).text()).not.toMatch(/Text|After|:::/);
   });
 
@@ -493,7 +495,9 @@ describe('MarkdownPreview: quotes, figures and keys', () => {
       props: { content: ':::callout\nText\n:::', videosAsLinks: true },
     });
 
-    expect(wrapper.getComponent({ name: 'Callout' }).text()).toBe('Text');
+    expect(wrapper.getComponent({ name: 'Callout' }).text()).toMatch(
+      /^Notice\s*Text$/,
+    );
   });
 
   it.each([
@@ -514,11 +518,15 @@ describe('MarkdownPreview: quotes, figures and keys', () => {
   });
 
   it.each([
-    ['{icon="material-symbols:info-outline-rounded"}', 'accent', /^Text$/],
     [
-      "{icon='material-symbols:info-outline-rounded' color=default}",
+      '{icon="material-symbols:info-outline-rounded"}',
       'default',
       /^Notice\s*Text$/,
+    ],
+    [
+      "{icon='material-symbols:info-outline-rounded' color=accent}",
+      'accent',
+      /^Text$/,
     ],
   ])('gives a callout the icon in %s', async (attributes, color, text) => {
     const wrapper = await mountSuspended(MarkdownPreview, {
@@ -553,7 +561,7 @@ describe('MarkdownPreview: quotes, figures and keys', () => {
     });
 
     expect(wrapper.getComponent({ name: 'Callout' }).props('color')).toBe(
-      'accent',
+      'default',
     );
   });
 

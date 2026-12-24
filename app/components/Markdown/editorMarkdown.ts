@@ -8,7 +8,12 @@ import {
 import type { MarkdownSerializerState } from 'prosemirror-markdown';
 import { Fragment } from '@tiptap/pm/model';
 import type { Mark, Node as EditorNode, Schema } from '@tiptap/pm/model';
-import { calloutExtension, keyExtension, markExtension } from './extensions';
+import {
+  calloutExtension,
+  DEFAULT_CALLOUT_COLOR,
+  keyExtension,
+  markExtension,
+} from './extensions';
 import type { CalloutAttributes } from './extensions';
 
 /**
@@ -276,7 +281,7 @@ const serializer: MarkdownSerializer = new MarkdownSerializer(
       );
       const { color, icon } = node.attrs;
       const attributes = [
-        color !== 'accent' && `color="${color}"`,
+        color !== DEFAULT_CALLOUT_COLOR && `color="${color}"`,
         icon && `icon="${icon}"`,
       ].filter(Boolean);
       state.write(

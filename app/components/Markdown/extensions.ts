@@ -584,8 +584,8 @@ export function quoteSourceExtension(md: MarkdownIt) {
 }
 
 export const CALLOUT_COLORS = [
-  'accent',
   'default',
+  'accent',
   'blue',
   'green',
   'orange',
@@ -593,6 +593,8 @@ export const CALLOUT_COLORS = [
 ] as const;
 
 export type CalloutColor = (typeof CALLOUT_COLORS)[number];
+
+export const DEFAULT_CALLOUT_COLOR: CalloutColor = 'default';
 
 const CALLOUT_OPEN = /^(:{3,})callout(?:\{([^{}]*)\})?\s*$/;
 const CALLOUT_CLOSE = /^(:+)\s*$/;
@@ -602,13 +604,14 @@ const CALLOUT_ICON = /^material-symbols:[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export type CalloutAttributes = { color: CalloutColor; icon?: string };
 
-/** A known color, else `accent`, and an icon only from Material Symbols, which every project installs */
+/** A known color, else the default one, and an icon only from Material Symbols, which every project installs */
 export function calloutAttributes(
   color?: string,
   icon?: string,
 ): CalloutAttributes {
   return {
-    color: CALLOUT_COLORS.find((known) => known === color) ?? 'accent',
+    color:
+      CALLOUT_COLORS.find((known) => known === color) ?? DEFAULT_CALLOUT_COLOR,
     icon: icon && CALLOUT_ICON.test(icon) ? icon : undefined,
   };
 }

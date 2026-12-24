@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const { t } = useI18n();
 const {
-  color = 'accent',
+  color = 'default',
   fontSize = 'sm',
   iconSize = 'md',
   icon = undefined,
@@ -10,8 +10,8 @@ const {
   radius = undefined,
   variant = 'solid',
 } = defineProps<{
-  /** `default` is another name for `blue`, the grey notice */
-  color?: 'accent' | 'default' | 'blue' | 'green' | 'red' | 'orange';
+  /** `default` is the grey notice, `blue` its older name */
+  color?: 'default' | 'accent' | 'blue' | 'green' | 'red' | 'orange';
   fontSize?: FontSize;
   iconSize?: FontSize;
   /** Decorative; replaces the color's own icon, `false` removes it */
