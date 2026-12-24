@@ -208,6 +208,15 @@ New: **the content box: AppMain's `contained`, PageContainer and three tokens**,
 - cardan-support-nuxt: with this release, the three tokens: `--main-padding-block: var(--padding-block)` (3rem 4rem), `--content-max-width: var(--app-max-width)` (main is narrower than the centred box, so it never centres) and `--main-padding-inline: var(--app-padding-inline)` (not read in `centered`, but the token check wants it). Later, AppMain takes `contained`, and the layout's `padding-block` on main and `padding-block: var(--padding-block)` in `.home-page`, `.docs-page`, `.page-wrapper` (`docs/[category]`), `.cardan-auditor-status` and `ChangelogList`'s `.changelog-page` go; a wrapper left with no rule loses its class. `--error-page-padding-block` becomes `0`.
 - cardan-cms-nuxt: with this release, the three tokens: `--content-max-width: calc(var(--app-max-width) - 2 * var(--app-padding-inline))`, `--main-padding-inline: var(--app-padding-inline)` and `--main-padding-block: 0`. A site of full-width blocks, so AppMain stays without `contained`; later, `.page-block-content` (`max-width`, `margin-inline`, `padding-inline`, in `.main-content`) becomes a PageContainer in each block, which gives the same box.
 
+### 2.9.3
+
+Fixed in the template: **a key has a text colour of its own**. `:where(kbd)` has a background but took its text colour from around it, so a key in a selected quiz answer was white on white. A project adds one line to that rule in its `main.css`; all five have the old rule:
+
+```css
+:where(kbd) {
+  color: var(--color-text);
+```
+
 ### 2.9.2
 
 New: **`usePagedList(key, request, options)`**, the page, the page size and the reload of a list that a Laravel API pages, on `useAsyncData()`. The request is the project's own: it gets `{ page, per_page }` for its query and returns the API's `{ data, meta }`. Another page loads that page; another page size, or a change in `watch`, loads page 1, each with one request. The playground's `/table` shows it. Nothing to do. cardan-auditor-nuxt's paged lists (`ClientList.vue`, `ProjectList.vue`, `pages/client/[clientId]/index.vue` and the others) can drop their `page` ref, `handlePageChange()` and reload for it, with a writable `computed` on `userPrefs.value.per_page` as `perPage` (a `toRef()` on `userPrefs.value` would keep the old object after `resetUserPrefs()`).
