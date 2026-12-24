@@ -363,9 +363,14 @@ fate: under "Local review", or in a release PR on a line below its list.
 
 Every merge into a project's `main` that deploys raises `version` in
 `package.json`, so each has its own tag, GitHub Release and scan report. A
-merge that Netlify skips (only documentation, AI or CI setup: the paths in
-the guidelines, also for cardan-all-access-nuxt, which has another host)
-needs no version and no release.
+merge that Netlify skips (only documentation, AI or CI setup) needs no
+version and no release. The `ignore` command in the project's `netlify.toml`
+lists those paths: `CLAUDE.md`, `REVIEW.md`, `AGENTS.md`, `README.md`,
+`MIGRATION.md`, `docs/`, `.claude/`, `.cursor/`, `.mcp.json`, `.github/`,
+`.semgrepignore`, `.semgrep-exceptions.toml` and, where the project has one,
+`.env.example`. They count for cardan-all-access-nuxt too, which has another
+host. Cardan UI's own list also has `plugins/` and `.claude-plugin/`, but not
+its `README.md`, which the playground shows.
 
 - **How much**: a patch above the version on `origin/main`, unless the user
   says otherwise. When `origin/main` has none yet, the branch keeps the one

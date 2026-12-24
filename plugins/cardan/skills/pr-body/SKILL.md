@@ -7,6 +7,10 @@ Before you open a pull request into a project's `main`, a hotfix included,
 run "A project's cross-browser check" in
 [the release skill](../release/SKILL.md): Firefox and WebKit run only then.
 
+Before you open a pull request into a project's `main` that deploys, raise
+`version` in `package.json` in its last commit, as "A project's version" in
+the same skill says; a release from `develop` raised it there already.
+
 Before you open any pull request that changes what a page loads, run the full
 browser suite once on its last commit, where the repository has one:
 `pnpm test:browser` (`--if-changed` in Cardan UI). A commit ran only the specs

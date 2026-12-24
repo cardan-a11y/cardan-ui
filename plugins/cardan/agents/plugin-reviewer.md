@@ -44,11 +44,10 @@ reaches every project at its next plugin update.
      server or tool name, file path, command, flag or package script.
    - A skill or agent description that would not make Claude use it when
      it should, or would when it should not.
-   - The guidelines at 9,000 characters or more
-     (`wc -m plugins/cardan/skills/guidelines/SKILL.md`): a session start
-     hook's output of 10,000 or more reaches the session as its first 2 KB
-     and a file, so most of the text is never read. What only some work
-     needs goes in a skill the guidelines name.
+   - The guidelines at 6,500 characters or more
+     (`wc -m plugins/cardan/skills/guidelines/SKILL.md`), which
+     `plugins/CLAUDE.md` explains. For each line the change adds to them,
+     name the skill, hook or test that could hold it instead, if one can.
    - Text in the shared guidelines that is wrong for one of the projects
      (cardan-ui, cardan-academy-nuxt, cardan-auditor-nuxt, cardan-cms-nuxt,
      cardan-support-nuxt, cardan-all-access-nuxt): their branches, scripts and ports differ.

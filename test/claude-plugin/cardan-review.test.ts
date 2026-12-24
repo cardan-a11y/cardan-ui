@@ -328,12 +328,12 @@ describe('cardan-review guidelines', () => {
     }).stdout;
   }
 
-  // Claude Code 2.1: a session gets a hook's output of 10,000 characters or more as a file and
-  // its first 2 KB. Goes when the hook's output reaches a session whole at any length.
-  it('prints guidelines short enough to reach a session whole', () => {
+  // Claude Code 2.1 cuts a hook's output of 10,000 characters or more to its first 2 KB; the
+  // limit is lower because every session reads the guidelines (plugins/CLAUDE.md).
+  it('prints guidelines short enough for every session', () => {
     const text = guidelines();
     expect(text).toMatch(/^# Cardan frontend guidelines/);
-    expect(text.length).toBeLessThan(9000);
+    expect(text.length).toBeLessThan(6500);
   });
 
   it('names only skills and agents the plugin has', () => {
