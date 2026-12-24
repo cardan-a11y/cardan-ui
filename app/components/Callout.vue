@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const { t } = useI18n();
 const {
-  color = 'accent',
+  color = 'default',
   fontSize = 'sm',
   iconSize = 'md',
   icon = undefined,
@@ -10,15 +10,19 @@ const {
   radius = undefined,
   variant = 'solid',
 } = defineProps<{
-  color?: 'accent' | 'blue' | 'green' | 'red' | 'orange';
+  /** `default` is the grey notice, `blue` its older name */
+  color?: 'default' | 'accent' | 'blue' | 'green' | 'red' | 'orange';
   fontSize?: FontSize;
   iconSize?: FontSize;
+  /** Decorative; replaces the color's own icon, `false` removes it */
   icon?: string | false;
   content?: string;
   ariaLabel?: string;
   radius?: BorderRadius;
   variant?: CalloutVariant;
 }>();
+
+const palette = computed(() => (color === 'default' ? 'blue' : color));
 
 const computedStyle = computed(() => ({
   '--callout-font-size': `var(--font-size-${fontSize})`,
@@ -29,19 +33,21 @@ const computedStyle = computed(() => ({
 const computedIcon = computed(() => {
   if (icon !== undefined) return icon;
 
-  if (color === 'blue') return 'material-symbols:info-outline-rounded';
-  if (color === 'green') return 'material-symbols:check-circle-outline-rounded';
-  if (color === 'red') return 'material-symbols:cancel-outline-rounded';
-  if (color === 'orange') return 'material-symbols:warning-outline-rounded';
+  if (palette.value === 'blue') return 'material-symbols:info-outline-rounded';
+  if (palette.value === 'green')
+    return 'material-symbols:check-circle-outline-rounded';
+  if (palette.value === 'red') return 'material-symbols:cancel-outline-rounded';
+  if (palette.value === 'orange')
+    return 'material-symbols:warning-outline-rounded';
 
-  return icon;
+  return 'material-symbols:lightbulb-outline-rounded';
 });
 
 const computedIconLabel = computed(() => {
-  if (color === 'blue') return t('aria.callout-info');
-  if (color === 'green') return t('aria.callout-success');
-  if (color === 'red') return t('aria.callout-error');
-  if (color === 'orange') return t('aria.callout-warning');
+  if (palette.value === 'blue') return t('aria.callout-info');
+  if (palette.value === 'green') return t('aria.callout-success');
+  if (palette.value === 'red') return t('aria.callout-error');
+  if (palette.value === 'orange') return t('aria.callout-warning');
 
   return undefined;
 });
@@ -52,7 +58,7 @@ const computedIconLabel = computed(() => {
     :aria-label="ariaLabel"
     :class="[
       'callout-wrapper',
-      `callout-color--${color}`,
+      `callout-color--${palette}`,
       `callout-variant--${variant}`,
     ]"
     :style="computedStyle"

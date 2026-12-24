@@ -67,3 +67,40 @@ test('a toast waits while focus is in it, and hides after focus leaves', async (
   expect((await focusStop(page, toasts(page))).inside).toBe(false);
   await expect(toasts(page)).toHaveCount(0);
 });
+
+const keepClosedToastsForTheNextKeyPress = (page: Page) =>
+  page.addStyleTag({ content: ':root { --duration-md: 3s; }' });
+
+test.describe('with the leave transition playing', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  test('closing the focused toast moves focus to the next, the one before, then back where it came from', async ({
+    page,
+  }) => {
+    await gotoHydrated(page, '/text');
+    await keepClosedToastsForTheNextKeyPress(page);
+    const origin = page.getByRole('button', { name: 'Add Toast that stays' });
+    for (let count = 1; count <= 3; count++) {
+      await origin.click();
+      await expect(toasts(page)).toHaveCount(count);
+    }
+    const close = (index: number) =>
+      toasts(page).nth(index).getByRole('button', { name: 'Close' });
+
+    await origin.focus();
+    await close(1).focus();
+    await page.keyboard.press('Enter');
+    await expect(close(2)).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(close(0)).toBeFocused();
+    await expect(toasts(page)).toHaveCount(3);
+
+    await page.keyboard.press('Enter');
+    await expect(origin).toBeFocused();
+    await expect(toasts(page)).toHaveCount(3);
+
+    await expect(toasts(page)).toHaveCount(0);
+    await expect(origin).toBeFocused();
+  });
+});

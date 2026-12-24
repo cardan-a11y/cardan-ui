@@ -1,17 +1,17 @@
 <script setup lang="ts">
 /**
- * Markdown as HTML, safe by default: raw HTML shows as text, `{…}` sets only
- * `lang`, `dir` and `class`, and an image loads only from the page's origin
- * or a host in the app config's `cardan.markdownImageHosts`, else it is a
- * link; `trusted` allows all three, for text the team wrote. A bare YouTube or
+ * Markdown as Vue nodes, safe for any text: raw HTML shows as text, `{…}`
+ * sets only `lang`, `dir` and `class`, and an image loads only from the page's
+ * origin or a host in the app config's `cardan.markdownImageHosts`, else it is
+ * a link. HTML the team wrote goes in Prose's `trusted-html`. A bare YouTube or
  * Vimeo link in a paragraph of its own renders as a VideoPlayer, unless
  * `videos-as-links`, and `:::callout{color="orange"}` to `:::` as a Callout.
  * `inline` is for a title or label.
  */
-import { computed, onMounted, useTemplateRef, watch } from 'vue';
-import { renderMarkdown, renderMarkdownSegments } from './renderer';
-import type { MarkdownSegment } from './renderer';
-import MarkdownCallout from './MarkdownCallout.vue';
+import { computed, onMounted, shallowRef, watch } from 'vue';
+import type { HLJSApi } from 'highlight.js';
+import { hasCode, parseMarkdown } from './renderer';
+import { MarkdownNodes } from './markdownNodes';
 import 'highlight.js/styles/stackoverflow-dark.css';
 
 const {
@@ -19,7 +19,6 @@ const {
   fontSize = undefined,
   inline = false,
   videosAsLinks = false,
-  trusted = false,
   headingOffset = 0,
   framedImages = false,
 } = defineProps<{
@@ -30,8 +29,6 @@ const {
   inline?: boolean;
   /** A bare YouTube or Vimeo link stays a link instead of a VideoPlayer. */
   videosAsLinks?: boolean;
-  /** Allow raw HTML, every `{…}` attribute and any image: only for text the team wrote. */
-  trusted?: boolean;
   /** Levels to move the text's own headings down: 1 turns `##` into `<h3>`. */
   headingOffset?: number;
   /** Every image in a frame of a fixed height, so nothing moves when it loads. */
@@ -46,110 +43,42 @@ const { t } = useI18n();
 const { origin } = useRequestURL();
 const appConfig = useAppConfig();
 
-const options = computed(() => ({
-  trusted,
-  headingOffset,
-  tableLabel: t('aria.table'),
-  newWindowLabel: t('aria.open-new-window'),
-  origin,
-  imageHosts: appConfig.cardan?.markdownImageHosts ?? [],
-}));
-
-const segments = computed<MarkdownSegment[]>(() =>
-  inline
-    ? [
-        {
-          type: 'html',
-          html: renderMarkdown(content, { ...options.value, inline }),
-        },
-      ]
-    : renderMarkdownSegments(content, { ...options.value, videosAsLinks }),
+const tokens = computed(() =>
+  parseMarkdown(content, {
+    inline,
+    videosAsLinks,
+    headingOffset,
+    tableLabel: t('aria.table'),
+    newWindowLabel: t('aria.open-new-window'),
+    origin,
+    imageHosts: appConfig.cardan?.markdownImageHosts ?? [],
+  }),
 );
 
-const html = computed(() => {
-  const [segment, ...rest] = segments.value;
+const hljs = shallowRef<HLJSApi>();
+const withCode = computed(() => hasCode(tokens.value));
 
-  return segment?.type === 'html' && rest.length === 0
-    ? segment.html
-    : undefined;
-});
-
-const root = useTemplateRef<HTMLElement>('root');
-
-const codeBlocks = () =>
-  Array.from(
-    root.value?.querySelectorAll<HTMLElement>('code.hljs[data-lang]') ?? [],
-  );
-
-async function highlightCode() {
-  if (!codeBlocks().length) return;
-
-  const { hljs } = await import('./highlight');
-
-  for (const block of codeBlocks()) {
-    const language = block.dataset.lang;
-
-    if (language && hljs.getLanguage(language)) {
-      block.innerHTML = hljs.highlight(block.textContent ?? '', {
-        language,
-        ignoreIllegals: true,
-      }).value;
-    }
+async function loadHighlight() {
+  if (withCode.value && !hljs.value) {
+    hljs.value = (await import('./highlight')).hljs;
   }
 }
 
-onMounted(highlightCode);
-watch(segments, highlightCode, { flush: 'post' });
-
-// v-html is safe: the renderer escapes raw HTML unless `trusted`, and
-// highlight.js escapes the code it colours
-/* eslint-disable vue/no-v-html */
+onMounted(loadHighlight);
+watch(withCode, loadHighlight);
 </script>
 
 <template>
-  <span
-    v-if="inline"
-    ref="root"
-    class="cardan-markdown-preview"
-    :style="computedStyle"
-    v-html="html"
-  />
-  <div
-    v-else-if="html !== undefined"
-    ref="root"
-    class="cardan-markdown-preview cardan-prose-flow"
-    :class="{ 'markdown-framed-images': framedImages }"
-    :style="computedStyle"
-    v-html="html"
-  />
+  <span v-if="inline" class="cardan-markdown-preview" :style="computedStyle">
+    <MarkdownNodes :tokens="tokens" :hljs="hljs" />
+  </span>
   <div
     v-else
-    ref="root"
     class="cardan-markdown-preview cardan-prose-flow"
     :class="{ 'markdown-framed-images': framedImages }"
     :style="computedStyle"
   >
-    <template
-      v-for="(segment, index) in segments"
-      :key="segment.type === 'video' ? `${index}:${segment.url}` : index"
-    >
-      <VideoPlayer
-        v-if="segment.type === 'video'"
-        :url="segment.url"
-        loading="lazy"
-      />
-      <MarkdownCallout
-        v-else-if="segment.type === 'callout'"
-        :color="segment.color"
-      >
-        <div class="cardan-prose-flow" v-html="segment.html" />
-      </MarkdownCallout>
-      <div
-        v-else
-        class="markdown-chunk cardan-prose-flow"
-        v-html="segment.html"
-      />
-    </template>
+    <MarkdownNodes :tokens="tokens" :hljs="hljs" />
   </div>
 </template>
 

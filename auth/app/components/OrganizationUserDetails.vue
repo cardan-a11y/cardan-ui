@@ -82,6 +82,12 @@ const endpoint = computed(() =>
 const member = ref<OrganizationMember>();
 const loadStatus = ref<number>();
 const loadError = ref<ApiErrorData>();
+/** Why there is nothing to show, for the statuses with a sentence of their own */
+const refusal = computed(() => {
+  if (loadStatus.value === 404) return t('organization.user-not-found');
+  if (loadStatus.value === 403) return t('organization.user-not-allowed');
+  return undefined;
+});
 
 async function load() {
   const url = endpoint.value;
@@ -232,21 +238,15 @@ defineExpose({ confirmDelete, refresh: load });
       <slot :member :refresh="load" />
     </template>
 
-    <Callout
-      v-else-if="loadStatus === 404"
-      color="orange"
-      :content="$t('organization.user-not-found')"
-    />
+    <ErrorMessage v-else-if="loadError && !refusal" :data="loadError" />
 
-    <Callout
-      v-else-if="loadStatus === 403"
-      color="orange"
-      :content="$t('organization.user-not-allowed')"
-    />
-
-    <ErrorMessage v-else-if="loadError" :data="loadError" />
-
-    <p v-else role="status">{{ $t('organization.user-loading') }}</p>
+    <LoadingStatus
+      class="organization-user-status"
+      :loading="!member && !loadError"
+      :text="$t('organization.user-loading')"
+    >
+      <Callout v-if="refusal" color="orange" :content="refusal" />
+    </LoadingStatus>
   </div>
 </template>
 
@@ -254,6 +254,10 @@ defineExpose({ confirmDelete, refresh: load });
 .organization-user {
   display: grid;
   gap: var(--space-xl);
+
+  .organization-user-status {
+    display: grid;
+  }
 
   .organization-user-actions {
     display: flex;

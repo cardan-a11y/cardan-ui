@@ -11,7 +11,11 @@ import { Mark as PMMark } from '@tiptap/pm/model';
 import type { MarkType, Node as PMNode } from '@tiptap/pm/model';
 import { codeLanguages, isMac, isPageKey, isTabForward } from './editorKeys';
 import { highlightPlugin } from './editorHighlight';
-import { CALLOUT_COLORS, imageLoads } from './extensions';
+import {
+  calloutAttributes,
+  DEFAULT_CALLOUT_COLOR,
+  imageLoads,
+} from './extensions';
 import { bareLinks } from './editorMarkdown';
 import MarkdownEditorCallout from './MarkdownEditorCallout.vue';
 import MarkdownEditorCodeBlock from './MarkdownEditorCodeBlock.vue';
@@ -24,6 +28,9 @@ import {
   TableHeader,
   TableRow,
 } from '@tiptap/extension-table';
+
+/** Below the other marks' priority: the serializer writes the last mark innermost */
+const INNERMOST = 50;
 
 const Image = Node.create<{ hosts: () => readonly string[] }>({
   name: 'image',
@@ -59,6 +66,36 @@ const CodeBlock = StockCodeBlock.extend({
   },
 });
 
+/** Blocks of one line in markdown: Shift+Enter adds no break there */
+const ONE_LINE = ['heading', 'tableCell', 'tableHeader'];
+
+/**
+ * StarterKit's inline code excludes every other mark; markdown has it in a
+ * link, bold, italic, struck and marked text. Its line break goes in a
+ * heading and a table cell too, where Shift+Enter does nothing here.
+ */
+const Kit = StarterKit.extend({
+  addExtensions() {
+    return (this.parent?.() ?? []).map((extension) => {
+      if (extension.name === 'code') {
+        return extension.extend({ excludes: 'code kbd', priority: INNERMOST });
+      }
+      if (extension.name === 'hardBreak') {
+        return extension.extend({
+          addKeyboardShortcuts() {
+            const add = () =>
+              ONE_LINE.some((name) => this.editor.isActive(name)) ||
+              this.editor.commands.setHardBreak();
+
+            return { 'Mod-Enter': add, 'Shift-Enter': add };
+          },
+        });
+      }
+      return extension;
+    });
+  },
+});
+
 const Callout = Node.create({
   name: 'callout',
   content: 'block+',
@@ -66,11 +103,15 @@ const Callout = Node.create({
 
   addAttributes: () => ({
     color: {
-      default: 'accent',
-      parseHTML: (element) =>
-        CALLOUT_COLORS.find((color) => color === element.dataset.callout) ??
-        'accent',
+      default: DEFAULT_CALLOUT_COLOR,
+      parseHTML: (element) => calloutAttributes(element.dataset.callout).color,
       renderHTML: ({ color }) => ({ 'data-callout': color }),
+    },
+    icon: {
+      default: null,
+      parseHTML: (element) =>
+        calloutAttributes(undefined, element.dataset.calloutIcon).icon ?? null,
+      renderHTML: ({ icon }) => (icon ? { 'data-callout-icon': icon } : {}),
     },
   }),
 
@@ -88,7 +129,9 @@ const Document = Node.create({
 
 const Kbd = Mark.create({
   name: 'kbd',
-  excludes: '_',
+  priority: INNERMOST,
+  // markdown-it reads no link around `[[…]]`: it takes the key for a nested link
+  excludes: 'kbd code link',
   inclusive: false,
   parseHTML: () => [{ tag: 'kbd' }],
   renderHTML: () => ['kbd', 0],
@@ -213,6 +256,19 @@ function bareLinkPlugin(link: MarkType) {
           if (!node.isTextblock) return true;
           if (node.type.spec.code) return false;
 
+          // An address that became code is no link, as in MarkdownPreview
+          node.forEach((child, offset) => {
+            const bare = child.marks.find(
+              (mark) => mark.type === link && mark.attrs.bare,
+            );
+            if (!bare || !child.marks.some((mark) => mark.type.spec.code)) {
+              return;
+            }
+            const from = pos + 1 + offset;
+            tr ??= state.tr;
+            tr.removeMark(from, from + child.nodeSize, bare);
+          });
+
           for (const run of textRuns(node, pos + 1, link)) {
             const to = run.from + run.text.length;
             const wanted = bareLinks(run.text).map((found) => ({
@@ -318,7 +374,7 @@ const PageKeys = Extension.create<Options>({
 
 export function markdownEditorExtensions(options: Options) {
   return [
-    StarterKit.configure({
+    Kit.configure({
       underline: false,
       codeBlock: false,
       document: false,

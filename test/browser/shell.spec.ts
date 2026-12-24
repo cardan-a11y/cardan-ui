@@ -73,6 +73,28 @@ test.describe('forced colors', () => {
   });
 });
 
+test('a link in the page moves focus to the top of the new page, and its title is announced', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/layout');
+
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: 'error page', exact: true })
+    .focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/error-page$/);
+
+  await expect(page.locator('.app-shell')).toBeFocused();
+  await expect(page.locator('.nuxt-route-announcer')).toHaveText(
+    'Error page | Cardan UI',
+  );
+  await page.keyboard.press('Tab');
+  await expect(
+    page.getByRole('link', { name: 'Skip to main content' }),
+  ).toBeFocused();
+});
+
 test('MobileMenu: after a link in it, focus is at the top of the new page, not on the Menu button', async ({
   page,
 }) => {

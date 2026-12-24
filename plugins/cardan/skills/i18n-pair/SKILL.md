@@ -13,8 +13,8 @@ string in a template, a composable or an error message.
    two projects, or a layer component and a project, use. Use a layer key
    that says the same instead of repeating it in a project; never copy a
    layer key into a project with the same text. A text another project
-   already has moves to the layer, and the projects drop their copies once
-   that layer release is on `main`.
+   already has moves to the layer, and the projects drop their copies in
+   the pull request that moves their pin to that layer release.
 3. **Choose the key**: `group.name`, in the existing group for the feature
    (`form`, `auth`, `video`, …), or a new group named after the feature.
    Keep the groups and the keys inside them in the order the file uses;

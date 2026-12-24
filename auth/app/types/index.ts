@@ -287,6 +287,14 @@ declare global {
     updatePasswordMethod: UpdatePasswordMethod;
     /** `PUT` on the Academy's API, `PATCH` on the Auditor's; All-Access takes both. */
     profileMethod: ProfileMethod;
+    /** How long a request for the user may take, in milliseconds. */
+    identityTimeout: number;
+    /**
+     * How long a sign-in, challenge, password or MFA settings request may take, in
+     * milliseconds; longer than `identityTimeout`, as the API can have done the
+     * work already.
+     */
+    signInTimeout: number;
     passwordPolicy: {
       /** Shown until the policy endpoint answers, or as the policy without one. */
       minLength: number;
@@ -319,6 +327,11 @@ declare global {
      * disable and reset button. `mfaReplace` takes precedence.
      */
     mfaRequiredNotice: boolean;
+    /**
+     * The app's page where a signed-in user changes the password, which the
+     * password pages link to for them; `false` leaves the link out.
+     */
+    changePasswordPage: string | false;
     /**
      * The app's own sign-in paths, for `isAuthPage()` next to the layer's: an
      * exact path, or a prefix that ends in `/` (`/invitations/`). They are open
@@ -413,7 +426,7 @@ declare module '#app' {
     /**
      * The session ended without a sign-out (a 401). A handler that tells the
      * user so itself sets `announced`: the layer then shows no message and
-     * stays on the page.
+     * stays on the page. `sanctum:logout` fires after it, for the clean-up.
      */
     'cardan-auth:session-ended': (ended: {
       announced: boolean;

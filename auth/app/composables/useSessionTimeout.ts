@@ -19,6 +19,7 @@ export function useSessionTimeout() {
   const { client, isAuthenticated } = useAuth();
   const config = useCardanAuthConfig();
   const { run, loading: extending, errorData } = useApiAction();
+  const { endedSessionCleanUp, cleanUpEndedSession } = useUserCleanUp();
 
   const state = ref<'active' | 'warning' | 'expired'>('active');
   const secondsLeft = ref(0);
@@ -53,8 +54,11 @@ export function useSessionTimeout() {
     const now = Date.now();
 
     if (!status.signed_in) {
-      if (seenSignedIn) showEnded();
       stop();
+      if (seenSignedIn) {
+        showEnded();
+        void cleanUpEndedSession();
+      }
       return;
     }
 
@@ -163,6 +167,9 @@ export function useSessionTimeout() {
   watch(isAuthenticated, (signedIn) => (signedIn ? start() : stop()));
 
   const unhookLogout = useNuxtApp().hook('sanctum:logout', () => {
+    // An ended session's own clean-up: the dialog that says it stays
+    if (endedSessionCleanUp.value === 'running') return;
+
     stop();
     state.value = 'active';
   });

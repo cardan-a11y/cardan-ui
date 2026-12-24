@@ -3,14 +3,16 @@ import type { EditorState, Transaction } from '@tiptap/pm/state';
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import type { HLJSApi } from 'highlight.js';
+import { highlightedCode } from './highlightedCode';
 
 const key = new PluginKey<DecorationSet>('markdownEditorHighlight');
 let hljs: HLJSApi | undefined;
 
 /** highlight.js's classes as decorations over a code block's text, from `from` */
 function decorate(code: string, language: string, from: number) {
-  const html = hljs!.highlight(code, { language, ignoreIllegals: true }).value;
-  const body = new DOMParser().parseFromString(html, 'text/html').body;
+  const highlighted = highlightedCode(hljs!, code, language);
+  if (!highlighted) return [];
+
   const decorations: Decoration[] = [];
   let offset = from;
 
@@ -32,16 +34,14 @@ function decorate(code: string, language: string, from: number) {
     }
   };
 
-  walk(body, []);
+  walk(highlighted, []);
   return decorations;
 }
 
 function blockDecorations(node: ProseMirrorNode, pos: number) {
   if (node.type.name !== 'codeBlock') return [];
   const language = node.attrs.language as string | null;
-  return language && hljs!.getLanguage(language)
-    ? decorate(node.textContent, language, pos + 1)
-    : [];
+  return language ? decorate(node.textContent, language, pos + 1) : [];
 }
 
 function decorations(state: EditorState) {

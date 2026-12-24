@@ -119,7 +119,7 @@ onUnmounted(resetMfa);
     <template v-else-if="mfaStep === 2">
       <MfaQr :heading-level="subheadingLevel" />
 
-      <ErrorMessage :data="mfaError" />
+      <ErrorMessage class="mfa-setup-qr-error" :data="mfaError" />
     </template>
 
     <Form
@@ -238,6 +238,10 @@ onUnmounted(resetMfa);
 
   .mfa-qr-code-wrapper {
     padding-inline: 0;
+  }
+
+  .mfa-setup-qr-error {
+    --error-message-margin-block: var(--space-md) 0;
   }
 
   .mfa-recovery-codes-description {

@@ -1,7 +1,6 @@
 allowBuilds:
   esbuild: true
   unrs-resolver: false
-  vue-demi: false
 
 # Patched version of a transitive package `pnpm audit` reports (build time
 # only); it goes once its parent asks for the patched version

@@ -1,7 +1,12 @@
 /** Drives Fortify's two-factor endpoints; holds the MFA flow's state, shared by its components. */
 export function useMfa() {
-  const { client, refreshIdentity, loginRedirectTarget, completeSignIn } =
-    useAuth();
+  const { refreshIdentity, loginRedirectTarget, completeSignIn } = useAuth();
+  const send = useSignInClient();
+  const reminder = useMfaSetupReminder();
+  const mfaEnabled = hasInjectionContext()
+    ? inject(mfaEnabledKey, reminder.mfaEnabled)
+    : reminder.mfaEnabled;
+  const mfaStatusUnknown = useMfaStatusUnknown();
   const { withPasswordConfirmation } = usePasswordConfirmation();
   const { endpoints } = useCardanAuthConfig();
   const { createToast } = useToast();
@@ -49,6 +54,12 @@ export function useMfa() {
     () => false,
   );
 
+  /** A code whose confirmation got no answer in time: it may have been accepted */
+  const confirmUnanswered = useState(
+    'cardan-auth:mfa-confirm-unanswered',
+    () => false,
+  );
+
   /** The flow replaces the app of an account that has one: `enableMfa()` sends `force`. */
   const mfaReplacing = useState('cardan-auth:mfa-replacing', () => false);
 
@@ -67,25 +78,45 @@ export function useMfa() {
     mfaError.value = extractApiError(error);
   }
 
-  function settingsRequest<T>(
-    url: string,
-    options?: Parameters<typeof client<T>>[1],
-  ): Promise<T> {
-    return withPasswordConfirmation(() => client<T>(url, options));
+  function setMfaMessage(key: string) {
+    mfaError.value = { message: $i18n.t(key) };
   }
 
+  /** The limit holds for each request, not for the user at the password dialog */
+  function settingsRequest<T>(
+    url: string,
+    options?: Parameters<typeof send>[1],
+  ): Promise<T> {
+    return withPasswordConfirmation(() => send<T>(url, options));
+  }
+
+  /**
+   * Reads the user after a change; false when that failed, which does not undo
+   * the change: the status shown before no longer counts.
+   */
   async function refreshIdentityAfterChange() {
     try {
       await refreshIdentity();
+      return true;
     } catch {
-      // The change is done; the next read of the identity catches up.
+      mfaStatusUnknown.value = true;
+      return false;
     }
+  }
+
+  /** Whether a change without an answer in time went through, by the user read again */
+  async function wentThrough(enabledBefore: boolean) {
+    if (!(await refreshIdentityAfterChange())) return false;
+    // MfaSettings' `enabled` prop follows the user on the next render
+    await nextTick();
+    return mfaEnabled.value !== enabledBefore;
   }
 
   /** Clears every trace of a flow, its recovery codes above all. */
   function resetMfa() {
     mfaStep.value = 1;
     mfaReplacing.value = false;
+    confirmUnanswered.value = false;
     qrCode.value = '';
     qrCodeUrl.value = '';
     recoveryCodes.value = [];
@@ -100,16 +131,19 @@ export function useMfa() {
     };
   }
 
+  async function readRecoveryCodes(): Promise<string[]> {
+    const codes =
+      (await settingsRequest<string[]>(endpoints.twoFactorRecoveryCodes)) ?? [];
+    if (codes.length) recoveryCodes.value = codes;
+    return codes;
+  }
+
   /** The recovery codes the API serves, empty once it no longer does; null when the request failed. */
   async function getRecoveryCodes(): Promise<string[] | null> {
     mfaError.value = null;
 
     try {
-      const codes =
-        (await settingsRequest<string[]>(endpoints.twoFactorRecoveryCodes)) ??
-        [];
-      if (codes.length) recoveryCodes.value = codes;
-      return codes;
+      return await readRecoveryCodes();
     } catch (error) {
       setMfaError(error);
       return null;
@@ -119,20 +153,23 @@ export function useMfa() {
   async function generateRecoveryCodes() {
     mfaError.value = null;
     loadingGenerateRecoveryCodes.value = true;
+    let regenerated = false;
 
     try {
       await settingsRequest(endpoints.twoFactorRecoveryCodes, {
         method: 'POST',
       });
-      const codes = await getRecoveryCodes();
+      regenerated = true;
 
-      if (codes && !codes.length) {
-        mfaError.value = {
-          message: $i18n.t('mfa.recovery-codes-regenerate-unavailable'),
-        };
+      const codes = await readRecoveryCodes();
+      if (!codes.length) {
+        setMfaMessage('mfa.recovery-codes-regenerate-unavailable');
       }
     } catch (error) {
-      setMfaError(error);
+      if (!isTimeoutError(error)) setMfaError(error);
+      else if (regenerated) {
+        setMfaMessage('mfa.recovery-codes-regenerate-unavailable');
+      } else setMfaMessage('mfa.recovery-codes-regenerate-timeout');
     } finally {
       loadingGenerateRecoveryCodes.value = false;
     }
@@ -152,22 +189,41 @@ export function useMfa() {
       return;
     }
 
-    await refreshIdentityAfterChange();
+    try {
+      await refreshIdentity();
+    } catch {
+      // MFA is not on before a code is confirmed: the status shown still holds
+    }
   }
 
-  /** Turns MFA off; `showResult: false` stays on the step, still loading, for a caller that leaves. */
+  /**
+   * Turns MFA off; `showResult: false` stays on the step, still loading, for a
+   * caller that leaves. Without an answer in time it is off once the user says so.
+   */
   async function disableMfa({ showResult = true } = {}) {
     mfaError.value = null;
     loadingDisableMfa.value = true;
+    const enabledBefore = mfaEnabled.value;
 
     try {
       await settingsRequest(endpoints.twoFactorAuthentication, {
         method: 'DELETE',
       });
     } catch (error) {
-      setMfaError(error);
-      loadingDisableMfa.value = false;
-      return false;
+      const timedOut = isTimeoutError(error);
+
+      if (!timedOut || !(await wentThrough(enabledBefore))) {
+        if (timedOut) setMfaMessage('mfa.disable-timeout');
+        else setMfaError(error);
+        loadingDisableMfa.value = false;
+        return false;
+      }
+
+      if (showResult) {
+        mfaStep.value = 6;
+        loadingDisableMfa.value = false;
+      }
+      return true;
     }
 
     if (showResult) mfaStep.value = 6;
@@ -190,32 +246,54 @@ export function useMfa() {
     }
   }
 
-  /** Confirms the code, then refreshes the identity; true once MFA is on. */
+  /**
+   * Confirms the code, then refreshes the identity; true once MFA is on.
+   * Without an answer in time it is on once the user says so; else the codes
+   * stay at hand for the next try, as the API may serve them no more.
+   */
   async function enterCode() {
     mfaError.value = null;
     loadingConfirmationCode.value = true;
+    const enabledBefore = mfaEnabled.value;
+    let confirming = false;
 
     try {
       // Before confirming: a backend may end the password confirmation, and
       // with it the codes route, once MFA is confirmed (stock Fortify does not)
-      const codes = await getRecoveryCodes();
-
-      if (!codes?.length) {
-        if (codes) {
-          mfaError.value = {
-            message: $i18n.t('mfa.recovery-codes-unavailable'),
-          };
-        }
+      const hasCodes = confirmUnanswered.value && recoveryCodes.value.length;
+      if (!hasCodes && !(await readRecoveryCodes()).length) {
+        setMfaMessage('mfa.recovery-codes-unavailable');
         return false;
       }
 
+      confirming = true;
       await settingsRequest(endpoints.twoFactorConfirmation, {
         method: 'POST',
         body: mfaCredentials.value,
       });
     } catch (error) {
-      setMfaError(error);
-      return false;
+      if (!isTimeoutError(error)) {
+        setMfaError(error);
+        return false;
+      }
+
+      if (!confirming) {
+        setMfaMessage('mfa.recovery-codes-unavailable');
+        return false;
+      }
+
+      confirmUnanswered.value = true;
+      if (!(await wentThrough(enabledBefore))) {
+        // The API takes a code once: the same one again would be refused. The empty
+        // field disables the button that may have focus
+        mfaCredentials.value.code = '';
+        codeInputRef.value?.focusElement();
+        setMfaMessage('mfa.confirm-timeout');
+        return false;
+      }
+
+      mfaStep.value = 4;
+      return true;
     } finally {
       loadingConfirmationCode.value = false;
     }
@@ -234,11 +312,11 @@ export function useMfa() {
     // Read before the request: with `redirectIfUnauthenticated` on, the module
     // navigates on a 401 before this gets the answer
     const route = useRoute();
-    const redirect = loginRedirectTarget(route);
+    let target = loginRedirectTarget(route);
     const requestedRedirect = route.query.redirect;
 
     try {
-      await client(endpoints.twoFactorChallenge, {
+      await send(endpoints.twoFactorChallenge, {
         method: 'POST',
         body: mfaCredentials.value,
       });
@@ -265,11 +343,11 @@ export function useMfa() {
 
     try {
       try {
-        await completeSignIn(route, { secondFactor: true });
+        target = await completeSignIn(route, { secondFactor: true });
       } catch {
-        // Signed in all the same; the next read of the identity catches up
+        // The API took the code but refuses the user: the page's own guard decides
       }
-      if (redirect !== false) await navigateTo(redirect);
+      if (target !== false) await navigateTo(target);
       resetMfa();
     } finally {
       loadingSolveMfaChallenge.value = false;
@@ -291,6 +369,7 @@ export function useMfa() {
     mfaStep,
     mfaCredentials,
     mfaError,
+    mfaStatusUnknown: readonly(mfaStatusUnknown),
     qrCode,
     qrCodeUrl,
     setupKey,

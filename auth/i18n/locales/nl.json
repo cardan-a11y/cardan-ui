@@ -56,11 +56,15 @@
     "organization-required-off": "Multi-factor authenticatie is niet langer verplicht voor je organisatie.",
     "change-app-description": "Om over te stappen op een nieuwe authenticatie-app of telefoon wordt multi-factor authenticatie uitgeschakeld en stel je het meteen opnieuw in. Tot die tijd kun je alleen de instelpagina gebruiken.",
     "required-notice": "Multi-factor authenticatie is verplicht voor je account, dus je kunt het niet uitschakelen. Telefoon kwijt? Gebruik een herstelcode of vraag je beheerder om je MFA opnieuw in te laten stellen.",
-    "session-expired": "Je sessie is verlopen. Log opnieuw in om verder te gaan."
+    "session-expired": "Je sessie is verlopen. Log opnieuw in om verder te gaan.",
+    "status-unknown": "We konden niet controleren of multi-factor authenticatie aanstaat.",
+    "disable-timeout": "Er kwam niet op tijd antwoord, dus multi-factor authenticatie is misschien al uitgeschakeld. Probeer het opnieuw om het zeker te weten.",
+    "confirm-timeout": "Er kwam niet op tijd antwoord, dus je code is misschien al geaccepteerd. Vul een nieuwe code uit je app in om het zeker te weten.",
+    "recovery-codes-regenerate-timeout": "Er kwam niet op tijd antwoord, dus je oude herstelcodes werken misschien niet meer. Genereer opnieuw nieuwe codes."
   },
   "password-confirmation": {
     "title": "Bevestig je wachtwoord",
-    "description": "Vul voor je veiligheid je wachtwoord in om door te gaan."
+    "description": "Vul ter verificatie je wachtwoord in om door te gaan."
   },
   "auth": {
     "login-title": "Welkom terug",
@@ -87,6 +91,10 @@
     "save": "Wachtwoord opslaan",
     "saved": "Je nieuwe wachtwoord is opgeslagen.",
     "show": "Toon wachtwoord",
+    "signed-in-as": "Je bent ingelogd als {account}.",
+    "signed-in-forgot": "Log eerst uit om een resetlink aan te vragen.",
+    "signed-in-reset": "Log eerst uit om de link uit je e-mail te gebruiken.",
+    "change-signed-in": "Je wachtwoord wijzigen",
     "update": "Wachtwoord wijzigen",
     "updated": "Je wachtwoord is gewijzigd. Je wordt automatisch ingelogd.",
     "requirements": {
@@ -133,6 +141,11 @@
       "sign-in": "Opnieuw inloggen"
     },
     "ended": "Je bent uitgelogd: je sessie is afgelopen. Log opnieuw in om verder te gaan waar je was."
+  },
+  "unreachable": {
+    "title": "De app is nu niet bereikbaar",
+    "description": "Dit ligt niet aan je account. Probeer het over een paar minuten opnieuw.",
+    "retry": "Opnieuw proberen"
   },
   "profile": {
     "details-heading": "Je gegevens",

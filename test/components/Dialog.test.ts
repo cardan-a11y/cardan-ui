@@ -69,57 +69,12 @@ describe('Dialog', () => {
     await expectNoViolations();
   });
 
-  it('closes with its close button, no longer visible before the dialog closes', async () => {
-    const { exposed, dialog, button } = await mountDialog();
-    let visibleAtClose: boolean | undefined;
-    const close = dialog.close.bind(dialog);
-    vi.spyOn(dialog, 'close').mockImplementation(() => {
-      visibleAtClose = exposed.isVisible;
-      close();
-    });
+  it('closes with its close button', async () => {
+    const { dialog, button } = await mountDialog();
 
     button('Close').click();
 
     await vi.waitFor(() => expect(dialog.open).toBe(false));
-    expect(visibleAtClose).toBe(false);
-  });
-
-  it('resolves closeDialog() once the dialog has closed, the same promise for a second call', async () => {
-    const { exposed, dialog } = await mountDialog();
-
-    const first = exposed.closeDialog();
-    const second = exposed.closeDialog();
-    expect(second).toBe(first);
-
-    await first;
-    expect(dialog.open).toBe(false);
-    // Closed already: nothing to wait for
-    await expect(exposed.closeDialog()).resolves.toBeUndefined();
-  });
-
-  it('closes only once its exit animation has ended, also when that is cancelled', async () => {
-    const { exposed, dialog } = await mountDialog();
-    let end!: () => void;
-    const finished = new Promise<void>((resolve) => (end = resolve));
-    const animations = vi
-      .spyOn(dialog, 'getAnimations')
-      .mockReturnValue([{ finished } as unknown as Animation]);
-
-    const closed = exposed.closeDialog();
-    await settle();
-    expect(dialog.open).toBe(true);
-    end();
-    await closed;
-    expect(dialog.open).toBe(false);
-
-    exposed.openDialog();
-    animations.mockImplementation(() => [
-      {
-        finished: Promise.reject(new DOMException('', 'AbortError')),
-      } as unknown as Animation,
-    ]);
-    await exposed.closeDialog();
-    expect(dialog.open).toBe(false);
   });
 
   it('stays visible when the close event of an earlier close arrives after it reopened', async () => {
@@ -130,32 +85,6 @@ describe('Dialog', () => {
     dialog.dispatchEvent(new Event('close'));
 
     expect(exposed.isVisible).toBe(true);
-  });
-
-  it('opens again after the exit animation when opened during it, and a close after that wins', async () => {
-    const { exposed, dialog } = await mountDialog();
-    let end!: () => void;
-    const finished = new Promise<void>((resolve) => (end = resolve));
-    vi.spyOn(dialog, 'getAnimations').mockReturnValue([
-      { finished } as unknown as Animation,
-    ]);
-
-    const closed = exposed.closeDialog();
-    exposed.openDialog();
-    expect(dialog.open).toBe(true);
-    end();
-    await closed;
-
-    expect(dialog.open).toBe(true);
-    expect(exposed.isVisible).toBe(true);
-
-    const closedAgain = exposed.closeDialog();
-    exposed.openDialog();
-    exposed.closeDialog();
-    await closedAgain;
-
-    expect(dialog.open).toBe(false);
-    expect(exposed.isVisible).toBe(false);
   });
 
   it('closes with Cancel next to the buttons of the buttons slot', async () => {

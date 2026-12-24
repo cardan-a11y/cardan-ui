@@ -9,6 +9,7 @@ definePageMeta({
 });
 
 const { t } = useI18n();
+const isSignedIn = useSignedInOnOpen(useTemplateRef('page'));
 const route = useRoute();
 
 const firstPassword = computed(() => route.query.first_password === '1');
@@ -17,22 +18,27 @@ const title = computed(() =>
   firstPassword.value ? t('first-password.title') : t('password.reset'),
 );
 
+const description = computed(() => {
+  if (isSignedIn.value) return t('password.signed-in-reset');
+  return firstPassword.value
+    ? t('first-password.description')
+    : t('password.reset-description');
+});
+
 useHead({ title });
 </script>
 
 <template>
   <AuthPage
+    ref="page"
     class="reset-password-page"
     :title="title"
-    :description="
-      firstPassword
-        ? $t('first-password.description')
-        : $t('password.reset-description')
-    "
+    :description="description"
   >
-    <PasswordResetForm />
+    <PasswordSignedInNotice v-if="isSignedIn" />
+    <PasswordResetForm v-else />
 
-    <template #footer>
+    <template v-if="!isSignedIn" #footer>
       {{ $t('password.back-to-login') }}
 
       <NuxtLink to="/login">{{ $t('password.back-to-login-cta') }}</NuxtLink>

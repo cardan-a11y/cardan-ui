@@ -9,7 +9,7 @@ import {
   createMarkdownCodec,
 } from '../../app/components/Markdown/editorMarkdown';
 import { linkHref } from '../../app/components/Markdown/editorLink';
-import { renderMarkdown } from '../../app/components/Markdown/renderer';
+import { renderMarkdown } from '../markdown';
 
 /**
  * MarkdownEditor's value: what the editor reads from markdown and writes
@@ -22,7 +22,10 @@ const schema = getSchema(
 );
 
 const render = (text: string) =>
-  renderMarkdown(text, { origin: 'https://cardan.test' });
+  renderMarkdown(text, {
+    origin: 'https://cardan.test',
+    videosAsLinks: true,
+  }).innerHTML;
 
 /** As the editor loads a text: parsed, its blocks tied to their source */
 function load(text: string) {
@@ -50,7 +53,7 @@ function withBlocks(
 const paragraph = (text: string) =>
   schema.node('paragraph', null, [schema.text(text)]);
 
-/** One case per notation MarkdownPreview renders in its safe mode */
+/** One case per notation MarkdownPreview renders */
 const NOTATIONS: [name: string, text: string][] = [
   ['a paragraph with a trailing space', 'A text with a trailing space '],
   ['blank lines at the end', 'A text\n\n\n'],
@@ -73,11 +76,34 @@ const NOTATIONS: [name: string, text: string][] = [
   ],
   ['a callout without a color', ':::callout\nText\n:::'],
   [
+    'a callout with an icon',
+    ':::callout{icon="material-symbols:info-outline-rounded"}\nText\n:::',
+  ],
+  [
+    'a callout with a color and an icon',
+    ':::callout{color="accent" icon="material-symbols:help-outline-rounded"}\nText\n:::',
+  ],
+  [
     'a callout with colons in it',
     '::::callout{color="red"}\n```\n:::\n```\n::::',
   ],
   ['keys', 'Press [[Ctrl]]+[[A]] or [[Tab]].'],
   ['a key that is a link', 'A footnote [[1]](https://example.com).'],
+  [
+    'code in a link',
+    'See [the `alt` attribute](https://example.com/x) and [`foo()`](/foo "Foo").',
+  ],
+  [
+    'a bare address after code in a link',
+    '[`a` https://b.test](https://b.test)',
+  ],
+  [
+    'code in bold, italic, struck and marked text',
+    '**Use `alt`**, *`a` b*, ~~c `d`~~ and ==`e`==.',
+  ],
+  ['code in bold text in a link', '**Use [the `alt` text](/alt) always**'],
+  ['a key in bold text', 'Press **[[A]] key** or *a [[B]]*.'],
+  ['a key in brackets before an address', '[Press [[Ctrl]]](/keys)'],
   ['a link with a title', '[text](https://example.com "A title")'],
   ['a link to a path', 'See [the README](/readme).'],
   ['a bare address', 'See https://example.com/a_b_c and www.example.com.'],
@@ -115,6 +141,17 @@ const NOTATIONS: [name: string, text: string][] = [
   ['a numbered list that starts at 3', '3. three\n4. four\n5. five'],
   ['a numbered list with brackets', '1) one\n2) two'],
   ['code in a list', '1. Step:\n\n   ```sh\n   pnpm dev\n   ```\n2. Next'],
+  [
+    'a list whose items start with a block',
+    '- ```\n  code\n  ```\n- > quote\n- ## Heading\n- text',
+  ],
+  ['a numbered item that starts with code', '1. ```sh\n   pnpm dev\n   ```'],
+  ['a list item that is a rule', '- ***\n- text'],
+  ['a list item that starts with a list', '- - nested\n- text'],
+  ['a line break in a list item', '- one\\\n  two\n- three'],
+  ['a line break in bold text', '**one\\\ntwo** three'],
+  ['a line break in a quote', '> one\\\n> two'],
+  ['an escaped entity', 'A &amp;nbsp; and \\&copy; B'],
   ['a task list', '- [ ] open\n- [x] done'],
   ['a code block with a language', '```ts\nconst a = 1;\n\n  indented();\n```'],
   ['a fence in a fence', '~~~\n```\nnested fence\n```\n~~~'],
@@ -164,6 +201,17 @@ describe("MarkdownEditor's markdown", () => {
     expect(rewritten('    indented code')).toBe('```\nindented code\n```');
   });
 
+  it.each([
+    'See [the `alt` attribute](https://example.com/x) here.',
+    '[`foo()`](https://example.com)',
+    '**Use `alt` always**',
+    '**Press [[Ctrl]] now**',
+  ])('keeps %s as written when its block is edited', (text) => {
+    expect(rewritten(text)).toBe(text);
+    expect(rewritten(`- one\n- ${text}`)).toBe(`- one\n- ${text}`);
+    expect(rewritten(`> One\n>\n> ${text}`)).toBe(`> One\n>\n> ${text}`);
+  });
+
   it('keeps a link definition when the block before it is edited', () => {
     const text = '[text][ref]\n\nLast.\n\n[ref]: https://example.com';
     const { codec, document } = load(text);
@@ -185,6 +233,169 @@ describe("MarkdownEditor's markdown", () => {
     const text = createMarkdownCodec(schema).serialize(edited);
 
     expect(render(text)).toContain('href="https://a.test/a%20b%3Cc%3E"');
+  });
+
+  describe('what the writer saw is what the reader gets', () => {
+    type Marks = ('bold' | 'italic' | 'code' | 'kbd' | 'link')[];
+    const text = (value: string, ...marks: Marks) =>
+      schema.text(
+        value,
+        marks.map((name) =>
+          schema.marks[name]!.create(name === 'link' ? { href: '/x' } : null),
+        ),
+      );
+    const br = (...marks: Marks) =>
+      schema.node(
+        'hardBreak',
+        null,
+        undefined,
+        marks.map((name) => schema.marks[name]!.create()),
+      );
+    const block = (type: string, ...children: EditorNode[]) =>
+      schema.node(type, null, children);
+    const write = (...blocks: EditorNode[]) =>
+      createMarkdownCodec(schema).serialize(schema.node('doc', null, blocks));
+    const read = (...blocks: EditorNode[]) => render(write(...blocks)).trim();
+
+    it('writes a line break in a heading or a table cell as a space', () => {
+      expect(read(block('heading', text('A'), br(), text('B')))).toBe(
+        '<h1>A B</h1>',
+      );
+      // A setext heading holds a break in markdown
+      expect(rewritten('A\\\nB\n===')).toBe('# A B');
+
+      const cell = (type: string, ...children: EditorNode[]) =>
+        block('tableRow', block(type, block('paragraph', ...children)));
+      const html = read(
+        block(
+          'table',
+          cell('tableHeader', text('Head')),
+          cell('tableCell', text('A'), br(), text('B')),
+        ),
+      );
+      expect(html).toContain('<td>A B</td>');
+    });
+
+    it.each([
+      '- one',
+      '* one',
+      '+ one',
+      '+',
+      '1. one',
+      '1.',
+      '1) one',
+      '# one',
+      '> one',
+      '  - one',
+      '===',
+      '---',
+      '~~~',
+      '    one',
+    ])('keeps "%s" text, at the start of a block and after a break', (line) => {
+      const shown = line.trim().replace('>', '&gt;');
+
+      expect(read(paragraph(line))).toBe(`<p>${shown}</p>`);
+      const lines = [text('Steps:'), br(), text(line), br(), text(line)];
+      const html = `<p>Steps:<br>\n${shown}<br>\n${shown}</p>`;
+      expect(read(block('paragraph', ...lines))).toBe(html);
+      expect(
+        read(
+          block('bulletList', block('listItem', block('paragraph', ...lines))),
+        ),
+      ).toBe(`<ul>\n<li>${html.slice(3, -4)}</li>\n</ul>`);
+    });
+
+    it('keeps lines that look like a table text', () => {
+      const lines = [text('a | b'), br(), text('| - | - |')];
+      expect(read(block('paragraph', ...lines))).toBe(
+        '<p>a | b<br>\n| - | - |</p>',
+      );
+    });
+
+    it('keeps the lines of a callout typed as text', () => {
+      const [open, close] = [paragraph(':::callout'), paragraph(':::')];
+      expect(read(open, paragraph('Text'), close)).toBe(
+        '<p>:::callout</p>\n<p>Text</p>\n<p>:::</p>',
+      );
+      const lines = [text(':::callout'), br(), text('Text'), br(), text(':::')];
+      expect(read(block('paragraph', ...lines))).toBe(
+        '<p>:::callout<br>\nText<br>\n:::</p>',
+      );
+
+      const colored = paragraph(':::callout{color="red"}');
+      expect(read(colored, close)).not.toContain('markdown-callout');
+      expect(write(paragraph('::: tip'))).toBe('::: tip');
+    });
+
+    it('keeps bold and italic text whole around a line break', () => {
+      const cases: [EditorNode[], string][] = [
+        [[text('Title', 'bold'), br('bold')], '<strong>Title</strong>'],
+        [
+          [text('Title', 'bold'), br('bold'), text('text')],
+          '<strong>Title</strong><br>\ntext',
+        ],
+        [
+          [text('Title', 'bold'), br('bold'), br('bold'), text('text')],
+          '<strong>Title</strong><br>\n<br>\ntext',
+        ],
+        [[text('a'), br('italic'), text('b', 'italic')], 'a<br>\n<i>b</i>'],
+        [
+          [text('a', 'bold'), br('bold'), text('- b', 'bold')],
+          '<strong>a<br>\n- b</strong>',
+        ],
+        [[text('a', 'bold'), br('bold'), text(' ')], '<strong>a</strong>'],
+      ];
+
+      for (const [content, html] of cases) {
+        expect(read(block('paragraph', ...content))).toBe(`<p>${html}</p>`);
+      }
+    });
+
+    it('breaks a line between code and between keys', () => {
+      expect(
+        read(
+          block('paragraph', text('a', 'code'), br('code'), text('b', 'code')),
+        ),
+      ).toBe('<p><code>a</code><br>\n<code>b</code></p>');
+      expect(
+        read(block('paragraph', text('a', 'kbd'), br('kbd'), text('b', 'kbd'))),
+      ).toBe('<p><kbd>a</kbd><br>\n<kbd>b</kbd></p>');
+    });
+
+    it('keeps an entity typed as text, and an ampersand as it is', () => {
+      const typed = 'Use &nbsp; &#8212; &#x2014; or <button> & R&D';
+      expect(read(paragraph(typed))).toBe(
+        '<p>Use &amp;nbsp; &amp;#8212; &amp;#x2014; or &lt;button&gt; &amp; R&amp;D</p>',
+      );
+      expect(write(paragraph('R&D & co; a'))).toBe('R&D & co; a');
+      expect(render(rewritten('A &amp;nbsp; B'))).toBe(
+        render('A &amp;nbsp; B'),
+      );
+    });
+
+    it('keeps equals signs typed as text', () => {
+      expect(read(paragraph('Not ==marked== but a==b==c'))).toBe(
+        '<p>Not ==marked== but a==b==c</p>',
+      );
+      expect(write(paragraph('if a == b == c'))).toBe('if a == b == c');
+    });
+
+    it('writes an address with a space that is its own link as a link', () => {
+      const href = 'https://example.com/my file.pdf';
+      const link = schema.marks.link!.create({ href });
+
+      expect(read(block('paragraph', schema.text(href, [link])))).toContain(
+        'href="https://example.com/my%20file.pdf"',
+      );
+    });
+
+    it('keeps an entity name in the address of a link', () => {
+      const link = schema.marks.link!.create({ href: '/a?b=1&copy;=2' });
+
+      expect(read(block('paragraph', schema.text('text', [link])))).toContain(
+        'href="/a?b=1&amp;copy;=2"',
+      );
+    });
   });
 
   it('leaves out the empty paragraph the editor keeps after a last block', () => {

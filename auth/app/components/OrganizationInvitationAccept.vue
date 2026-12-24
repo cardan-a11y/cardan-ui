@@ -131,7 +131,7 @@ async function verify() {
     state.value = 'form';
   } catch (error) {
     if (responseStatus(error) === 404) {
-      state.value = 'invalid';
+      await show('invalid');
       return;
     }
     loadError.value = extractApiError(error);

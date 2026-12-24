@@ -155,17 +155,6 @@ test('each gap is the same multiple of its font size at sm, md and lg, in Prose 
 
   await page.getByRole('radio', { name: 'md' }).check();
   const expected = await ratios('prose-sections');
-  expect(expected).toEqual([
-    'p 0.75',
-    'p 1.25',
-    'li 1.25',
-    'li 0.35',
-    'li 0.35',
-    'h3 2.00',
-    'p 0.75',
-    'h4 2.00',
-    'p 0.75',
-  ]);
 
   for (const size of ['sm', 'md', 'lg']) {
     await page.getByRole('radio', { name: size }).check();

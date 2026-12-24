@@ -145,13 +145,16 @@ describe('OrganizationInvitationAccept on the Academy’s API', () => {
     });
 
     expect(wrapper.find('h1').exists()).toBe(false);
-    expect(wrapper.get('[role="status"]').text()).toBe('Loading');
+    const status = wrapper.get('[role="status"]');
+    expect(status.text()).toBe('');
+    await vi.waitFor(() => expect(status.text()).toBe('Loading'));
     await expectNoViolations();
 
     answer();
     await flushPromises();
     expect(heading(wrapper)).toBe('Accept invitation');
-    expect(wrapper.find('[role="status"]').exists()).toBe(false);
+    expect(status.element.isConnected).toBe(true);
+    expect(status.text()).toBe('');
   });
 
   it('asks a new account for a first and last name and a password, and says it was created', async () => {
@@ -286,6 +289,9 @@ describe('OrganizationInvitationAccept on the Academy’s API', () => {
     const expired = await mount({ [VERIFY]: refusedWith(404, 'x') });
     expect(expired.text()).toContain('This invitation link cannot be used');
     expect(expired.find('form').exists()).toBe(false);
+    expect(document.activeElement?.textContent).toContain(
+      'This invitation link cannot be used',
+    );
 
     const used = await mount({
       [VERIFY]: () => ({ data: invitation() }),

@@ -334,7 +334,7 @@ declare global {
 export type CardanConfig = {
   /**
    * First-party hosts (`cdn.example.com`, `https`) or origins a markdown
-   * image in MarkdownPreview's safe mode may load from, besides the page's
+   * image in MarkdownPreview may load from, besides the page's
    * own origin; any other image becomes a link. Never a third party's host:
    * it would learn who reads the text.
    */

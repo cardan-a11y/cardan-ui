@@ -11,6 +11,165 @@ useHead({ title: 'Changelog' });
       release is in <code>MIGRATION.md</code>.
     </p>
 
+    <ChangelogEntry v="2.10.0" date="2026-12-24">
+      <ul>
+        <li>
+          New
+          <ul>
+            <li>
+              Releases have a version tag, and a project pins the layer to one:
+              <code>github:cardan-a11y/cardan-ui#2.10.0</code> (README).
+            </li>
+            <li>
+              Auth layer: <code>/unreachable</code>, a page that says the app
+              cannot be reached, with "Try again", in place of the login page
+              when the API does not answer who the user is.
+              <code>useAuth().isIdentityUnknown</code> tells that apart from a
+              guest.
+            </li>
+            <li>
+              Auth layer: a tab that comes back asks who is signed in, so it no
+              longer shows one user while its requests run in the session of
+              another. Another user gets the app's start page.
+            </li>
+            <li>
+              Auth layer: <code>/forgot-password</code> and
+              <code>/reset-password</code> tell a visitor who is signed in so,
+              with a sign-out that stays on the page and a link to
+              <code>cardanAuth.changePasswordPage</code>.
+            </li>
+            <li>
+              Auth layer: the settings
+              <code>cardanAuth.identityTimeout</code> (10 seconds) and
+              <code>cardanAuth.signInTimeout</code> (30 seconds), the time a
+              request for the user and a sign-in, password or MFA request may
+              take.
+            </li>
+            <li>
+              Auth layer: LoadingStatus, a loading text in a live region that is
+              on the page before its text.
+            </li>
+            <li>
+              <code>color="default"</code> on Callout, and in the notation in
+              markdown, is the grey notice. <code>blue</code> keeps working.
+            </li>
+            <li>
+              An icon in a callout's notation:
+              <code>:::callout{icon="material-symbols:lock-outline"}</code>, in
+              place of the color's own.
+            </li>
+            <li>
+              Three checks for a project's own tests:
+              <code>checkLayerSelectors()</code> fails on CSS that names a class
+              of the layer, <code>checkNames()</code> on a component, composable
+              or util with the name of a layer one, and
+              <code>checkReview()</code> on a REVIEW.md that repeats the shared
+              review base.
+            </li>
+            <li>
+              The cardan Claude Code plugin: a style snapshot that names the
+              elements a CSS change altered, one shared review base, and shorter
+              guidelines.
+            </li>
+          </ul>
+        </li>
+        <li>
+          Changed
+          <ul>
+            <li>
+              A Callout without a <code>color</code> is <code>default</code>,
+              the grey notice, where it was <code>accent</code> (MIGRATION.md,
+              2.10).
+            </li>
+            <li>
+              An <code>accent</code> Callout has an icon, a lamp;
+              <code>:icon="false"</code> removes it (MIGRATION.md, 2.10).
+            </li>
+            <li>
+              MarkdownPreview renders its text as Vue nodes, not through
+              <code>v-html</code>.
+            </li>
+            <li>
+              MarkdownPreview has no <code>trusted</code> prop any more. HTML
+              the team wrote goes in Prose's
+              <code>trusted-html</code> (MIGRATION.md, 2.10).
+            </li>
+            <li>
+              ConfirmDialog and <code>useConfirm()</code>: the dialog cannot be
+              closed while its action runs. When the action fails, the dialog
+              stays open with focus on the error, and
+              <code>confirm()</code> waits for a retry or a cancel.
+            </li>
+            <li>
+              The number challenge of ConfirmDialog is a SpinButton, and a wrong
+              number says so.
+            </li>
+            <li>
+              Auth layer: <code>sanctum:logout</code> also fires, once, for a
+              session that has ended, so the next user of the tab finds nothing
+              of the previous one.
+            </li>
+            <li>
+              Auth layer: the MFA settings say what may have happened when a
+              change gets no answer.
+            </li>
+            <li>Auth layer: a shorter text in PasswordConfirmationDialog.</li>
+            <li>
+              Dependencies: the latest versions, except TypeScript.
+              <code>vue-axe</code>, <code>vitest-axe</code>,
+              <code>@mdit/plugin-mark</code> and
+              <code>@vueuse/integrations</code> are gone.
+            </li>
+          </ul>
+        </li>
+        <li>
+          Fixed
+          <ul>
+            <li>
+              In Safari, focus goes back to the button that opened a Dialog or
+              MobileMenu after it closes.
+            </li>
+            <li>
+              MarkdownEditor keeps a link, bold, italic, struck or marked text
+              around inline code, where an edit dropped it.
+            </li>
+            <li>
+              MarkdownEditor writes what the writer saw: text that markdown
+              would read as syntax is escaped, a typed
+              <code>:::callout</code> included, and a line break in a heading or
+              a table cell becomes a space.
+            </li>
+            <li>
+              Ctrl/Cmd+K in MarkdownEditor opens the link dialog only where the
+              Link button is available.
+            </li>
+            <li>
+              Auth layer: a redirect from the API no longer counts as success,
+              so the forms do not report a reset link that was never sent or a
+              password that was never changed.
+            </li>
+            <li>
+              Auth layer: the first page waits for the language of the profile,
+              so its title and messages are in that language.
+            </li>
+            <li>
+              Auth layer: loading messages are announced to a screen reader, and
+              so is a member or an organization that was not found.
+            </li>
+            <li>
+              Auth layer: the token of an invitation stays out of
+              <code>?redirect=</code>, also when the address is written in
+              capitals.
+            </li>
+            <li>
+              Code in the <code>main.css</code> template keeps the size of the
+              text around it in the production build (MIGRATION.md, 2.10).
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </ChangelogEntry>
+
     <ChangelogEntry v="2.9.3" date="2026-12-24">
       <ul>
         <li>

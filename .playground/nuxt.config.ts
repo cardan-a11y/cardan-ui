@@ -80,6 +80,7 @@ export default defineNuxtConfig({
     '/reset-password/**': { ssr: false },
     '/two-factor-authentication': { ssr: false },
     '/mfa-setup': { ssr: false },
+    '/unreachable': { ssr: false },
   },
 
   // Netlify builds from the repository root, so it looks for the publish
@@ -94,13 +95,6 @@ export default defineNuxtConfig({
     : {},
 
   css: ['~/assets/playground.css'],
-
-  // The layer adds the packages of its components (modules/optimize-deps.ts)
-  vite: {
-    optimizeDeps: {
-      include: ['vue-axe'],
-    },
-  },
 
   devServer: {
     port: 3003,

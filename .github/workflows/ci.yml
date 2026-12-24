@@ -44,6 +44,9 @@ jobs:
       - name: Run tests
         run: pnpm test
 
+      - name: Run the tests of the tooling
+        run: pnpm test:tooling
+
       # Catches what only a production build finds, such as a bundled icon
       # that does not exist
       - name: Build the playground

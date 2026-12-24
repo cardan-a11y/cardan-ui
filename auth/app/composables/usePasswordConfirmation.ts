@@ -14,7 +14,7 @@ const mountedDialogs: DialogComponent[] = [];
  * `withPasswordConfirmation()` to ask only when Fortify does.
  */
 export function usePasswordConfirmation() {
-  const { client } = useAuth();
+  const send = useSignInClient();
   const { endpoints } = useCardanAuthConfig();
 
   const {
@@ -94,7 +94,7 @@ export function usePasswordConfirmation() {
 
   async function isPasswordConfirmed() {
     try {
-      const status = await client<{ confirmed?: boolean }>(
+      const status = await send<{ confirmed?: boolean }>(
         endpoints.confirmedPasswordStatus,
       );
       return !!status?.confirmed;
@@ -115,7 +115,7 @@ export function usePasswordConfirmation() {
     loadingPasswordConfirmation.value = true;
 
     try {
-      await client(endpoints.confirmPassword, {
+      await send(endpoints.confirmPassword, {
         method: 'POST',
         body: { password },
       });

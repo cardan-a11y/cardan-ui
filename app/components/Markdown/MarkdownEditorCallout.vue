@@ -27,7 +27,10 @@ onUpdated(lockSurroundings);
 <template>
   <NodeViewWrapper class="markdown-editor-callout">
     <div ref="root">
-      <MarkdownCallout :color="node.attrs.color">
+      <MarkdownCallout
+        :color="node.attrs.color"
+        :icon="node.attrs.icon ?? undefined"
+      >
         <NodeViewContent class="cardan-prose-flow" />
       </MarkdownCallout>
     </div>

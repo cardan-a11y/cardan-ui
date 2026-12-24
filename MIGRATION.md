@@ -4,6 +4,36 @@ This guide is for developers of projects that extend the layer. Each section say
 
 A release that needs nothing from projects has a one-line section that says so; what it changed is in the playground's changelog ([`.playground/pages/changelog.vue`](.playground/pages/changelog.vue)). The newest minor is at the top. Within a minor, its own notes come first, by topic, and its patch releases follow, newest first. The projects are kept up to date, so the file only holds the five most recent releases that ask something of them, with the one-line sections in between: each release that asks something removes the notes older than that. Older notes are in the history of this file (`git log -p MIGRATION.md`).
 
+## Upgrading to 2.10
+
+New: **a version in `extends`**. Every release has a tag, and production builds with the one a project pins: `github:cardan-a11y/cardan-ui#2.10.0`, and `github:cardan-a11y/cardan-ui/auth#2.10.0` where it extends the auth layer, always the same version. Development and tests keep `../cardan-ui`. A `layer-ref` in the project's `ci.yml` goes: CI reads the pin.
+
+Fixed in the template: **code keeps its size in the production build**. The minifier strips the repeated name in `font-family: monospace, monospace`, so production showed code at 13px in text of the default size. In its `main.css`, each of the five projects changes the rule `:where(code, kbd, samp, pre)` to `font-family: monospace, serif`.
+
+Changed: **a Callout without a `color` is `default`**, the grey notice with its info icon and the hidden word "Notice", where it was `accent`; so is `:::callout` without a colour, or with an unknown one, in MarkdownPreview and MarkdownEditor. `default` is another name for `blue`, which keeps working. Check: one that should stay `accent` gets `color="accent"`, in a stored markdown text too. Every `<Callout>` in the five projects sets a colour; cardan-support-nuxt has eight `::callout` blocks without one in `content/docs/`, which turn grey.
+
+Changed: **an `accent` Callout has an icon**, a lamp. Check: one that should have none, such as a quote, gets `:icon="false"`. cardan-all-access-nuxt has two without an icon, in `AuditRequestDialog.vue` (the quote) and `ProductAddDialog.vue`.
+
+Changed: **MarkdownPreview renders its text as Vue nodes**, no longer through `v-html`. The elements, classes and attributes are the same, but for one wrapper: next to a video or a callout the text stood in a `<div class="markdown-chunk">` and now stands directly in the root, as in any other text. Nothing to do: none of the five projects styles or queries `.markdown-chunk`.
+
+Removed: **`trusted` on MarkdownPreview**, which let raw HTML, every `{…}` attribute and an image from any host through. Raw HTML in markdown always shows as text now. Nothing to do: none of the five projects sets it. HTML the team wrote, such as a CMS field, goes in Prose's `trusted-html`; an image from a host of the project's own needs that host in `cardan.markdownImageHosts`.
+
+New, optional: **`cardanAuth.changePasswordPage`** (Auth UI), the path of the page where a signed-in user changes the password. `/forgot-password` and `/reset-password` show a visitor who is signed in a notice in place of the form, and link to that page; without the setting the link is left out. Set it in `app/app.config.ts`: the Academy `/account/password`, the Auditor and All-Access `/account/security`. Nothing else to do: no project replaces these two pages.
+
+Changed: **the number challenge of ConfirmDialog is a spin button**. Its field has the role `spinbutton`, where it was `textbox`: a test that finds it by role changes that.
+
+Changed: **`confirm()` of `useConfirm()` stays pending after a failed action**, until a retry succeeds (`true`) or the user cancels (`false`), and the dialog cannot be closed while the action runs. Check: code that waits for `false` after a failure.
+
+New in the auth layer: **`/unreachable`**, which a page for signed-in users shows in place of the login page when the API does not answer. Nothing to do for a project with nuxt-auth-sanctum's guards. Check: a guard or page of your own that sends a guest elsewhere reads `useAuth().isIdentityUnknown` first, and a project has no page of its own at that path.
+
+Changed in the auth layer: **`sanctum:logout` also fires when a session has ended**, once, during use or at the next page load, and before another user replaces the one in a tab. Check: a listener only clears what the app keeps of a user, and does not navigate. A test that fakes an ended session gets the clean-up too.
+
+New in the auth layer: **a tab that comes back asks the API who is signed in**, one request to `sanctum.endpoints.user` per return. Check: the payload has a `uid` or an `id`; without either, a changed e-mail address counts as another user. A browser test that fakes the API answers that request.
+
+Removed: **`vue-axe`, `vitest-axe`, `@mdit/plugin-mark` and `@vueuse/integrations`** from the layer's dependencies. A project removes the first three from its `package.json`, and keeps `@vueuse/integrations` only when its own code imports it, as cardan-auditor-nuxt's does.
+
+New, for a project's token test: **`checkLayerSelectors()`** (`#layer-test/tokens`), which fails on a selector that names a class of the layer, **`checkNames()`** (`#layer-test/names`), which fails on a component, composable or util that replaces a layer one, and **`checkReview()`** (`#layer-test/review`), which fails on a `REVIEW.md` that repeats the shared review base. `node ../cardan-ui/test/layer-selectors.mjs --init test/layer-selectors.json` writes the first baseline of the selectors a project has, which can only shrink. cardan-cms-nuxt's `test/tokens.test.ts` has all three calls.
+
 ## Upgrading to 2.9
 
 Changed: **the space scale `--space-xxs` to `--space-xxxxl` replaces `--size-*`.** Nine steps for the space between whole components (a gap, a margin, a padding): 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5 and 4rem, with `md` at 1rem. The layer's components read them without a fallback, so a project does three things:
@@ -225,7 +255,7 @@ New: **callouts in MarkdownPreview and MarkdownEditor**, without `trusted`: the 
 
 New: **`usePagedList(key, request, options)`**, the page, the page size and the reload of a list that a Laravel API pages, on `useAsyncData()`. The request is the project's own: it gets `{ page, per_page }` for its query and returns the API's `{ data, meta }`. Another page loads that page; another page size, or a change in `watch`, loads page 1, each with one request. The playground's `/table` shows it. Nothing to do. cardan-auditor-nuxt's paged lists (`ClientList.vue`, `ProjectList.vue`, `pages/client/[clientId]/index.vue` and the others) can drop their `page` ref, `handlePageChange()` and reload for it, with a writable `computed` on `userPrefs.value.per_page` as `perPage` (a `toRef()` on `userPrefs.value` would keep the old object after `resetUserPrefs()`).
 
-Changed in the template: **code has the size of the text around it**. A bare `monospace` made `<code>`, `<kbd>`, `<samp>` and `<pre>` 13px in text of the default size, while they inherited any size a parent set (18px in 18px text), and the monospace font differs per browser and system (Menlo is 11% larger than Hanken Grotesk at the same size, Courier 8% smaller). They now always inherit the size and get the x-height of the text. To get it, a project copies two things into its `main.css`: `--font-x-height: 0.49;` next to `--font-family` (Hanken Grotesk's; another font has another value), and the rule `:where(code, kbd, samp, pre) { font-family: monospace, monospace; font-size-adjust: var(--font-x-height); }`. Code in text of the default size grows from 13px to the text's x-height, so check a tight spot, such as a table cell. Code whose size was set, or inherited from text of a set size, shrinks where the monospace font has the larger x-height (about 10% with Menlo), so check small code too, such as a `<pre>` at `--font-size-xs`. Without them code looks as it did.
+Changed in the template: **code has the size of the text around it**. A bare `monospace` made `<code>`, `<kbd>`, `<samp>` and `<pre>` 13px in text of the default size, while they inherited any size a parent set (18px in 18px text), and the monospace font differs per browser and system (Menlo is 11% larger than Hanken Grotesk at the same size, Courier 8% smaller). They now always inherit the size and get the x-height of the text. To get it, a project copies two things into its `main.css`: `--font-x-height: 0.49;` next to `--font-family` (Hanken Grotesk's; another font has another value), and the rule `:where(code, kbd, samp, pre) { font-family: monospace, serif; font-size-adjust: var(--font-x-height); }`. Code in text of the default size grows from 13px to the text's x-height, so check a tight spot, such as a table cell. Code whose size was set, or inherited from text of a set size, shrinks where the monospace font has the larger x-height (about 10% with Menlo), so check small code too, such as a `<pre>` at `--font-size-xs`. Without them code looks as it did. A project that copied `font-family: monospace, monospace`, as this section first said, changes it to `monospace, serif`: the production build strips the repeated name.
 
 Fixed: **code in a table cell keeps its words whole** in Prose and MarkdownPreview, where a narrow column broke `description` in the middle. The column is now as wide as its longest word of code, as it is for text. Nothing to do. Check: a table in Prose with a very long word of code, such as a URL, at 320px, since Prose gives a table no scroll area of its own (MarkdownPreview does).
 
@@ -261,9 +291,3 @@ Fixed: **a `topbar` MenuList's Popover lines up with its links**: its trigger re
 Fixed: **a `sidebar` Button's icon changes colour with its text on hover**, not after it. cardan-auditor-nuxt drops its `transition-duration: 0s` on `.menu-list-item .iconify`. Nothing else to do.
 
 Fixed: **a MobileMenu whose button cannot take focus back gives it to the AppShell**: after a close because its button was hidden, and when it is unmounted while open (cardan-auditor-nuxt's `MobileToolbar.vue`, cardan-all-access-nuxt's header `start` slot). The first Tab reached nothing; now it reaches the skip link. Nothing to do.
-
-## Upgrading to 2.8
-
-### 2.8.3
-
-Changed: **on a touch screen Button's `sidebar` and `topbar` variants underline the current page only**, with the 1.5px line a mouse gets; every label was underlined there, the current page with 3px. Check: a project rule that removes the underline of a `sidebar` Button's `.button-text` now ties with the layer's rule for the current page (`.button-variant--sidebar.router-link-exact-active .button-text`), so the order of the stylesheets decides. cardan-academy-nuxt's CourseNavLink has one: look at the course navigation on a phone, and give the rule the current page's class too if the current chapter is underlined. Nothing to do for the other projects.

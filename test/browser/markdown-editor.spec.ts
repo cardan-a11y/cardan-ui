@@ -167,6 +167,108 @@ test('MarkdownEditor: a link is added, edited and removed from the keyboard', as
   ).toHaveCount(1);
 });
 
+test('MarkdownEditor: a link around code shows as active with the caret in the code, and is removed whole', async ({
+  page,
+}) => {
+  await gotoHydrated(page, ROUTE);
+  await note(page).click();
+  await page.keyboard.type('the `alt`');
+  await page.keyboard.press(`${await mod(page)}+a`);
+  await page.keyboard.press(`${await mod(page)}+k`);
+  const dialog = page.getByRole('dialog', { name: 'Link' });
+  await expect(dialog.getByRole('textbox', { name: 'Address' })).toBeFocused();
+  await page.keyboard.type('example.com');
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect
+    .poll(() => source(page))
+    .toBe('[the `alt`](https://example.com)');
+  await expect(
+    note(page).getByRole('link', { name: 'the alt' }).getByRole('code'),
+  ).toHaveText('alt');
+
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowLeft');
+  const link = noteToolbar(page).getByRole('button', { name: 'Link' });
+  await expect(link).toHaveAttribute('aria-pressed', 'true');
+  await expect(link).not.toHaveAttribute('aria-disabled', 'true');
+  await link.click();
+  await dialog.getByRole('button', { name: 'Remove link' }).click();
+  await expect.poll(() => source(page)).toBe('the `alt`');
+});
+
+test('MarkdownEditor: Ctrl/Cmd+K with the caret in code opens no dialog and announces nothing', async ({
+  page,
+}) => {
+  await gotoHydrated(page, ROUTE);
+  await note(page).click();
+  await page.keyboard.type('`alt`');
+  await page.keyboard.press('ArrowLeft');
+  await expect(
+    noteToolbar(page).getByRole('button', { name: 'Link' }),
+  ).toHaveAttribute('aria-disabled', 'true');
+
+  await page.keyboard.press(`${await mod(page)}+k`);
+  await page.keyboard.type('x');
+  await expect.poll(() => source(page)).toBe('`alxt`');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(section(page).getByRole('status')).toHaveText('');
+});
+
+test('MarkdownEditor: Shift+Enter breaks a line in a paragraph, and does nothing in a heading or a table cell', async ({
+  page,
+}) => {
+  await gotoHydrated(page, ROUTE);
+  const clear = async () => {
+    await page.keyboard.press(`${await mod(page)}+a`);
+    await page.keyboard.press('Backspace');
+  };
+
+  await note(page).click();
+  await page.keyboard.type('Steps:');
+  await page.keyboard.press('Shift+Enter');
+  await page.keyboard.type('1) one');
+  await expect.poll(() => source(page)).toBe('Steps:\\\n1\\) one');
+
+  await clear();
+  await page.keyboard.type('## A');
+  await page.keyboard.press('Shift+Enter');
+  await page.keyboard.type('B');
+  await expect.poll(() => source(page)).toBe('## AB');
+  await expect(note(page).getByRole('heading')).toHaveText('AB');
+
+  await clear();
+  await note(page).evaluate((element) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', '| A |\n| --- |\n| B |');
+    element.dispatchEvent(
+      new ClipboardEvent('paste', { clipboardData: data, bubbles: true }),
+    );
+  });
+  const cell = note(page).getByRole('cell', { name: 'B' });
+  await cell.click();
+  await page.keyboard.press('End');
+  await page.keyboard.press('Shift+Enter');
+  await page.keyboard.type('C');
+  await expect(cell.locator('br:not(.ProseMirror-trailingBreak)')).toHaveCount(
+    0,
+  );
+  await expect.poll(() => source(page)).toBe('| A |\n| --- |\n| BC |\n');
+});
+
+test('MarkdownEditor: a web address typed as code or as a key is no link', async ({
+  page,
+}) => {
+  await gotoHydrated(page, ROUTE);
+  await note(page).click();
+  await page.keyboard.type('`https://example.com` and [[www.example.com]] end');
+
+  await expect
+    .poll(() => source(page))
+    .toBe('`https://example.com` and [[www.example.com]] end');
+  await expect(note(page).getByRole('link')).toHaveCount(0);
+});
+
 test('MarkdownEditor: a word is typed, selected and deleted as in a plain field', async ({
   page,
 }) => {

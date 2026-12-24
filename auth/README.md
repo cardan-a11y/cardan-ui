@@ -31,7 +31,7 @@ The submit buttons on the login form and sign-in challenge are `--font-size-md`,
 
 ### Overriding styles
 
-The layer's own class names are stable hooks you can restyle from your app: `.login-form`, `.mfa-dialog`, `.mfa-setup`, `.mfa-challenge-wrapper`, `.mfa-code-input`, `.mfa-recovery-codes-card`. `.mfa-code-width`, on a wrapper around what stands under the code field in the same form, such as its submit button, gives that the field's width; the wrapper also has the field's font, so its content sets its own font family and size. MfaSettings has no space above it, so it starts at the top of a card; a class of your own on the component adds space where a page needs it. The errors show in Cardan UI's ErrorMessage, `.error-message`, as everywhere else in your app. The password requirements box is a light tint of the surface it sits on; `--password-requirements-bg` on a container gives it another background (AuthPage sets `--color-bg`).
+The layer's own class names are not hooks: `checkLayerSelectors()` fails on a selector of your app that names one. Put a class of your own on the component, or set a token or custom property. The one class to use in your own template, not in a selector, is `.mfa-code-width`: on a wrapper around what stands under the code field in the same form, such as its submit button, it gives that the field's width; the wrapper also has the field's font, so its content sets its own font family and size. MfaSettings has no space above it, so it starts at the top of a card; a class of your own on the component adds space where a page needs it. The errors show in Cardan UI's ErrorMessage, as everywhere else in your app. The password requirements box is a light tint of the surface it sits on; `--password-requirements-bg` on a container gives it another background (AuthPage sets `--color-bg`).
 
 ## How to extend from Cardan Auth UI in your project
 
@@ -39,8 +39,8 @@ The layer's own class names are stable hooks you can restyle from your app: `.lo
 // nuxt.config.ts
 export default defineNuxtConfig({
   extends: [
-    'github:cardan-a11y/cardan-ui/auth',
-    'github:cardan-a11y/cardan-ui',
+    'github:cardan-a11y/cardan-ui/auth#2.10.0',
+    'github:cardan-a11y/cardan-ui#2.10.0',
   ],
 
   sanctum: {
@@ -84,8 +84,8 @@ export default defineNuxtConfig({
 
   $production: {
     extends: [
-      'github:cardan-a11y/cardan-ui/auth',
-      'github:cardan-a11y/cardan-ui',
+      'github:cardan-a11y/cardan-ui/auth#2.10.0',
+      'github:cardan-a11y/cardan-ui#2.10.0',
     ],
   },
 });
@@ -161,17 +161,20 @@ export default defineAppConfig({
 | `endpoints.*`                           | the paths above | Relative to `sanctum.baseUrl`. Sign-in, sign-out, the identity and the CSRF cookie stay in the `sanctum` config. The five `signIn*` are `false`: the sign-in in one step                                                                                                                                |
 | `updatePasswordMethod`                  | `'PATCH'`       | `'PUT'` for Fortify's own `/user/password` route                                                                                                                                                                                                                                                        |
 | `profileMethod`                         | `'PUT'`         | How ProfileForm and the account menu save the profile: `'PATCH'` for the Auditor's API (All-Access takes both). A save with a file goes as `POST` with `_method` set to it                                                                                                                              |
+| `identityTimeout`                       | `10_000`        | How long a request for the user may take, in milliseconds: at start-up, after a sign-in, with `refreshIdentity()`, when a tab comes back and behind the button of [`/unreachable`](#when-the-api-does-not-answer)                                                                                       |
+| `signInTimeout`                         | `30_000`        | How long a sign-in, challenge, password or MFA settings request may take, in milliseconds. See [When the API does not answer](#when-the-api-does-not-answer)                                                                                                                                            |
 | `passwordPolicy.minLength`, `maxLength` | `14`, `128`     | Shown until the policy endpoint answers, or as the policy when `endpoints.passwordPolicy` is `false` or the endpoint answers with anything but a policy (a 401 from a route that is not public, say). `maxLength: null` sets no maximum                                                                 |
 | `passwordPolicy.serverChecks`           | `true`          | Whether the API also refuses breached and common passwords and ones with personal information on save; the forms list those checks when it does                                                                                                                                                         |
 | `localeFields`                          | `[]`            | The fields of the user payload with the account's language, in order; a dotted path reaches into an object (`team.language`). Empty: the profile sets no language. See [Language](#language)                                                                                                            |
 | `themeField`                            | `false`         | The field of the user payload with the account's color mode, as a dotted path (`settings.theme`). `false` leaves the color mode to the browser. See [Color mode from the profile](#color-mode-from-the-profile)                                                                                         |
 | `mfaReplace`                            | `false`         | `true` only for an API whose two-factor route takes `force` and keeps the current app working until the new one is confirmed: an account that must keep MFA then moves to another app in the dialog. See [Changing the authenticator app](#changing-the-authenticator-app)                              |
 | `mfaRequiredNotice`                     | `false`         | `true` for an API that refuses to switch MFA off for an account that must keep it (Auditor API v3): `MfaSettings` then shows `mfa.required-notice` in place of the disable and reset button. `mfaReplace` wins when both are set. See [Changing the authenticator app](#changing-the-authenticator-app) |
+| `changePasswordPage`                    | `false`         | Your app's page where a signed-in user changes the password (`/account/password`), which `/forgot-password` and `/reset-password` link to for a visitor who is signed in. `false` leaves the link out. See [Passwords](#passwords)                                                                      |
 | `authPages`                             | `[]`            | Your app's own sign-in paths, for `isAuthPage()` next to the layer's: an exact path, or a prefix that ends in `/` (`/invitations/`); the MFA setup does not interrupt them, and no `?redirect=` holds their address                                                                                     |
 
 ### The user at start-up
 
-The layer loads the user itself, in place of nuxt-auth-sanctum's initial request, which would put one visitor's profile in a page a server or CDN caches. Its plugin, `cardan-auth:identity`, runs in the browser only and does not hold up the app: it starts one request to `sanctum.endpoints.user`, gives up after 10 seconds, also when the answer stalls half way, and asks once, with no retry after an error, a 401 or the timeout (as long as your app leaves `sanctum.client.retry` at the module's `false`: the request goes through the module's client, which retries a failed connection when that is set). The load never throws, so the app goes on with a guest whatever the API answers, and it never replaces a user that other code loaded while its request was under way.
+The layer loads the user itself, in place of nuxt-auth-sanctum's initial request, which would put one visitor's profile in a page a server or CDN caches. Its plugin, `cardan-auth:identity`, runs in the browser only and does not hold up the app: it starts one request to `sanctum.endpoints.user`, gives up after 10 seconds (`cardanAuth.identityTimeout`), also when the answer stalls half way, and asks once, with no retry after an error, a 401 or the timeout (as long as your app leaves `sanctum.client.retry` at the module's `false`: the request goes through the module's client, which retries a failed connection when that is set). The load never throws, so the app goes on with a guest whatever the API answers, and it never replaces a user that other code loaded while its request was under way.
 
 The plugin provides **`$identityReady`**, a promise that resolves once the request has answered, failed or timed out, and never rejects. That promise is the contract, not the plugin's name: the plugin does not wait for its request, so a plugin that `dependsOn` it knows nothing about the user yet. Code that needs to know whether someone is signed in awaits it:
 
@@ -189,7 +192,28 @@ export default defineNuxtPlugin(({ $identityReady }) => {
 
 On the server, which sends no identity request, `$identityReady` is a promise that is already resolved, so code that awaits it runs in both places; the user is known in the browser only. Your app must not provide it again: a layer's plugin and an app's copy both run, since Nuxt removes a double plugin by file and not by name, and a second `provide` of `$identityReady` throws at start-up.
 
-A signed-in user whose API does not answer within 10 seconds is a guest for that page load, so the Sanctum middleware sends them to `/login`.
+#### When the API does not answer
+
+Without a user the app goes on with a guest: `user` is `null` and `isAuthenticated` is `false`. `useAuth().isIdentityUnknown` tells the two reasons apart:
+
+| The identity request ends with                             | `isIdentityUnknown` |                                                                                                         |
+| ---------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------- |
+| a user                                                     | `false`             |                                                                                                         |
+| a 401 or a 419                                             | `false`             | The API says that nobody is signed in                                                                   |
+| another refusal, such as a 403 or a 404                    | `false`             | The API answered, and trying again later gives the same answer, so this user is a guest too             |
+| no answer: no connection, nothing within `identityTimeout` | `true`              |                                                                                                         |
+| a 5xx, a 408 or a 429                                      | `true`              | The API could not say who the user is; a session can still be alive                                     |
+| a 2xx without a payload, such as your app's own HTML       | `true`              | Something other than the API answered, as on a host that serves the app while the API is being deployed |
+
+It is `false` until the request has ended (await `$identityReady` first), and becomes `false` again as soon as there is a user.
+
+While it is `true`, a page for signed-in users does not send the user to the login page. The layer's global middleware `02.unreachable.global` shows `/unreachable` in place of that redirect: the `AuthPage` frame with "The app can't be reached right now", one sentence and the button "Try again". When the browser itself is offline, the sentence is Cardan UI's `error.offline`. The page does not try again by itself. The button asks the API once more, and as soon as it answers the user goes on to the page they asked for, which stays in `?redirect=` with its query and hash, whatever `redirect.keepRequestedRoute` says; a guest goes on to the login page from there. A press that fails again is announced to a screen reader, and focus stays on the button. A page that needs no sign-in works as for a guest, and the login page opened directly stays the login page.
+
+The middleware acts on the redirect itself, a route guard that sends a navigation to `sanctum.redirect.onAuthOnly`, so it covers nuxt-auth-sanctum's guards and one your app wrote. A guard that sends a guest anywhere else, or a page that navigates to the login page after it has rendered, is left alone: read `isIdentityUnknown` there yourself. When the user moves from a public page to a page for signed-in users later on, the layer first asks the API again, since the first answer can be old by then: that navigation waits for the answer, at most `identityTimeout`.
+
+A sign-in can end the same way: the API accepts the password, the code or the new password, and then does not say who the user is. LoginForm, the second factor and the password reset then go to `/unreachable` too, with the page the sign-in was headed for in `?redirect=`. The session is there, so "Try again" goes on to that page without a second sign-in, and completes the sign-in on the way (see [After a sign-in](#after-a-sign-in)).
+
+The sign-in, challenge, password and MFA settings requests (LoginForm and its steps, the second factor, the forgot, reset and update forms, the password confirmation, and enabling, confirming and disabling MFA, the QR code and the recovery codes) have a limit of their own, `cardanAuth.signInTimeout`: after 30 seconds the form or dialog shows an error and can be sent again. The time a user takes at the password dialog does not count. It is longer than the limit of the identity request because the API can have done the work already; what the MFA settings say in that case is under [When a change gets no answer](#when-a-change-gets-no-answer). nuxt-auth-sanctum's request for the CSRF cookie counts in it.
 
 #### Waiting for the user before a page
 
@@ -216,7 +240,7 @@ export default defineNuxtConfig({
 
 #### The order of the middleware
 
-Nuxt runs global middleware per layer, then your app's, and by file name within each. The layers go in the reverse of their order in `extends`: with the auth layer listed before Cardan UI, as the projects do, Cardan UI's run first and then the auth layer's; listed after it, the auth layer's run first. The auth layer's are `00.identity.global`, `01.locale.global` (see [Language](#language)) and `mfa-setup.global`, in that order. nuxt-auth-sanctum's own global middleware comes after all of these, since the layer leaves `sanctum.globalMiddleware.prepend` off: the module then adds its middleware after the files of your app and its layers. Your app's middleware therefore runs with the user known and the language set.
+Nuxt runs global middleware per layer, then your app's, and by file name within each. The layers go in the reverse of their order in `extends`: with the auth layer listed before Cardan UI, as the projects do, Cardan UI's run first and then the auth layer's; listed after it, the auth layer's run first. The auth layer's are `00.identity.global`, `01.locale.global` (see [Language](#language)), `02.unreachable.global` (see [When the API does not answer](#when-the-api-does-not-answer)) and `mfa-setup.global`, in that order. nuxt-auth-sanctum's own global middleware comes after all of these, since the layer leaves `sanctum.globalMiddleware.prepend` off: the module then adds its middleware after the files of your app and its layers. Your app's middleware therefore runs with the user known and the language set.
 
 A file in your app with the name of one of the layer's replaces the layer's, but runs at your app's place, after all of the layer's middleware. Do not keep a `00.identity.global` of your own: it would run after the layer's language resolver and `mfa-setup`, which would then decide before the user is known.
 
@@ -261,14 +285,15 @@ When `NUXT_PUBLIC_SANCTUM_BASE_URL` is set at build time, the layer adds `<link 
 
 The layer registers these pages. They render in your app's default layout, in the `AuthPage` frame (the Cardan symbol, a centred title and description, the form and a footer link):
 
-| Page                         |                                                                            |
-| ---------------------------- | -------------------------------------------------------------------------- |
-| `/login`                     | `LoginForm`, then on to the `?redirect=`, past `/mfa-setup` for a reminder |
-| `/forgot-password`           | Requests a reset link                                                      |
-| `/reset-password`            | The page the reset email links to; signs the user in afterwards            |
-| `/reset-password/{token}`    | The same, for a link with the token in its path                            |
-| `/two-factor-authentication` | The second factor at sign-in                                               |
-| `/mfa-setup`                 | Sets up MFA after sign-in, skippable unless the account requires MFA       |
+| Page                         |                                                                                           |
+| ---------------------------- | ----------------------------------------------------------------------------------------- |
+| `/login`                     | `LoginForm`, then on to the `?redirect=`, past `/mfa-setup` for a reminder                |
+| `/forgot-password`           | Requests a reset link                                                                     |
+| `/reset-password`            | The page the reset email links to; signs the user in afterwards                           |
+| `/reset-password/{token}`    | The same, for a link with the token in its path                                           |
+| `/two-factor-authentication` | The second factor at sign-in                                                              |
+| `/mfa-setup`                 | Sets up MFA after sign-in, skippable unless the account requires MFA                      |
+| `/unreachable`               | In place of the login page [while the API does not answer](#when-the-api-does-not-answer) |
 
 While `loading` is set, `AuthPage` shows only a spinner in its frame, for a page whose content has to come from the API first: the content is centred, so a title above it would move when the content arrives. The frame centres the form in the viewport by itself: it is at least the viewport's height less the header (`--app-header-height`) and 5rem. A layout with more around the frame sets `--auth-page-min-height` in its `main.css`, e.g. `--auth-page-min-height: calc(100svh - var(--app-header-height) - 6rem);`; an app defines no class of the frame's for this. To replace a page, create one at the same path in your app; render `<AuthPage>` in it to keep the frame. The password page is `pages/reset-password/[[token]].vue`, one page for both link shapes: replace it at that path, as a `pages/reset-password.vue` of your app would become its parent route.
 
@@ -357,7 +382,7 @@ When the sign-in behind the challenge has expired by the time the code is sent (
 
 ### After a sign-in
 
-Every way in completes a sign-in the same way, with `useAuth().completeSignIn()`: the login form, the challenge and the sign-in after a password reset. It reads the identity again, fires nuxt-auth-sanctum's `sanctum:login` hook, sets the [setup reminder](#setup-reminder) (not after the challenge: that account has MFA), empties `useLoginEmail()` once the next page has rendered, and then the form goes where the sign-in was headed. When the identity cannot be read, the hook does not fire: the login form shows the error, the challenge goes on all the same, and the reset hands over to the login page.
+Every way in completes a sign-in the same way, with `useAuth().completeSignIn()`: the login form, the challenge and the sign-in after a password reset. It reads the identity again, fires nuxt-auth-sanctum's `sanctum:login` hook, sets the [setup reminder](#setup-reminder) (not after the challenge: that account has MFA), empties `useLoginEmail()` once the next page has rendered, and then the form goes where the sign-in was headed. When the API does not say who the user is (no answer, a server error), `completeSignIn()` returns [`/unreachable`](#when-the-api-does-not-answer) on the way to that page, for all three, and LoginForm emits no `success`; the hook and the reminder then follow once the API answers, unless the page is reloaded first. When the API refuses the identity (a 403, say), the hook does not fire: the login form shows the error, the challenge goes on all the same, and the reset hands over to the login page.
 
 A step of your app's own after a sign-in, such as choosing an organisation, hooks `sanctum:login` in a plugin; it fires once per sign-in, with the user loaded, before the navigation. A step that needs a page of its own does not navigate from the hook: it marks the step as pending and lets a global route middleware send the user there with the destination in `?redirect=`, as the layer's `mfa-setup` middleware does for the reminder.
 
@@ -372,7 +397,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 });
 ```
 
-`sanctum:logout` fires after every sign-out. `sanctum:init` does not fire: the layer's identity load replaces the module's, and `$identityReady` is its contract (see [The user at start-up](#the-user-at-start-up)). A credential beyond the address and the password, which LoginForm does not send, is not supported yet.
+`sanctum:logout` fires after every sign-out, once for a session that [ended during use](#when-the-session-ends-during-use) or [before a page load](#when-the-session-ended-before-a-page-load), and before the page load that replaces a user (see [When another user signs in in another tab](#when-another-user-signs-in-in-another-tab)). Clear in that hook what your app keeps of a user, and do not navigate in it: the layer does. `sanctum:init` does not fire: the layer's identity load replaces the module's, and `$identityReady` is its contract (see [The user at start-up](#the-user-at-start-up)). A credential beyond the address and the password, which LoginForm does not send, is not supported yet.
 
 ### Enabling, disabling and recovery codes
 
@@ -427,6 +452,22 @@ If that handler takes the user elsewhere after MFA is turned off (say, back to a
 
 When the dialog closes, the browser gives focus back to the button that opened it. In a page like the one above that button is gone once MFA is on or off, and focus would fall to the page's `<body>` (WCAG 2.4.3): move it yourself, in a handler of `<MfaDialog @close="…">` (the native `<dialog>`'s `close`), to an element that names the new state, or use `<MfaSettings />`, which does (see [Account settings for MFA](#account-settings-for-mfa)).
 
+#### When a change gets no answer
+
+A request that ran into `cardanAuth.signInTimeout` may have reached the API all the same, so the layer does not say that nothing changed. After confirming a code or disabling MFA it reads the user again (at most `identityTimeout` more), and when that says MFA has changed, the change went through and the flow goes on as usual. The dialogs in `MfaSettings` go by its `enabled` prop, or `mfa_enabled` when it is unset. `MfaSetup`, and an `MfaDialog` you place yourself, know only `mfa_enabled`: for an API that names it otherwise they cannot tell, so they show the message below. Otherwise the user sees, with the button at rest to try again:
+
+| No answer to                                     | The user sees                                                                                                                                                                                                                 |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Enabling                                         | The general error on the intro. Nothing is on before a code is confirmed, and trying again goes on to the QR code                                                                                                             |
+| The QR code                                      | The general error, and "Try again" in place of the code                                                                                                                                                                       |
+| The recovery codes, before the code is confirmed | That the code was not confirmed yet (`mfa.recovery-codes-unavailable`)                                                                                                                                                        |
+| Confirming the code                              | That the code may have been accepted (`mfa.confirm-timeout`), and an empty code field with focus, since an API takes a code only once. A new code that is accepted shows the recovery codes, which the layer kept from before |
+| Disabling                                        | That MFA may already be disabled (`mfa.disable-timeout`)                                                                                                                                                                      |
+| Regenerating the recovery codes                  | That the old ones may no longer work (`mfa.recovery-codes-regenerate-timeout`). No codes are shown until a next try succeeds                                                                                                  |
+| Reading the regenerated codes                    | That the old ones no longer work (`mfa.recovery-codes-regenerate-unavailable`)                                                                                                                                                |
+
+When the user cannot be read after confirming a code or disabling MFA, whether that change got an answer or not and whatever the reason, `MfaSettings` does not show the old status: its status line says it could not check whether MFA is enabled (`mfa.status-unknown`), with "Try again" in place of its other buttons, and `useMfa().mfaStatusUnknown` is `true` until the user has been read. `MfaSettings` emits `refresh` after that read.
+
 Whether MFA is currently on stays your app's call — the flag lives in your `/api/user` response, and its name differs per backend, so the layer never guesses at it.
 
 ### Setting up MFA on a page
@@ -463,6 +504,23 @@ The buttons follow the [button variants](#button-variants) of your app config.
 ### Passwords
 
 `/forgot-password` and `/reset-password` use `PasswordForgotForm` and `PasswordResetForm`. The forgot form starts from the address typed on the login page (`useLoginEmail()`), which a sign-out empties, together with the MFA setup reminder, so the next person on a shared machine does not see it. After a reset the user is signed in: straight on, or through the sign-in challenge when the account has MFA; when that sign-in fails, the password is set all the same, so the login page takes over with the address filled in and a toast that says the new password was saved (with `?first_password=1`, that the password was set). The sign-in completes as on the login page, so without MFA it detours past `/mfa-setup`. A reset link that was sent once can be asked for again for another address.
+
+A visitor who is already signed in gets no form on these two pages, since Laravel's `guest` middleware answers their request with a redirect and does nothing. `PasswordSignedInNotice` takes its place: it says who is signed in, links to the page where your app changes a password when `cardanAuth.changePasswordPage` names one, and has a "Sign out" button. Signing out there stays on the page, with the token and the address of the link intact, and shows the form. A page of your own at one of these paths gets the same with `useSignedInOnOpen()` and the component:
+
+```vue
+<script setup lang="ts">
+const isSignedIn = useSignedInOnOpen(useTemplateRef('page'));
+</script>
+
+<template>
+  <AuthPage ref="page" :title="$t('password.forgot')">
+    <PasswordSignedInNotice v-if="isSignedIn" />
+    <PasswordForgotForm v-else />
+  </AuthPage>
+</template>
+```
+
+A session can also start in another tab while a form is open. The sign-in, challenge and password forms therefore take only a real 2xx answer as accepted: on a redirect they show their general error, and `PasswordResetForm` does not sign in after a reset that was not accepted.
 
 `PasswordUpdateForm` changes the password while signed in, for an account settings page, and shows a toast when it is saved. Both password forms list the requirements with `PasswordRequirements` and check the length while the user types, read from the policy endpoint, or from the `passwordPolicy` settings for an API without one (see [Configuration](#configuration)). Every password field has a reveal button (`PasswordReveal`); in the reset and update forms the one beside the last field reveals them all. When the reset link carries no `?email=`, the reset form asks for the address.
 
@@ -719,7 +777,7 @@ The menu always offers Sign out, so render it only for a signed-in user; a visit
 
 Mount `<LogoutDialog />` once, in your layout (or `<AuthHosts />`, which does), and open it with `useLogoutDialog().open()`. From a menu item, close the menu first (Cardan UI's UserMenu: `hideMenu()`), then call `open()`: it opens the dialog one task later, once the menu has handed focus back to its trigger, so focus returns to the trigger when the dialog closes. Your app needs no `setTimeout` of its own. `open()` returns a promise that resolves once the dialog is open. The dialog asks before signing out, keeps its button loading while the API answers, and closes once the user is signed out, before nuxt-auth-sanctum goes to `redirect.onLogout` (through its `sanctum:logout` hook), so the dialog never shows the next page's language while it fades out; a refusal shows in the dialog (`handleLogout()` throws it), so the user knows they are still signed in. The sign-out link of `/mfa-setup`, there when the setup cannot be skipped, does the same on the page.
 
-Both sign out through `useAuth().signOut()`, which also ends a session the API has already ended: the API answers the sign-out with a 401 when the session expired in a tab left open, and nuxt-auth-sanctum's `logout()` then throws before its hook and its redirect. `signOut()` treats that answer as signed out, and so a click while the user is already a guest: `sanctum:logout` fires, so the layer forgets the typed address and the MFA setup reminder and your app's listeners run, and the app goes to `redirect.onLogout` as after the module's own sign-out (`sanctum:redirect` first, no navigation when it is already there). Any other refusal still throws, with the user signed in. Sign out with `signOut()` rather than `logout()` in a button of your own too.
+Both sign out through `useAuth().signOut()`, which also ends a session the API has already ended: the API answers the sign-out with a 401 when the session expired in a tab left open, and nuxt-auth-sanctum's `logout()` then throws before its hook and its redirect. `signOut()` treats that answer as signed out, and so a click while the user is already a guest: `sanctum:logout` fires, so the layer forgets the typed address and the MFA setup reminder and your app's listeners run, and the app goes to `redirect.onLogout` as after the module's own sign-out (`sanctum:redirect` first, no navigation when it is already there). Any other refusal still throws, with the user signed in. Sign out with `signOut()` rather than `logout()` in a button of your own too. `signOut({ stay: true })` does the same without going to `redirect.onLogout`, for a page that has something to show the visitor.
 
 ### Session timeout
 
@@ -745,9 +803,10 @@ Change its texts through the `session.*` keys. A component of your app named `Se
 
 The API can end a session while the app is open: its time limit passed without the warning (an app without the session endpoints, a computer that slept), or a new password or second factor ended the user's other sessions. The next request then gets a 401, and nuxt-auth-sanctum empties the user in place; the layer leaves the module's own `redirectIfUnauthenticated` off, since it gives no reason and loses the page the user was on. Instead the layer's `cardan-auth:session-ended` plugin sees the user go without a sign-out, and:
 
+- fires `sanctum:logout` once, before anything below, so what the layer and your app keep of the user in `sessionStorage` is gone for the next user of the tab, as after a sign-out. The same user finds it gone too after signing in again, such as a form your app keeps there;
 - loads your `sanctum.redirect.onAuthOnly` page (`/login`) afresh, so nothing of the ended session stays in memory and no open dialog covers the next page. It adds `?redirect=` back to this page when `redirect.keepRequestedRoute` is on (from a sign-in page, `authPages` included, only the destination that page already had), and `?locale=` with the interface's language, so the login page and its message stay in that language (the way back holds no `locale`, and a `?locale=` the app does not offer changes nothing); `loginRedirectTarget()` keeps a hostile return address out after the sign-in;
-- shows a toast on that page once it has rendered, "You have been signed out: your session has ended" (`session.ended`). The message crosses the page load in `sessionStorage`, read once and removed; a sign-out removes it too, and the MFA setup reminder is forgotten, as after a sign-out;
-- says nothing when `SessionTimeoutDialog` is open: the dialog says the session has ended, with its "Sign in again", so the user hears it once.
+- shows a toast on that page once it has rendered, "You have been signed out: your session has ended" (`session.ended`). The message crosses the page load in `sessionStorage`, read once and removed; a sign-out removes it too;
+- says nothing when `SessionTimeoutDialog` is open: the dialog says the session has ended, with its "Sign in again", so the user hears it once. The dialog also notices the end itself, from the session endpoint; `sanctum:logout` then fires at that moment, and not again on a later 401.
 
 A sign-out is no ended session, also one that met a 401 (see [Signing out](#signing-out)): the plugin stays out of it. Several requests that fail together end the session once. A dialog of your own that tells the user itself hooks `cardan-auth:session-ended` and sets `announced`, as SessionTimeoutDialog does while it is open:
 
@@ -759,6 +818,30 @@ const unhook = useNuxtApp().hook('cardan-auth:session-ended', (ended) => {
 });
 onBeforeUnmount(unhook);
 ```
+
+### When the session ended before a page load
+
+A session can also end while no page is open: it expires, and someone then reloads the tab or opens the app in it again. `sessionStorage` outlives that, so without a clean-up the next user of the tab would still find what your app kept of the previous one. The layer therefore remembers in the tab that someone was signed in (`cardan-auth:signed-in-user` in `sessionStorage`), and compares that with the first answer to who the user is:
+
+- **Nobody**: `sanctum:logout` fires once, and the tab forgets the user. There is no message and no navigation: a page for signed-in users leads to the login page as for any visitor.
+- **Another user**, who signed in through another tab: `sanctum:logout` fires once, before `useAuth().user` holds the new user.
+- **The same user**: nothing is cleaned up.
+- **No answer** (`isIdentityUnknown`): nothing is cleaned up yet. The answer that does come decides, after "Try again" or a sign-in included.
+
+A visitor who was not signed in in this tab keeps everything, such as the cart of a guest. The tab remembers the user's `uid`, or their `id` without one, and no name or e-mail address. An API that sends neither still gets the clean-up when nobody is signed in any more, but another user is then not recognised. A sign-out and a session that ended during use remove it, and where site data is blocked nothing is remembered or cleaned up.
+
+The hook fires during start-up, after every plugin of your app has run and before `$identityReady` resolves, so a hook that a plugin registers in its `setup` is there. Your handler clears what your app holds in memory as well as what it stored, since a plugin may have read the storage by then. Do not await `$identityReady` in a plugin's `setup`: it holds up the plugins after it, and the clean-up then waits for `cardanAuth.identityTimeout` before it goes on without them. Use `$identityReady.then()`, as under [The user at start-up](#the-user-at-start-up).
+
+### When another user signs in in another tab
+
+Tabs of one browser share a session. When a user signs out in one tab and someone else signs in there, the other tabs still show the first user, while every request they send runs in the second user's session. The layer's `cardan-auth:identity-return` plugin therefore asks `sanctum.endpoints.user` again when a signed-in tab comes back: when it becomes visible or its window gets focus, one request per return, with the limit of the start-up request (`cardanAuth.identityTimeout`). Requests through the Sanctum client (`useAuth().client`, `useSanctumFetch()`) that start in the meantime wait for the answer, so a click right after the return cannot save the first user's form to the second user's account. A plain `$fetch` to your API does not wait. Then:
+
+- **Another user**: your app's start page after a sign-in loads (`sanctum.redirect.onLogin`, or `/` without one), with a full page load, as the user the session now belongs to. The address the tab was on can be the first user's alone, so it is not in a `?redirect=`, and the start page takes its place in the tab's history. Waiting requests are never sent, and what was typed for the previous user is gone. Just before the load the layer fires `sanctum:logout`, so what it keeps in `sessionStorage` is removed, and so is what your app removes in that hook. A `beforeunload` handler of your app can stop the load; the waiting requests then stay unsent.
+- **Nobody (a 401)**: the session has ended, as [above](#when-the-session-ends-during-use), and a waiting request fails with a 401 without being sent.
+- **The same user**: nothing changes. The page, an open dialog and unsaved input stay, and the waiting requests go out. The answer is dropped: a name or role that changed in another tab shows after the next page load or `refreshIdentity()`, so no form changes while someone types in it.
+- **Any other answer** (a 5xx, a timeout, no connection): nothing changes either, and the waiting requests go out.
+
+A tab that shows a visitor asks only on a page for guests: the login page (`sanctum.redirect.onAuthOnly`) and pages with `sanctum: { guestOnly: true }`, such as the sign-in challenge. When someone has signed in meanwhile, the tab loads `sanctum.redirect.onGuestOnly`, as a fresh visit to that page would, and a sign-in sent just after the return never goes out. It does not ask while the tab is signing in itself, and any other answer leaves the page as it is. Two answers are the same user when their `uid` is equal, or their `id` when either has no `uid`, or their `email` when they have neither; send one of the first two, or a changed e-mail address counts as another user. The request is an ordinary one to your API: where a request renews the session, coming back to a tab does too.
 
 ### Password confirmation
 
@@ -803,15 +886,17 @@ An API may also refuse to switch MFA off for an account that must keep it withou
 
 The app's authentication surface, wrapping nuxt-auth-sanctum so app code has one place to reach for:
 
-|                                                                         |                                                                                                                                                                                                       |
-| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `client`                                                                | The Sanctum fetch client — this is what most call sites want                                                                                                                                          |
-| `user`, `isAuthenticated`, `init`, `login`, `logout`, `refreshIdentity` | Passed through from `useSanctumAuth()`                                                                                                                                                                |
-| `loginWithoutRedirect(credentials)`                                     | Posts the credentials and returns the raw response, without fetching the identity or redirecting — both wrong while a second factor is pending                                                        |
-| `loginRedirectTarget()`                                                 | Where to go after a successful login, following your Sanctum `redirect` config. A `?redirect=` only counts when the browser would read it as a path within your app. `false` when the app opted out   |
-| `completeSignIn(route?, { secondFactor? })`                             | See [After a sign-in](#after-a-sign-in); no setup reminder with `secondFactor`. Returns `loginRedirectTarget()`, throws when the identity cannot be read                                              |
-| `signOut()`                                                             | Signs out, also of a session the API has already ended and for a guest. See [Signing out](#signing-out)                                                                                               |
-| `userName`, `userInitials`                                              | Read off the payload's `name`, for avatars; the initials are those of the first and last word that start with a letter (of any script), so "Jan van Dam" is "JD" and "Gemeente Duinhaven (demo)" "GD" |
+|                                                      |                                                                                                                                                                                                                                    |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `client`                                             | The Sanctum fetch client — this is what most call sites want                                                                                                                                                                       |
+| `user`, `isAuthenticated`, `init`, `login`, `logout` | Passed through from `useSanctumAuth()`                                                                                                                                                                                             |
+| `isIdentityUnknown`                                  | `true` while there is no user and the API did not say it is a guest: no answer in time, or a server error. See [When the API does not answer](#when-the-api-does-not-answer)                                                       |
+| `refreshIdentity()`                                  | Reads the user again, as nuxt-auth-sanctum's does, within `cardanAuth.identityTimeout`. Throws, with the user as it was, when the API does not answer one                                                                          |
+| `loginWithoutRedirect(credentials)`                  | Posts the credentials and returns the raw response, without fetching the identity or redirecting — both wrong while a second factor is pending                                                                                     |
+| `loginRedirectTarget()`                              | Where to go after a successful login, following your Sanctum `redirect` config. A `?redirect=` only counts when the browser would read it as a path within your app. `false` when the app opted out                                |
+| `completeSignIn(route?, { secondFactor? })`          | See [After a sign-in](#after-a-sign-in); no setup reminder with `secondFactor`. Returns `loginRedirectTarget()`, or `/unreachable` on the way there when the API does not say who the user is; throws when it refuses the identity |
+| `signOut({ stay? })`                                 | Signs out, also of a session the API has already ended and for a guest. See [Signing out](#signing-out)                                                                                                                            |
+| `userName`, `userInitials`                           | Read off the payload's `name`, for avatars; the initials are those of the first and last word that start with a letter (of any script), so "Jan van Dam" is "JD" and "Gemeente Duinhaven (demo)" "GD"                              |
 
 `user` is typed as `{ data: AuthUser } | null`, and **`AuthUser` is an empty interface for your app to fill** by declaration merging. Put this anywhere in your app's types:
 
@@ -832,6 +917,7 @@ Every `useAuth().user` in your app is then typed against your own payload, with 
 | `useCardanAuthConfig()` | The `cardanAuth` settings of the app config, see [Configuration](#configuration)                                                                                      |
 | `useLogoutDialog()`     | `open()` to open `LogoutDialog`, also from a closing menu; `logoutDialogRef`; and `handleLogout()`, which throws a refusal                                            |
 | `useMfaSetupReminder()` | `mfaEnabled`, `mfaRequired`, `mfaExempt`, `needsMfaSetup` and the reminder used by `/mfa-setup`                                                                       |
+| `useSignedInOnOpen()`   | Whether a password page opened for a signed-in user, until they sign out, see [Passwords](#passwords)                                                                 |
 | `useSignInSteps()`      | The sign-in in steps behind LoginForm: `enabled`, the API's `state`, and the calls that move it                                                                       |
 | `useProfileSave()`      | `save(changes)` and `saveField(path, value)` of the profile, JSON with `profileMethod`; `fieldFor('locale' \| 'theme')`; what the account menu saves with             |
 | `useOnboarding()`       | The onboarding steps a user still needs, the skip and the completions, see [Onboarding](#profile-language-theme-and-onboarding)                                       |
@@ -860,7 +946,7 @@ Show `errorData` in an ErrorMessage, or pass `{ errorToast: true }` to `run()` f
 
 ### `isAuthPage()`
 
-`isAuthPage(path)` says whether a path is a sign-in page, for what your app shows around those pages, such as a header without navigation. It knows the layer's pages, exported as `AUTH_PAGES` (`/login`, `/forgot-password`, `/reset-password` and the prefix `/reset-password/`, `/two-factor-authentication` and `/mfa-setup`), and the paths in your app's `cardanAuth.authPages`. It takes a path with or without its query and hash, and ignores a trailing slash, as nuxt-auth-sanctum does; an `authPages` entry that ends in `/` is a prefix, so `/invitations/` matches `/invitations/abc` but not `/invitations`.
+`isAuthPage(path)` says whether a path is a sign-in page, for what your app shows around those pages, such as a header without navigation. It knows the layer's pages, exported as `AUTH_PAGES` (`/login`, `/forgot-password`, `/reset-password` and the prefix `/reset-password/`, `/two-factor-authentication`, `/mfa-setup` and `/unreachable`), and the paths in your app's `cardanAuth.authPages`. It takes a path with or without its query and hash, and ignores letter case and a trailing slash, as vue-router does when it matches a route (`/Login/` opens `/login`); an `authPages` entry that ends in `/` is a prefix, so `/invitations/` matches `/invitations/abc` but not `/invitations`.
 
 ```ts
 const route = useRoute();
@@ -882,7 +968,7 @@ const signingIn = computed(() => isAuthPage(route.path));
 
 ### `useMfa()`
 
-The state and endpoint calls behind the components: `mfaStep`, `mfaCredentials`, `mfaError`, `qrCode` (the SVG, reduced to the elements of a QR code), `qrCodeUrl` (the `otpauth://` link in the QR code), `setupKey` (its secret), `recoveryCodes`, the `loading*` flags, and `enableMfa()`, `disableMfa()`, `getQrCode()`, `enterCode()` (which reads the recovery codes first, and stops on the code step when they do not come), `getRecoveryCodes()` (the codes, or null when the request failed), `generateRecoveryCodes()` (which sets an error when the new codes do not come, as the old ones no longer work), `solveMfaChallenge()` and `resetMfa()`, which clears all of it: the dialogs call it when they close or unmount, `MfaSetup` and `MfaChallenge` on arriving and leaving, the challenge once it is solved. A failed read of the identity after a change the API has made (the challenge solved, MFA switched on or off) does not count as that change failing.
+The state and endpoint calls behind the components: `mfaStep`, `mfaCredentials`, `mfaError`, `qrCode` (the SVG, reduced to the elements of a QR code), `qrCodeUrl` (the `otpauth://` link in the QR code), `setupKey` (its secret), `recoveryCodes`, `mfaStatusUnknown` (see [When a change gets no answer](#when-a-change-gets-no-answer)), the `loading*` flags, and `enableMfa()`, `disableMfa()`, `getQrCode()`, `enterCode()` (which reads the recovery codes first, and stops on the code step when they do not come), `getRecoveryCodes()` (the codes, or null when the request failed), `generateRecoveryCodes()` (which sets an error when the new codes do not come, as the old ones no longer work), `solveMfaChallenge()` and `resetMfa()`, which clears all of it: the dialogs call it when they close or unmount, `MfaSetup` and `MfaChallenge` on arriving and leaving, the challenge once it is solved. A failed read of the identity after a change the API has made (the challenge solved, MFA switched on or off) does not count as that change failing.
 
 Reach for it to build your own flow. For the standard one, `useMfaDialog()` plus the two dialogs is all you need.
 
@@ -895,8 +981,10 @@ Reach for it to build your own flow. For the standard one, `useMfaDialog()` plus
 | `OrganizationUserDetails`, `OrganizationUserEditForm`                                | One member: their fields, the active switch and the delete                          |
 | `OrganizationSettingsForm`                                                           | An organization's settings for its manager                                          |
 | `OrganizationInvitationAccept`                                                       | Opening and accepting an invitation without signing in                              |
+| `LoadingStatus`                                                                      | A loading text in a live region that is there before it: `loading`, `text`, a slot  |
 | `LoginForm`                                                                          | Email + password sign-in, aware of a pending second factor                          |
 | `PasswordForgotForm`, `PasswordResetForm`                                            | Request a reset link, set a new password from it                                    |
+| `PasswordSignedInNotice`                                                             | In place of those two forms for a visitor who is signed in                          |
 | `PasswordUpdateForm`                                                                 | Change the password while signed in                                                 |
 | `PasswordRequirements`                                                               | The password rules, with the length checked while typing                            |
 | `PasswordReveal`                                                                     | The reveal-password toggle beside a password field                                  |
@@ -922,7 +1010,7 @@ Reach for it to build your own flow. For the standard one, `useMfaDialog()` plus
 
 ## Translations
 
-English and Dutch ship in `i18n/locales`, under the `auth`, `mfa`, `password`, `password-confirmation`, `sign-in`, `first-password`, `session`, `profile` (ProfileForm's labels, the job functions and the weekdays) and `onboarding` namespaces. `@nuxtjs/i18n` deep-merges the messages of every layer, so these arrive alongside your app's own namespaces without any configuration. Override a single string by declaring the same key in your app's locale file — the app's message wins.
+English and Dutch ship in `i18n/locales`, under the `auth`, `mfa`, `password`, `password-confirmation`, `sign-in`, `first-password`, `session`, `unreachable`, `profile` (ProfileForm's labels, the job functions and the weekdays) and `onboarding` namespaces. `@nuxtjs/i18n` deep-merges the messages of every layer, so these arrive alongside your app's own namespaces without any configuration. Override a single string by declaring the same key in your app's locale file — the app's message wins.
 
 The `mfa` namespace also holds the strings an app needs around these components — `mfa.setup-title` and `mfa.setup-description` for a setup page (`mfa.setup-required-description` when the user cannot skip it), `mfa.status-on`, `mfa.status-off` and `mfa.change-app-description` for an account settings page, `mfa.organization-required*` for an organization setting that requires MFA of every member — so every MFA string lives in one place.
 
@@ -938,6 +1026,9 @@ Built to WCAG 2.2 AA, like everything at Cardan:
 
 - Following a link between the sign-in pages (back to login, forgot password) puts focus at the top of the new page, in the `AuthPage` frame, so keyboard and screen reader users start reading from the top. On a fresh load, `LoginForm` focuses the email field instead. A page whose form has already put focus inside the frame keeps it: after signing in, `/two-factor-authentication` starts in its code field. An app that moves focus on every route change should leave focus alone that the new page has moved itself, as Cardan UI's `AppShell` does.
 - In the sign-in in steps, each new step moves focus: to the password field, to the first-time step's heading, back to the email field. On a fresh load the step the API names takes focus; after a link, focus stays at the top of the page, as above.
+- What loads after a component has appeared (the sign-in steps, an invitation, an organization's settings, a member) is announced in a `role="status"` region that is in the page, empty, before its text. The text comes only when the answer takes longer than 400 milliseconds. The same region then says that a member or an organization was not found or may not be opened; when the API refuses an invitation link, focus goes to the message instead. After a link to a page that sets `AuthPage`'s `loading`, focus goes to the frame once the content is there, unless the user has moved it elsewhere.
+- On `/unreachable` a press on "Try again" that fails again is announced in a `role="status"` region, which repeats the page's title and sentence, and focus stays on the button.
+- When a QR code that did not come is loaded with "Try again", focus goes to the code's section, as the button is gone; after a code without an answer it goes to the emptied code field, and after "Try again" in `MfaSettings` to the status line.
 - Each step moves focus deliberately — into the code input when the confirm step opens, onto the step's heading (`MfaSetup`) or content (`MfaDialog`) otherwise, once the password dialog has closed, and onto the other input when the user switches between an app code and a recovery code.
 - The confirm button stays disabled until six digits are entered, so Enter in the field submits nothing before that; the input declares `inputmode="numeric"`, `pattern`, `autocomplete="one-time-code"` (the phone fills a code from SMS or mail, a password manager that holds the secret fills the app's) and its own error message. The recovery code field is `autocomplete="off"`: nothing fills that.
 - An error the browser finds (a required field left empty, an email address that is not one) shows on its field, which is `aria-invalid` and described by it, and focus moves to the first such field after a failed submit. An error from the server renders in the base layer's ErrorMessage, a `role="alert"` region that a screen reader announces as it appears; focus stays where it was.
@@ -953,4 +1044,4 @@ This layer lives in the `auth/` directory of the Cardan UI repository. From the 
 - Run `pnpm run dev` and open the Auth UI pages of the playground on [localhost:3003/auth](http://localhost:3003/auth)
 - Run `pnpm run lint` before opening a pull request
 
-The Cardan UI playground extends this layer and demoes it under `/auth` (the sign-in pages and the MFA dialogs), `/auth/account` (the profile and password forms, the MFA settings, onboarding, signing out and the session timeout) and `/auth/organization` (the members, the invitations and the invite dialog, one member's page, the organization's settings, and links to `/auth/invitation`, which accepts an invitation; the invitations live in a `demo-invitations` cookie and the changes to members in a `demo-members` cookie, which signing out removes). It talks to mock Fortify endpoints in `.playground/server/routes`: any password is confirmed and any MFA code accepted except `000000`, and any password signs in except `wrong`; those show the validation error. For a signed-in user, confirming the code turns the demo profile's `mfa_enabled` on and disabling MFA turns it off, so `MfaSettings` on `/auth/account` follows. The mock session lasts 60 minutes; the Session timeout section of `/auth/account` ends it sooner, to show the warning and the end. The identity endpoint answers 401 until the sign-in challenge is solved, which sets a `demo-session` cookie that signing out removes: a visitor is a guest, as with a real API, and a reload keeps a session. The pages render client-side only, like the single-page apps that use the layer. The playground turns `sanctum.globalMiddleware` off, since its documentation pages are for everyone, and sets `waitForIdentity: false` on every page but `/auth` and the sign-in pages, so they render without waiting for the user.
+The Cardan UI playground extends this layer and demoes it under `/auth` (the sign-in pages and the MFA dialogs), `/auth/account` (the profile and password forms, the MFA settings, onboarding, signing out and the session timeout), `/auth/private` (a page for signed-in users, which shows `/unreachable` while `/api/user` does not answer) and `/auth/organization` (the members, the invitations and the invite dialog, one member's page, the organization's settings, and links to `/auth/invitation`, which accepts an invitation; the invitations live in a `demo-invitations` cookie and the changes to members in a `demo-members` cookie, which signing out removes). It talks to mock Fortify endpoints in `.playground/server/routes`: any password is confirmed and any MFA code accepted except `000000`, and any password signs in except `wrong`; those show the validation error. The address `other@example.com` signs in as a second user, any other as the demo user, to try [two users in two tabs](#when-another-user-signs-in-in-another-tab). For a signed-in user, confirming the code turns the demo profile's `mfa_enabled` on and disabling MFA turns it off, so `MfaSettings` on `/auth/account` follows. The mock session lasts 60 minutes; the Session timeout section of `/auth/account` ends it sooner, to show the warning and the end. The identity endpoint answers 401 until the sign-in challenge is solved, which sets a `demo-session` cookie that signing out removes: a visitor is a guest, as with a real API, and a reload keeps a session. The pages render client-side only, like the single-page apps that use the layer. The playground turns `sanctum.globalMiddleware` off, since its documentation pages are for everyone, and sets `waitForIdentity: false` on every page but `/auth` and the sign-in pages, so they render without waiting for the user.

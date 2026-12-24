@@ -1,19 +1,14 @@
 import { expect } from 'vitest';
 import axeCore from 'axe-core';
-import { axe } from 'vitest-axe';
-import * as matchers from 'vitest-axe/matchers';
-
-// For a project that still writes `expect(…).toHaveNoViolations()` with a
-// type shim of its own; the layer's tests use expectNoViolations(). Goes once
-// every project does
-expect.extend(matchers);
 
 /**
  * axe over the whole document, without the landmark rule. In happy-dom it pins
  * ARIA validity, names, labels and id references, not contrast, visibility or focus.
  */
 export function checkA11y() {
-  return axe(document.body, { rules: { region: { enabled: false } } });
+  return axeCore.run(document.body, {
+    rules: { region: { enabled: false } },
+  });
 }
 
 /** checkA11y() finds no violation; a failure lists each with its elements. */

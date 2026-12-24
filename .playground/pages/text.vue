@@ -247,11 +247,15 @@ function makeToast({ stays = false } = {}) {
         </template>
       </SectionHeader>
       <p class="demo-hint">
-        Green, red, orange and blue bring their own icon and a hidden word for
-        it (Success, Error, Warning, Notice), so the color is never the only
-        signal. <code>icon</code> sets another one, <code>:icon="false"</code>
-        none. Callout sets no role: the red example adds
-        <code>role="alert"</code> itself.
+        Green, red, orange and default bring their own icon and a hidden word
+        for it (Success, Error, Warning, Notice), so the color is never the only
+        signal. <code>default</code> is the grey notice, which a Callout is
+        without a <code>color</code>, and <code>blue</code> is its older name,
+        which keeps working. <code>accent</code> has a lamp as its icon and no
+        hidden word, since it has no severity to tell.
+        <code>icon</code> replaces the icon of any color with another decorative
+        one, and <code>:icon="false"</code> removes it. Callout sets no role:
+        the red example adds <code>role="alert"</code> itself.
       </p>
 
       <Card>
@@ -288,7 +292,7 @@ function makeToast({ stays = false } = {}) {
             :font-size="calloutFontSize"
             :icon-size="calloutIconSize"
             :variant="calloutVariant"
-            color="blue"
+            color="default"
           >
             Lorem ipsum dolor sit amet consectetur adipisicing elit.
           </Callout>
@@ -298,7 +302,6 @@ function makeToast({ stays = false } = {}) {
             :icon-size="calloutIconSize"
             :variant="calloutVariant"
             color="accent"
-            icon="material-symbols:lightbulb-outline-rounded"
           >
             Lorem ipsum dolor sit amet consectetur adipisicing elit.
           </Callout>

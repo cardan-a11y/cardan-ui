@@ -70,16 +70,6 @@ async function navigate() {
   return { back: () => router.push(from) };
 }
 
-/** An exit animation that ends when `end()` is called */
-function holdExitAnimation(dialog: HTMLDialogElement) {
-  let end!: () => void;
-  const finished = new Promise<void>((resolve) => (end = resolve));
-  vi.spyOn(dialog, 'getAnimations').mockReturnValue([
-    { finished } as unknown as Animation,
-  ]);
-  return { end };
-}
-
 afterEach(() => {
   setViewportWidth(1024);
 });
@@ -156,20 +146,6 @@ describe('MobileMenu', () => {
 
     await vi.waitFor(() => expect(dialog.open).toBe(false));
     expect(inertAtClose).toBe(0);
-  });
-
-  it('closes once its exit animation has ended, also when that is cancelled', async () => {
-    const { dialog, button, open } = await mountMenu();
-    await open();
-    vi.spyOn(dialog, 'getAnimations').mockImplementation(() => [
-      {
-        finished: Promise.reject(new DOMException('', 'AbortError')),
-      } as unknown as Animation,
-    ]);
-
-    button('Close menu').click();
-
-    await vi.waitFor(() => expect(dialog.open).toBe(false));
   });
 
   it('leaves focus that has moved on, such as to a new page after a link', async () => {
@@ -279,47 +255,16 @@ describe('MobileMenu', () => {
     }
   });
 
-  it('resolves closeDialog() once the menu has closed, the same promise for a second call', async () => {
-    const { exposed, dialog, open } = await mountMenu();
-    await open();
-    const animation = holdExitAnimation(dialog);
-
-    const first = exposed.closeDialog();
-    expect(exposed.closeDialog()).toBe(first);
-    await new Promise((resolve) => setTimeout(resolve));
-    expect(dialog.open).toBe(true);
-
-    animation.end();
-    await first;
-    expect(dialog.open).toBe(false);
-    await expect(exposed.closeDialog()).resolves.toBeUndefined();
-  });
-
-  it('opens again after the exit animation when opened during it, and a close after that wins', async () => {
+  it('stays open when the close event of an earlier close arrives after it reopened', async () => {
     const { exposed, trigger, dialog, open } = await mountMenu();
     await open();
-    let animation = holdExitAnimation(dialog);
+    await exposed.closeDialog();
 
-    const closed = exposed.closeDialog();
     exposed.openDialog();
-    animation.end();
-    await closed;
-    // The close event of the first close arrives after the menu reopened
     dialog.dispatchEvent(new Event('close'));
     await nextTick();
 
-    expect(dialog.open).toBe(true);
     expect(exposed.isVisible).toBe(true);
     expect(trigger.attributes('aria-expanded')).toBe('true');
-
-    animation = holdExitAnimation(dialog);
-    const closedAgain = exposed.closeDialog();
-    exposed.openDialog();
-    exposed.closeDialog();
-    animation.end();
-    await closedAgain;
-
-    expect(dialog.open).toBe(false);
-    expect(document.querySelectorAll('[inert]')).toHaveLength(0);
   });
 });

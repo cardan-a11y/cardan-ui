@@ -339,6 +339,12 @@ async function downloadFile(url: string, fileName: string) {
             storage tools and save the password form above. Its 401 loads the
             login page, which says the session has ended and leads back here.
           </li>
+          <li>
+            Another user in another tab: open this page in a second tab, sign
+            out there and sign in as <code>other@example.com</code>. Back in
+            this tab, the start page after a sign-in loads as that user, and
+            nothing typed for the first one is sent.
+          </li>
         </ul>
 
         <ButtonGroup v-if="isAuthenticated" class="auth-demo-buttons">

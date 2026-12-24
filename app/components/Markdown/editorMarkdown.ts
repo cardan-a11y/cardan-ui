@@ -1,13 +1,20 @@
 import markdownit from 'markdown-it';
 import type { Token } from 'markdown-it';
-import { mark } from '@mdit/plugin-mark';
 import {
   MarkdownParser,
   MarkdownSerializer,
   defaultMarkdownSerializer,
 } from 'prosemirror-markdown';
-import type { Node as EditorNode, Schema } from '@tiptap/pm/model';
-import { calloutExtension, keyExtension } from './extensions';
+import type { MarkdownSerializerState } from 'prosemirror-markdown';
+import { Fragment } from '@tiptap/pm/model';
+import type { Mark, Node as EditorNode, Schema } from '@tiptap/pm/model';
+import {
+  calloutExtension,
+  DEFAULT_CALLOUT_COLOR,
+  keyExtension,
+  markExtension,
+} from './extensions';
+import type { CalloutAttributes } from './extensions';
 
 /**
  * Markdown to MarkdownEditor's document and back, with markdown-it as
@@ -18,7 +25,7 @@ import { calloutExtension, keyExtension } from './extensions';
 const md = markdownit({ html: false, linkify: true });
 md.use(keyExtension);
 md.use(calloutExtension);
-md.use(mark);
+md.use(markExtension);
 // A cell holds paragraphs in the editor, inline text in markdown
 md.core.ruler.push('cell_paragraphs', (state) => {
   const tokens: Token[] = [];
@@ -57,8 +64,13 @@ export function bareLinks(text: string) {
 }
 
 function isTight(tokens: readonly Token[], index: number) {
-  for (let i = index + 1; i < tokens.length; i++) {
-    if (tokens[i]!.type !== 'list_item_open') return tokens[i]!.hidden;
+  const { level } = tokens[index]!;
+
+  for (let i = index + 1; tokens[i] && tokens[i]!.level > level; i++) {
+    const token = tokens[i]!;
+    if (token.type === 'paragraph_open' && token.level === level + 2) {
+      return token.hidden;
+    }
   }
   return true;
 }
@@ -74,7 +86,10 @@ function createParser(schema: Schema) {
     blockquote: { block: 'blockquote' },
     callout: {
       block: 'callout',
-      getAttrs: (token) => ({ color: token.meta?.callout }),
+      getAttrs: (token) => {
+        const { color, icon = null } = token.meta?.callout as CalloutAttributes;
+        return { color, icon };
+      },
     },
     list_item: { block: 'listItem' },
     bullet_list: {
@@ -140,14 +155,16 @@ const ALIGN: Record<string, string> = {
   right: '--:',
 };
 
-/** The text of a link's only node, when the link ends with it */
+/** The text of a link's only node */
 function linkedText(parent: EditorNode, index: number) {
   const node = parent.maybeChild(index);
   const link = node?.marks.at(-1);
-  const next = parent.maybeChild(index + 1);
 
   if (!node?.isText || link?.type.name !== 'link') return undefined;
-  if (next && link.isInSet(next.marks)) return undefined;
+  for (const beside of [index - 1, index + 1]) {
+    if (beside < 0 || beside >= parent.childCount) continue;
+    if (link.isInSet(parent.child(beside).marks)) return undefined;
+  }
 
   return { text: node.text!, link };
 }
@@ -165,9 +182,85 @@ function linkOpening(parent: EditorNode, index: number) {
 // The source line of a quote (`> -- W3C`) is our notation, not a list marker
 const ESCAPED_SOURCE = /^((?:> ?)+)\\-- /gm;
 
+/** An address as markdown-it reads it in a link: no space, `<` or `>` */
+function encodedAddress(href: string) {
+  return href.replace(/[\s<>]/g, encodeURIComponent);
+}
+
+const ENTITY = /&(?=(?:#x[\da-f]{1,6}|#\d{1,7}|[a-z][a-z\d]{1,31});)/gi;
+/** What starts marked text (`==text==`) */
+const MARKED = /=(?==+(?:[^\s=]|$))/g;
+
+/** Text at the start of a line, where markdown reads a list, a heading, a table or a callout */
+function escapedLine(state: MarkdownSerializerState, text: string) {
+  return state
+    .esc(text.replace(/^[ \t]+(?=\S)/, ''), true)
+    .replace(/^(\d+)([.)])(?=\s|$)/, '$1\\$2')
+    .replace(/^(?:\+$|[=|]|:(?=-|::+(?:callout|\s*$)))/, '\\$&');
+}
+
+function startsLine(parent: EditorNode, index: number) {
+  if (index > 0) return parent.child(index - 1).type.name === 'hardBreak';
+  return parent.type.name !== 'heading' && !parent.child(0).marks.length;
+}
+
+/** The marks of the nearest content beside a line break, `step` before or after it */
+function marksBeside(parent: EditorNode, index: number, step: 1 | -1) {
+  let node = parent.maybeChild(index + step);
+  for (let i = index + step; node; node = parent.maybeChild((i += step))) {
+    const blank = node.isText && !node.text!.trim();
+    if (node.type.name !== 'hardBreak' && !blank) return node.marks;
+  }
+  return undefined;
+}
+
+/** A line break as markdown can write it: between content, in the marks around it */
+function writableBreak(parent: EditorNode, index: number, asSpace: boolean) {
+  const node = parent.child(index);
+  const before = marksBeside(parent, index, -1) ?? [];
+  const after = marksBeside(parent, index, 1);
+  if (!after) return [];
+
+  const marks: readonly Mark[] = before.filter(
+    (mark) => !['code', 'kbd'].includes(mark.type.name) && mark.isInSet(after),
+  );
+  return [asSpace ? node.type.schema.text(' ', marks) : node.mark(marks)];
+}
+
+/**
+ * The block with only what markdown can write: no line break in a heading or a
+ * table cell, no empty first line in a list item that starts with a block
+ */
+function writable(node: EditorNode, inCell = false): EditorNode {
+  if (node.isLeaf || node.type.spec.code) return node;
+
+  const cell = inCell || ['tableCell', 'tableHeader'].includes(node.type.name);
+  const children: EditorNode[] = [];
+  node.forEach((child, _, index) => {
+    if (child.type.name === 'hardBreak') {
+      const asSpace = cell || node.type.name === 'heading';
+      children.push(...writableBreak(node, index, asSpace));
+    } else {
+      children.push(writable(child, cell));
+    }
+  });
+
+  if (node.type.name === 'listItem') {
+    while (
+      children.length > 1 &&
+      children[0]!.type.name === 'paragraph' &&
+      !children[0]!.content.size
+    ) {
+      children.shift();
+    }
+  }
+
+  return node.copy(Fragment.fromArray(children));
+}
+
 function serializeBlock(schema: Schema, node: EditorNode): string {
   return serializer
-    .serialize(schema.node('doc', null, [node]))
+    .serialize(schema.node('doc', null, [writable(node)]))
     .replace(ESCAPED_SOURCE, '$1-- ');
 }
 
@@ -186,9 +279,13 @@ const serializer: MarkdownSerializer = new MarkdownSerializer(
       const colons = ':'.repeat(
         Math.max(3, ...runs.map((run) => run.length + 1)),
       );
-      const { color } = node.attrs;
+      const { color, icon } = node.attrs;
+      const attributes = [
+        color !== DEFAULT_CALLOUT_COLOR && `color="${color}"`,
+        icon && `icon="${icon}"`,
+      ].filter(Boolean);
       state.write(
-        `${colons}callout${color === 'accent' ? '' : `{color="${color}"}`}\n`,
+        `${colons}callout${attributes.length ? `{${attributes.join(' ')}}` : ''}\n`,
       );
       state.text(text, false);
       state.ensureNewLine();
@@ -201,10 +298,16 @@ const serializer: MarkdownSerializer = new MarkdownSerializer(
     hardBreak: nodes.hard_break!,
     // An address that is its own link is written as it is, not escaped
     text(state, node, parent, index) {
-      state.text(node.text!, linkOpening(parent, index) === '[');
+      const opening = linkOpening(parent, index);
+      if (opening === '<') state.text(encodedAddress(node.text!), false);
+      else if (opening === '') state.text(node.text!, false);
+      else if (startsLine(parent, index)) {
+        state.text(escapedLine(state, node.text!), false);
+      } else state.text(node.text!);
     },
-    horizontalRule(state, node) {
-      state.write('---');
+    horizontalRule(state, node, parent, index) {
+      // `- ---` is a rule of its own, not one in a list item
+      state.write(parent.type.name === 'listItem' && !index ? '***' : '---');
       state.closeBlock(node);
     },
     bulletList(state, node) {
@@ -271,8 +374,8 @@ const serializer: MarkdownSerializer = new MarkdownSerializer(
         if (opening === '') return '';
         if (opening === '<') return '>';
 
-        const href = String(link.attrs.href)
-          .replace(/[\s<>]/g, encodeURIComponent)
+        const href = encodedAddress(String(link.attrs.href))
+          .replace(ENTITY, '\\&')
           .replace(/[()"]/g, '\\$&');
         const title = link.attrs.title
           ? ` "${String(link.attrs.title).replace(/"/g, '\\"')}"`
@@ -281,6 +384,13 @@ const serializer: MarkdownSerializer = new MarkdownSerializer(
       },
       mixable: true,
     },
+  },
+  {
+    hardBreakNodeName: 'hardBreak',
+    escapeExtraCharacters: new RegExp(
+      `${ENTITY.source}|${MARKED.source}`,
+      'gi',
+    ),
   },
 );
 

@@ -156,8 +156,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageShortcut));
         A text with a callout, written as
         <NuxtLink to="/markdown">the Markdown page</NuxtLink> shows, has the
         same box in the editor, with text to edit. There is no button for a
-        callout yet: its color, and a new callout, come from the markdown. Press
-        <kbd>Enter</kbd> on an empty last line to leave the box.
+        callout yet: its color, its icon and a new callout come from the
+        markdown. Press <kbd>Enter</kbd> on an empty last line to leave the box.
       </p>
 
       <Card>
@@ -307,9 +307,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageShortcut));
             field, and nothing is written. An empty address removes the link.
           </li>
           <li>
-            Raw HTML stays text, as in <code>MarkdownPreview</code>'s safe mode,
-            and so do the <code>{…}</code> attributes, which the reader's page
-            applies. An image loads only from this site or a host in
+            Raw HTML stays text, as in <code>MarkdownPreview</code>, and so do
+            the <code>{…}</code> attributes, which the reader's page applies. An
+            image loads only from this site or a host in
             <code>cardan.markdownImageHosts</code>; any other shows as its alt
             text. A bare YouTube or Vimeo link is a link here and a player for
             the reader.
@@ -323,6 +323,18 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageShortcut));
             space, becomes a space. An edit that is undone gives the block its
             own source back, so a list written with <code>*</code> keeps its
             stars after an edit and an undo.
+          </li>
+          <li>
+            Text that markdown would read as syntax stays the text that was
+            typed: a line that starts with <code>1)</code> or <code>#</code>, or
+            an entity such as <code>&amp;nbsp;</code>, is written with a
+            backslash before it.
+          </li>
+          <li>
+            <kbd>Shift</kbd>+<kbd>Enter</kbd> starts a new line in a paragraph,
+            a list item or a quote. It does nothing in a heading or a table
+            cell, where markdown has no line break; a break that is pasted there
+            is saved as a space.
           </li>
           <li>
             A code block has a Language select above its code. It lists the

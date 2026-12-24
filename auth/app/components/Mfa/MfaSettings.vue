@@ -5,10 +5,12 @@
  * who switches it off goes straight on to the setup page; with `cardanAuth.mfaReplace` they move to
  * another app in the dialog instead, and with `mfaRequiredNotice` they get a
  * notice and no button. When a dialog closes with its button gone
- * (Enable became Disable), focus goes to the status line.
+ * (Enable became Disable), focus goes to the status line. When the user cannot
+ * be read after a change, it says the status is not known and offers to look again.
  */
 const route = useRoute();
-const { loadingDisableMfa } = useMfa();
+const { refreshIdentity } = useAuth();
+const { loadingDisableMfa, mfaStatusUnknown } = useMfa();
 const { mfaReplace, mfaRequiredNotice } = useCardanAuthConfig();
 
 const { enabled = undefined } = defineProps<{
@@ -24,6 +26,7 @@ const { enabled = undefined } = defineProps<{
 const reminder = useMfaSetupReminder();
 const { mfaRequired, mfaExempt } = reminder;
 const mfaEnabled = computed(() => enabled ?? reminder.mfaEnabled.value);
+provide(mfaEnabledKey, mfaEnabled);
 
 const {
   openMfaEnableDialog,
@@ -65,6 +68,27 @@ onBeforeUnmount(() =>
   settingsRef.value?.removeEventListener('close', focusStatusIfLost, true),
 );
 
+const checkingStatus = ref(false);
+const statusError = ref<ApiErrorData | null>(null);
+
+async function checkStatus() {
+  statusError.value = null;
+  checkingStatus.value = true;
+
+  try {
+    await refreshIdentity();
+  } catch (error) {
+    statusError.value = extractApiError(error);
+    return;
+  } finally {
+    checkingStatus.value = false;
+  }
+
+  emit('refresh');
+  await nextTick();
+  statusRef.value?.focus();
+}
+
 async function handleRefresh() {
   emit('refresh');
 
@@ -89,75 +113,96 @@ const emit = defineEmits<{
     <p
       ref="status"
       class="mfa-settings-status"
-      :class="{ 'is-enabled': mfaEnabled }"
+      :class="{ 'is-enabled': mfaEnabled && !mfaStatusUnknown }"
       tabindex="-1"
     >
       <Icon
         :name="
-          mfaEnabled
+          mfaEnabled && !mfaStatusUnknown
             ? 'material-symbols:check-circle-outline-rounded'
             : 'material-symbols:info-outline-rounded'
         "
       />
-      {{ mfaEnabled ? $t('mfa.status-on') : $t('mfa.status-off') }}
+      <template v-if="mfaStatusUnknown">{{
+        $t('mfa.status-unknown')
+      }}</template>
+      <template v-else>{{
+        mfaEnabled ? $t('mfa.status-on') : $t('mfa.status-off')
+      }}</template>
     </p>
 
-    <p v-if="mfaEnabled" class="mfa-settings-description">
-      {{ $t('mfa.recovery-codes-lost') }}
-    </p>
+    <template v-if="mfaStatusUnknown">
+      <ErrorMessage :data="statusError" />
 
-    <p v-if="mfaEnabled && showsNotice" class="mfa-settings-description">
-      {{ $t('mfa.required-notice') }}
-    </p>
-
-    <p v-else-if="mfaEnabled && mustKeepMfa" class="mfa-settings-description">
-      {{
-        replacesMfa
-          ? $t('mfa.replace-app-description')
-          : $t('mfa.change-app-description')
-      }}
-    </p>
-
-    <ButtonGroup class="mfa-settings-actions">
-      <template v-if="mfaEnabled">
+      <ButtonGroup class="mfa-settings-actions">
         <Button
           variant="secondary"
           icon="material-symbols:refresh-rounded"
-          :label="$t('mfa.recovery-codes-regenerate')"
-          :loading="loadingMfaRecoveryCodesDialog"
-          @click="openMfaRecoveryCodesDialog"
+          :label="$t('unreachable.retry')"
+          :loading="checkingStatus"
+          @click="checkStatus"
         />
+      </ButtonGroup>
+    </template>
+
+    <template v-else>
+      <p v-if="mfaEnabled" class="mfa-settings-description">
+        {{ $t('mfa.recovery-codes-lost') }}
+      </p>
+
+      <p v-if="mfaEnabled && showsNotice" class="mfa-settings-description">
+        {{ $t('mfa.required-notice') }}
+      </p>
+
+      <p v-else-if="mfaEnabled && mustKeepMfa" class="mfa-settings-description">
+        {{
+          replacesMfa
+            ? $t('mfa.replace-app-description')
+            : $t('mfa.change-app-description')
+        }}
+      </p>
+
+      <ButtonGroup class="mfa-settings-actions">
+        <template v-if="mfaEnabled">
+          <Button
+            variant="secondary"
+            icon="material-symbols:refresh-rounded"
+            :label="$t('mfa.recovery-codes-regenerate')"
+            :loading="loadingMfaRecoveryCodesDialog"
+            @click="openMfaRecoveryCodesDialog"
+          />
+
+          <Button
+            v-if="replacesMfa"
+            variant="secondary"
+            icon="material-symbols:lock-reset"
+            :label="$t('mfa.replace')"
+            @click="openMfaReplaceDialog"
+          />
+
+          <Button
+            v-else-if="!showsNotice"
+            variant="danger"
+            :icon="
+              resetsMfa
+                ? 'material-symbols:lock-reset'
+                : 'material-symbols:lock-open-outline'
+            "
+            :label="resetsMfa ? $t('mfa.reset') : $t('mfa.disable')"
+            :loading="loadingMfaDisableDialog"
+            @click="openMfaDisableDialog"
+          />
+        </template>
 
         <Button
-          v-if="replacesMfa"
-          variant="secondary"
-          icon="material-symbols:lock-reset"
-          :label="$t('mfa.replace')"
-          @click="openMfaReplaceDialog"
+          v-else
+          variant="black"
+          icon="material-symbols:lock-outline"
+          :label="$t('mfa.enable')"
+          @click="openMfaEnableDialog"
         />
-
-        <Button
-          v-else-if="!showsNotice"
-          variant="danger"
-          :icon="
-            resetsMfa
-              ? 'material-symbols:lock-reset'
-              : 'material-symbols:lock-open-outline'
-          "
-          :label="resetsMfa ? $t('mfa.reset') : $t('mfa.disable')"
-          :loading="loadingMfaDisableDialog"
-          @click="openMfaDisableDialog"
-        />
-      </template>
-
-      <Button
-        v-else
-        variant="black"
-        icon="material-symbols:lock-outline"
-        :label="$t('mfa.enable')"
-        @click="openMfaEnableDialog"
-      />
-    </ButtonGroup>
+      </ButtonGroup>
+    </template>
 
     <MfaDialog :show-disable-result="!resetsMfa" @refresh="handleRefresh" />
 

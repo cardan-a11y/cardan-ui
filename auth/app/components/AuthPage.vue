@@ -19,24 +19,47 @@ const {
 
 const pageRef = useTemplateRef<HTMLDivElement>('page');
 
+function focusPage() {
+  if (!pageRef.value?.contains(document.activeElement)) pageRef.value?.focus();
+}
+
+let focusedAtOpen: Element | null = null;
+
 // After an in-app navigation focus starts at the top, not in the form's field,
 // unless the content has moved focus itself (the second factor's code field)
 onMounted(() => {
-  if (
-    window.history.state?.back &&
-    !pageRef.value?.contains(document.activeElement)
-  ) {
-    pageRef.value?.focus();
-  }
+  if (!window.history.state?.back) return;
+  if (loading) focusedAtOpen = document.activeElement;
+  else focusPage();
+});
+
+watch(
+  () => loading,
+  async (now) => {
+    if (now || !focusedAtOpen) return;
+    const before = focusedAtOpen;
+    focusedAtOpen = null;
+    await nextTick();
+    const active = document.activeElement;
+    const isOnShellOrBody = !!active?.contains(pageRef.value);
+    if (active === before || isOnShellOrBody) focusPage();
+  },
+  { flush: 'post' },
+);
+
+defineExpose({
+  /** Moves focus to the frame, unless it is in it: for content that replaced what had focus */
+  focusPage,
 });
 </script>
 
 <template>
   <div ref="page" class="auth-page" tabindex="-1">
     <div class="auth-page-content">
-      <div v-if="loading" class="auth-page-loading" role="status">
+      <LoadingStatus class="visuallyhidden" :loading />
+
+      <div v-if="loading" class="auth-page-loading">
         <Icon name="svg-spinners:90-ring-with-bg" />
-        <span class="visuallyhidden">{{ $t('general.loading') }}</span>
       </div>
 
       <div v-else class="auth-page-copy">

@@ -31,6 +31,7 @@ describe('MFA setup reminder where site data is blocked', () => {
   it('starts without a reminder when reading it throws', () => {
     blockStorage();
     signIn(user);
+    reads = 0;
 
     expect(useMfaSetupReminder().isReminderPending.value).toBe(false);
     expect(reads).toBe(1);

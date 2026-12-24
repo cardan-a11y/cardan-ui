@@ -130,9 +130,15 @@ describe('MfaSettings: disabling (Academy)', () => {
   });
 
   it('still sends a required account on when the identity cannot be read', async () => {
+    let reads = 0;
     const { wrapper, dialog, button } = await mountSettings(
       { mfa_required: true },
-      { [identity]: refuse(500) },
+      {
+        [identity]: (body) =>
+          reads++
+            ? { data: academy.user({ mfa_enabled: true, mfa_required: true }) }
+            : refuse(500)(body),
+      },
     );
 
     await button('Set up MFA again').trigger('click');
@@ -143,6 +149,9 @@ describe('MfaSettings: disabling (Academy)', () => {
     expect(wrapper.emitted('refresh')).toHaveLength(1);
     expect(dialog.attributes('open')).toBeUndefined();
     expect(navigate).toHaveBeenCalledOnce();
+
+    await button('Try again').trigger('click');
+    await flushPromises();
     expect(button('Set up MFA again').attributes('aria-busy')).toBeUndefined();
 
     await button('Set up MFA again').trigger('click');
@@ -152,7 +161,7 @@ describe('MfaSettings: disabling (Academy)', () => {
     ).toBeUndefined();
   });
 
-  it('says MFA is off with the button at rest when the identity cannot be read', async () => {
+  it('says MFA is off, and no longer that it is on, when the identity cannot be read', async () => {
     const { wrapper, dialog, button } = await mountSettings(
       { mfa_required: false },
       { [identity]: refuse(500) },
@@ -166,7 +175,10 @@ describe('MfaSettings: disabling (Academy)', () => {
     expect(dialog.text()).toContain(disabledText);
     expect(dialog.find('[role="alert"]').exists()).toBe(false);
     expect(wrapper.emitted('refresh')).toHaveLength(1);
-    expect(button('Disable MFA').attributes('aria-busy')).toBeUndefined();
+    expect(wrapper.get('.mfa-settings-status').text()).toBe(
+      'We could not check whether multi-factor authentication is enabled.',
+    );
+    expect(button('Try again').attributes('aria-busy')).toBeUndefined();
   });
 
   it('ignores a second click while it checks the password confirmation', async () => {

@@ -2,6 +2,4 @@
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
-
-  <AxePopup />
 </template>

@@ -1,32 +1,24 @@
 import type { NuxtApp } from '#app';
 
-// Throws where site data is blocked: the message is then lost with the page load
-function storage<T>(use: (store: Storage) => T): T | undefined {
-  try {
-    return use(sessionStorage);
-  } catch {
-    return undefined;
-  }
-}
-
 // Unless a handler says it (SessionTimeoutDialog), a full load of the login page tells it
 async function endSession(nuxtApp: NuxtApp) {
   const ended = { announced: false };
   await nuxtApp.callHook('cardan-auth:session-ended', ended);
+
+  // Before the message is stored: a sign-out's clean-up removes one
+  await nuxtApp.runWithContext(() => useUserCleanUp().cleanUpEndedSession());
   if (ended.announced) return;
 
   await nuxtApp.runWithContext(async () => {
-    useMfaSetupReminder().dismissMfaSetup();
-
     const { onAuthOnly, keepRequestedRoute } = useSanctumConfig().redirect;
     const { path, fullPath } = nuxtApp.$router.currentRoute.value;
 
-    if (!onAuthOnly || path === onAuthOnly) {
+    if (!onAuthOnly || isSamePath(path, onAuthOnly)) {
       showSessionEnded(nuxtApp);
       return;
     }
 
-    storage((store) => store.setItem(SESSION_ENDED_STORAGE, '1'));
+    tabStorage((store) => store.setItem(SESSION_ENDED_STORAGE, '1'));
     await navigateTo(
       signInAgainLocation(onAuthOnly, {
         from: fullPath,
@@ -49,9 +41,9 @@ function showSessionEnded(nuxtApp: NuxtApp) {
 
 /** After that page load: the message once the page has rendered, then forgotten */
 export function announceEndedSession(nuxtApp: NuxtApp) {
-  if (!storage((store) => store.getItem(SESSION_ENDED_STORAGE))) return;
+  if (!tabStorage((store) => store.getItem(SESSION_ENDED_STORAGE))) return;
 
-  storage((store) => store.removeItem(SESSION_ENDED_STORAGE));
+  tabStorage((store) => store.removeItem(SESSION_ENDED_STORAGE));
   nuxtApp.hooks.hookOnce('page:finish', () => showSessionEnded(nuxtApp));
 }
 
@@ -61,6 +53,7 @@ export default defineNuxtPlugin({
   setup(nuxtApp) {
     const { user } = useSanctumAuth();
     const signOuts = useState('cardan-auth:sign-outs', () => 0);
+    const { endedSessionCleanUp } = useUserCleanUp();
     let pending: ReturnType<typeof setTimeout> | undefined;
 
     announceEndedSession(nuxtApp as NuxtApp);
@@ -70,6 +63,7 @@ export default defineNuxtPlugin({
     watch(
       user,
       (now, before) => {
+        if (now && !before) endedSessionCleanUp.value = null;
         if (before && now === null && !signOuts.value) {
           pending = setTimeout(() => endSession(nuxtApp as NuxtApp));
         }

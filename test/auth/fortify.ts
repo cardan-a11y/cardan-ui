@@ -14,6 +14,7 @@ import {
   client,
   requests as sentTo,
   resetApi,
+  routeOf,
   type RequestOptions,
 } from '../api';
 import { fetchError } from '../fetch';
@@ -113,10 +114,64 @@ export function pending(value: unknown = {}) {
   };
 }
 
+/** `AbortSignal.timeout()` on the timers vitest fakes, which its own are not */
+export function fakeTimeoutSignal() {
+  vi.useFakeTimers();
+  const timeout = vi
+    .spyOn(AbortSignal, 'timeout')
+    .mockImplementation((ms: number) => {
+      const controller = new AbortController();
+      setTimeout(
+        () => controller.abort(new DOMException('Timed out', 'TimeoutError')),
+        ms,
+      );
+      return controller.signal;
+    });
+  onTestFinished(() => {
+    timeout.mockRestore();
+    vi.useRealTimers();
+  });
+}
+
+/** The fake client gives up on a request when its signal does, as the real one; after `fortify()` */
+export function honourSignals() {
+  const send = client.getMockImplementation()!;
+  client.mockImplementation((url: string, options?: { signal?: AbortSignal }) =>
+    Promise.race([
+      send(url, options),
+      new Promise((_, reject) =>
+        options?.signal?.addEventListener('abort', () =>
+          reject(options.signal!.reason),
+        ),
+      ),
+    ]),
+  );
+}
+
+/**
+ * This route answers a signed-in session with a redirect, as Laravel's `guest`
+ * middleware does and the browser hands over (status 0); after `fortify()`
+ */
+export function redirectAnswer(route: string) {
+  const send = client.raw.getMockImplementation()!;
+  client.raw.mockImplementation((url: string, options?: RequestOptions) =>
+    routeOf(url, options) === route
+      ? Promise.resolve({ ok: false, status: 0, _data: undefined })
+      : send(url, options),
+  );
+}
+
 /** Records each `sanctum:login` the layer fires during this test */
 export function onSignIn() {
   const fired = vi.fn();
   onTestFinished(useNuxtApp().hook('sanctum:login', fired));
+  return fired;
+}
+
+/** Records each `sanctum:logout` fired during this test, by a sign-out or for an ended session */
+export function onSignOut() {
+  const fired = vi.fn();
+  onTestFinished(useNuxtApp().hook('sanctum:logout', fired));
   return fired;
 }
 
@@ -187,6 +242,7 @@ export function useScenario(scenario: AuthScenario) {
         themeField: cardanAuth.themeField,
         mfaReplace: cardanAuth.mfaReplace,
         mfaRequiredNotice: cardanAuth.mfaRequiredNotice,
+        changePasswordPage: cardanAuth.changePasswordPage,
         authPages: [...cardanAuth.authPages],
       },
     });
@@ -204,6 +260,7 @@ export function useScenario(scenario: AuthScenario) {
     cardanAuth.themeField = scenario.cardanAuth.themeField;
     cardanAuth.mfaReplace = scenario.cardanAuth.mfaReplace;
     cardanAuth.mfaRequiredNotice = scenario.cardanAuth.mfaRequiredNotice;
+    cardanAuth.changePasswordPage = scenario.cardanAuth.changePasswordPage;
     cardanAuth.authPages = [...scenario.cardanAuth.authPages];
 
     restore = () => {
@@ -217,6 +274,7 @@ export function useScenario(scenario: AuthScenario) {
       cardanAuth.themeField = saved.cardanAuth.themeField;
       cardanAuth.mfaReplace = saved.cardanAuth.mfaReplace;
       cardanAuth.mfaRequiredNotice = saved.cardanAuth.mfaRequiredNotice;
+      cardanAuth.changePasswordPage = saved.cardanAuth.changePasswordPage;
       cardanAuth.authPages = saved.cardanAuth.authPages;
     };
   });

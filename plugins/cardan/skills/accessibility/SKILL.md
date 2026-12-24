@@ -22,6 +22,7 @@ These rules add to the guidelines' "Accessibility first" section: all 55 WCAG 2.
 ## Names and meaning
 
 - Never put information only in a `title` attribute: keyboard and touch users cannot reach it (2.1.1). Show it as text, or use a Tooltip. An `iframe` does need its `title`.
+- A decorative image has an empty `alt`, any other one an `alt` that says what it shows (1.1.1).
 - An accessible name contains the visible label (2.5.3).
 - Where an icon carries meaning, such as a direction ("Previous", "Next") or a status, that meaning is also in text, visible or `.visuallyhidden` (1.1.1, 1.3.1).
 - With more than one `nav` on a page, each has its own name.
@@ -33,6 +34,7 @@ These rules add to the guidelines' "Accessibility first" section: all 55 WCAG 2.
 
 ## Forms and sign-in
 
+- Every field has a label, hidden (`hideLabel`) only where the context already shows what the field is for, and its error is tied to the field and announced (3.3.1, 3.3.2, 4.1.3).
 - A field about the user has the matching `autocomplete` token (1.3.5). A field about someone or something else, such as a new colleague, does not.
 - Never block pasting or a password manager (3.3.8).
 - Never ask for the same information twice in one process: fill it in or let the user pick it (3.3.7). Confirming a password for security is an exception.

@@ -9,6 +9,7 @@ const PROFILE_COOKIE = 'demo-profile';
 const ORGANIZATION_COOKIE = 'demo-organization';
 
 const DEMO_PROFILE = {
+  uid: 'demo-user',
   name: 'Demo User',
   first_name: 'Demo',
   last_name: 'User',
@@ -37,6 +38,15 @@ const DEMO_PROFILE = {
 };
 
 export type DemoProfile = typeof DEMO_PROFILE;
+
+/** A second account, for another user who signs in in the same browser */
+const OTHER_PROFILE: DemoProfile = {
+  ...DEMO_PROFILE,
+  uid: 'other-user',
+  name: 'Other User',
+  first_name: 'Other',
+  email: 'other@example.com',
+};
 
 const DEMO_ORGANIZATION = {
   uid: 'demo-org',
@@ -73,6 +83,16 @@ export function readDemoProfile(event: H3Event): DemoProfile | undefined {
 export function writeDemoProfile(event: H3Event, profile: DemoProfile) {
   write(event, PROFILE_COOKIE, profile);
   return { data: profile };
+}
+
+/** Whose session the sign-in starts: `other@example.com` is a second user, any other address the demo user */
+export function chooseDemoUser(event: H3Event, email?: string) {
+  const { uid } = read(event, PROFILE_COOKIE, DEMO_PROFILE);
+  const next = email === OTHER_PROFILE.email ? OTHER_PROFILE : DEMO_PROFILE;
+  if (uid === next.uid) return;
+
+  forgetDemoProfile(event);
+  if (next === OTHER_PROFILE) writeDemoProfile(event, OTHER_PROFILE);
 }
 
 export function readDemoOrganization(event: H3Event) {

@@ -16,12 +16,6 @@ const untrusted = [
   'An image from another host, which becomes a link: ![A tracking pixel](https://example.com/pixel.png)',
 ].join('\n');
 
-const trustedContent = [
-  'Press <kbd>Ctrl</kbd> + <kbd>C</kbd>.',
-  '',
-  '<details><summary>More</summary>A details element.</details>',
-].join('\n');
-
 const video = [
   'A video from a link in a paragraph of its own:',
   '',
@@ -67,8 +61,16 @@ const notations = [
       '- **Team** has ten',
       ':::',
       '',
-      ':::callout{color="blue"}',
+      ':::callout',
       'The export runs `once a day`.',
+      ':::',
+      '',
+      ':::callout{color="accent"}',
+      'A shorter title is easier to scan.',
+      ':::',
+      '',
+      ':::callout{icon="material-symbols:lock-outline"}',
+      'Only an administrator can change this.',
       ':::',
     ].join('\n'),
   },
@@ -127,7 +129,7 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
     <p class="demo-eyebrow">Content</p>
     <h1>Markdown components</h1>
     <p class="demo-lead">
-      <code>MarkdownPreview</code> renders markdown as HTML, safe by default.
+      <code>MarkdownPreview</code> renders markdown, safe for any text.
       <NuxtLink to="/markdown-editor">MarkdownEditor</NuxtLink> is the rich text
       field that writes it, built on Tiptap.
     </p>
@@ -174,30 +176,18 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
     </section>
 
     <section class="demo-section" aria-labelledby="markdown-safety">
-      <h2 id="markdown-safety">Safe by default</h2>
+      <h2 id="markdown-safety">Safe for any text</h2>
       <p class="demo-hint">
-        Without <code>trusted</code>, raw HTML shows as text,
+        Raw HTML shows as text,
         <code>{…}</code> sets only <code>lang</code>, <code>dir</code> and
-        <code>class</code>, and an image loads only from a first-party host.
-        <code>trusted</code> allows all three, only for text the team wrote.
+        <code>class</code>, and an image loads only from a first-party host. The
+        text becomes Vue nodes, never an HTML string, so it is safe whoever
+        wrote it. HTML the team wrote goes in the <code>trusted-html</code> of
+        <NuxtLink to="/prose">Prose</NuxtLink>.
       </p>
 
       <Card>
-        <div class="markdown-cases">
-          <section aria-labelledby="markdown-safe">
-            <h3 id="markdown-safe">Default</h3>
-            <MarkdownPreview :content="untrusted" data-case="safe" />
-          </section>
-
-          <section aria-labelledby="markdown-trusted">
-            <h3 id="markdown-trusted"><code>trusted</code></h3>
-            <MarkdownPreview
-              :content="trustedContent"
-              trusted
-              data-case="trusted"
-            />
-          </section>
-        </div>
+        <MarkdownPreview :content="untrusted" data-case="safe" />
 
         <ul class="markdown-notes">
           <li>
@@ -240,10 +230,9 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
       <h2 id="markdown-video">Video</h2>
       <p class="demo-hint">
         A bare YouTube or Vimeo link in a paragraph of its own renders as a
-        <NuxtLink to="/video">VideoPlayer</NuxtLink>, also without
-        <code>trusted</code>. A link with its own text stays a link, and with
-        <code>videos-as-links</code> every link does, for a place a player does
-        not fit, such as a table cell.
+        <NuxtLink to="/video">VideoPlayer</NuxtLink>. A link with its own text
+        stays a link, and with <code>videos-as-links</code> every link does, for
+        a place a player does not fit, such as a table cell.
       </p>
 
       <Card>
@@ -271,8 +260,7 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
         Three notations give a text the HTML element a screen reader announces:
         a quote with its source, an image with its caption and a key on the
         keyboard. A fourth sets a remark apart in a Callout. They are plain
-        markdown, so they work without
-        <code>trusted</code>, and
+        markdown, and
         <NuxtLink to="/markdown-editor">MarkdownEditor</NuxtLink> shows them the
         same way.
       </p>
@@ -340,17 +328,38 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
             The lines between <code>:::callout</code> and <code>:::</code>
             become a Callout, with any markdown inside: paragraphs, a list, a
             table or code. The color goes in braces after the name,
-            <code>:::callout{color="orange"}</code>, and is <code>blue</code> (a
-            notice), <code>green</code> (success), <code>orange</code> (a
-            warning), <code>red</code> (an error) or <code>accent</code>, which
-            is the default. Every color but <code>accent</code> has an icon and
-            a hidden word that tells a screen reader user what kind of remark it
+            <code>:::callout{color="orange"}</code>, and is
+            <code>default</code> (a notice, also written <code>blue</code>),
+            which it is without a color, <code>green</code> (success),
+            <code>orange</code> (a warning), <code>red</code> (an error) or
+            <code>accent</code>. Every color has an icon, a lamp for
+            <code>accent</code>, and every color but <code>accent</code> a
+            hidden word that tells a screen reader user what kind of remark it
             is.
           </li>
           <li>
-            The color is the only attribute a callout takes: any other is
-            ignored, and an unknown color gives the default. This is the
-            notation of Nuxt Content, so a text can move between the two.
+            An icon goes in the same braces, with its full name:
+            <code>:::callout{icon="material-symbols:lock-outline"}</code>. It
+            replaces the icon of the color, whichever that is, as in
+            <code
+              >:::callout{color="orange"
+              icon="material-symbols:lock-outline"}</code
+            >. The icon is decorative: a screen reader does not read it, and the
+            hidden word of the color stays. Only icons from
+            <Button
+              to="https://icones.js.org/collection/material-symbols"
+              variant="link"
+              >Material Symbols</Button
+            >
+            work, and any other name is ignored. A static app without a server
+            shows only the icons in its client bundle, so it lists the ones its
+            texts use (README, "Icons in an SPA").
+          </li>
+          <li>
+            A callout takes no other attribute than <code>color</code> and
+            <code>icon</code>: any other is ignored, and an unknown color gives
+            <code>default</code>. This is the notation of Nuxt Content, so a
+            text can move between the two.
           </li>
           <li>
             A callout stands at the top level of a text, not in a list or a
@@ -364,8 +373,8 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
             <code>&lt;kbd&gt;</code> with its text only: markup inside it shows
             as text. Followed by a parenthesis or a bracket it stays a link, so
             <code>[[1]](https://…)</code> is a link with the text
-            <code>[1]</code>. A raw <code>&lt;kbd&gt;</code> still shows as text
-            without <code>trusted</code>.
+            <code>[1]</code>. A raw <code>&lt;kbd&gt;</code> still shows as
+            text.
           </li>
           <li>
             In an <code>inline</code> text, such as a title, only keys work: it

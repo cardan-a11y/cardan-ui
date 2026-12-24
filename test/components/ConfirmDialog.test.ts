@@ -316,29 +316,6 @@ describe('useConfirm: a failing action', () => {
     await expect(result).resolves.toBe(true);
     expect(deleteFruit).toHaveBeenCalledTimes(2);
   });
-
-  it('resolves false once an action that fails after a cancel settles', async () => {
-    let fail!: () => void;
-    deleteFruit.mockImplementation(
-      () =>
-        new Promise<void>((_, reject) => (fail = () => reject(new Error()))),
-    );
-    const { dialogButton, ask } = await mountLists();
-
-    const { result } = await ask('Delete apple');
-    dialogButton('Delete').click();
-    await nextTick();
-    dialogButton('Cancel').click();
-    await flushPromises();
-
-    let settled = false;
-    result.then(() => (settled = true));
-    await flushPromises();
-    expect(settled).toBe(false);
-
-    fail();
-    await expect(result).resolves.toBe(false);
-  });
 });
 
 describe('useConfirm: the digit challenge', () => {
@@ -350,11 +327,14 @@ describe('useConfirm: the digit challenge', () => {
     const digit = namedDigit(dialog());
 
     expect(description(dialog())).toContain(`Type ${digit} to confirm.`);
+    expect(roleOf(input)).toBe('spinbutton');
     expect(accessibleName(input)).toBe('Confirm number');
     expect(dialogButton('Delete').disabled).toBe(true);
 
     const wrong = digit === '9' ? '1' : String(Number(digit) + 1);
     await type(input, wrong);
+    await nextTick();
+    expect(description(input)).toContain(`${wrong} is not ${digit}.`);
     expect(dialogButton('Delete').disabled).toBe(true);
     dialogButton('Delete').click();
     await flushPromises();

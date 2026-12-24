@@ -49,6 +49,8 @@ const cardanAuth: CardanAuthConfig = {
   },
   updatePasswordMethod: 'PATCH',
   profileMethod: 'PUT',
+  identityTimeout: 10_000,
+  signInTimeout: 30_000,
   passwordPolicy: {
     minLength: 14,
     maxLength: 128,
@@ -60,6 +62,7 @@ const cardanAuth: CardanAuthConfig = {
   themeField: false,
   mfaReplace: false,
   mfaRequiredNotice: false,
+  changePasswordPage: false,
   authPages: [],
 };
 

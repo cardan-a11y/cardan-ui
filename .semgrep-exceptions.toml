@@ -17,55 +17,6 @@ reason = "The only interpolation is a constant in the same file."
 pr = 99
 
 [[exception]]
-fingerprint = "sha256:c5ab2d4711f4eae38a2648d156b894f25d4c5847411dc4882c6df40ae5e46aac"
-rule = "javascript.vue.security.audit.xss.templates.avoid-v-html"
-path = "app/components/Markdown/MarkdownPreview.vue"
-reason = "Untrusted text renders with markdown-it's html: false, its link validation and {...} limited to lang, dir and class; only the documented `trusted` prop, for text the team wrote, allows HTML."
-pr = 99
-
-[[exception]]
-fingerprint = "sha256:2c9e5f1be29f3604e17348a0d7bcfe4a8ea16bc1a17277714e4f49f148467a71"
-rule = "javascript.vue.security.audit.xss.templates.avoid-v-html"
-path = "app/components/Markdown/MarkdownPreview.vue"
-reason = "Untrusted text renders with markdown-it's html: false, its link validation and {...} limited to lang, dir and class; only the documented `trusted` prop, for text the team wrote, allows HTML."
-pr = 99
-
-[[exception]]
-fingerprint = "sha256:dc899b8cdb129c2eafb93538658f1e48fabe9d536d8eedd600c3d61193785029"
-rule = "javascript.vue.security.audit.xss.templates.avoid-v-html"
-path = "app/components/Markdown/MarkdownPreview.vue"
-reason = "Untrusted text renders with markdown-it's html: false, its link validation and {...} limited to lang, dir and class; only the documented `trusted` prop, for text the team wrote, allows HTML."
-pr = 99
-
-[[exception]]
-fingerprint = "sha256:ee798b6c2b726c5a6f62812f9ad611c131e7cfdfdf6b2bcd08a8c8362b5def84"
-rule = "javascript.vue.security.audit.xss.templates.avoid-v-html"
-path = "app/components/Markdown/MarkdownPreview.vue"
-reason = "A callout's text comes from the same renderer as the rest of the text: untrusted text renders with markdown-it's html: false, its link validation and {...} limited to lang, dir and class, and only the documented `trusted` prop, for text the team wrote, allows HTML. test/components/MarkdownPreview.test.ts pins that raw HTML in a callout stays text."
-pr = 102
-
-[[exception]]
-fingerprint = "sha256:4530bad39a0f80bccec0a6c84cc78e20978eb5751225fd381cb10bc3b37bb520"
-rule = "javascript.lang.security.html-in-template-string"
-path = "app/components/Markdown/extensions.ts"
-reason = "The only text interpolated passes md.utils.escapeHtml."
-pr = 99
-
-[[exception]]
-fingerprint = "sha256:21cf7895fcd006db5d0330dce37a6f051899b6cf1a4ca878426464a9c347173c"
-rule = "javascript.lang.security.html-in-template-string"
-path = "app/components/Markdown/extensions.ts"
-reason = "The label passes md.utils.escapeHtml."
-pr = 99
-
-[[exception]]
-fingerprint = "sha256:fbabadaffdb3cd567a12c225b45827c5e6841a27828c8a4f7de6fd1a407c845b"
-rule = "javascript.lang.security.html-in-template-string"
-path = "app/components/Markdown/renderer.ts"
-reason = "The code and its language both pass escapeHTML."
-pr = 99
-
-[[exception]]
 fingerprint = "sha256:2213dec7948decb8877df32d41ea522522e5b65f40f7221213ad820811c4688c"
 rule = "javascript.lang.security.html-in-template-string"
 path = "app/composables/useSkipPast.ts"

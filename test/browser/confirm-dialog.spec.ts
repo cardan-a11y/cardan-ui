@@ -7,6 +7,7 @@ import {
   inertElements,
   runAxe,
 } from './helpers';
+import { layoutFaults } from './layout';
 
 /** The page's status line with a result; other components have a status too */
 const result = (page: Page, text: string) =>
@@ -89,14 +90,18 @@ test('ConfirmDialog: the challenge starts in its field with autofocus and waits 
   const dialog = page.getByRole('alertdialog', {
     name: 'Delete the project?',
   });
-  const field = dialog.getByRole('textbox', { name: 'Confirm number' });
+  const field = dialog.getByRole('spinbutton', { name: 'Confirm number' });
   const confirm = dialog.getByRole('button', { name: 'Delete' });
 
   await expect(field).toBeFocused();
   await expect(confirm).toBeDisabled();
 
-  const digit = (await field.getAttribute('pattern'))!;
+  const digit = (await dialog.innerText()).match(/Type (\d)/)![1]!;
+  await field.fill(digit === '9' ? '1' : '9');
+  await expect(dialog.getByText(`is not ${digit}.`)).toBeVisible();
+  await expect(confirm).toBeDisabled();
   await field.fill(digit);
+  await expect(dialog.getByText(`is not ${digit}.`)).toBeHidden();
   await expect(confirm).toBeEnabled();
   await field.press('Enter');
 
@@ -134,6 +139,96 @@ test('ConfirmDialog: over an open Dialog, focus returns into that dialog', async
   await expect(finding.getByRole('listitem')).toHaveText(['screenshot.png']);
 });
 
+test('ConfirmDialog: while the action runs there is no way out, at 320px too', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  // The demo's action is a timer of 2s: held here, so the test settles it
+  await page.addInitScript(() => {
+    const timeout = window.setTimeout.bind(window);
+    window.setTimeout = ((run: TimerHandler, ms?: number) => {
+      if (ms !== 2000) return timeout(run, ms);
+      Object.assign(window, { settleAction: run });
+      return 0;
+    }) as typeof window.setTimeout;
+  });
+  await gotoHydrated(page, '/confirm-dialog');
+  await page.getByRole('button', { name: 'Archive the course (slow)' }).click();
+  const dialog = page.getByRole('alertdialog', {
+    name: 'Archive the course?',
+  });
+  await page.evaluate(() => {
+    document.addEventListener(
+      'close',
+      () => (document.body.dataset.closed = 'true'),
+      true,
+    );
+  });
+  await dialog.getByRole('button', { name: 'Archive' }).click();
+
+  for (const name of ['Cancel', 'Close']) {
+    const button = dialog.getByRole('button', { name });
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+    await button.focus();
+    await expect(button).toBeFocused();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Space');
+    await button.click({ force: true });
+  }
+  await page.mouse.click(5, 5);
+  expect(await layoutFaults(page)).toEqual([]);
+
+  // Chrome closes a native dialog on the second Escape without a click or key between
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('body')).toHaveAttribute('data-closed', 'true');
+  await expect(dialog).toBeVisible();
+  await expect
+    .poll(async () => (await focusStop(page, dialog)).inside)
+    .toBe(true);
+  await expect(result(page, 'Slow:')).toBeHidden();
+
+  await page.evaluate(() =>
+    (window as unknown as { settleAction: () => void }).settleAction(),
+  );
+  await expect(result(page, 'Slow: confirmed')).toBeVisible();
+  await expect(dialog).toBeHidden();
+  await expect(
+    page.getByRole('button', { name: 'Archive the course (slow)' }),
+  ).toBeFocused();
+});
+
+test('ConfirmDialog: a failed action keeps the dialog, focus on the error, then cancel or retry', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/confirm-dialog');
+  const trigger = page.getByRole('button', {
+    name: 'Delete the client (fails once)',
+  });
+  const dialog = page.getByRole('alertdialog', { name: 'Delete the client?' });
+  const confirm = dialog.getByRole('button', { name: 'Delete' });
+  const cancel = dialog.getByRole('button', { name: 'Cancel' });
+  const error = dialog.getByRole('alert');
+
+  await trigger.click();
+  await confirm.click();
+  await expect(error).toHaveText('This client still has open audits.');
+  await expect(error).toBeFocused();
+  await expect(cancel).not.toHaveAttribute('aria-disabled');
+  await expect(result(page, 'Failing:')).toBeHidden();
+  await cancel.click();
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await expect(result(page, 'Failing: cancelled')).toBeVisible();
+
+  await trigger.click();
+  await confirm.click();
+  await expect(error).toBeFocused();
+  await confirm.click();
+  await expect(dialog).toBeHidden();
+  await expect(result(page, 'Failing: confirmed')).toBeVisible();
+});
+
 for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(`${colorScheme} mode`, () => {
     test.use({ colorScheme });
@@ -148,7 +243,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         name: 'Delete the project?',
       });
       await expect(challenge).toBeVisible();
-      await challenge.getByRole('textbox').fill('0');
+      await challenge.getByRole('spinbutton').fill('0');
       await opened(page);
       expect(await runAxe(page)).toEqual([]);
       await page.keyboard.press('Escape');

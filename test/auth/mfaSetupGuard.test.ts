@@ -104,6 +104,23 @@ describe('mfa-setup middleware (Academy)', () => {
     },
   );
 
+  it.each([
+    '/Invitations/inv-1#token=secret',
+    '/INVITATIONS/inv-1/#token=secret',
+    '/Reset-Password/secret?email=ada@example.com',
+    '/reset-password/secret/',
+  ])(
+    'leaves %s alone, which opens the same page as the usual address',
+    async (path) => {
+      useCardanAuthConfig().authPages = ['/invitations/'];
+      signIn(academy.user({ mfa_enabled: false, mfa_required: true }));
+      expect(useRouter().resolve(path).matched).toHaveLength(1);
+
+      await navigateToPath(path);
+      expect(navigate).not.toHaveBeenCalled();
+    },
+  );
+
   it('reminds once after a sign-in without MFA, for that account only', async () => {
     signIn(academy.user({ mfa_enabled: false }));
     useMfaSetupReminder().remindMfaSetup();
@@ -220,34 +237,49 @@ describe('mfa-setup-required plugin (Academy)', () => {
     expect(requests(identity)).toEqual([]);
   });
 
-  it('stays on the setup page', async () => {
-    signIn(required);
-    await useRouter().push('/mfa-setup');
-    navigate.mockClear();
+  it.each(['/mfa-setup', '/MFA-Setup'])(
+    'stays on the setup page: %s',
+    async (path) => {
+      signIn(required);
+      await useRouter().push(path);
+      navigate.mockClear();
 
-    await refused(403, jsonApi('mfa_setup_required'));
-    expect(navigate).not.toHaveBeenCalled();
-  });
+      await refused(403, jsonApi('mfa_setup_required'));
+      expect(navigate).not.toHaveBeenCalled();
+    },
+  );
 
-  it('stays on a page of the app that is open to guests, such as an invitation', async () => {
-    useCardanAuthConfig().authPages = ['/invitations/'];
-    signIn(required);
-    await useRouter().push('/invitations/inv-1#token=secret');
-    navigate.mockClear();
+  it.each([
+    '/invitations/inv-1#token=secret',
+    '/Invitations/inv-1#token=secret',
+  ])(
+    'stays on a page of the app that is open to guests, such as an invitation: %s',
+    async (path) => {
+      useCardanAuthConfig().authPages = ['/invitations/'];
+      signIn(required);
+      await useRouter().push(path);
+      navigate.mockClear();
 
-    await refused(403, jsonApi('mfa_setup_required'));
-    expect(navigate).not.toHaveBeenCalled();
-    expect(requests(identity)).toEqual([]);
-  });
+      await refused(403, jsonApi('mfa_setup_required'));
+      expect(navigate).not.toHaveBeenCalled();
+      expect(requests(identity)).toEqual([]);
+    },
+  );
 
-  it('goes on from a password reset without its token, to the page it was for', async () => {
-    fortify({ [identity]: () => ({ data: required }) });
-    await useRouter().push('/reset-password/secret?redirect=/courses/1');
-    navigate.mockClear();
+  it.each([
+    '/reset-password/secret?redirect=/courses/1',
+    '/Reset-Password/secret?redirect=/courses/1',
+  ])(
+    'goes on from a password reset without its token, to the page it was for: %s',
+    async (path) => {
+      fortify({ [identity]: () => ({ data: required }) });
+      await useRouter().push(path);
+      navigate.mockClear();
 
-    await refused(403, jsonApi('mfa_setup_required'));
-    expect(navigate).toHaveBeenCalledExactlyOnceWith(toSetup('/courses/1'));
-  });
+      await refused(403, jsonApi('mfa_setup_required'));
+      expect(navigate).toHaveBeenCalledExactlyOnceWith(toSetup('/courses/1'));
+    },
+  );
 
   it('does not go round when re-reading the user is refused the same way', async () => {
     fortify({

@@ -183,7 +183,11 @@ function handleClose() {
         <ErrorMessage :data="errorData" />
       </template>
       <ErrorMessage v-else-if="loadError" :data="loadError" />
-      <p v-else role="status">{{ $t('onboarding.organization-loading') }}</p>
+
+      <LoadingStatus
+        :loading="isOpen && !current && !loadError"
+        :text="$t('onboarding.organization-loading')"
+      />
 
       <div class="organization-onboarding-buttons">
         <Button
