@@ -530,8 +530,9 @@
 }
 
 :where(code, kbd, samp, pre) {
-  /* Named twice: a bare `monospace` is 13px in text of the default size */
-  font-family: monospace, monospace;
+  /* A bare `monospace` is 13px in text of the default size, and Lightning CSS
+     strips a repeated `monospace` */
+  font-family: monospace, serif;
   /* The font differs per browser and system: each gets the text's x-height */
   font-size-adjust: var(--font-x-height);
 }

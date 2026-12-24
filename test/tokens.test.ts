@@ -6,6 +6,7 @@ import {
   readFileSync,
   writeFileSync,
 } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
@@ -74,6 +75,22 @@ function without(selector: string) {
     template.slice(template.indexOf('\n}\n', start) + 3)
   );
 }
+
+describe('the code font of the template', () => {
+  it('keeps a second family after minifying, so code is not 13px', () => {
+    const fromVitest = createRequire(import.meta.resolve('vitest'));
+    const fromVite = createRequire(fromVitest.resolve('vite'));
+    const { transform } = fromVite('lightningcss');
+    const css = transform({
+      filename: 'main.css',
+      code: Buffer.from(template),
+      minify: true,
+    }).code.toString();
+    const rule = css.match(/:where\(code,kbd,samp,pre\)\{([^}]*)\}/)?.[1];
+
+    expect(rule).toMatch(/font-family:monospace,[^;]+/);
+  });
+});
 
 describe('the helper-class check', () => {
   it('passes on the template with the layer and the auth layer', () => {
