@@ -8,6 +8,7 @@ export function escapeHTML(value?: string) {
 }
 
 const CODE_BLOCK = /```[\s\S]*?```/g;
+const CALLOUT_LINE = /^:{3,}(?:callout(?:\{[^{}\n]*\})?)?[ \t]*$/gm;
 const HEADING = /^#{1,6}\s*/gm;
 const BOLD = /(\*\*|__)(.*?)\1/g;
 const ITALIC = /\*(?!\s)(.+?)(?<!\s)\*|(?<!\w)_(?!\s)(.+?)(?<!\s)_(?!\w)/g;
@@ -30,6 +31,7 @@ const SPACES = /\s{2,}/g;
 export function removeMarkdown(text?: string) {
   return text
     ?.replace(CODE_BLOCK, '')
+    .replace(CALLOUT_LINE, '')
     .replace(HEADING, '')
     .replace(BOLD, '$2')
     .replace(ITALIC, '$1$2')

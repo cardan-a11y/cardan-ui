@@ -67,6 +67,15 @@ const NOTATIONS: [name: string, text: string][] = [
   ['marked text', 'Some ==marked== text.'],
   ['inline code', 'Run `pnpm dev` and ``a ` tick``.'],
   ['a colour swatch', 'A `#ff0000` swatch and `rgb(0 0 0)`.'],
+  [
+    'a callout',
+    'Before.\n\n:::callout{color="orange"}\nA **bold** text.\n\n- One\n- Two\n:::\n\nAfter.',
+  ],
+  ['a callout without a color', ':::callout\nText\n:::'],
+  [
+    'a callout with colons in it',
+    '::::callout{color="red"}\n```\n:::\n```\n::::',
+  ],
   ['keys', 'Press [[Ctrl]]+[[A]] or [[Tab]].'],
   ['a key that is a link', 'A footnote [[1]](https://example.com).'],
   ['a link with a title', '[text](https://example.com "A title")'],

@@ -3,12 +3,15 @@
  * Markdown as HTML, safe by default: raw HTML shows as text, `{…}` sets only
  * `lang`, `dir` and `class`, and an image loads only from the page's origin
  * or a host in the app config's `cardan.markdownImageHosts`, else it is a
- * link; `trusted` allows all three, for text the team wrote. A bare YouTube or Vimeo link in a paragraph of its own renders as a
- * VideoPlayer, unless `videos-as-links`. `inline` is for a title or label.
+ * link; `trusted` allows all three, for text the team wrote. A bare YouTube or
+ * Vimeo link in a paragraph of its own renders as a VideoPlayer, unless
+ * `videos-as-links`, and `:::callout{color="orange"}` to `:::` as a Callout.
+ * `inline` is for a title or label.
  */
 import { computed, onMounted, useTemplateRef, watch } from 'vue';
 import { renderMarkdown, renderMarkdownSegments } from './renderer';
 import type { MarkdownSegment } from './renderer';
+import MarkdownCallout from './MarkdownCallout.vue';
 import 'highlight.js/styles/stackoverflow-dark.css';
 
 const {
@@ -53,14 +56,14 @@ const options = computed(() => ({
 }));
 
 const segments = computed<MarkdownSegment[]>(() =>
-  inline || videosAsLinks
+  inline
     ? [
         {
           type: 'html',
           html: renderMarkdown(content, { ...options.value, inline }),
         },
       ]
-    : renderMarkdownSegments(content, options.value),
+    : renderMarkdownSegments(content, { ...options.value, videosAsLinks }),
 );
 
 const html = computed(() => {
@@ -135,6 +138,12 @@ watch(segments, highlightCode, { flush: 'post' });
         :url="segment.url"
         loading="lazy"
       />
+      <MarkdownCallout
+        v-else-if="segment.type === 'callout'"
+        :color="segment.color"
+      >
+        <div class="cardan-prose-flow" v-html="segment.html" />
+      </MarkdownCallout>
       <div
         v-else
         class="markdown-chunk cardan-prose-flow"

@@ -217,6 +217,8 @@ Fixed in the template: **a key has a text colour of its own**. `:where(kbd)` has
   color: var(--color-text);
 ```
 
+New: **callouts in MarkdownPreview and MarkdownEditor**, without `trusted`: the lines between `:::callout{color="orange"}` and `:::` are a Callout, in cardan-support-nuxt's notation. The colour is `accent` (the default), `blue`, `green`, `orange` or `red`, and the only attribute. MarkdownEditor shows a callout and keeps its notation; it has no button for one. `removeMarkdown()` leaves its lines of colons out. Nothing to do. Check: a stored text that already has these lines, which showed as text, now shows a Callout.
+
 ### 2.9.2
 
 New: **`usePagedList(key, request, options)`**, the page, the page size and the reload of a list that a Laravel API pages, on `useAsyncData()`. The request is the project's own: it gets `{ page, per_page }` for its query and returns the API's `{ data, meta }`. Another page loads that page; another page size, or a change in `watch`, loads page 1, each with one request. The playground's `/table` shows it. Nothing to do. cardan-auditor-nuxt's paged lists (`ClientList.vue`, `ProjectList.vue`, `pages/client/[clientId]/index.vue` and the others) can drop their `page` ref, `handlePageChange()` and reload for it, with a writable `computed` on `userPrefs.value.per_page` as `perPage` (a `toRef()` on `userPrefs.value` would keep the old object after `resetUserPrefs()`).
