@@ -6,13 +6,33 @@ A release that needs nothing from projects has a one-line section that says so; 
 
 ## Upgrading to 2.10
 
+New: **a version in `extends`**. Every release has a tag, and production builds with the one a project pins: `github:cardan-a11y/cardan-ui#2.10.0`, and `github:cardan-a11y/cardan-ui/auth#2.10.0` where it extends the auth layer, always the same version. Development and tests keep `../cardan-ui`. A `layer-ref` in the project's `ci.yml` goes: CI reads the pin.
+
+Fixed in the template: **code keeps its size in the production build**. The minifier strips the repeated name in `font-family: monospace, monospace`, so production showed code at 13px in text of the default size. In its `main.css`, each of the five projects changes the rule `:where(code, kbd, samp, pre)` to `font-family: monospace, serif`.
+
+Changed: **a Callout without a `color` is `default`**, the grey notice with its info icon and the hidden word "Notice", where it was `accent`; so is `:::callout` without a colour, or with an unknown one, in MarkdownPreview and MarkdownEditor. `default` is another name for `blue`, which keeps working. Check: one that should stay `accent` gets `color="accent"`, in a stored markdown text too. Every `<Callout>` in the five projects sets a colour; cardan-support-nuxt has eight `::callout` blocks without one in `content/docs/`, which turn grey.
+
+Changed: **an `accent` Callout has an icon**, a lamp. Check: one that should have none, such as a quote, gets `:icon="false"`. cardan-all-access-nuxt has two without an icon, in `AuditRequestDialog.vue` (the quote) and `ProductAddDialog.vue`.
+
 Changed: **MarkdownPreview renders its text as Vue nodes**, no longer through `v-html`. The elements, classes and attributes are the same, but for one wrapper: next to a video or a callout the text stood in a `<div class="markdown-chunk">` and now stands directly in the root, as in any other text. Nothing to do: none of the five projects styles or queries `.markdown-chunk`.
 
 Removed: **`trusted` on MarkdownPreview**, which let raw HTML, every `{…}` attribute and an image from any host through. Raw HTML in markdown always shows as text now. Nothing to do: none of the five projects sets it. HTML the team wrote, such as a CMS field, goes in Prose's `trusted-html`; an image from a host of the project's own needs that host in `cardan.markdownImageHosts`.
 
 New, optional: **`cardanAuth.changePasswordPage`** (Auth UI), the path of the page where a signed-in user changes the password. `/forgot-password` and `/reset-password` show a visitor who is signed in a notice in place of the form, and link to that page; without the setting the link is left out. Set it in `app/app.config.ts`: the Academy `/account/password`, the Auditor and All-Access `/account/security`. Nothing else to do: no project replaces these two pages.
 
-Changed: **a Callout without a `color` is `default`**, the grey notice with its info icon and the hidden word "Notice", where it was `accent`; so is `:::callout` without a colour, or with an unknown one, in MarkdownPreview and MarkdownEditor. Check: one that should stay `accent` gets `color="accent"`, in a stored markdown text too. Every `<Callout>` in the five projects sets a colour; cardan-support-nuxt has eight `::callout` blocks without one in `content/docs/`, which turn grey.
+Changed: **the number challenge of ConfirmDialog is a spin button**. Its field has the role `spinbutton`, where it was `textbox`: a test that finds it by role changes that.
+
+Changed: **`confirm()` of `useConfirm()` stays pending after a failed action**, until a retry succeeds (`true`) or the user cancels (`false`), and the dialog cannot be closed while the action runs. Check: code that waits for `false` after a failure.
+
+New in the auth layer: **`/unreachable`**, which a page for signed-in users shows in place of the login page when the API does not answer. Nothing to do for a project with nuxt-auth-sanctum's guards. Check: a guard or page of your own that sends a guest elsewhere reads `useAuth().isIdentityUnknown` first, and a project has no page of its own at that path.
+
+Changed in the auth layer: **`sanctum:logout` also fires when a session has ended**, once, during use or at the next page load, and before another user replaces the one in a tab. Check: a listener only clears what the app keeps of a user, and does not navigate. A test that fakes an ended session gets the clean-up too.
+
+New in the auth layer: **a tab that comes back asks the API who is signed in**, one request to `sanctum.endpoints.user` per return. Check: the payload has a `uid` or an `id`; without either, a changed e-mail address counts as another user. A browser test that fakes the API answers that request.
+
+Removed: **`vue-axe`, `vitest-axe`, `@mdit/plugin-mark` and `@vueuse/integrations`** from the layer's dependencies. A project removes the first three from its `package.json`, and keeps `@vueuse/integrations` only when its own code imports it, as cardan-auditor-nuxt's does.
+
+New, for a project's token test: **`checkLayerSelectors()`** (`#layer-test/tokens`), which fails on a selector that names a class of the layer, **`checkNames()`** (`#layer-test/names`), which fails on a component, composable or util that replaces a layer one, and **`checkReview()`** (`#layer-test/review`), which fails on a `REVIEW.md` that repeats the shared review base. `node ../cardan-ui/test/layer-selectors.mjs --init test/layer-selectors.json` writes the first baseline of the selectors a project has, which can only shrink. cardan-cms-nuxt's `test/tokens.test.ts` has all three calls.
 
 ## Upgrading to 2.9
 
@@ -229,11 +249,7 @@ Fixed in the template: **a key has a text colour of its own**. `:where(kbd)` has
 }
 ```
 
-New: **callouts in MarkdownPreview and MarkdownEditor**, without `trusted`: the lines between `:::callout{color="orange"}` and `:::` are a Callout, in cardan-support-nuxt's notation. The colour is `accent` (when none is given), `default`, `green`, `orange` or `red`; `icon="material-symbols:<name>"` sets the icon, and there is no other attribute. MarkdownEditor shows a callout and keeps its notation; it has no button for one. `removeMarkdown()` leaves its lines of colons out. Nothing to do. Check: a stored text that already has these lines, which showed as text, now shows a Callout.
-
-New: **`color="default"` on Callout**, the grey notice, another name for `blue`, which keeps working. Nothing to do.
-
-Changed: **an `accent` Callout has an icon**, a lamp, also when no `color` is given. Check: a callout that should have none, such as a quote, gets `:icon="false"`. cardan-all-access-nuxt has two without an icon, in `AuditRequestDialog.vue` (the quote) and `ProductAddDialog.vue`; cardan-support-nuxt has eight `::callout` blocks without a colour in `content/docs/`, where `{:icon="false"}` after the name leaves it out.
+New: **callouts in MarkdownPreview and MarkdownEditor**, without `trusted`: the lines between `:::callout{color="orange"}` and `:::` are a Callout, in cardan-support-nuxt's notation. The colour is `accent` (the default), `blue`, `green`, `orange` or `red`, and the only attribute. MarkdownEditor shows a callout and keeps its notation; it has no button for one. `removeMarkdown()` leaves its lines of colons out. Nothing to do. Check: a stored text that already has these lines, which showed as text, now shows a Callout.
 
 ### 2.9.2
 
@@ -275,9 +291,3 @@ Fixed: **a `topbar` MenuList's Popover lines up with its links**: its trigger re
 Fixed: **a `sidebar` Button's icon changes colour with its text on hover**, not after it. cardan-auditor-nuxt drops its `transition-duration: 0s` on `.menu-list-item .iconify`. Nothing else to do.
 
 Fixed: **a MobileMenu whose button cannot take focus back gives it to the AppShell**: after a close because its button was hidden, and when it is unmounted while open (cardan-auditor-nuxt's `MobileToolbar.vue`, cardan-all-access-nuxt's header `start` slot). The first Tab reached nothing; now it reaches the skip link. Nothing to do.
-
-## Upgrading to 2.8
-
-### 2.8.3
-
-Changed: **on a touch screen Button's `sidebar` and `topbar` variants underline the current page only**, with the 1.5px line a mouse gets; every label was underlined there, the current page with 3px. Check: a project rule that removes the underline of a `sidebar` Button's `.button-text` now ties with the layer's rule for the current page (`.button-variant--sidebar.router-link-exact-active .button-text`), so the order of the stylesheets decides. cardan-academy-nuxt's CourseNavLink has one: look at the course navigation on a phone, and give the rule the current page's class too if the current chapter is underlined. Nothing to do for the other projects.
