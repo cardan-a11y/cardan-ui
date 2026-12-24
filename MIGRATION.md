@@ -208,6 +208,19 @@ New: **the content box: AppMain's `contained`, PageContainer and three tokens**,
 - cardan-support-nuxt: with this release, the three tokens: `--main-padding-block: var(--padding-block)` (3rem 4rem), `--content-max-width: var(--app-max-width)` (main is narrower than the centred box, so it never centres) and `--main-padding-inline: var(--app-padding-inline)` (not read in `centered`, but the token check wants it). Later, AppMain takes `contained`, and the layout's `padding-block` on main and `padding-block: var(--padding-block)` in `.home-page`, `.docs-page`, `.page-wrapper` (`docs/[category]`), `.cardan-auditor-status` and `ChangelogList`'s `.changelog-page` go; a wrapper left with no rule loses its class. `--error-page-padding-block` becomes `0`.
 - cardan-cms-nuxt: with this release, the three tokens: `--content-max-width: calc(var(--app-max-width) - 2 * var(--app-padding-inline))`, `--main-padding-inline: var(--app-padding-inline)` and `--main-padding-block: 0`. A site of full-width blocks, so AppMain stays without `contained`; later, `.page-block-content` (`max-width`, `margin-inline`, `padding-inline`, in `.main-content`) becomes a PageContainer in each block, which gives the same box.
 
+### 2.9.3
+
+Fixed in the template: **a key has a text colour of its own**. `:where(kbd)` has a background but took its text colour from around it, so a key in a selected quiz answer was white on white. A project adds one line to that rule in its `main.css`; all five have the old rule:
+
+```css
+:where(kbd) {
+  color: var(--color-text);
+  /* the rest of the rule stays */
+}
+```
+
+New: **callouts in MarkdownPreview and MarkdownEditor**, without `trusted`: the lines between `:::callout{color="orange"}` and `:::` are a Callout, in cardan-support-nuxt's notation. The colour is `accent` (the default), `blue`, `green`, `orange` or `red`, and the only attribute. MarkdownEditor shows a callout and keeps its notation; it has no button for one. `removeMarkdown()` leaves its lines of colons out. Nothing to do. Check: a stored text that already has these lines, which showed as text, now shows a Callout.
+
 ### 2.9.2
 
 New: **`usePagedList(key, request, options)`**, the page, the page size and the reload of a list that a Laravel API pages, on `useAsyncData()`. The request is the project's own: it gets `{ page, per_page }` for its query and returns the API's `{ data, meta }`. Another page loads that page; another page size, or a change in `watch`, loads page 1, each with one request. The playground's `/table` shows it. Nothing to do. cardan-auditor-nuxt's paged lists (`ClientList.vue`, `ProjectList.vue`, `pages/client/[clientId]/index.vue` and the others) can drop their `page` ref, `handlePageChange()` and reload for it, with a writable `computed` on `userPrefs.value.per_page` as `perPage` (a `toRef()` on `userPrefs.value` would keep the old object after `resetUserPrefs()`).
@@ -254,63 +267,3 @@ Fixed: **a MobileMenu whose button cannot take focus back gives it to the AppShe
 ### 2.8.3
 
 Changed: **on a touch screen Button's `sidebar` and `topbar` variants underline the current page only**, with the 1.5px line a mouse gets; every label was underlined there, the current page with 3px. Check: a project rule that removes the underline of a `sidebar` Button's `.button-text` now ties with the layer's rule for the current page (`.button-variant--sidebar.router-link-exact-active .button-text`), so the order of the stylesheets decides. cardan-academy-nuxt's CourseNavLink has one: look at the course navigation on a phone, and give the rule the current page's class too if the current chapter is underlined. Nothing to do for the other projects.
-
-### 2.8.2
-
-New: **quotes with a source, figures with a caption and keyboard keys in MarkdownPreview**, without `trusted`: a quote whose last paragraph starts with `-- ` is a `<figure>` with that line as its source, an image alone in its paragraph with a title (`![alt](src "caption")`) is a `<figure>` with the title as caption, and `[[Ctrl]]` is a `<kbd>`. Stored content changes only where a quote already ends in a paragraph that starts with `-- `, or a text has `[[…]]` that is not a link: those render as a source and a key now.
-
-Changed: **quotes are upright, in medium weight, with their marks around the whole quote**, and MarkdownPreview no longer styles a quote itself: it takes the template's `:where(blockquote)`. A project replaces the `:where(blockquote)` block in its `main.css` with this one (cardan-auditor-nuxt, cardan-all-access-nuxt, cardan-cms-nuxt and cardan-support-nuxt have the old block; cardan-academy-nuxt adds it). MarkdownPreview's keys take the template's `:where(kbd)`: cardan-academy-nuxt and cardan-cms-nuxt add that block, from the template, too.
-
-```css
-:where(blockquote) {
-  margin: 0;
-  border-inline-start: 3px solid var(--color-grey-light);
-  padding-inline-start: 1.35em;
-  quotes: '“' '”';
-  font-weight: var(--font-weight-medium);
-
-  > p {
-    margin-block-start: 0;
-    text-wrap: balance;
-    hanging-punctuation: first last;
-  }
-
-  > p:first-child::before,
-  > :is(ul, ol):first-child > li:first-child::before {
-    content: open-quote;
-  }
-
-  > p:last-child::after,
-  > :is(ul, ol):last-child > li:last-child::after {
-    content: close-quote;
-  }
-}
-```
-
-Check: a `<blockquote>` of the project's own that is no quote, such as a saved answer, now gets the border and medium weight; its own class resets them (cardan-academy-nuxt's ExamPractical).
-
-Changed: **list markers are Body grey** in the `main.css` template: a bullet and a number take `--color-grey-text`, a number in medium weight, where a bullet took the text's color and a number the accent. A project copies the two rules into its `main.css`:
-
-```css
-:where(ul) > li::marker {
-  color: var(--color-grey-text);
-}
-
-:where(ol) > li::marker {
-  color: var(--color-grey-text);
-  font-weight: var(--font-weight-medium);
-  font-variant-numeric: tabular-nums;
-}
-```
-
-New: **Prose, one spacing rhythm for running text**. `<Prose>` spaces its children only above an element that follows another, in em: `0.35em` between list items, `1.25em` between paragraphs and other blocks, `0.75em` of a heading under it and `2em` of a heading above it, so the first and last child never add to the padding of a card, dialog or page. A `section` that starts with a heading is part of the flow. `font-size` sets the text's size, `as` the element or component it renders as (`:as="ContentRenderer"` for Nuxt Content). `trusted-html` takes the text as an HTML string in place of the slot, unsanitised, for a CMS field the team wrote. The playground's `/prose` shows it.
-
-Changed: **MarkdownPreview takes the same rhythm**: the space under a heading is now `0.75em` of the heading, list items are `0.35em` apart, and a MarkdownPreview right after a heading in Prose is that heading's text. A project removes the spacing it set on running text itself, on the branch that takes this release:
-
-- cardan-auditor-nuxt: `AuditReportIntro` renders in `<Prose font-size="lg">` with a `section` per part, and the `h2` margins of `.report-main-text` go; the first- and last-child resets on `.cardan-markdown-preview` in `main.css`, `ActivityMapper` and `CommentCard` go.
-- cardan-academy-nuxt: the table's bottom margin in `main.css` goes where it only served running text; check the chapter, quiz and exam pages and `QuizAnswer`'s explanation at 320px.
-- cardan-support-nuxt: the site-wide heading margins in `main.css` go, `ArticleMarkdown` renders `ContentRenderer` as Prose, and its accordion margin goes; check the changelog pages.
-- cardan-cms-nuxt: `PageBlockColumns` and `PageBlockFixedScroll` render their text in Prose and drop their first- and last-child resets.
-- cardan-all-access-nuxt: `ResultExplanationDialog`'s first-child reset goes if its text is in Prose.
-
-Changed: **MarkdownPreview has no `md` default for `font-size`**: without the prop it takes the size around it, as Prose does, so a MarkdownPreview in `<Prose font-size="lg">` is `lg` without repeating it. Both set `--prose-font-size`; `--markdown-preview-font-size` is gone. A project checks each block MarkdownPreview without `font-size` (cardan-auditor-nuxt and cardan-academy-nuxt have them): where the text around it is not `md` and the Markdown should be, it gets `font-size="md"`; inside Prose the repeated size goes.

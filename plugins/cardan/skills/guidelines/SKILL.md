@@ -1,6 +1,6 @@
 ---
 name: guidelines
-description: The shared frontend guidelines of the Cardan Nuxt projects (the review before every commit, dependencies, comments, browser checks, WCAG 2.2). Claude Code adds them to every session in a Cardan repository; the review round, CSS, Notion issues, the projects' tests and third-party workarounds each have a skill of their own.
+description: The shared frontend guidelines of the Cardan Nuxt projects (the review before every commit, dependencies, comments, browser checks, WCAG 2.2). Claude Code adds them to every session in a Cardan repository; the review round, accessibility patterns, CSS, Notion issues, the projects' tests and third-party workarounds each have a skill of their own.
 ---
 
 # Cardan frontend guidelines
@@ -13,6 +13,7 @@ first 2 KB. What only some work needs is in a skill of the plugin. Load it
 with the Skill tool when that work starts:
 
 - `cardan:review` before the first `git commit`, `git push` or `gh pr create` of a session.
+- `cardan:accessibility` before you build or change an interactive component, a form, a page, a status message or anything that updates in place.
 - `cardan:css` before you write or change CSS, a component's style block or a CSS variable, and before you add a button, link or other control to a template.
 - `cardan:notion-issue` when the work is for a Notion issue, when you write or update one, and after this session merges into `main`.
 - `cardan:project-tests` before you add or change a test, or the test setup, in a project that extends Cardan UI.
@@ -69,4 +70,4 @@ Cardan is an accessibility-first company: every frontend change must meet all 55
 - Empty alt text for decorative images, descriptive alt text for the rest.
 - Reflow from 320px wide, in every orientation.
 
-Test with the keyboard alone and with a screen reader, and run the automated accessibility tests where the project has them (`pnpm test`, with axe-core).
+`cardan:accessibility` has the rules tests do not catch. Test with the keyboard alone, leave the screen reader test to a person (that skill says how), and run the automated accessibility tests where the project has them (`pnpm test`, with axe-core).

@@ -460,6 +460,77 @@ describe('MarkdownPreview: quotes, figures and keys', () => {
     await expectNoViolations();
   });
 
+  it('renders :::callout as a Callout that says its kind, with markdown inside', async () => {
+    const wrapper = await mountSuspended(MarkdownPreview, {
+      props: {
+        content:
+          'Before\n:::callout{color="orange" onclick="alert(1)"}\nSee [the docs][ref].\n\n- One\n\n<b>raw</b>\n:::\nAfter\n\n[ref]: /docs',
+      },
+      attachTo: document.body,
+    });
+
+    const callout = wrapper.getComponent({ name: 'Callout' });
+    expect(callout.props('color')).toBe('orange');
+    expect(callout.get('strong').text()).toBe('Warning');
+    expect(callout.get('a').attributes('href')).toBe('/docs');
+    expect(callout.findAll('li')).toHaveLength(1);
+    expect(callout.text()).toContain('<b>raw</b>');
+    expect(callout.attributes('onclick')).toBeUndefined();
+    expect(callout.text()).not.toMatch(/Before|After|:::/);
+    expect(wrapper.text()).toMatch(/^Before[\s\S]*After$/);
+    await expectNoViolations();
+  });
+
+  it.each([
+    ['a list', '- One\n- Two', 'ul'],
+    ['a loose list', '1. One\n\n2. Two', 'ol'],
+    ['a nested list', '- One\n  - Two', 'ul'],
+    ['a quote', '> A quote', 'blockquote'],
+    ['a table', '| A |\n| --- |\n| One |', 'table'],
+  ])('starts a callout right under %s', async (_, above, tag) => {
+    const wrapper = await mountSuspended(MarkdownPreview, {
+      props: { content: `${above}\n:::callout\nText\n:::\nAfter` },
+    });
+
+    expect(wrapper.getComponent({ name: 'Callout' }).text()).toBe('Text');
+    expect(wrapper.get(tag).text()).not.toMatch(/Text|After|:::/);
+  });
+
+  it('keeps a callout where videos stay links', async () => {
+    const wrapper = await mountSuspended(MarkdownPreview, {
+      props: { content: ':::callout\nText\n:::', videosAsLinks: true },
+    });
+
+    expect(wrapper.getComponent({ name: 'Callout' }).text()).toBe('Text');
+  });
+
+  it.each([
+    ['without its closing line', ':::callout\nText'],
+    ['in a list', '- :::callout\n  Text\n  :::'],
+    ['under text in a list', '- One\n  :::callout\n  Text\n  :::'],
+    ['in a quote', '> One\n> :::callout\n> Text\n> :::'],
+    ['with another name', ':::note\nText\n:::'],
+    ['in code', '```\n:::callout\nText\n:::\n```'],
+  ])('leaves a callout %s as text', async (_, content) => {
+    const wrapper = await mountSuspended(MarkdownPreview, {
+      props: { content },
+    });
+
+    expect(wrapper.findComponent({ name: 'Callout' }).exists()).toBe(false);
+    expect(wrapper.text()).toContain('Text');
+    expect(wrapper.text()).toContain(':::');
+  });
+
+  it('gives a callout of an unknown color the default one', async () => {
+    const wrapper = await mountSuspended(MarkdownPreview, {
+      props: { content: ':::callout{color="pink"}\nText\n:::' },
+    });
+
+    expect(wrapper.getComponent({ name: 'Callout' }).props('color')).toBe(
+      'accent',
+    );
+  });
+
   it('keeps HTML in a caption and a key as text, trusted too', () => {
     const content = [
       '![Chart](/media/chart.png "<img src=x onerror=alert(1)>")',

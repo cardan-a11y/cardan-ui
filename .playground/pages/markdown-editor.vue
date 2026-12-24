@@ -23,6 +23,18 @@ const stateInvalid = ref(false);
 // autofocus works on mount: the switch remounts the editor
 const stateAutofocus = ref(false);
 
+const callout = ref(
+  [
+    'Before the callout.',
+    '',
+    ':::callout{color="orange"}',
+    'Not every plan has this.',
+    ':::',
+    '',
+    'After the callout.',
+  ].join('\n'),
+);
+
 const summary = ref('A *short* summary.');
 const posted = ref<string>();
 
@@ -135,6 +147,25 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageShortcut));
 
       <Card>
         <MarkdownEditor v-model="content" label="Markdown Editor" hide-label />
+      </Card>
+    </section>
+
+    <section class="demo-section" aria-labelledby="markdown-editor-callout">
+      <h2 id="markdown-editor-callout">A callout in the text</h2>
+      <p class="demo-hint">
+        A text with a callout, written as
+        <NuxtLink to="/markdown">the Markdown page</NuxtLink> shows, has the
+        same box in the editor, with text to edit. There is no button for a
+        callout yet: its color, and a new callout, come from the markdown. Press
+        <kbd>Enter</kbd> on an empty last line to leave the box.
+      </p>
+
+      <Card>
+        <MarkdownEditor v-model="callout" label="Text with a callout" />
+
+        <pre class="markdown-editor-page-source" data-case="callout-source">{{
+          callout
+        }}</pre>
       </Card>
     </section>
 

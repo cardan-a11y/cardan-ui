@@ -577,6 +577,7 @@
 }
 
 :where(kbd) {
+  color: var(--color-text);
   background-color: var(--color-white);
   border-radius: var(--radius-sm);
   padding-inline: 0.35rem;

@@ -2,6 +2,7 @@ import markdownit from 'markdown-it';
 import type { Token } from 'markdown-it';
 import { attrs } from '@mdit/plugin-attrs';
 import {
+  calloutExtension,
   figureExtension,
   headingOffsetExtension,
   imageHostsExtension,
@@ -14,6 +15,7 @@ import {
   targetBlankExtension,
   videoExtension,
 } from './extensions';
+import type { CalloutColor } from './extensions';
 
 import { escapeHTML } from '../../utils/markdown';
 
@@ -39,6 +41,7 @@ function createRenderer(trusted: boolean) {
   if (!trusted) md.use(imageHostsExtension);
   md.use(figureExtension);
   md.use(keyExtension);
+  md.use(calloutExtension);
   md.use(quoteSourceExtension);
   md.use(markExtension);
 
@@ -76,9 +79,14 @@ export type MarkdownRenderOptions = {
   imageHosts?: readonly string[];
 };
 
-/** A piece of the text as HTML, or a video to render with VideoPlayer. */
+/**
+ * A piece of the text as HTML, a video to render with VideoPlayer, or a
+ * Callout with its text as HTML.
+ */
 export type MarkdownSegment =
-  { type: 'html'; html: string } | { type: 'video'; url: string };
+  | { type: 'html'; html: string }
+  | { type: 'video'; url: string }
+  | { type: 'callout'; color: CalloutColor; html: string };
 
 function select({
   trusted = false,
@@ -105,32 +113,45 @@ export function renderMarkdown(
     : md.render(content, env);
 }
 
-/** The text as HTML between its videos, and each video on its own */
 const INLINE_AND_PARAGRAPH_CLOSE = 2;
 
+/**
+ * The text as HTML between its videos and callouts, and each of those on its
+ * own; with `videosAsLinks` a video stays in the text
+ */
 export function renderMarkdownSegments(
   content: string,
-  options: Omit<MarkdownRenderOptions, 'inline'> = {},
+  {
+    videosAsLinks = false,
+    ...options
+  }: Omit<MarkdownRenderOptions, 'inline'> & { videosAsLinks?: boolean } = {},
 ): MarkdownSegment[] {
   const { md, env } = select(options);
   const segments: MarkdownSegment[] = [];
   let run: Token[] = [];
   let skip = 0;
 
-  const flush = () => {
-    if (run.length) {
-      segments.push({
-        type: 'html',
-        html: md.renderer.render(run, md.options, env),
-      });
-      run = [];
-    }
+  const takeRun = () => {
+    const html = md.renderer.render(run, md.options, env);
+    run = [];
+    return html;
   };
+
+  const flush = () => {
+    if (run.length) segments.push({ type: 'html', html: takeRun() });
+  };
+
+  let color: CalloutColor = 'accent';
 
   for (const token of md.parse(content, env)) {
     if (skip) {
       skip -= 1;
-    } else if (typeof token.meta?.video === 'string') {
+    } else if (token.type === 'callout_open') {
+      flush();
+      color = token.meta?.callout as CalloutColor;
+    } else if (token.type === 'callout_close') {
+      segments.push({ type: 'callout', color, html: takeRun() });
+    } else if (!videosAsLinks && typeof token.meta?.video === 'string') {
       flush();
       segments.push({ type: 'video', url: token.meta.video });
       skip = INLINE_AND_PARAGRAPH_CLOSE;

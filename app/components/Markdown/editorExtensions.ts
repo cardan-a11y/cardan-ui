@@ -11,8 +11,9 @@ import { Mark as PMMark } from '@tiptap/pm/model';
 import type { MarkType, Node as PMNode } from '@tiptap/pm/model';
 import { codeLanguages, isMac, isPageKey, isTabForward } from './editorKeys';
 import { highlightPlugin } from './editorHighlight';
-import { imageLoads } from './extensions';
+import { CALLOUT_COLORS, imageLoads } from './extensions';
 import { bareLinks } from './editorMarkdown';
+import MarkdownEditorCallout from './MarkdownEditorCallout.vue';
 import MarkdownEditorCodeBlock from './MarkdownEditorCodeBlock.vue';
 import StarterKit from '@tiptap/starter-kit';
 import { CodeBlock as StockCodeBlock } from '@tiptap/extension-code-block';
@@ -89,6 +90,33 @@ const Kit = StarterKit.extend({
       return extension;
     });
   },
+});
+
+const Callout = Node.create({
+  name: 'callout',
+  content: 'block+',
+  defining: true,
+
+  addAttributes: () => ({
+    color: {
+      default: 'accent',
+      parseHTML: (element) =>
+        CALLOUT_COLORS.find((color) => color === element.dataset.callout) ??
+        'accent',
+      renderHTML: ({ color }) => ({ 'data-callout': color }),
+    },
+  }),
+
+  parseHTML: () => [{ tag: 'div[data-callout]' }],
+  renderHTML: ({ HTMLAttributes }) => ['div', HTMLAttributes, 0],
+  addNodeView: () => VueNodeViewRenderer(MarkdownEditorCallout),
+});
+
+// A callout is no `block`: its notation is read at the top level only
+const Document = Node.create({
+  name: 'doc',
+  topNode: true,
+  content: '(block | callout)+',
 });
 
 const Kbd = Mark.create({
@@ -341,9 +369,16 @@ export function markdownEditorExtensions(options: Options) {
     Kit.configure({
       underline: false,
       codeBlock: false,
+      document: false,
       // An empty paragraph only after a block the caret cannot leave downwards
       trailingNode: {
-        notAfter: ['heading', 'bulletList', 'orderedList', 'blockquote'],
+        notAfter: [
+          'heading',
+          'bulletList',
+          'orderedList',
+          'blockquote',
+          'callout',
+        ],
       },
       link: {
         openOnClick: false,
@@ -352,7 +387,9 @@ export function markdownEditorExtensions(options: Options) {
         HTMLAttributes: { target: null, rel: null },
       },
     }),
+    Document,
     CodeBlock,
+    Callout,
     Table.configure({ resizable: false }),
     TableRow,
     TableHeader,
