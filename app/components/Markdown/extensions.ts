@@ -550,6 +550,7 @@ export function quoteSourceExtension(md: MarkdownIt) {
 
 export const CALLOUT_COLORS = [
   'accent',
+  'default',
   'blue',
   'green',
   'orange',
@@ -560,20 +561,41 @@ export type CalloutColor = (typeof CALLOUT_COLORS)[number];
 
 const CALLOUT_OPEN = /^(:{3,})callout(?:\{([^{}]*)\})?\s*$/;
 const CALLOUT_CLOSE = /^(:+)\s*$/;
-const CALLOUT_COLOR = /(?:^|\s)color=(?:"([^"]*)"|'([^']*)'|([^\s"']+))/;
+const CALLOUT_ATTRIBUTE =
+  /(?:^|\s)(color|icon)=(?:"([^"]*)"|'([^']*)'|([^\s"']+))/g;
+const CALLOUT_ICON = /^material-symbols:[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-function calloutColor(attributes = ''): CalloutColor {
-  const [, ...values] = CALLOUT_COLOR.exec(attributes) ?? [];
-  const value = values.find((found) => found !== undefined);
+export type CalloutAttributes = { color: CalloutColor; icon?: string };
 
-  return CALLOUT_COLORS.find((color) => color === value) ?? 'accent';
+/** A known color, else `accent`, and an icon only from Material Symbols, which every project installs */
+export function calloutAttributes(
+  color?: string,
+  icon?: string,
+): CalloutAttributes {
+  return {
+    color: CALLOUT_COLORS.find((known) => known === color) ?? 'accent',
+    icon: icon && CALLOUT_ICON.test(icon) ? icon : undefined,
+  };
+}
+
+function parseCalloutAttributes(source = '') {
+  const values = new Map<string, string>();
+
+  for (const [, name, ...found] of source.matchAll(CALLOUT_ATTRIBUTE)) {
+    const value = found.find((candidate) => candidate !== undefined);
+    if (name && value !== undefined && !values.has(name)) {
+      values.set(name, value);
+    }
+  }
+
+  return calloutAttributes(values.get('color'), values.get('icon'));
 }
 
 /**
  * The blocks between `:::callout{color="orange"}` and `:::` become a Callout,
- * whose color is in the open token's `meta.callout`. It takes no other
- * attribute, stands at the top level of the text only, and stays text without
- * its closing line. More colons hold a line of three.
+ * whose color and icon are in the open token's `meta.callout`. It takes no
+ * other attribute, stands at the top level of the text only, and stays text
+ * without its closing line. More colons hold a line of three.
  */
 export function calloutExtension(md: MarkdownIt) {
   md.block.ruler.before(
@@ -615,11 +637,10 @@ export function calloutExtension(md: MarkdownIt) {
       if (closeLine >= endLine) return false;
       if (silent) return true;
 
-      const color = calloutColor(attributes);
       const token = state.push('callout_open', 'div', 1);
       token.block = true;
       token.map = [startLine, closeLine + 1];
-      token.meta = { callout: color };
+      token.meta = { callout: parseCalloutAttributes(attributes) };
       token.attrSet('class', 'markdown-callout');
 
       const { lineMax, parentType } = state;

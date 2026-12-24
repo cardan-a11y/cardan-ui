@@ -15,7 +15,7 @@ import {
   targetBlankExtension,
   videoExtension,
 } from './extensions';
-import type { CalloutColor } from './extensions';
+import type { CalloutAttributes } from './extensions';
 
 import { escapeHTML } from '../../utils/markdown';
 
@@ -86,7 +86,7 @@ export type MarkdownRenderOptions = {
 export type MarkdownSegment =
   | { type: 'html'; html: string }
   | { type: 'video'; url: string }
-  | { type: 'callout'; color: CalloutColor; html: string };
+  | ({ type: 'callout'; html: string } & CalloutAttributes);
 
 function select({
   trusted = false,
@@ -141,16 +141,16 @@ export function renderMarkdownSegments(
     if (run.length) segments.push({ type: 'html', html: takeRun() });
   };
 
-  let color: CalloutColor = 'accent';
+  let callout: CalloutAttributes = { color: 'accent' };
 
   for (const token of md.parse(content, env)) {
     if (skip) {
       skip -= 1;
     } else if (token.type === 'callout_open') {
       flush();
-      color = token.meta?.callout as CalloutColor;
+      callout = token.meta?.callout as CalloutAttributes;
     } else if (token.type === 'callout_close') {
-      segments.push({ type: 'callout', color, html: takeRun() });
+      segments.push({ type: 'callout', ...callout, html: takeRun() });
     } else if (!videosAsLinks && typeof token.meta?.video === 'string') {
       flush();
       segments.push({ type: 'video', url: token.meta.video });

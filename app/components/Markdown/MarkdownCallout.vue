@@ -2,7 +2,7 @@
 /** A Callout in a markdown text, for MarkdownPreview and MarkdownEditor */
 import type { CalloutColor } from './extensions';
 
-defineProps<{ color: CalloutColor }>();
+defineProps<{ color: CalloutColor; icon?: string }>();
 
 // The size of the text around it, where a Callout has one of its own
 const SIZES = {
@@ -12,7 +12,7 @@ const SIZES = {
 </script>
 
 <template>
-  <Callout :color="color" class="markdown-callout" :style="SIZES">
+  <Callout :color="color" :icon="icon" class="markdown-callout" :style="SIZES">
     <div class="markdown-callout-text">
       <slot />
     </div>

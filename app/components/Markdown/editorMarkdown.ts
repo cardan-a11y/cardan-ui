@@ -9,6 +9,7 @@ import type { MarkdownSerializerState } from 'prosemirror-markdown';
 import { Fragment } from '@tiptap/pm/model';
 import type { Mark, Node as EditorNode, Schema } from '@tiptap/pm/model';
 import { calloutExtension, keyExtension, markExtension } from './extensions';
+import type { CalloutAttributes } from './extensions';
 
 /**
  * Markdown to MarkdownEditor's document and back, with markdown-it as
@@ -80,7 +81,10 @@ function createParser(schema: Schema) {
     blockquote: { block: 'blockquote' },
     callout: {
       block: 'callout',
-      getAttrs: (token) => ({ color: token.meta?.callout }),
+      getAttrs: (token) => {
+        const { color, icon = null } = token.meta?.callout as CalloutAttributes;
+        return { color, icon };
+      },
     },
     list_item: { block: 'listItem' },
     bullet_list: {
@@ -270,9 +274,13 @@ const serializer: MarkdownSerializer = new MarkdownSerializer(
       const colons = ':'.repeat(
         Math.max(3, ...runs.map((run) => run.length + 1)),
       );
-      const { color } = node.attrs;
+      const { color, icon } = node.attrs;
+      const attributes = [
+        color !== 'accent' && `color="${color}"`,
+        icon && `icon="${icon}"`,
+      ].filter(Boolean);
       state.write(
-        `${colons}callout${color === 'accent' ? '' : `{color="${color}"}`}\n`,
+        `${colons}callout${attributes.length ? `{${attributes.join(' ')}}` : ''}\n`,
       );
       state.text(text, false);
       state.ensureNewLine();

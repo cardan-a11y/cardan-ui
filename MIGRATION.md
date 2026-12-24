@@ -219,7 +219,11 @@ Fixed in the template: **a key has a text colour of its own**. `:where(kbd)` has
 }
 ```
 
-New: **callouts in MarkdownPreview and MarkdownEditor**, without `trusted`: the lines between `:::callout{color="orange"}` and `:::` are a Callout, in cardan-support-nuxt's notation. The colour is `accent` (the default), `blue`, `green`, `orange` or `red`, and the only attribute. MarkdownEditor shows a callout and keeps its notation; it has no button for one. `removeMarkdown()` leaves its lines of colons out. Nothing to do. Check: a stored text that already has these lines, which showed as text, now shows a Callout.
+New: **callouts in MarkdownPreview and MarkdownEditor**, without `trusted`: the lines between `:::callout{color="orange"}` and `:::` are a Callout, in cardan-support-nuxt's notation. The colour is `accent` (when none is given), `default`, `green`, `orange` or `red`; `icon="material-symbols:<name>"` sets the icon, and there is no other attribute. MarkdownEditor shows a callout and keeps its notation; it has no button for one. `removeMarkdown()` leaves its lines of colons out. Nothing to do. Check: a stored text that already has these lines, which showed as text, now shows a Callout.
+
+New: **`color="default"` on Callout**, the grey notice, another name for `blue`, which keeps working. Nothing to do.
+
+Changed: **an `accent` Callout has an icon**, a lamp, also when no `color` is given. Check: a callout that should have none, such as a quote, gets `:icon="false"`. cardan-all-access-nuxt has two without an icon, in `AuditRequestDialog.vue` (the quote) and `ProductAddDialog.vue`; cardan-support-nuxt has eight `::callout` blocks without a colour in `content/docs/`, where `{:icon="false"}` after the name leaves it out.
 
 ### 2.9.2
 

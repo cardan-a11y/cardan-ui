@@ -46,6 +46,7 @@ const componentIcons = [
   'material-symbols:keyboard-double-arrow-left-rounded',
   'material-symbols:keyboard-double-arrow-right-rounded',
   'material-symbols:light-mode-outline-rounded',
+  'material-symbols:lightbulb-outline-rounded',
   'material-symbols:link-rounded',
   'material-symbols:lock-open-outline',
   'material-symbols:lock-outline',

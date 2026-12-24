@@ -521,6 +521,40 @@ describe('MarkdownPreview: quotes, figures and keys', () => {
     expect(wrapper.text()).toContain(':::');
   });
 
+  it.each([
+    ['{icon="material-symbols:info-outline-rounded"}', 'accent', /^Text$/],
+    [
+      "{icon='material-symbols:info-outline-rounded' color=default}",
+      'default',
+      /^Notice\s*Text$/,
+    ],
+  ])('gives a callout the icon in %s', async (attributes, color, text) => {
+    const wrapper = await mountSuspended(MarkdownPreview, {
+      props: { content: `:::callout${attributes}\nText\n:::` },
+    });
+
+    const callout = wrapper.getComponent({ name: 'Callout' });
+    expect(callout.props('color')).toBe(color);
+    expect(callout.props('icon')).toBe('material-symbols:info-outline-rounded');
+    expect(callout.find('.iconify, svg').exists()).toBe(true);
+    expect(callout.text()).toMatch(text);
+  });
+
+  it.each(['lightbulb', 'https://evil.test/x.svg', 'mdi:home'])(
+    'keeps the icon of the color when the one given is %s',
+    async (icon) => {
+      const wrapper = await mountSuspended(MarkdownPreview, {
+        props: {
+          content: `:::callout{color="orange" icon="${icon}"}\nText\n:::`,
+        },
+      });
+
+      const callout = wrapper.getComponent({ name: 'Callout' });
+      expect(callout.props('icon')).toBeUndefined();
+      expect(callout.find('.iconify, svg').exists()).toBe(true);
+    },
+  );
+
   it('gives a callout of an unknown color the default one', async () => {
     const wrapper = await mountSuspended(MarkdownPreview, {
       props: { content: ':::callout{color="pink"}\nText\n:::' },

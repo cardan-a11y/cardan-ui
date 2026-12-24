@@ -156,8 +156,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageShortcut));
         A text with a callout, written as
         <NuxtLink to="/markdown">the Markdown page</NuxtLink> shows, has the
         same box in the editor, with text to edit. There is no button for a
-        callout yet: its color, and a new callout, come from the markdown. Press
-        <kbd>Enter</kbd> on an empty last line to leave the box.
+        callout yet: its color, its icon and a new callout come from the
+        markdown. Press <kbd>Enter</kbd> on an empty last line to leave the box.
       </p>
 
       <Card>

@@ -27,6 +27,19 @@ useHead({ title: 'Changelog' });
               <code>/markdown-editor</code> show it.
             </li>
             <li>
+              An icon in a callout's notation:
+              <code>:::callout{icon="material-symbols:lock-outline"}</code>, in
+              place of the color's own.
+            </li>
+            <li>
+              <code>color="default"</code> on Callout, and in the notation, is
+              the grey notice. <code>blue</code> keeps working.
+            </li>
+            <li>
+              An <code>accent</code> Callout has an icon, a lamp;
+              <code>:icon="false"</code> removes it (MIGRATION.md, 2.9.3).
+            </li>
+            <li>
               The cardan Claude Code plugin: a <code>cardan:accessibility</code>
               skill with the accessibility rules that automated tests do not
               catch, which the guidelines point to.

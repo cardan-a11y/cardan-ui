@@ -73,6 +73,14 @@ const NOTATIONS: [name: string, text: string][] = [
   ],
   ['a callout without a color', ':::callout\nText\n:::'],
   [
+    'a callout with an icon',
+    ':::callout{icon="material-symbols:info-outline-rounded"}\nText\n:::',
+  ],
+  [
+    'a callout with a color and an icon',
+    ':::callout{color="default" icon="material-symbols:help-outline-rounded"}\nText\n:::',
+  ],
+  [
     'a callout with colons in it',
     '::::callout{color="red"}\n```\n:::\n```\n::::',
   ],

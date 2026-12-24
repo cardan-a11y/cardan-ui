@@ -141,6 +141,7 @@ watch(segments, highlightCode, { flush: 'post' });
       <MarkdownCallout
         v-else-if="segment.type === 'callout'"
         :color="segment.color"
+        :icon="segment.icon"
       >
         <div class="cardan-prose-flow" v-html="segment.html" />
       </MarkdownCallout>

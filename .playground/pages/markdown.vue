@@ -67,8 +67,16 @@ const notations = [
       '- **Team** has ten',
       ':::',
       '',
-      ':::callout{color="blue"}',
+      ':::callout{color="default"}',
       'The export runs `once a day`.',
+      ':::',
+      '',
+      ':::callout',
+      'A shorter title is easier to scan.',
+      ':::',
+      '',
+      ':::callout{icon="material-symbols:lock-outline"}',
+      'Only an administrator can change this.',
       ':::',
     ].join('\n'),
   },
@@ -340,17 +348,39 @@ const fontSizeOptions: { value: FontSize; label: string }[] = [
             The lines between <code>:::callout</code> and <code>:::</code>
             become a Callout, with any markdown inside: paragraphs, a list, a
             table or code. The color goes in braces after the name,
-            <code>:::callout{color="orange"}</code>, and is <code>blue</code> (a
-            notice), <code>green</code> (success), <code>orange</code> (a
-            warning), <code>red</code> (an error) or <code>accent</code>, which
-            is the default. Every color but <code>accent</code> has an icon and
-            a hidden word that tells a screen reader user what kind of remark it
+            <code>:::callout{color="orange"}</code>, and is
+            <code>default</code> (a notice, also written <code>blue</code>),
+            <code>green</code> (success), <code>orange</code> (a warning),
+            <code>red</code> (an error) or <code>accent</code>, which it is
+            without a color. Every color has an icon, a lamp for
+            <code>accent</code>, and every color but <code>accent</code> a
+            hidden word that tells a screen reader user what kind of remark it
             is.
           </li>
           <li>
-            The color is the only attribute a callout takes: any other is
-            ignored, and an unknown color gives the default. This is the
-            notation of Nuxt Content, so a text can move between the two.
+            An icon goes in the same braces, with its full name:
+            <code>:::callout{icon="material-symbols:lock-outline"}</code>. It
+            replaces the icon of the color, also of another one than
+            <code>accent</code>, as in
+            <code
+              >:::callout{color="orange"
+              icon="material-symbols:lock-outline"}</code
+            >. The icon is decorative: a screen reader does not read it, and the
+            hidden word of the color stays. Only icons from
+            <Button
+              to="https://icones.js.org/collection/material-symbols"
+              variant="link"
+              >Material Symbols</Button
+            >
+            work, and any other name is ignored. A static app without a server
+            shows only the icons in its client bundle, so it lists the ones its
+            texts use (README, "Icons in an SPA").
+          </li>
+          <li>
+            A callout takes no other attribute than <code>color</code> and
+            <code>icon</code>: any other is ignored, and an unknown color gives
+            <code>accent</code>. This is the notation of Nuxt Content, so a text
+            can move between the two.
           </li>
           <li>
             A callout stands at the top level of a text, not in a list or a

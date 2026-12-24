@@ -14,6 +14,7 @@ describe('Callout', () => {
     ['orange', 'Warning'],
     ['green', 'Success'],
     ['blue', 'Notice'],
+    ['default', 'Notice'],
   ] as const)('%s: says "%s" before its content', async (color, severity) => {
     const wrapper = await mountSuspended(Callout, {
       props: { color, content: 'The course starts Monday.' },
@@ -33,6 +34,19 @@ describe('Callout', () => {
     });
 
     expect(wrapper.text()).toBe('The course starts Monday.');
+  });
+
+  it('shows an icon on the accent callout, hidden from assistive technology, unless it is false', async () => {
+    const wrapper = await mountSuspended(Callout, {
+      props: { content: 'The course starts Monday.' },
+      attachTo: document.body,
+    });
+    expect(wrapper.get('.iconify, svg').attributes('aria-hidden')).toBe('true');
+    expect(wrapper.text()).toBe('The course starts Monday.');
+    await expectNoViolations();
+
+    await wrapper.setProps({ icon: false });
+    expect(wrapper.find('.iconify, svg').exists()).toBe(false);
   });
 
   it('is a region named by aria-label', async () => {
