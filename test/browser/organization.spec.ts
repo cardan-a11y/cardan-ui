@@ -164,3 +164,93 @@ test('an invitation link: the token leaves the address, and a new account accept
     .poll(() => page.evaluate(() => document.activeElement?.textContent))
     .toContain('Your account is ready');
 });
+
+const VERIFY = '**/api/v1/public/invitations/*/verify';
+
+/** Holds the check of the invitation until the returned function is called */
+async function holdCheck(page: Page) {
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(VERIFY, async (route) => {
+    await held;
+    await route.continue();
+  });
+  return release;
+}
+
+test('an invitation opened from a link: the status says it loads, then focus goes to the page', async ({
+  page,
+}) => {
+  const release = await holdCheck(page);
+  await page.locator('a[href*="invitation=demo-new"]').first().click();
+
+  const frame = page.locator('.auth-page');
+  await expect(frame.getByRole('status')).toHaveText('Loading');
+  await expect(frame).not.toBeFocused();
+
+  release();
+  await expect(page.getByLabel('First name')).toBeVisible();
+  await expect(frame).toBeFocused();
+  await expect(frame.getByRole('status')).toHaveText('');
+});
+
+test('an expired invitation: focus goes to the message', async ({
+  page,
+  pageErrors,
+}) => {
+  pageErrors.expect(/status of 404 .*\/verify/);
+  await gotoHydrated(
+    page,
+    '/auth/invitation?invitation=demo-new#token=expired',
+  );
+
+  await expect(page.locator('.invitation-accept-result')).toBeFocused();
+  await expect(page.locator('.invitation-accept-result')).toContainText(
+    'This invitation link cannot be used',
+  );
+});
+
+test('focus moved while the invitation loads stays where the user put it', async ({
+  page,
+}) => {
+  const release = await holdCheck(page);
+  await page.locator('a[href*="invitation=demo-new"]').first().click();
+  await expect(page.locator('.auth-page').getByRole('status')).toHaveText(
+    'Loading',
+  );
+  const elsewhere = page.locator('header').getByRole('link').first();
+  await elsewhere.focus();
+
+  release();
+  await expect(page.getByLabel('First name')).toBeVisible();
+  await expect(elsewhere).toBeFocused();
+});
+
+test('the settings’ status keeps its line before its text, and takes no space once they are there', async ({
+  page,
+}) => {
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/api/v1/organizations/demo-org', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/auth/organization');
+  const settings = page.locator('.organization-settings');
+  const status = settings.getByRole('status');
+  const height = () =>
+    settings.evaluate((element) => element.getBoundingClientRect().height);
+
+  await expect(status).toBeAttached();
+  const before = await height();
+  await expect(status).toHaveText("Loading your organization's settings…");
+  expect(await height()).toBe(before);
+
+  release();
+  await expect(settings.locator('form')).toBeVisible();
+  expect(await height()).toBe(
+    await settings
+      .locator('form')
+      .evaluate((element) => element.getBoundingClientRect().height),
+  );
+});

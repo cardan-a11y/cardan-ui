@@ -686,6 +686,24 @@ describe('onboarding (Academy)', () => {
     );
   });
 
+  it('says the organisation is loading in a region that opens empty', async () => {
+    signInManager(onboarding(false, true));
+    const answer = pending({ data: ORGANIZATION });
+    fortify({ ...IDENTITY, [`GET ${ORGANIZATION_ROUTE}`]: answer.handler });
+
+    await mountDashboard();
+    const status = organizationDialog().querySelector('[role="status"]')!;
+    expect(status.textContent).toBe('');
+    await vi.waitFor(() =>
+      expect(status.textContent).toBe("Loading your organization's settings…"),
+    );
+
+    answer.answer();
+    await flushPromises();
+    expect(status.isConnected).toBe(true);
+    expect(status.textContent).toBe('');
+  });
+
   it('says why the organisation could not be loaded, and still offers the skip', async () => {
     signInManager(onboarding(false, true));
     fortify({

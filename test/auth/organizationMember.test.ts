@@ -1,4 +1,4 @@
-import { afterEach, describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { h } from 'vue';
 import { flushPromises, type VueWrapper } from '@vue/test-utils';
 import { mountSuspended } from '@nuxt/test-utils/runtime';
@@ -11,7 +11,7 @@ import {
 import { accessibleName, description, expectNoViolations } from '../a11y';
 import { api, requests, type Routes } from '../api';
 import { fetchError } from '../fetch';
-import { signIn, useScenario } from './fortify';
+import { pending, signIn, useScenario } from './fortify';
 import { academy, allAccess } from './scenarios';
 
 /**
@@ -360,6 +360,20 @@ describe('OrganizationUserDetails on the Academy’s API', () => {
     );
   });
 
+  it('says it is loading, then that the member is not found, in a region that was there empty', async () => {
+    const answer = pending();
+    api({ [`GET ${MEMBER}`]: answer.handler });
+    const wrapper = await mount(OrganizationUserDetails, { user: 'u-1' });
+    const status = wrapper.get('[role="status"]');
+    expect(status.text()).toBe('');
+    await vi.waitFor(() => expect(status.text()).toBe('Loading the user…'));
+
+    answer.fail(fetchError(404, { message: 'Not found.' }));
+    await flushPromises();
+    expect(status.element.isConnected).toBe(true);
+    expect(status.text()).toContain('This user does not exist');
+  });
+
   it('gives the app’s actions and content the member', async () => {
     api({ [`GET ${MEMBER}`]: () => ({ data: member() }) });
 
@@ -666,6 +680,24 @@ describe('OrganizationSettingsForm', () => {
     await save(wrapper);
 
     expect(requests()).toEqual([`GET ${ORGANIZATION}`]);
+  });
+
+  it('says it is loading, then that the organisation is not found, in a region that was there empty', async () => {
+    const answer = pending();
+    api({ [`GET ${ORGANIZATION}`]: answer.handler });
+    const wrapper = await mount(OrganizationSettingsForm, {
+      organization: 'org-1',
+    });
+    const status = wrapper.get('[role="status"]');
+    expect(status.text()).toBe('');
+    await vi.waitFor(() =>
+      expect(status.text()).toBe("Loading your organization's settings…"),
+    );
+
+    answer.fail(fetchError(404, { message: 'Not found.' }));
+    await flushPromises();
+    expect(status.element.isConnected).toBe(true);
+    expect(status.text()).toContain('This organization does not exist');
   });
 
   it('says an organisation it may not change is not allowed (the Academy’s 403)', async () => {

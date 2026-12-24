@@ -27,7 +27,8 @@ const BAD_GATEWAY = /status of 502 .*\/api\/user/;
 const heading = (page: Page, name: string) =>
   page.getByRole('heading', { level: 1, name });
 const retry = (page: Page) => page.getByRole('button', { name: /Try again$/ });
-const said = (page: Page) => page.locator('.auth-page').getByRole('status');
+const said = (page: Page) =>
+  page.locator('.auth-page-copy').getByRole('status');
 
 /** The API's gateway answers 502 for the user, until `answers()` */
 async function brokenIdentity(page: Page) {

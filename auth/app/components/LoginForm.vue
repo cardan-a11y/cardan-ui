@@ -5,6 +5,8 @@
  * the `signIn*` endpoints of `cardanAuth` set it signs in in steps: the
  * address first, then the password or the first-time link.
  */
+defineOptions({ inheritAttrs: false });
+
 const {
   showPasswordToggle = true,
   divider = false,
@@ -194,12 +196,9 @@ defineExpose({ submitting, error });
 </script>
 
 <template>
-  <p v-if="step === null" class="login-form login-form-loading" role="status">
-    {{ $t('general.loading') }}
-  </p>
-
   <Form
-    v-else-if="step === 'email'"
+    v-if="step === 'email'"
+    v-bind="$attrs"
     class="login-form"
     @submit="submitEmailStep"
   >
@@ -256,6 +255,7 @@ defineExpose({ submitting, error });
 
   <Form
     v-else-if="step === 'first_time'"
+    v-bind="$attrs"
     class="login-form"
     @submit="runStep('link', steps.sendFirstTimeLink)"
   >
@@ -318,6 +318,7 @@ defineExpose({ submitting, error });
 
   <Form
     v-else-if="step === 'single' || step === 'password'"
+    v-bind="$attrs"
     class="login-form"
     @submit="signIn({ email, password })"
   >
@@ -399,9 +400,21 @@ defineExpose({ submitting, error });
 
     <slot name="footer" />
   </Form>
+
+  <LoadingStatus
+    v-if="steps.enabled.value"
+    class="login-form-loading"
+    :loading="step === null"
+  />
 </template>
 
 <style>
+.login-form-loading {
+  max-inline-size: 21rem;
+  margin-inline: auto;
+  color: var(--color-grey-text);
+}
+
 .login-form {
   max-width: 21rem;
   margin-inline: auto;
@@ -411,10 +424,6 @@ defineExpose({ submitting, error });
     font-size: var(--font-size-xl);
     /* Focused by script only; a ring in forced-colors mode still, as on AuthPage */
     outline: 1px solid transparent;
-  }
-
-  &.login-form-loading {
-    color: var(--color-grey-text);
   }
 
   .login-form-status:empty {

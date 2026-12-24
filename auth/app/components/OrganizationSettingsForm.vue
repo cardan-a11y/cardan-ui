@@ -58,6 +58,12 @@ const shows = (field: OrganizationSettingsField) => fields.includes(field);
 const current = ref<OrganizationSettings>();
 const loadStatus = ref<number>();
 const loadError = ref<ApiErrorData>();
+/** Why there is nothing to show, for the statuses with a sentence of their own */
+const refusal = computed(() => {
+  if (loadStatus.value === 404) return t('organization.settings-not-found');
+  if (loadStatus.value === 403) return t('organization.settings-not-allowed');
+  return undefined;
+});
 
 type SwitchField = Exclude<OrganizationSettingsField, 'default_locale'>;
 
@@ -241,21 +247,14 @@ async function handleSubmit() {
       />
     </Form>
 
-    <Callout
-      v-else-if="loadStatus === 404"
-      color="orange"
-      :content="$t('organization.settings-not-found')"
-    />
+    <ErrorMessage v-else-if="loadError && !refusal" :data="loadError" />
 
-    <Callout
-      v-else-if="loadStatus === 403"
-      color="orange"
-      :content="$t('organization.settings-not-allowed')"
-    />
-
-    <ErrorMessage v-else-if="loadError" :data="loadError" />
-
-    <p v-else role="status">{{ $t('onboarding.organization-loading') }}</p>
+    <LoadingStatus
+      :loading="!current && !loadError"
+      :text="$t('onboarding.organization-loading')"
+    >
+      <Callout v-if="refusal" color="orange" :content="refusal" />
+    </LoadingStatus>
   </div>
 </template>
 

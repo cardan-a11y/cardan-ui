@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 import { flushPromises } from '@vue/test-utils';
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime';
@@ -141,7 +141,7 @@ describe('LoginForm in steps (All-Access)', () => {
     expect(wrapper.text()).toContain(
       `An account has already been created for ${ADA}`,
     );
-    expect(wrapper.get('[role="status"]').text()).toContain(
+    expect(wrapper.get('form [role="status"]').text()).toContain(
       `We have sent an email to ${MASKED}`,
     );
     buttonNamed(wrapper, 'Send the link again');
@@ -163,12 +163,16 @@ describe('LoginForm in steps (All-Access)', () => {
       [stepRoute(scenario, 'signInState')]: state.handler,
     });
 
-    expect(wrapper.get('[role="status"]').text()).toBe('Loading');
+    const status = wrapper.get('[role="status"]');
+    expect(status.text()).toBe('');
+    await vi.waitFor(() => expect(status.text()).toBe('Loading'));
     expect(field('email').exists()).toBe(false);
 
     state.answer();
     await flushPromises();
     expect(field('email').exists()).toBe(true);
+    expect(status.element.isConnected).toBe(true);
+    expect(status.text()).toBe('');
   });
 
   it('empties the sent text while a second link goes out, so it is announced again', async () => {
@@ -177,7 +181,7 @@ describe('LoginForm in steps (All-Access)', () => {
         start: { step: 'first_time', email: ADA, sent_to: MASKED },
       }),
     );
-    const status = () => wrapper.get('[role="status"]').text();
+    const status = () => wrapper.get('form [role="status"]').text();
     expect(status()).toContain(MASKED);
 
     await wrapper.get('form').trigger('submit');
@@ -397,7 +401,7 @@ describe('LoginForm in steps (All-Access)', () => {
     await submit(wrapper);
 
     expect(requests(firstTimeStep)).toHaveLength(1);
-    expect(wrapper.get('[role="status"]').text()).toBe(
+    expect(wrapper.get('form [role="status"]').text()).toBe(
       `We have sent an email to ${MASKED}. Click the link in it to set your password. Not there yet? Check your spam folder too.`,
     );
     expectFocused(buttonNamed(wrapper, 'Send the link again'));
