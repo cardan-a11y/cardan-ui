@@ -462,6 +462,7 @@ export const CALLOUT_COLORS = [
 export type CalloutColor = (typeof CALLOUT_COLORS)[number];
 
 const CALLOUT_OPEN = /^(:{3,})callout(?:\{([^{}]*)\})?\s*$/;
+const CALLOUT_CLOSE = /^(:+)\s*$/;
 const CALLOUT_COLOR = /(?:^|\s)color=(?:"([^"]*)"|'([^']*)'|([^\s"']+))/;
 
 function calloutColor(attributes = ''): CalloutColor {
@@ -503,11 +504,14 @@ export function calloutExtension(md: MarkdownIt) {
         CALLOUT_OPEN.exec(line(startLine)) ?? [];
       if (open === undefined || !colons) return false;
 
-      const closing = new RegExp(`^:{${colons.length},}\\s*$`);
+      const isClosing = (index: number) => {
+        const [, closing = ''] = CALLOUT_CLOSE.exec(line(index)) ?? [];
+        return closing.length >= colons.length;
+      };
       let closeLine = startLine + 1;
       while (
         closeLine < endLine &&
-        (isCode(closeLine) || !closing.test(line(closeLine)))
+        (isCode(closeLine) || !isClosing(closeLine))
       ) {
         closeLine += 1;
       }
