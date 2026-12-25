@@ -18,8 +18,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
  * (plugins/cardan/hooks/cardan-review.mjs) lets through a push that sends
  * only commits already on origin/main or origin/develop, also with a
  * redirection after it, and blocks one that sends a new commit. A release
- * (the version, changelog entries, documentation) on top of reviewed files
- * needs no review of its own. A review the
+ * (the version, changelog entries, documentation) on top of reviewed files, or of
+ * origin/develop or origin/main, needs no review of its own. A review the
  * reviewer names for a worktree of the session's repository counts, also one
  * under `.claude/worktrees/`, and every repository one review names. A
  * project worktree under `.claude/worktrees/` that git ignores gets
@@ -250,6 +250,58 @@ describe('cardan-review gate', () => {
       release();
       expect(gate(RELEASE)).toBe(2);
     });
+
+    it('lets through the push of a release branch with the files of origin/develop', () => {
+      rmSync(join(repo, '.git/cardan-review'));
+      git('push', '-q', 'origin', 'HEAD:develop');
+      git('switch', '-qc', 'chore/release-1.0.0');
+      git('commit', '-q', '--allow-empty', '-m', 'Merge main');
+      expect(gate('git push -u origin chore/release-1.0.0')).toBe(0);
+    });
+
+    it.each([
+      'git push -u origin feat/x',
+      'git push origin feat/x:main',
+      'git push origin main feat/x',
+      'git push --all origin',
+    ])(
+      'blocks a push of another branch from a clean integration branch: %s',
+      (command) => {
+        rmSync(join(repo, '.git/cardan-review'));
+        git('push', '-q', 'origin', 'main');
+        git('switch', '-qc', 'feat/x');
+        writeFileSync(join(repo, 'app.ts'), 'export const more = true;\n');
+        git('commit', '-qam', 'More');
+        git('switch', '-q', 'main');
+        expect(gate(command)).toBe(2);
+      },
+    );
+
+    it('blocks a push of a commit whose change is only undone in the working tree', () => {
+      rmSync(join(repo, '.git/cardan-review'));
+      git('push', '-q', 'origin', 'main');
+      git('switch', '-qc', 'feat/x');
+      writeFileSync(join(repo, 'app.ts'), 'export const more = true;\n');
+      git('commit', '-qam', 'More');
+      writeFileSync(join(repo, 'app.ts'), 'export const fixed = true;\n');
+      expect(gate('git push -u origin feat/x')).toBe(2);
+    });
+
+    it.each(['main', 'develop'])(
+      'lets it through on top of origin/%s where no review is recorded',
+      (branch) => {
+        rmSync(join(repo, '.git/cardan-review'));
+        git('push', '-q', 'origin', `HEAD:${branch}`);
+        git('switch', '-qc', 'chore/release-1.0.1');
+        release();
+        expect(gate(RELEASE)).toBe(0);
+        git('commit', '-qam', 'Release 1.0.1');
+        expect(gate('git push -u origin chore/release-1.0.1')).toBe(0);
+
+        writeFileSync(join(repo, 'app.ts'), 'export const more = true;\n');
+        expect(gate(RELEASE)).toBe(2);
+      },
+    );
   });
 
   it.each([

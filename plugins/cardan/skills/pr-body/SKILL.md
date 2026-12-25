@@ -9,12 +9,22 @@ run "A project's cross-browser check" in
 
 Before you open a pull request into a project's `main` that deploys, raise
 `version` in `package.json` in its last commit, as "A project's version" in
-the same skill says; a release from `develop` raised it there already.
+the same skill says; a release from `develop` raises it on its release branch.
 
 Before you open any pull request that changes what a page loads, run the full
 browser suite once on its last commit, where the repository has one:
 `pnpm test:browser` (`--if-changed` in Cardan UI). A commit ran only the specs
 of what it changed, so a side effect on another page shows here.
+
+Before you open any pull request, run the SAST scan of Cardan CI once on its
+last commit: `cardan-sast --base <the branch it merges into>`, from the
+`cardan-ci` plugin (its `sast` skill has the rules; it scans cardan-ui too,
+whose own CI runs the same rules). Exit 1 is a finding the Gate blocks on: fix
+it in the code, through a review round; an exception only with the user's
+approval. Exit 2, or no such command, is no result: open the pull request, and
+say under "Verification" that the scan did not run and why. Never call it green.
+A release branch from `develop`, with only a version and a changelog of its own,
+needs no scan.
 
 Write the pull request description with these parts, in this order, and
 nothing else. Be concise: short fragments over full sentences, only what a
