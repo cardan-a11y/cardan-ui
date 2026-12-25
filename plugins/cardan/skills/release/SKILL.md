@@ -1,13 +1,33 @@
 ---
 name: release
-description: Release in a Cardan repository. In cardan-ui, a new version: version, changelog, migration notes, the plugin, review and pull request, and after the merge the tag, the GitHub Release with its scan report and a pull request per project that moves its pin. In a project that releases from develop (cardan-academy-nuxt, cardan-auditor-nuxt), uncommitted work first through its own reviewed PR into develop, then the pull request from develop into main with the merged PRs as its description, main back into develop after a hotfix, and the GitHub Release. In a project without develop (cardan-cms-nuxt, cardan-support-nuxt, cardan-all-access-nuxt), a GitHub Release per version merged into main.
+description: Release in a Cardan repository. In cardan-ui, a new version (version, changelog, migration notes, the plugin, review and pull request, then the tag and the GitHub Release with its scan report), and after it the projects the user ticked, in a fixed order: a pull request that moves the pin, staging where there is one, production after one approval per project, and the GitHub Release. In a project that releases from develop (cardan-academy-nuxt, cardan-auditor-nuxt), uncommitted work first through its own reviewed PR into develop, then one release PR into main that also raises the version. In a project without develop (cardan-cms-nuxt, cardan-support-nuxt, cardan-all-access-nuxt), a GitHub Release per version merged into main.
 disable-model-invocation: true
 ---
 
-Look at the repository first: `git remote get-url origin`. In cardan-ui,
-follow "Release Cardan UI". In a project with a `develop` branch, follow
+Start with `node "<plugin>/scripts/release-status.mjs"` (`<plugin>` is two
+levels above this skill's base directory). It fetches Cardan UI and every
+project beside it and prints what each still has to release, so a release
+that stopped halfway goes on where it was. A repository that is not checked
+out here, as in a cloud session, is named and left out.
+
+Then look at the repository: `git remote get-url origin`. In cardan-ui,
+follow "Release Cardan UI", or "Release the projects" when the status has
+nothing to release for cardan-ui and the branch holds no work, or when the
+user passed `projects`. In a project with a `develop` branch, follow
 "Release a project". In a project without one, follow "Release a project
 without `develop`". Each ends with "The GitHub Release and its scan".
+
+The user approves each merge into a `main`, one at a time. Ask in the
+AskUserQuestion questionnaire, with what they need to decide in the question
+itself: the link to the pull request, the result of its checks and what is
+still open.
+
+Every project requires the `cardan-ci / Gate` check, which starts when the
+label `ready-for-merge` is put on the pull request. The user puts it there,
+never an agent, also for a pull request into `develop`. Ask for it with the
+link to each pull request, once nothing more will be pushed to it: a push
+starts the Gate again. Then wait for the Gate (`gh pr checks <number> --watch`,
+in the background) before the merge. Cardan UI has no Gate.
 
 ## Release Cardan UI
 
@@ -148,7 +168,9 @@ projects. See changelog for details.`, without details: the changelog says what 
    `cardan:review` skill, without running the suites of step 6 again.
 9. **Pull request**: commit, push and open the PR against `main` with the
    `cardan:pr-body` skill, whose "Local review" names the release commit as
-   not reviewed, by that exception. Merge only when the user says so. After the
+   not reviewed, by that exception. Merge only when the user says so: ask it
+   once its checks passed, together with which projects follow (step 1 of
+   "Release the projects"). After the
    merge, go on with step 10; the next work starts on a new branch named
    for what it holds, cut from `main`.
 10. **Tag and GitHub Release**, right after the merge, as "The GitHub
@@ -157,28 +179,8 @@ projects. See changelog for details.`, without details: the changelog says what 
    then its section of `MIGRATION.md` (for a minor, its own notes: up to
    the first patch subsection), with relative links rewritten to
    `https://github.com/cardan-a11y/cardan-ui/blob/<version>/…`.
-11. **The projects' pins**, once the tag exists; a failed scan does not hold
-   them up unless the user says so. One pull request per project in
-   `test/projects.json`, one project at a time, with this checkout on the
-   merged `main`:
-   - **Branch**: the project branch that waits for this release, else
-     `chore/cardan-ui-<version>` cut from `origin/develop`, or from
-     `origin/main` where there is no `develop`. When a pull request that
-     moves the pin to an earlier version is still open, raise the pin on its
-     branch instead. A checkout with uncommitted changes that are not for
-     this release: leave it and name it to the user.
-   - **Pin**: in the production `extends` of `nuxt.config.ts`,
-     `github:cardan-a11y/cardan-ui#<version>`, and
-     `github:cardan-a11y/cardan-ui/auth#<version>` where it extends the auth
-     layer, always the same version: CI fails on two. Development and tests
-     keep `../cardan-ui`.
-   - **Changes**: what `MIGRATION.md` asks of this project in every version
-     after its old pin (without a pin yet, in this one), and nothing else besides the work that waited on the
-     branch. A `layer-ref` in its `ci.yml` goes.
-   - **Version**: in a project without `develop`, the pull request raises
-     the project's own version, as "A project's version" says.
-   - **Review, push and pull request** as the `cardan:review` and
-     `cardan:pr-body` skills describe. Merge only when the user says so.
+11. **The projects**, once the tag exists: "Release the projects" below, after
+   step 12. A failed scan does not hold them up unless the user says so.
 12. **Notion**: after the tag, the issues on the release PR's `Notion:`
    line go live as the `cardan:notion-issue` skill's "The Notion issue
    follows the work" describes. A commit without a `Notion:` line leaves its issue off that
@@ -195,15 +197,87 @@ projects. See changelog for details.`, without details: the changelog says what 
    PR as its link, so that box does not keep the issue from Done. That
    skill's sweep runs the same query for a release merged in GitHub.
 
+## Release the projects
+
+From cardan-ui, on the merged `main`, in this order: CMS, All-Access, Academy,
+Auditor, Support. Support comes last because it publishes the Auditor's
+release notes. Preparing goes side by side; production goes one project at a
+time.
+
+1. **Choose**: one multi-select question, "Which projects get Cardan UI
+   <version>?", with four options, the most a question takes: CMS, All-Access,
+   Academy, and Auditor with Support. Each option's description is what the
+   status says that project waits for. A tick is the user's go for everything
+   before production: the project's pull request into `develop`, a staging
+   deploy, merges once the user labelled it, its checks passed and no
+   Important finding is open. A
+   project that is not ticked is left alone and named in the report.
+2. **Prepare every ticked project at once**. A project where only the pin moves
+   you do yourself. One where `MIGRATION.md` asks for changes, or whose branch
+   holds work that waited, goes to an agent of its own, which edits, runs the
+   checks, and then stops and reports: it commits nothing. Browser suites
+   still run one at a time.
+   - **Branch**: the project branch that waits for this release, else
+     `chore/cardan-ui-<version>` cut from `origin/develop`, or from
+     `origin/main` where there is no `develop`. When a pull request that
+     moves the pin to an earlier version is still open, raise the pin on its
+     branch instead. A checkout with uncommitted changes that are not for
+     this release: leave it and name it to the user.
+   - **Pin**: in the production `extends` of `nuxt.config.ts`,
+     `github:cardan-a11y/cardan-ui#<version>`, and
+     `github:cardan-a11y/cardan-ui/auth#<version>` where it extends the auth
+     layer, always the same version: CI fails on two. Development and tests
+     keep `../cardan-ui`.
+   - **Changes**: what `MIGRATION.md` asks of this project in every version
+     after its old pin (without a pin yet, in this one), and nothing else besides the work that waited on the
+     branch. A `layer-ref` in its `ci.yml` goes.
+   - **Version**: without `develop`, this pull request is the release and raises
+     the project's version, as "A project's version" says. With `develop` it
+     leaves the version alone: the release PR raises it.
+   - **Support** also gets the Auditor's release notes in this pull request,
+     from the list of step 2 of "Release a project" for the Auditor. When the
+     Auditor is not released, the notes stay out.
+   - **Checks**: step 6 of "Release Cardan UI" ran the project's suites
+     against this layer (`pnpm test:projects`); when that was in an earlier
+     session, its result is in the release PR's description. When the
+     branch it tested differs from this one only in
+     the pin, the version and the changelog, run `pnpm run lint` and leave the
+     rest to CI, which tests and builds against the tag; also the full
+     browser suite the `cardan:pr-body` skill asks for. Otherwise run the
+     project's checks and its browser suite here.
+3. **Review them in one round**: one `cardan:cardan-reviewer` whose brief names
+   every prepared repository. Then commit, push and open each pull request with
+   the `cardan:pr-body` skill, and ask the user once to label them all, with
+   one list of links.
+4. **Staging**, for each project with `develop`: merge its pull request into
+   `develop` as step 1 allows, `git fetch origin`, then "Release a project"
+   from step 2 up to the
+   question whether to merge. Don't wait for it before going on with an
+   earlier project's production.
+5. **Production, one project at a time, in the order above**: when its checks
+   passed, ask the user whether to merge. A release PR from `develop` has no
+   label yet: the same question asks for it, and the merge follows once the
+   Gate passed. After the merge, publish the GitHub
+   Release and go on with the next project while its scan runs in the
+   background. Support merges only after the Auditor's production deploy
+   succeeded.
+6. **Close**: when every scan has finished, run the status script again and
+   report its output with the links to the releases, and what was left and why.
+
+A finding, a failed check or a refused merge stops that project only: tell the
+user, go on with the next one, and come back to it before the close. When the
+Auditor stops, so do its release notes in Support.
+
 ## Release a project
 
 `main` is production, `develop` is staging. Every change reaches `develop`
-through a reviewed pull request, so a release is one pull request from
-`develop` into `main` with no code of its own, and it needs no review: the
-review hook lets a PR from a branch with nothing uncommitted or unpushed
-through, and a push that sends only commits already on `origin/main` or
-`origin/develop`, each as a command of its own. Work that has not reached
-`develop` yet goes there first, as part of the release (step 1).
+through a reviewed pull request. A release is one pull request into `main`
+from a branch that is `develop` plus one commit with the version and the
+changelog. That commit does not go back into `develop`, which would be a pull
+request and a staging build for nothing: the version in `package.json` on
+`develop` is therefore behind, and the version is read from `main`. Work that
+has not reached `develop` yet goes there first, as part of the release
+(step 1).
 
 1. **Stand on develop**: `git fetch origin`, then look at `git status`:
    - On `develop` with uncommitted changes: they are the last work of this
@@ -232,33 +306,52 @@ origin/main..origin/develop` lists one line per pull request merged into
    commit). Take each PR's title from `gh pr view <number> --json title`
    where the subject only names its number. Leave out a "Bring main into
    develop" merge (step 4). Nothing to release when the list is empty.
-3. **Open the release PR**: first do the steps of its own that the
-   project's CLAUDE.md lists for a release, such as a version bump or
-   release notes elsewhere, each through its own pull request as that
-   CLAUDE.md describes. Run "A project's cross-browser check". Check that
-   the version on `origin/develop` is
-   higher than on `origin/main` ("A project's version"), then
-   `gh pr create --base main --head develop`, titled `Release <version>`.
-   The description is a list with one bullet per merged PR, as
-   `#<number> <title>`, in the order they were merged, then a line that says
-   what to check on production, one with the result of the cross-browser
-   check, a `Notion:` line with the issues on those
-   PRs' `Notion:` lines, and the attribution line the session was given. Merge only when the user says
-   so, with a merge commit, never a squash: a squash makes `main` and
-   `develop` diverge and the next release shows the old commits again.
+3. **Open the release PR**:
+   - Do the steps of its own that the project's CLAUDE.md lists for a release,
+     such as release notes elsewhere, and run "A project's cross-browser
+     check" on `origin/develop`.
+   - `git switch --no-track -c chore/release-<version> origin/develop`, then
+     `git merge --no-edit origin/main`, which brings in the version and the
+     changelog of the release before it. When `package.json` conflicts, since
+     a line beside `version` changed too, keep the higher
+     version and `develop`'s other line.
+   - Raise the version ("A project's version"), unless `develop` already has
+     a higher one than `main`: then keep that. Add the changelog entry
+     ("A project's changelog"), in one commit, `Release <version>: version and
+changelog`; there is none when neither changes a file. The review
+     hook lets the commit and the push through, since the branch differs from
+     `origin/develop` in nothing else. When it blocks, `main` holds something
+     that `develop` lacks, such as a hotfix: do step 4 first.
+   - `gh pr create --base main`, titled `Release <version>`. The description
+     is a list with one bullet per merged PR, as `#<number> <title>`, in the
+     order they were merged, then a line that says what to check on
+     production, one with the result of the cross-browser check, a `Notion:`
+     line with the issues on those PRs' `Notion:` lines, and the attribution
+     line the session was given.
+   - While its checks run, do the project's own check of staging, such as the
+     Academy's `smoke-test` skill (in its checkout,
+     `.claude/skills/smoke-test/SKILL.md`), and add its result to the description. A fix goes
+     through its own pull request into `develop`; then merge `origin/develop`
+     into the release branch and add the fix to the list.
+   - Merge only when the user says so, once both passed, with a merge commit,
+     never a squash: a squash makes `main` and `develop` diverge and the next
+     release shows the old commits again. Then delete the release branch and
+     `git switch develop`.
+
+   What merges into `develop` after the branch was cut waits for the next
+   release.
 4. **Bring main back into develop only after a hotfix** merged into
    `main`, so staging and the next release have it too. Not after a
-   release: `main` then differs from `develop` by a merge commit alone.
-   After `git fetch origin`, `git log --no-merges --oneline
-origin/develop..origin/main` lists the commits `develop` lacks; when it
+   release: `main` then has only the version and the changelog on top.
+   After `git fetch origin`, `git log --no-merges --oneline --invert-grep
+--grep='^Release [0-9.]*: version and changelog' origin/develop..origin/main` lists the commits `develop` lacks; when it
    is empty there is nothing to bring back. Otherwise stand on an
    up-to-date `develop` (`git switch develop`, `git pull --ff-only origin
 develop`), so the review hook lets the pull request through, and open it:
    `gh pr create --base develop --head main --title "Bring main into
 develop" --body "Hotfix #<number>, back into develop."`, with the
    attribution line the session was given under it. When `main` conflicts
-   with `develop`, such as on the version both raised (keep the higher),
-   merge `origin/main` into a branch
+   with `develop`, merge `origin/main` into a branch
    `chore/main-into-develop` cut from `origin/develop`, resolve it there,
    run a review round on it and open the pull request from that branch.
    Merge only when the user says so, with a merge commit.
@@ -278,9 +371,9 @@ develop" --body "Hotfix #<number>, back into develop."`, with the
 
 ### Work for the release
 
-The work's own pull request into `develop`, and the release's own pull
-requests, before step 2. The user is asked once, in step 5, apart from the
-questions step 1 and the review round may raise.
+The work's own pull request into `develop`, before step 2. The user is asked
+once, in step 4, apart from the questions step 1 and the review round may
+raise.
 
 1. **Bring the branch up to date** before the review, so the reviewer
    sees the tree that is pushed: `git stash --include-untracked`,
@@ -296,22 +389,12 @@ questions step 1 and the review round may raise.
    `cardan:pr-body` skill, after the report of that skill's step 6.
    When `develop` moves on during the review, leave the branch as it is: a
    rebase now changes the reviewed tree and needs another review round.
-4. **The release's own pull requests**: the ones the project's CLAUDE.md
-   lists for a release (see step 3 of "Release a project"), such as the
-   version bump and the release notes. Write them from the PRs that
-   step 2 lists plus this one, which is not merged yet. Neither needs a
-   review round when the work was reviewed in this checkout: the hook lets
-   through a change of only the `version` in `package.json` and
-   documentation since the last review (the `cardan:review` skill's
-   exceptions). When it blocks, run the round as in step 2.
-5. **Merge into develop**: ask the user once whether to merge the PRs into
-   `develop`, this one and the version bump (a staging deploy, not
-   production), and merge them the way the repository's history does (a
-   merge commit when `git log` shows "Merge pull request"). Release notes
-   that are published when they merge wait for production, as the
-   project's CLAUDE.md says. Then `git switch develop`,
-   `git pull --ff-only origin develop`, and go on with step 2; in step 3
-   the project's own steps are then done, the cross-browser check is not.
+4. **Merge into develop**: ask the user whether to merge it into
+   `develop` (a staging deploy, not production), unless their tick in "Release
+   the projects" covers it, and merge it the way the repository's history does (a
+   merge commit when `git log` shows "Merge pull request"). Then
+   `git switch develop`, `git pull --ff-only origin develop`, and go on with
+   step 2.
 
 ## Release a project without `develop`
 
@@ -376,12 +459,11 @@ its `README.md`, which the playground shows.
   says otherwise. When `origin/main` has none yet, the branch keeps the one
   it brings: cardan-cms-nuxt and cardan-support-nuxt start at 1.0.0, in the
   pull request that pins Cardan UI 2.10.0.
-- **Where**: a release from `develop` raises it on `develop`, through a pull
-  request of its own before the release PR. A hotfix, and every pull request
+- **Where**: a release from `develop` raises it on the release branch, in the
+  release PR. A hotfix, and every pull request
   in a project without `develop`, raises it itself.
 - **Who**: the session that opens the pull request, in the last commit before
-  it does, with the changelog entry where the project keeps a changelog (its
-  own `release` skill or CLAUDE.md says how). On a Dependabot pull request
+  it does, with its entry in the changelog ("A project's changelog"). On a Dependabot pull request
   into `main`, the session that merges it does this first.
 - **Before the merge**, after a `git fetch`: the pull request's version must
   be higher than `git show origin/main:package.json` has. When another one
@@ -391,8 +473,35 @@ its `README.md`, which the playground shows.
 - **After a merge that forgot it**: a pull request into `main` from
   `chore/release-<version>`, cut from `origin/main`, with only the version
   and its changelog entry. Its release covers the forgotten merge too, and
-  names both in its notes. In a project with `develop`, `main` then goes
-  back into `develop`, as after a hotfix.
+  names both in its notes.
+
+## A project's changelog
+
+Only in a project with a `CHANGELOG.md` at its root. The newest release is on
+top, under the `# Changelog` heading; add above the previous entry:
+
+```markdown
+## <version> – <today, YYYY-MM-DD>
+
+- <what changed for the people who use it> (#<PR>)
+```
+
+- One bullet per pull request in the release, in merge order: for a release
+  from `develop` the list of its step 2, otherwise those merged into `main`
+  since the previous entry and this pull request itself.
+- Each bullet is a change that someone who uses the project notices (its
+  CLAUDE.md says who that is), in English, in one short sentence, not the PR
+  title as is. A PR with only technical changes gets a plain bullet too
+  ("Dependencies updated").
+- Leave out a "Bring main into develop" merge, a pull request that only raises
+  the version, and one that has a bullet already.
+- This pull request's own number is known once it is open. Before that, take
+  the next one GitHub gives (`gh api
+"repos/{owner}/{repo}/issues?state=all&per_page=1" --jq '.[0].number'`, plus
+  one) and check it afterwards.
+- An entry that exists for this version is updated, not added again. When the
+  version skips a number, an earlier merge missed its entry: add it, with the
+  date of that merge.
 
 ## The GitHub Release and its scan
 

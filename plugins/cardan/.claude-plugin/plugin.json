@@ -1,5 +1,5 @@
 {
   "name": "cardan",
-  "description": "The shared Claude Code setup of the Cardan Nuxt projects: the frontend guidelines, the local review before every commit (the reviewer agents and their hook, which also links a project worktree to ../cardan-ui), release and PR skills, a Playwright MCP server for browser checks, Nuxt's documentation MCP server, a browser check in Chrome for the review round and in Chrome, Firefox and WebKit for the release, and a script that starts a project's dev server and API on its port pair.",
+  "description": "The shared Claude Code setup of the Cardan Nuxt projects: the frontend guidelines, the local review before every commit (the reviewer agents and their hook, which also links a project worktree to ../cardan-ui), release and PR skills, a Playwright MCP server for browser checks, Nuxt's documentation MCP server, a browser check in Chrome for the review round and in Chrome, Firefox and WebKit for the release, a script that starts a project's dev server and API on its port pair, and one that prints what Cardan UI and each project still have to release.",
   "author": { "name": "Cardan", "url": "https://cardan.com" }
 }

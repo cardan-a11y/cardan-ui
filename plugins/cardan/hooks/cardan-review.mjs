@@ -190,6 +190,28 @@ function releaseOnly(root, reviewed, tree) {
   }
 }
 
+function sameTree(root, ref, tree) {
+  try {
+    return git(root, 'rev-parse', `${ref}^{tree}`) === tree;
+  } catch {
+    return false;
+  }
+}
+
+// The tree a command sends or records; undefined for a push of anything but the checked-out commit
+function outgoingTree(root, matched, argsAfter, tree) {
+  if (!/\bpush$/.test(matched)) return tree;
+  try {
+    const head = git(root, 'rev-parse', 'HEAD');
+    const sources = pushSources(argsAfter);
+    return sources?.every((source) => git(root, 'rev-parse', source) === head)
+      ? git(root, 'rev-parse', 'HEAD^{tree}')
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function isSetup(file) {
   return (
     /^(plugins|\.claude-plugin|\.claude)\//.test(file) || isInstructions(file)
@@ -326,6 +348,17 @@ function gate() {
   if (marker === tree) return;
   if (single && marker && releaseOnly(root, marker, tree)) return;
 
+  // What is on an integration branch was reviewed on its way there
+  const outgoing = single && outgoingTree(root, match[0], rest, tree);
+  if (
+    outgoing &&
+    ['origin/develop', 'origin/main'].some(
+      (ref) =>
+        sameTree(root, ref, outgoing) || releaseOnly(root, ref, outgoing),
+    )
+  )
+    return;
+
   block(
     'Blocked: the files as they are now have not been reviewed. Run the ' +
       'cardan:cardan-reviewer agent as the cardan:review skill describes (load it with the Skill ' +
@@ -333,7 +366,7 @@ function gate() {
       '.claude-plugin/, .claude/, CLAUDE.md or REVIEW.md alone; it records the reviewed state when it ' +
       'finishes, and any change after that needs a new review. Only a change to documentation alone ' +
       '(Markdown outside plugins/ and .claude/, other than CLAUDE.md and REVIEW.md), a release on top of reviewed files ' +
-      '(only the version in package.json, entries of the changelog page and documentation changed since the last review), ' +
+      '(only the version in package.json, entries of the changelog page and documentation differ from the last review, origin/develop or origin/main), ' +
       'a PR from a branch with nothing uncommitted or unpushed, and a ' +
       'push that sends only commits already on origin/main or origin/develop need none, each ' +
       'as a command of its own. ' +

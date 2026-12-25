@@ -16,7 +16,7 @@ const plain = [
 // `pnpm test:tooling`, not `pnpm test`; CI runs both
 const tooling = [
   'test/{harness,look,projectTypes}.test.ts',
-  'test/claude-plugin/cardan-review.test.ts',
+  'test/claude-plugin/{cardan-review,release-status}.test.ts',
 ];
 
 // One playground app per worker for these files (CLAUDE.md, Tests); a module
