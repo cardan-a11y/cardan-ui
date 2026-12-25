@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  alertLine,
   deploys,
   inLayer,
   nextSteps,
@@ -64,6 +65,32 @@ describe('release-status', () => {
         '.github/workflows/ci.yml',
       ].filter(deploys),
     ).toEqual([]);
+  });
+
+  it('names high and critical alerts in one line, with the branch they are on', () => {
+    const alert = (name: string, severity: string, number: number) => ({
+      dependency: { package: { name } },
+      security_advisory: { severity },
+      html_url: `https://github.com/o/r/security/dependabot/${number}`,
+    });
+    const alerts = [
+      alert('tar', 'high', 1),
+      alert('tar', 'high', 2),
+      alert('h3', 'critical', 3),
+    ];
+    expect(alertLine(alerts, 'main')).toBe(
+      'security alerts: tar (high), h3 (critical) (https://github.com/o/r/security/dependabot)',
+    );
+    expect(alertLine(alerts, 'develop')).toContain('alerts on develop: ');
+  });
+
+  it('is silent without alerts, and says so when GitHub refuses them', () => {
+    expect(alertLine([], 'main')).toBeUndefined();
+    expect(alertLine(undefined, 'main')).toContain('could not be read');
+  });
+
+  it('asks no version for a merge of only the lockfile and ranges', () => {
+    expect(['package.json', 'pnpm-lock.yaml'].filter(inLayer)).toEqual([]);
   });
 
   it('tells a file of the layer from the plugin, CI and the playground', () => {

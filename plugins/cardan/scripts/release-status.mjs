@@ -27,8 +27,7 @@ const NOT_DEPLOYED = [
   /^(docs|\.claude|\.cursor|\.github)\//,
   /^\.(mcp\.json|env\.example|semgrepignore|semgrep-exceptions\.toml)$/,
 ];
-const LAYER =
-  /^((app|auth|i18n|modules|server|test)\/|nuxt\.config\.ts$|pnpm-lock\.yaml$)/;
+const LAYER = /^((app|auth|i18n|modules|server|test)\/|nuxt\.config\.ts$)/;
 
 /** Whether a change to this file of a project deploys it */
 export const deploys = (file) =>
@@ -58,6 +57,21 @@ export function nextSteps(state, layerVersion) {
   return steps;
 }
 
+/** The line on open high and critical Dependabot alerts, undefined when there are none */
+export function alertLine(alerts, branch) {
+  if (!alerts) return 'Dependabot alerts could not be read';
+  if (!alerts.length) return undefined;
+  const names = new Set(
+    alerts.map(
+      ({ dependency, security_advisory: { severity } }) =>
+        `${dependency.package.name} (${severity})`,
+    ),
+  );
+  const on = branch === 'develop' ? ' on develop' : '';
+  const url = alerts[0].html_url.replace(/\/\d+$/, '');
+  return `security alerts${on}: ${[...names].join(', ')} (${url})`;
+}
+
 const run = async (cwd, command, ...args) =>
   (
     await promisify(execFile)(command, args, {
@@ -71,32 +85,39 @@ async function readRepository(dir, { tagOf, counts, isProject }) {
   await run(dir, 'git', 'fetch', '--quiet', '--prune', '--tags', 'origin');
   const show = (ref, file) => run(dir, 'git', 'show', `${ref}:${file}`);
 
-  const [manifest, config, develop, tags, releases, pulls] = await Promise.all([
-    show('origin/main', 'package.json'),
-    show('origin/main', 'nuxt.config.ts'),
-    run(dir, 'git', 'branch', '-r', '--list', 'origin/develop'),
-    run(dir, 'git', 'tag', '--list'),
-    run(
-      dir,
-      'gh',
-      'release',
-      'list',
-      '--limit',
-      '100',
-      '--json',
-      'tagName,isPrerelease',
-    ),
-    run(
-      dir,
-      'gh',
-      'pr',
-      'list',
-      '--limit',
-      '100',
-      '--json',
-      'number,title,url,baseRefName,author',
-    ),
-  ]);
+  const [manifest, config, develop, tags, releases, pulls, alerts] =
+    await Promise.all([
+      show('origin/main', 'package.json'),
+      show('origin/main', 'nuxt.config.ts'),
+      run(dir, 'git', 'branch', '-r', '--list', 'origin/develop'),
+      run(dir, 'git', 'tag', '--list'),
+      run(
+        dir,
+        'gh',
+        'release',
+        'list',
+        '--limit',
+        '100',
+        '--json',
+        'tagName,isPrerelease',
+      ),
+      run(
+        dir,
+        'gh',
+        'pr',
+        'list',
+        '--limit',
+        '100',
+        '--json',
+        'number,title,url,baseRefName,author',
+      ),
+      run(
+        dir,
+        'gh',
+        'api',
+        'repos/{owner}/{repo}/dependabot/alerts?state=open&severity=high,critical&per_page=100',
+      ).then(JSON.parse, () => undefined),
+    ]);
 
   const { version } = JSON.parse(manifest);
   const tag = version && tagOf(version);
@@ -134,6 +155,8 @@ async function readRepository(dir, { tagOf, counts, isProject }) {
         )
       : 0,
     pulls: JSON.parse(pulls).filter(({ author }) => !author.is_bot),
+    // GitHub reads the alerts from the default branch
+    alerts: alertLine(alerts, develop ? 'develop' : 'main'),
   };
 }
 
@@ -142,6 +165,7 @@ function print(name, state, steps) {
   console.log(`${name}: ${state.version ?? 'no version'}${pin} on main`);
   for (const step of steps.length ? steps : ['up to date'])
     console.log(`  - ${step}`);
+  if (state.alerts) console.log(`  - ${state.alerts}`);
   for (const { number, title, url, baseRefName } of state.pulls)
     console.log(`  - open: #${number} ${title} → ${baseRefName} (${url})`);
 }
