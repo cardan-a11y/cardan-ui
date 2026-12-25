@@ -1,5 +1,5 @@
-# Monthly npm updates: minor and patch in one PR; majors are done by hand.
-# Security updates are a repository setting, not this file: they arrive as their own PR.
+# npm: no version updates, which go along with a release (/cardan:release).
+# Security updates are a repository setting, which the limit of 0 leaves on.
 version: 2
 
 updates:
@@ -9,17 +9,7 @@ updates:
       interval: monthly
       time: '06:00'
       timezone: Europe/Amsterdam
-    cooldown:
-      default-days: 7
-    ignore:
-      - dependency-name: '*'
-        update-types:
-          - version-update:semver-major
-    groups:
-      npm-minor-and-patch:
-        update-types:
-          - minor
-          - patch
+    open-pull-requests-limit: 0
 
   # The workflows pin actions to a commit SHA; this moves the pins.
   - package-ecosystem: github-actions

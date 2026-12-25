@@ -8,7 +8,8 @@ Start with `node "<plugin>/scripts/release-status.mjs"` (`<plugin>` is two
 levels above this skill's base directory). It fetches Cardan UI and every
 project beside it and prints what each still has to release, so a release
 that stopped halfway goes on where it was. A repository that is not checked
-out here, as in a cloud session, is named and left out.
+out here, as in a cloud session, is named and left out. An open high or
+critical alert it shows goes first, as "Dependency updates" says.
 
 Then look at the repository: `git remote get-url origin`. In cardan-ui,
 follow "Release Cardan UI", or "Release the projects" when the status has
@@ -41,14 +42,20 @@ Every merge into `main` that changes the layer is a version of its own with
 its own tag, also on the same day: a project pinned to a tag never gets a
 fix that joins that version later. The layer is what a project loads or its
 tests import: `app`, `auth`, `i18n`, `modules`, `server`, `test`,
-`nuxt.config.ts` and the dependencies. A merge of only the plugin, CI,
-documentation or the playground needs no version.
+and `nuxt.config.ts`. A merge of only the plugin, CI, documentation or the
+playground needs no version, nor does one that only moves ranges in
+`package.json` and the lockfile, which a project does not build with. A
+package that is added or removed, or a range `MIGRATION.md` asks the projects
+to follow, does; the status script does not see those, so look at the diff of
+`package.json` since the last tag.
 
 When the `version` on `origin/main` is 2.10.0 or higher and `gh release view
 <version>` does not find it, that release was merged but not finished: go on
 at step 10 for it before anything else.
 
-1. **Version**: set `version` in `package.json`.
+1. **Updates, then the version**: do "Dependency updates", so the checks and
+   the review run once over everything. Then set `version` in `package.json`;
+   with updates only after their commit (step 9).
 2. **Changelog**: add a `<ChangelogEntry v="<version>" date="<today>">`
    above the previous one in `.playground/pages/changelog.vue`, one `<li>`
    per change, in the voice of the entries there.
@@ -56,8 +63,8 @@ at step 10 for it before anything else.
    that extends the layer must do, or a change that can break it; the
    changelog lists every change, so the notes leave the rest out. That is: new tokens for `main.css`, renamed
    props or classes, behaviour that changes for stored content, modules or
-   CSP hosts a project needs. A plugin change is not a migration note: the
-   projects pick it up by themselves (step 5). A patch release is
+   CSP hosts a project needs, a package or range it has to follow. A plugin
+   change is not a migration note: the projects pick it up by themselves (step 5). A patch release is
    a `### <version>` subsection in the current minor's section: below the
    minor's own notes, which are everything before its first patch
    subsection, and above the previous patch. A minor release is a new
@@ -89,8 +96,8 @@ projects. See changelog for details.`, without details: the changelog says what 
    `plugins/cardan-browsers/.mcp.json`, when a newer `@playwright/mcp` is
    wanted.
 6. **Checks**, after steps 1 to 5, so they run on the files the release
-   commits. In this order, since the two browser steps are the long ones
-   and never run side by side:
+   commits (only the version may follow). In this order, since the two
+   browser steps are the long ones and never run side by side:
    - `pnpm run lint`, `pnpm run typecheck`, `pnpm test` and
      `pnpm test:tooling`.
    - `node .github/scripts/semgrep-pins.mjs`: `.github/semgrep`, which the
@@ -158,7 +165,7 @@ projects. See changelog for details.`, without details: the changelog says what 
    before the release commit; the PR description lists the ≠ rows and
    their fate. A branch that changes nothing a page loads skips it, and the
    PR says so.
-8. **Review**: none when the fixes on the
+8. **Review**: a round when there are updates. None when the fixes on the
    branch were reviewed in this checkout and the release changes only the
    version in `package.json`, entries of the changelog page and
    documentation: the hook lets that commit and its push through (the
@@ -166,7 +173,8 @@ projects. See changelog for details.`, without details: the changelog says what 
    changed since the last review, such as a CLAUDE.md or a rule file from
    step 4, or the fix was reviewed elsewhere: run the round of the
    `cardan:review` skill, without running the suites of step 6 again.
-9. **Pull request**: commit, push and open the PR against `main` with the
+9. **Pull request**: commit the updates on their own, set the version, commit
+   the release, push and open the PR against `main` with the
    `cardan:pr-body` skill, whose "Local review" names the release commit as
    not reviewed, by that exception. Merge only when the user says so: ask it
    once its checks passed, together with which projects follow (step 1 of
@@ -231,8 +239,11 @@ time.
    - **Changes**: what `MIGRATION.md` asks of this project in every version
      after its old pin (without a pin yet, in this one), and nothing else besides the work that waited on the
      branch. A `layer-ref` in its `ci.yml` goes.
+   - **Updates**: "Dependency updates", whose step 2 every ticked project
+     does, also within its week.
    - **Version**: without `develop`, this pull request is the release and raises
-     the project's version, as "A project's version" says. With `develop` it
+     the project's version, as "A project's version" says, after the commit of
+     the updates. With `develop` it
      leaves the version alone: the release PR raises it.
    - **Support** also gets the Auditor's release notes in this pull request,
      from the list of step 2 of "Release a project" for the Auditor. When the
@@ -243,10 +254,13 @@ time.
      branch it tested differs from this one only in
      the pin, the version and the changelog, run `pnpm run lint` and leave the
      rest to CI, which tests and builds against the tag; also the full
-     browser suite the `cardan:pr-body` skill asks for. Otherwise run the
-     project's checks and its browser suite here.
+     browser suite the `cardan:pr-body` skill asks for. When it also has
+     updates, add `pnpm run typecheck` and `pnpm run test:layer`, and still
+     leave the production build to CI. Otherwise run the project's checks and
+     its browser suite here.
 3. **Review them in one round**: one `cardan:cardan-reviewer` whose brief names
-   every prepared repository. Then commit, push and open each pull request with
+   every prepared repository. Then commit (the updates on their own, first),
+   push and open each pull request with
    the `cardan:pr-body` skill, and ask the user once to label them all, with
    one list of links.
 4. **Staging**, for each project with `develop`: merge its pull request into
@@ -379,13 +393,15 @@ raise.
    sees the tree that is pushed: `git stash --include-untracked`,
    `git rebase origin/develop`
    (a fast-forward for a branch without commits of its own), then
-   `git stash pop`, and resolve a conflict before going on.
+   `git stash pop`, and resolve a conflict before going on. Then do
+   "Dependency updates" on it.
 2. **Checks, review and browser check** as the `cardan:review` skill
    describes, against `origin/develop`, with
    the fixes and the re-review they lead to. A finding outside the
    change, such as one in Cardan UI or a third-party component, is
    reported to the user, who decides whether and where it is fixed.
-3. **Commit, push and open the PR** into `develop` with the
+3. **Commit** (the updates on their own), **push and open the PR** into
+   `develop` with the
    `cardan:pr-body` skill, after the report of that skill's step 6.
    When `develop` moves on during the review, leave the branch as it is: a
    rebase now changes the reviewed tree and needs another review round.
@@ -400,7 +416,9 @@ raise.
 
 Every merge into `main` that deploys is a release; its pull request went
 through review like any other. Run this after the merge. While the pull
-request is still open, first see to its version ("A project's version") and,
+request is still open, first do "Dependency updates" on its branch, with a
+review round and a commit of their own, then see to its version ("A
+project's version") and,
 when its description does not mention it, to "A project's cross-browser
 check"; merge only when the user says so.
 
@@ -442,6 +460,75 @@ component is reported to the user, not worked around. The description says
 which browsers ran, or why it was skipped, and lists the ≠ rows and their
 fate: under "Local review", or in a release PR on a line below its list.
 
+## Dependency updates
+
+Patch and minor updates go along with a release that happens anyway, in
+cardan-ui and in a project. They add no question, version, scan or pull request
+of their own: in a project they join a pull request that is still open and
+that the user has not labelled `ready-for-merge` yet, also when its own work
+was reviewed before. Without one they wait for the next release.
+
+1. **When**: the last commit on the lockfile is more than seven days old:
+   `git log -1 --format=%cs origin/main -- pnpm-lock.yaml`, on
+   `origin/develop` where there is one. Otherwise skip steps 3 and 4. A hotfix
+   skips all of this.
+2. **The layer's packages**, only in a project ticked in "Release the
+   projects": give each package that both list the range it has in the new
+   Cardan UI version (`git show <version>:package.json` in cardan-ui), never a
+   lower one, do what `MIGRATION.md` asks, and run `pnpm install`.
+3. **The rest**: `pnpm update`, without `--latest`. Majors and minors of
+   `0.x` packages never go along. In a project, a package the layer lists
+   too stays within the range of the Cardan UI version it pins.
+   `minimumReleaseAge` stays unset: pnpm's default holds back versions younger
+   than 24 hours, and an explicit value makes the install fail instead. Take
+   out an old `minimumReleaseAgeExclude` entry.
+4. **Low and medium alerts**: read `pnpm audit --json`. Take out each entry
+   under `overrides` in `pnpm-workspace.yaml` that was there for an advisory
+   and without which the audit stays clean; for what is left, add one with the
+   patched version and a comment that names the advisory and the parent.
+   Report none of them.
+5. **Checks**: the release's own, with the browser suites in full. When one
+   fails, and passes without the updates, drop the update and leave the code
+   as it is: go back to the old `package.json`, `pnpm-lock.yaml` and
+   `pnpm-workspace.yaml`, and split the batch
+   (`pnpm update <names>`, running only the check that failed) until the
+   package is found. It keeps its old version; the rest goes on, and the
+   checks run once more on what is left.
+6. **A Notion issue for each dropped package**, without a question, written as
+   the `cardan:notion-issue` skill says: the package, the version it stays on
+   and the one that breaks, the check with its error, and the code that has to
+   change. An open issue for that package is updated, not added again. With the
+   Notion connector off, the report has the text instead. It goes in the
+   database of the repository whose code breaks:
+   - [Cardan UI Issues](https://app.notion.com/p/1d5f6725769b40e8a9929b603b8dcd99)
+   - [CMS Issues](https://app.notion.com/p/f5b9ba6e9d3942569ac8da398282c099)
+   - [All Access Issues](https://app.notion.com/p/a10d8f51f54d4e559810d0f8a9da690c)
+   - [Academy Issues](https://app.notion.com/p/83d88f9f965f4eb399dce9692d48e2f0)
+   - [Auditor Issues](https://app.notion.com/p/4a3b24ca6d934e20bb4b232475f9facd)
+   - [Cardan Support Issues](https://app.notion.com/p/5f4b528137c64f13a51b5f231fe99129)
+7. **Review and commit**: the updates stay uncommitted until the release's
+   review round, then go in as one commit, `Update dependencies`. Raise the
+   version only after it: the review hook lets a version through on top of
+   reviewed files.
+8. **Report**, in the release's final report: one line with the majors, the
+   `0.x` minors, the exact pins and the `packageManager` that are behind
+   (`pnpm outdated`, `npm view pnpm version`), and the links to the issues of
+   step 6. TypeScript stays on 6 until Nuxt's ESLint setup supports 7. After
+   the merge, name a Dependabot pull request that is still open and that the
+   update made redundant.
+
+**A high or critical alert**, which the status script shows: find out whether
+the vulnerable code reaches production or handles untrusted input.
+
+- It does: the fix gets a patch release of its own right away, in a project
+  with `develop` up to and including `main`. It may change code, and it may
+  pass the 24 hours with a `minimumReleaseAgeExclude` entry, which the next
+  update takes out.
+- It does not: the release goes on, with the reason in its pull request.
+
+An alert on a transitive package often has no pull request from Dependabot,
+because the parent does not allow the patched version: it takes an override.
+
 ## A project's version
 
 Every merge into a project's `main` that deploys raises `version` in
@@ -463,8 +550,9 @@ its `README.md`, which the playground shows.
   release PR. A hotfix, and every pull request
   in a project without `develop`, raises it itself.
 - **Who**: the session that opens the pull request, in the last commit before
-  it does, with its entry in the changelog ("A project's changelog"). On a Dependabot pull request
-  into `main`, the session that merges it does this first.
+  it does, with its entry in the changelog ("A project's changelog"). On a
+  Dependabot security update into `main` (a project without `develop`), the
+  session that merges it does this first.
 - **Before the merge**, after a `git fetch`: the pull request's version must
   be higher than `git show origin/main:package.json` has. When another one
   took the number first, git merges the two without a conflict: merge
