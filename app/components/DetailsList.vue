@@ -127,7 +127,6 @@ const style = computed<StyleValue>(() => {
       > .cardan-details-item {
       grid-template-columns: subgrid;
       column-gap: normal;
-      align-items: baseline;
 
       > .cardan-details-item-term {
         grid-column: 1;
@@ -146,7 +145,6 @@ const style = computed<StyleValue>(() => {
     &:not(.cardan-details-list--fit) > .cardan-details-item {
       grid-template-columns: subgrid;
       column-gap: normal;
-      align-items: baseline;
 
       > .cardan-details-item-term {
         grid-column: 1;

@@ -80,6 +80,34 @@ test.describe('DetailsList', () => {
     }
   });
 
+  for (const [columnsFrom, findList] of [
+    ['24em', (page: Page) => widthRegion(page, 'wide')],
+    ['20em', twentyEmList],
+  ] as const) {
+    test(`keeps a term at the top of a value that is an image, in columns from ${columnsFrom}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await gotoHydrated(page, '/details-list');
+      const list = findList(page);
+      await list
+        .getByRole('definition')
+        .first()
+        .evaluate((value) => {
+          const image = new Image(100, 80);
+          image.alt = '';
+          value.replaceChildren(image);
+        });
+
+      const [{ term, value }] = (await pairBoxes(list)) as [
+        Awaited<ReturnType<typeof pairBoxes>>[number],
+      ];
+      expect(value.height).toBeGreaterThanOrEqual(80);
+      expect(value.x).toBeGreaterThan(term.x + term.width);
+      expect(term.y).toBeCloseTo(value.y, 0);
+    });
+  }
+
   test('is in columns from 24em of its own font size', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await gotoHydrated(page, '/details-list');

@@ -1,19 +1,19 @@
 [
   {
     "folder": "cardan-academy-nuxt",
-    "layerSelectors": 128
+    "layerSelectors": 83
   },
   {
     "folder": "cardan-auditor-nuxt",
-    "layerSelectors": 192
+    "layerSelectors": 75
   },
   {
     "folder": "cardan-cms-nuxt",
-    "layerSelectors": 99
+    "layerSelectors": 34
   },
   {
     "folder": "cardan-support-nuxt",
-    "layerSelectors": 6
+    "layerSelectors": 5
   },
   {
     "folder": "cardan-all-access-nuxt",
