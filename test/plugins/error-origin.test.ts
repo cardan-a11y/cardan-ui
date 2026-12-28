@@ -92,9 +92,16 @@ describe('error-origin', () => {
     expect(inMiddleware()).toBe(false);
   });
 
-  it('leaves the first load of a client-only app alone', async () => {
-    // Before the first page: the router is at its start, which matches
-    // nothing, and back there would show an empty page
+  it('does not mark a refused page as the page to go back to', async () => {
+    // The first load of a client-only app: the router is on it already
+    const { currentRoute } = useRouter();
+    await middleware(currentRoute.value, currentRoute.value);
+
+    expect(await markOf(() => showError({ status: 403 }))).toBeUndefined();
+  });
+
+  it('leaves an error before the router has a page alone', async () => {
+    // The router's start matches nothing: back there would show an empty page
     const route = useRouter().currentRoute;
     const shown = route.value;
     route.value = START_LOCATION;

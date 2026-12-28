@@ -205,7 +205,8 @@ function showServerError() {
           <li>
             After middleware refused a page with a non-fatal error, Nuxt stops
             the navigation and the address stays on the page with the link: back
-            then shows that page again.
+            then shows that page again. A refused page that the reader opened by
+            its address was never shown, so the link follows the rules above.
           </li>
         </ul>
 
