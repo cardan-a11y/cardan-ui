@@ -145,7 +145,7 @@ defineExpose({ hideMenu, focusMenu });
     row-gap: var(--space-xxs);
 
     .account-menu-after-name {
-      margin-inline-start: var(--space-xs);
+      margin-inline-start: var(--flow-sm);
     }
 
     .account-menu-after-name,
