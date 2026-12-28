@@ -196,7 +196,7 @@ describe.each(scenarios)('PasswordResetForm ($name)', (scenario) => {
   });
 
   it('sets the password, completes the sign-in and goes on', async () => {
-    const user = scenario.user(scenario.mfaFlags ? { mfa_enabled: false } : {});
+    const user = scenario.user({ mfa_enabled: false });
     const signedIn = onSignIn();
     useLoginEmail().value = 'ada@example.com';
     const { save } = await mountReset(undefined, {
@@ -221,9 +221,7 @@ describe.each(scenarios)('PasswordResetForm ($name)', (scenario) => {
     expect(navigate).toHaveBeenCalledExactlyOnceWith(
       scenario.sanctum.redirect.onLogin,
     );
-    expect(useMfaSetupReminder().isReminderPending.value).toBe(
-      scenario.mfaFlags,
-    );
+    expect(useMfaSetupReminder().isReminderPending.value).toBe(true);
     expect(signedIn).toHaveBeenCalledOnce();
     expect(signedIn.mock.invocationCallOrder[0]).toBeLessThan(
       navigate.mock.invocationCallOrder[0]!,

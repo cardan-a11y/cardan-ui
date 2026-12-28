@@ -167,7 +167,7 @@ describe.each(scenarios)('LoginForm ($name)', (scenario) => {
   });
 
   it('completes the sign-in: sanctum:login once the identity is in, the setup reminder, the address forgotten on the next page', async () => {
-    const user = scenario.user(scenario.mfaFlags ? { mfa_enabled: false } : {});
+    const user = scenario.user({ mfa_enabled: false });
     fortify({
       [login]: () => ({}),
       [identity]: () => ({ data: user }),
@@ -188,9 +188,7 @@ describe.each(scenarios)('LoginForm ($name)', (scenario) => {
     expect(signedIn.mock.invocationCallOrder[0]).toBeLessThan(
       navigate.mock.invocationCallOrder[0]!,
     );
-    expect(useMfaSetupReminder().isReminderPending.value).toBe(
-      scenario.mfaFlags,
-    );
+    expect(useMfaSetupReminder().isReminderPending.value).toBe(true);
     expect(useLoginEmail().value).toBe('ada@example.com');
     await useNuxtApp().callHook('page:finish');
     expect(useLoginEmail().value).toBe('');

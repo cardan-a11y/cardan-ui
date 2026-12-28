@@ -1,4 +1,3 @@
-import type { InjectionKey, Ref } from 'vue';
 /**
  * Whether a request was refused for want of a fresh password confirmation:
  * Laravel's `password.confirm` middleware answers 423 to a JSON request.
@@ -85,7 +84,3 @@ export function isSameUser(one: unknown, other: unknown): boolean {
   const key = ['uid', 'id', 'email'].find((name) => a[name] && b[name]);
   return !key || a[key] === b[key];
 }
-
-/** Whether MFA is on as MfaSettings has it, its `enabled` prop included, for the dialogs in it. */
-export const mfaEnabledKey: InjectionKey<Readonly<Ref<boolean>>> =
-  Symbol('mfa-enabled');

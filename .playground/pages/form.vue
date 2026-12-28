@@ -17,6 +17,7 @@ const raw = ref();
 const disabled = ref(false);
 const readonly = ref(false);
 const switchMd = ref(false);
+const switchHelp = ref(false);
 const required = ref(false);
 const checked = ref(false);
 const avatar = ref<File>();
@@ -415,6 +416,13 @@ async function handleSubmit(formData: FormData) {
 
           <section>
             <h3>Switch</h3>
+            <p>
+              What the user must know before using the switch goes in
+              <code>instruction</code>, which stays in view and describes the
+              switch to a screen reader. Optional help goes in a Tooltip in the
+              <code>end</code> slot, which is a button of its own after the
+              switch. A switch can have both.
+            </p>
             <ul role="list" class="switches-list">
               <li>
                 <Switch
@@ -458,6 +466,21 @@ async function handleSubmit(formData: FormData) {
                   font-size="md"
                   class="demo-switch"
                 />
+              </li>
+              <li>
+                <Switch
+                  v-model="switchHelp"
+                  label="Anonymous report"
+                  instruction="Changing this generates the report again."
+                  variant="outline"
+                  class="demo-switch"
+                >
+                  <template #end>
+                    <Tooltip label="Anonymous report" icon-size="lg">
+                      An anonymous report leaves out the addresses of the pages.
+                    </Tooltip>
+                  </template>
+                </Switch>
               </li>
             </ul>
           </section>

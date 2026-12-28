@@ -19,7 +19,7 @@ import {
   signIn,
   useScenario,
 } from './fortify';
-import { academy, auditor } from './scenarios';
+import { academy } from './scenarios';
 
 mockNuxtImport(
   'navigateTo',
@@ -147,13 +147,13 @@ describe('mfa-setup middleware (Academy)', () => {
   });
 });
 
-describe('mfa-setup middleware (Auditor)', () => {
-  useScenario(auditor);
+describe('mfa-setup middleware (no MFA flags)', () => {
+  useScenario(academy);
 
   it('stays off for an API whose user payload has no MFA flags', async () => {
-    signIn(auditor.user());
+    signIn({ email: 'ada@example.com' });
     useMfaSetupReminder().remindMfaSetup();
-    await navigateToPath('/audits');
+    await navigateToPath('/dashboard');
     expect(navigate).not.toHaveBeenCalled();
   });
 });

@@ -234,3 +234,23 @@ test('Form: the submit of a ConfirmDialog nested in it is that dialog’s own', 
   await expect(input).not.toHaveAttribute('aria-invalid');
   await expect(page.locator('pre code')).toBeHidden();
 });
+
+test('Switch: Tab goes from the switch to the help beside it, which opens without switching', async ({
+  page,
+}) => {
+  await gotoHydrated(page, '/form');
+  const control = page.getByRole('switch', { name: 'Anonymous report' });
+  await control.focus();
+  await page.keyboard.press('Tab');
+  const help = page.getByRole('button', {
+    name: 'More info about Anonymous report',
+  });
+  await expect(help).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await expect(
+    page.getByText('An anonymous report leaves out the addresses'),
+  ).toBeVisible();
+  await expect(help).toBeFocused();
+  await expect(control).toHaveAttribute('aria-checked', 'false');
+});

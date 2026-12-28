@@ -22,8 +22,6 @@ export type AuthScenario = {
   cardanAuth: CardanAuthConfig;
   /** What the identity endpoint answers under `data` for this account */
   user: (fields?: Record<string, unknown>) => Record<string, unknown>;
-  /** Whether the user payload carries `mfa_enabled` and the other flags */
-  mfaFlags: boolean;
   /** The login refused for a wrong password */
   loginRefused: ErrorFixture;
   /** A field refused on Fortify's own routes: the two-factor routes, password confirmation */
@@ -110,7 +108,6 @@ export const academy: AuthScenario = {
     mfa_exempt: false,
     ...fields,
   }),
-  mfaFlags: true,
   loginRefused: academyFortifyLogin,
   // The shape of academy-fortify-login.json: Laravel's, labelled in Dutch
   fortifyRouteError: (field, message) => ({
@@ -189,9 +186,11 @@ export const auditor: AuthScenario = {
   user: (fields = {}) => ({
     email: 'ada@example.com',
     name: 'Ada Lovelace',
+    mfa_enabled: true,
+    mfa_required: false,
+    mfa_exempt: false,
     ...fields,
   }),
-  mfaFlags: false,
   loginRefused: {
     from: "Fortify's POST /api/login with a wrong password: Laravel's shape and lang/en/auth.php 'failed', no Content-Language",
     status: 422,
