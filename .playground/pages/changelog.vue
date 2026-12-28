@@ -11,6 +11,31 @@ useHead({ title: 'Changelog' });
       release is in <code>MIGRATION.md</code>.
     </p>
 
+    <ChangelogEntry v="2.10.3" date="2026-12-28">
+      <ul>
+        <li>
+          New
+          <ul>
+            <li>
+              Switch: an <code>end</code> slot for a control beside it, such as
+              a Tooltip with optional help. What the user must know before using
+              the switch stays in <code>instruction</code>, which describes it.
+            </li>
+          </ul>
+        </li>
+        <li>
+          Changed
+          <ul>
+            <li>
+              Auth layer: MfaSettings has no <code>enabled</code> prop any more.
+              Whether MFA is on comes from the user payload's
+              <code>mfa_enabled</code> (MIGRATION.md, 2.10.3).
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </ChangelogEntry>
+
     <ChangelogEntry v="2.10.2" date="2026-12-28">
       <ul>
         <li>
