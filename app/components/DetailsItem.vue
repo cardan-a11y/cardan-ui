@@ -118,13 +118,6 @@ if ((import.meta.dev || import.meta.test) && values && slots.default) {
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: var(--flow-md);
 
-  /* Deviation from the list's baseline alignment: an icon's baseline is its
-     bottom edge, so the term is one line high with the icon centred in it */
-  > .cardan-details-item-term,
-  > .cardan-details-item-value {
-    align-self: start;
-  }
-
   > .cardan-details-item-term {
     align-items: center;
     block-size: 1lh;
