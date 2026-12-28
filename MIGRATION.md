@@ -8,6 +8,8 @@ A release that needs nothing from projects has a one-line section that says so; 
 
 Removed in the auth layer: **`enabled` on MfaSettings**. It reads the user payload's `mfa_enabled`, as it did without the prop. Only cardan-auditor-nuxt set it, for its API's `2fa-status`, and Auditor API sends `mfa_enabled` now: it drops the prop before it moves its pin. Nothing to do for the other projects.
 
+New, optional: **an `end` slot on Switch**, for a Tooltip beside it. cardan-auditor-nuxt can move the Tooltips it lines up with a Switch by hand (AuditForm, FindingForm, DefaultFindingForm) into it. What the user must know before using the switch stays in `instruction`.
+
 ## Upgrading to 2.10
 
 New: **a version in `extends`**. Every release has a tag, and production builds with the one a project pins: `github:cardan-a11y/cardan-ui#2.10.0`, and `github:cardan-a11y/cardan-ui/auth#2.10.0` where it extends the auth layer, always the same version. Development and tests keep `../cardan-ui`. A `layer-ref` in the project's `ci.yml` goes: CI reads the pin.

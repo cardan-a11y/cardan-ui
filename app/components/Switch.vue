@@ -1,4 +1,8 @@
 <script setup lang="ts">
+/**
+ * `instruction` describes the switch: what the user must know before using it.
+ * The `end` slot holds a control beside it, such as a Tooltip with optional help.
+ */
 const model = defineModel<boolean>();
 
 const {
@@ -40,24 +44,27 @@ const computedAriaDescribedby = computed(
   <div
     :class="['switch-button-wrapper', `switch-button-font-size--${fontSize}`]"
   >
-    <button
-      :id="id"
-      type="button"
-      role="switch"
-      :class="['switch-button', `switch-button-variant--${variant}`]"
-      :aria-checked="!!model"
-      :aria-describedby="computedAriaDescribedby"
-      :disabled="disabled"
-      @click="handleClick"
-    >
-      <span class="switch">
-        <span class="switch-thumb" role="presentation" />
-      </span>
+    <div class="switch-button-row">
+      <button
+        :id="id"
+        type="button"
+        role="switch"
+        :class="['switch-button', `switch-button-variant--${variant}`]"
+        :aria-checked="!!model"
+        :aria-describedby="computedAriaDescribedby"
+        :disabled="disabled"
+        @click="handleClick"
+      >
+        <span class="switch">
+          <span class="switch-thumb" role="presentation" />
+        </span>
 
-      <span class="switch-label">
-        {{ label }}
-      </span>
-    </button>
+        <span class="switch-label">
+          {{ label }}
+        </span>
+      </button>
+      <slot name="end" />
+    </div>
 
     <input
       type="hidden"
@@ -74,6 +81,12 @@ const computedAriaDescribedby = computed(
 
 <style>
 .switch-button-wrapper {
+  .switch-button-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
   .instruction {
     font-size: var(--font-size-xs);
     color: var(--color-grey-text);

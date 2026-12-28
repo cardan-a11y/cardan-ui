@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { h } from 'vue';
 import { mountSuspended } from '@nuxt/test-utils/runtime';
-import { Switch } from '#components';
+import { Switch, Tooltip } from '#components';
 import {
   accessibleName,
   description,
@@ -107,6 +107,22 @@ describe('Switch', () => {
     expect(description(wrapper.get('[role="switch"]'))).toBe(
       'Applies to every device Easier on the eyes at night',
     );
+  });
+
+  it('is described by its instruction alone when a Tooltip stands beside it', async () => {
+    const wrapper = await mountSuspended(Switch, {
+      props: { label: 'Dark mode', instruction: 'Applies to every device' },
+      slots: {
+        end: () =>
+          h(Tooltip, { label: 'Dark mode' }, () => 'Easier on the eyes'),
+      },
+      attachTo: document.body,
+    });
+
+    const control = wrapper.get('[role="switch"]');
+    expect(accessibleName(control)).toBe('Dark mode');
+    expect(description(control)).toBe('Applies to every device');
+    await expectNoViolations();
   });
 
   it('posts nothing while disabled', async () => {
