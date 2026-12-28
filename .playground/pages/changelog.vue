@@ -11,6 +11,26 @@ useHead({ title: 'Changelog' });
       release is in <code>MIGRATION.md</code>.
     </p>
 
+    <ChangelogEntry v="2.10.1" date="2026-12-28">
+      <ul>
+        <li>
+          Fixed
+          <ul>
+            <li>
+              DetailsList: in columns, a term starts at the top of its value. It
+              shared the value's baseline, which put it at the bottom of a value
+              that is an image, such as a logo.
+            </li>
+            <li>
+              Auth layer: the space between the name and the
+              <code>after-name</code> slot of AccountMenu follows the font size
+              of the slot's text.
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </ChangelogEntry>
+
     <ChangelogEntry v="2.10.0" date="2026-12-24">
       <ul>
         <li>

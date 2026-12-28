@@ -34,6 +34,10 @@ Removed: **`vue-axe`, `vitest-axe`, `@mdit/plugin-mark` and `@vueuse/integration
 
 New, for a project's token test: **`checkLayerSelectors()`** (`#layer-test/tokens`), which fails on a selector that names a class of the layer, **`checkNames()`** (`#layer-test/names`), which fails on a component, composable or util that replaces a layer one, and **`checkReview()`** (`#layer-test/review`), which fails on a `REVIEW.md` that repeats the shared review base. `node ../cardan-ui/test/layer-selectors.mjs --init test/layer-selectors.json` writes the first baseline of the selectors a project has, which can only shrink. cardan-cms-nuxt's `test/tokens.test.ts` has all three calls.
 
+### 2.10.1
+
+2.10.1 needs nothing from projects. See changelog for details.
+
 ## Upgrading to 2.9
 
 Changed: **the space scale `--space-xxs` to `--space-xxxxl` replaces `--size-*`.** Nine steps for the space between whole components (a gap, a margin, a padding): 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5 and 4rem, with `md` at 1rem. The layer's components read them without a fallback, so a project does three things:
