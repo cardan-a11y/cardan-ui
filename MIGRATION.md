@@ -34,6 +34,10 @@ Removed: **`vue-axe`, `vitest-axe`, `@mdit/plugin-mark` and `@vueuse/integration
 
 New, for a project's token test: **`checkLayerSelectors()`** (`#layer-test/tokens`), which fails on a selector that names a class of the layer, **`checkNames()`** (`#layer-test/names`), which fails on a component, composable or util that replaces a layer one, and **`checkReview()`** (`#layer-test/review`), which fails on a `REVIEW.md` that repeats the shared review base. `node ../cardan-ui/test/layer-selectors.mjs --init test/layer-selectors.json` writes the first baseline of the selectors a project has, which can only shrink. cardan-cms-nuxt's `test/tokens.test.ts` has all three calls.
 
+### 2.10.2
+
+2.10.2 needs nothing from projects. See changelog for details.
+
 ### 2.10.1
 
 2.10.1 needs nothing from projects. See changelog for details.

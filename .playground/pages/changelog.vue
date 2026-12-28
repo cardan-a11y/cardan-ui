@@ -11,6 +11,22 @@ useHead({ title: 'Changelog' });
       release is in <code>MIGRATION.md</code>.
     </p>
 
+    <ChangelogEntry v="2.10.2" date="2026-12-28">
+      <ul>
+        <li>
+          Fixed
+          <ul>
+            <li>
+              Error page: in a client-only app, a page that middleware refuses
+              on the first load no longer gets a "Back to the previous page"
+              that leads to the refused page itself. The link goes to the
+              previous page of the site, or home when there is none.
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </ChangelogEntry>
+
     <ChangelogEntry v="2.10.1" date="2026-12-28">
       <ul>
         <li>
