@@ -4,6 +4,10 @@ This guide is for developers of projects that extend the layer. Each section say
 
 A release that needs nothing from projects has a one-line section that says so; what it changed is in the playground's changelog ([`.playground/pages/changelog.vue`](.playground/pages/changelog.vue)). The newest minor is at the top. Within a minor, its own notes come first, by topic, and its patch releases follow, newest first. The projects are kept up to date, so the file only holds the five most recent releases that ask something of them, with the one-line sections in between: each release that asks something removes the notes older than that. Older notes are in the history of this file (`git log -p MIGRATION.md`).
 
+## Upgrading to 2.11
+
+Removed in the auth layer: **`enabled` on MfaSettings**. It reads the user payload's `mfa_enabled`, as it did without the prop. Only cardan-auditor-nuxt set it, for its API's `2fa-status`, and Auditor API sends `mfa_enabled` now: it drops the prop before it moves its pin. Nothing to do for the other projects.
+
 ## Upgrading to 2.10
 
 New: **a version in `extends`**. Every release has a tag, and production builds with the one a project pins: `github:cardan-a11y/cardan-ui#2.10.0`, and `github:cardan-a11y/cardan-ui/auth#2.10.0` where it extends the auth layer, always the same version. Development and tests keep `../cardan-ui`. A `layer-ref` in the project's `ci.yml` goes: CI reads the pin.

@@ -2,10 +2,7 @@
 export function useMfa() {
   const { refreshIdentity, loginRedirectTarget, completeSignIn } = useAuth();
   const send = useSignInClient();
-  const reminder = useMfaSetupReminder();
-  const mfaEnabled = hasInjectionContext()
-    ? inject(mfaEnabledKey, reminder.mfaEnabled)
-    : reminder.mfaEnabled;
+  const { mfaEnabled } = useMfaSetupReminder();
   const mfaStatusUnknown = useMfaStatusUnknown();
   const { withPasswordConfirmation } = usePasswordConfirmation();
   const { endpoints } = useCardanAuthConfig();
@@ -107,8 +104,6 @@ export function useMfa() {
   /** Whether a change without an answer in time went through, by the user read again */
   async function wentThrough(enabledBefore: boolean) {
     if (!(await refreshIdentityAfterChange())) return false;
-    // MfaSettings' `enabled` prop follows the user on the next render
-    await nextTick();
     return mfaEnabled.value !== enabledBefore;
   }
 

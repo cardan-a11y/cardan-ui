@@ -113,12 +113,10 @@ describe.each(scenarios)('MfaChallenge ($name)', (scenario) => {
   });
 
   it('posts the code, completes the sign-in without a setup detour and goes where it was headed', async () => {
-    const userWithoutMfaFlag = scenario.user(
-      scenario.mfaFlags ? { mfa_enabled: false } : {},
-    );
+    const userWithoutMfa = scenario.user({ mfa_enabled: false });
     fortify({
       [challenge]: () => ({}),
-      [identity]: () => ({ data: userWithoutMfaFlag }),
+      [identity]: () => ({ data: userWithoutMfa }),
     });
     const signedIn = onSignIn();
     useLoginEmail().value = 'ada@example.com';

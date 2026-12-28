@@ -454,7 +454,7 @@ When the dialog closes, the browser gives focus back to the button that opened i
 
 #### When a change gets no answer
 
-A request that ran into `cardanAuth.signInTimeout` may have reached the API all the same, so the layer does not say that nothing changed. After confirming a code or disabling MFA it reads the user again (at most `identityTimeout` more), and when that says MFA has changed, the change went through and the flow goes on as usual. The dialogs in `MfaSettings` go by its `enabled` prop, or `mfa_enabled` when it is unset. `MfaSetup`, and an `MfaDialog` you place yourself, know only `mfa_enabled`: for an API that names it otherwise they cannot tell, so they show the message below. Otherwise the user sees, with the button at rest to try again:
+A request that ran into `cardanAuth.signInTimeout` may have reached the API all the same, so the layer does not say that nothing changed. After confirming a code or disabling MFA it reads the user again (at most `identityTimeout` more), and when that says MFA has changed, the change went through and the flow goes on as usual. Otherwise the user sees, with the button at rest to try again:
 
 | No answer to                                     | The user sees                                                                                                                                                                                                                 |
 | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -528,7 +528,7 @@ A session can also start in another tab while a form is open. The sign-in, chall
 
 `<MfaSettings />` shows whether MFA is on and offers to enable it, regenerate the recovery codes, or disable it, with the dialogs mounted for you, the password confirmation included. It says that lost recovery codes are replaced that way, and the recovery codes step of the setup says the codes are shown only this once. For an account that requires MFA (`mfa_required`, and not `mfa_exempt`), disabling becomes "set up MFA again": the dialog skips its "MFA is off" step and sends the user to `/mfa-setup`. An exempted account disables MFA like any other.
 
-Whether MFA is on comes from the user payload's `mfa_enabled`. When your API names it otherwise, pass it as `enabled`, derived from `useAuth().user`: `<MfaSettings :enabled="!!user?.data?.['2fa-status']" />`. The layer reads the identity again after MFA is turned on or off, before `refresh` fires, so the prop follows without a handler of your own. Only `MfaSettings` reads the prop: the [setup reminder](#setup-reminder) keeps reading `mfa_enabled`, and stays off for an API that does not send it.
+Whether MFA is on comes from the user payload's `mfa_enabled`, which the layer reads again after MFA is turned on or off, before `refresh` fires.
 
 A dialog gives focus back to the button that opened it, but turning MFA on or off replaces that button: "Enable MFA" becomes "Regenerate recovery codes" and "Disable MFA", and back. When a dialog closes and its button is gone, `MfaSettings` moves focus to its status line, which names the new state ("Multi-factor authentication is enabled."), as Cardan UI's Pagination moves focus to its page text when the button pressed is gone. The status line takes focus from script only and shows no focus ring.
 

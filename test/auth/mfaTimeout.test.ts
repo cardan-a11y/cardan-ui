@@ -65,18 +65,15 @@ async function mounted(
   component: Component,
   {
     enabled = false,
-    scenario = academy,
-    user = academy.user({ mfa_enabled: enabled }),
     routes,
   }: {
     enabled?: boolean;
-    scenario?: typeof academy;
-    user?: Record<string, unknown>;
     routes: Routes;
   },
 ) {
+  const user = academy.user({ mfa_enabled: enabled });
   signIn(user);
-  fortify(twoFactorApi(scenario, user, routes));
+  fortify(twoFactorApi(academy, user, routes));
   honourSignals();
   const wrapper = await mountSuspended(component, { attachTo: document.body });
   await flushPromises();
@@ -251,63 +248,6 @@ describe('the status after setting MFA up in the settings', () => {
   );
 });
 
-describe('MfaSettings with an `enabled` prop (Auditor API’s `2fa-status`)', () => {
-  useScenario(auditor);
-
-  const auditorUser = (on: boolean) => auditor.user({ '2fa-status': on });
-  const Settings = defineComponent(() => {
-    const { user } = useAuth();
-    const enabled = () =>
-      !!(user.value?.data as Record<string, unknown> | undefined)?.[
-        '2fa-status'
-      ];
-    return () => h(MfaSettings, { enabled: enabled() });
-  });
-
-  async function settings(on: boolean, routes: Routes) {
-    const read = `GET ${auditor.sanctum.endpoints.user}` as const;
-    return mounted(Settings, {
-      scenario: auditor,
-      user: auditorUser(on),
-      routes: { [read]: () => ({ data: auditorUser(!on) }), ...routes },
-    });
-  }
-
-  it('says MFA is off when the prop, read again, says so', async () => {
-    const { press, timeOut, status, wrapper } = await settings(true, {
-      [disable]: noAnswer(),
-    });
-    await press('Disable MFA');
-    await press('Disable MFA');
-    await timeOut();
-
-    expect(wrapper.text()).toContain('has been disabled');
-    expect(status()).toBe(STATUS_OFF);
-  });
-
-  it('shows the recovery codes when the prop, read again, says MFA is on', async () => {
-    const read = `GET ${auditor.sanctum.endpoints.user}` as const;
-    const { press, timeOut, enterCode, status, shownCodes } = await settings(
-      false,
-      {
-        [confirm]: noAnswer(),
-        [read]: inTurn(
-          () => ({ data: auditorUser(false) }),
-          () => ({ data: auditorUser(true) }),
-        ),
-      },
-    );
-    await press('Enable MFA');
-    await press('Enable MFA');
-    await press('Continue');
-    await enterCode('123456');
-    await timeOut();
-
-    expect(shownCodes()).toEqual(RECOVERY_CODES);
-    expect(status()).toBe(STATUS_ON);
-  });
-});
-
 describe('replacing the recovery codes without an answer', () => {
   useScenario(academy);
 
@@ -451,9 +391,8 @@ describe.each([allAccess, auditor])(
     useScenario(scenario);
 
     it('never takes a user without a changed `mfa_enabled` for an answer', async () => {
-      // All-Access moving to another app: on before and after; the Auditor sends none
-      const flags = scenario.mfaFlags ? { mfa_enabled: true } : {};
-      const data = scenario.user(flags);
+      // As when moving to another app: on before and after
+      const data = scenario.user({ mfa_enabled: true });
       signIn(data);
       fortify(twoFactorApi(scenario, data, { [confirm]: noAnswer() }));
       honourSignals();
