@@ -33,10 +33,13 @@ in the background) before the merge. Cardan UI has no Gate.
 ## Release Cardan UI
 
 Release the changes on the current branch of cardan-ui as a new version.
-The branch names what it holds, not a version, so pick the version here:
+The branch names what it holds, or is `release/<version>` with the version
+that was expected when it was cut, so pick the version here:
 the next patch after `version` in `package.json` on `main` (2.3.x) is the
 norm, a minor one (2.x.0) for a breaking change; ask the user before
-making a minor one.
+making a minor one. A `release/` branch whose number differs is renamed
+before the pull request is opened: `git branch -m`, and when it was pushed,
+push the new name and delete the old one on the remote.
 
 Every merge into `main` that changes the layer is a version of its own with
 its own tag, also on the same day: a project pinned to a tag never gets a
@@ -179,8 +182,8 @@ projects. See changelog for details.`, without details: the changelog says what 
    not reviewed, by that exception. Merge only when the user says so: ask it
    once its checks passed, together with which projects follow (step 1 of
    "Release the projects"). After the
-   merge, go on with step 10; the next work starts on a new branch named
-   for what it holds, cut from `main`.
+   merge, go on with step 10; the next work starts on a new branch cut from
+   `main`, named for what it holds or `release/<version>`.
 10. **Tag and GitHub Release**, right after the merge, as "The GitHub
    Release and its scan" describes, with the tag `<version>`, without a
    `v`. The notes are the version's changelog entry as a Markdown list and
