@@ -34,6 +34,10 @@ Removed: **`vue-axe`, `vitest-axe`, `@mdit/plugin-mark` and `@vueuse/integration
 
 New, for a project's token test: **`checkLayerSelectors()`** (`#layer-test/tokens`), which fails on a selector that names a class of the layer, **`checkNames()`** (`#layer-test/names`), which fails on a component, composable or util that replaces a layer one, and **`checkReview()`** (`#layer-test/review`), which fails on a `REVIEW.md` that repeats the shared review base. `node ../cardan-ui/test/layer-selectors.mjs --init test/layer-selectors.json` writes the first baseline of the selectors a project has, which can only shrink. cardan-cms-nuxt's `test/tokens.test.ts` has all three calls.
 
+### 2.10.4
+
+Removed: **`sort()`**, the util that sorted an array in place by a dotted path. An array's own `toSorted()` with a comparator replaces it. Only cardan-auditor-nuxt called it, once, in `AuditReportFlatView.vue`: it replaces that call before it moves its pin. Nothing to do for the other projects.
+
 ### 2.10.3
 
 Removed in the auth layer: **`enabled` on MfaSettings**. It reads the user payload's `mfa_enabled`, as it did without the prop. Only cardan-auditor-nuxt set it, for its API's `2fa-status`, and Auditor API sends `mfa_enabled` now: it drops the prop before it moves its pin. Nothing to do for the other projects.
