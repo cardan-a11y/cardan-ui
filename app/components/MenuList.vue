@@ -176,7 +176,7 @@ const emit = defineEmits<{
 .menu-list-label {
   font-weight: var(--font-weight-bold);
   font-size: var(--font-size-lg);
-  color: var(--color-grey-text);
+  color: var(--color-text);
   margin-block-start: var(--space-xl);
   margin-block-end: var(--space-md);
 
