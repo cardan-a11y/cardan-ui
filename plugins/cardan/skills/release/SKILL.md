@@ -60,8 +60,21 @@ at step 10 for it before anything else.
    the review run once over everything. Then set `version` in `package.json`;
    with updates only after their commit (step 9).
 2. **Changelog**: add a `<ChangelogEntry v="<version>" date="<today>">`
-   above the previous one in `.playground/pages/changelog.vue`, one `<li>`
-   per change, in the voice of the entries there.
+   above the previous one in `.playground/pages/changelog.vue`, with the
+   newest entry as the template. It is written for the developers of the
+   projects: what changed for them, in plain language.
+   - Open with a `<p>` of one or two sentences on the most important
+     changes, an action a project must take included, with its place in
+     `MIGRATION.md`.
+   - Then an `<h3>` and a `<ul>` per kind, in this order and only when it
+     has items: `New features`, `Improvements`, `Fixes`, `Security`. A
+     change to what exists, a removal included, is an improvement.
+   - Within a section, order the items from big to small and merge related
+     ones. Each `<li>` starts with its topic in `<strong>` (a component, a
+     composable, a page), then a colon, and has no full stop at the end; an
+     item of the auth layer says so in its text.
+   - Releases before 2.10.0 have nested or flat lists; leave them as they
+     are.
 3. **Migration notes**: in `MIGRATION.md`, describe only what a project
    that extends the layer must do, or a change that can break it; the
    changelog lists every change, so the notes leave the rest out. That is: new tokens for `main.css`, renamed
@@ -186,8 +199,9 @@ projects. See changelog for details.`, without details: the changelog says what 
    `main`, named for what it holds or `release/<version>`.
 10. **Tag and GitHub Release**, right after the merge, as "The GitHub
    Release and its scan" describes, with the tag `<version>`, without a
-   `v`. The notes are the version's changelog entry as a Markdown list and
-   then its section of `MIGRATION.md` (for a minor, its own notes: up to
+   `v`. The notes are the version's changelog entry as Markdown (its
+   opening text, a `###` heading per section, each item with its topic in
+   bold) and then its section of `MIGRATION.md` (for a minor, its own notes: up to
    the first patch subsection), with relative links rewritten to
    `https://github.com/cardan-a11y/cardan-ui/blob/<version>/…`.
 11. **The projects**, once the tag exists: "Release the projects" below, after
