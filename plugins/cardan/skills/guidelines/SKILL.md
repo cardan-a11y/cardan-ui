@@ -60,4 +60,4 @@ Check a change in the browser while you work on it, with the plugin's `playwrigh
 
 ## 🚨 Accessibility first: WCAG 2.2 A and AA
 
-Cardan is an accessibility-first company: every frontend change must meet all 55 WCAG 2.2 level A and AA success criteria, in light and dark mode and from 320px wide. `cardan:accessibility` has the rules tests do not catch. Test with the keyboard alone, run the automated tests (`pnpm test`, with axe-core where the project has it), and leave the screen reader test to a person (that skill says how).
+Cardan is an accessibility-first company: every frontend change must meet all 55 WCAG 2.2 level A and AA success criteria, in light and dark mode and from 320px wide. `cardan:accessibility` has the rules tests do not catch. Test with the keyboard alone and run the automated tests (`pnpm test`, with axe-core where the project has it).

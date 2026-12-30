@@ -1,6 +1,6 @@
 ---
 name: accessibility
-description: The accessibility rules of the Cardan Nuxt projects and Cardan UI that automated tests do not catch, such as native HTML before the APG pattern, live regions and focus, the title attribute, accessible names, page titles and headings, autocomplete and sign-in, dragging, shortcuts and time limits, language and media, and the screen reader test by a person. Load it before you build or change an interactive component, a form, a page, a status message or anything that updates in place.
+description: The accessibility rules of the Cardan Nuxt projects and Cardan UI that automated tests do not catch, such as native HTML before the APG pattern, live regions and focus, the title attribute, accessible names, page titles and headings, autocomplete and sign-in, dragging, shortcuts and time limits, and language and media. Load it before you build or change an interactive component, a form, a page, a status message or anything that updates in place.
 ---
 
 # Accessibility in a Cardan repository
@@ -11,7 +11,7 @@ These rules add to the guidelines' "Accessibility first" section: all 55 WCAG 2.
 
 - In a project, use the Cardan UI component that does the job. In Cardan UI, or when there is none, use the native element (`button`, `a`, `dialog`, `details`, `input`), and only without one the matching pattern of the [ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/patterns/): its roles, states and keyboard table. Read the pattern, don't recall it.
 - The component's docblock names the pattern and every deviation with its reason (SpinButton is the model), and its test follows the rows of the keyboard table.
-- APG is guidance, not a norm: where it conflicts with WCAG or with what works in real screen readers, those win, and that is a deviation to document.
+- APG is guidance, not a norm: where it conflicts with WCAG, WCAG wins, and that is a deviation to document.
 
 ## Changes the user has to hear (4.1.3)
 
@@ -50,7 +50,3 @@ These rules add to the guidelines' "Accessibility first" section: all 55 WCAG 2.
 
 - Content in another language than the page has a `lang` attribute (3.1.2), also when it comes from the CMS or the API.
 - Video has captions (1.2.2), and audio description where the picture carries information the sound does not (1.2.5). Missing ones are for the editors: report them to the user.
-
-## The screen reader test
-
-A person tests a new or changed interactive component with VoiceOver in Safari and NVDA in Firefox before the release. Claude cannot do this test: never report it as done, and don't take the accessibility tree or axe for it. Instead, give the user a short list with the page, the steps and what should be heard, and while the test is open, say so under Verification in the pull request.
