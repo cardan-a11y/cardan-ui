@@ -120,7 +120,8 @@ h3 {
     }
   }
 
-  .card {
+  /* A default: a page's own class on a card wins, whatever the order */
+  :where(.card) {
     margin-block-end: var(--space-xl);
   }
 

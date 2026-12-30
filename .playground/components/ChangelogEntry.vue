@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { locale } = useI18n();
+import { Card } from '#components';
 
 defineProps<{
   v: string;
@@ -8,35 +8,44 @@ defineProps<{
 </script>
 
 <template>
-  <Card class="changelog-entry">
-    <h2>{{ v }}</h2>
+  <Prose
+    :as="Card"
+    class="changelog-entry"
+    :border-width="2"
+    padding-block="clamp(var(--space-lg), 4vw, var(--space-xxl))"
+    padding-inline="clamp(var(--space-md), 4vw, var(--space-xxl))"
+    font-size="lg"
+  >
+    <h2 class="changelog-entry-title">Cardan UI {{ v }}</h2>
 
-    <NuxtTime
-      :datetime="date"
-      :locale="locale"
-      day="numeric"
-      month="long"
-      year="numeric"
-    />
+    <p class="changelog-entry-date">
+      <DateTime :datetime="date" />
+    </p>
 
     <slot />
-  </Card>
+  </Prose>
 </template>
 
 <style>
 .changelog-entry {
-  h2 {
-    margin-block-end: 0;
+  .changelog-entry-title {
+    --prose-gap-heading: var(--flow-xs);
+
+    font-size: var(--font-size-xxl);
   }
 
-  time {
+  .changelog-entry-date {
     color: var(--color-grey-text);
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-sm);
   }
 
-  p,
-  ul {
-    margin-block-end: 0;
+  /* The slot's markup, which carries no classes */
+  h3 {
+    font-size: var(--font-size-xl);
+  }
+
+  ul > li::marker {
+    color: var(--color-accent-graphic);
   }
 }
 </style>
